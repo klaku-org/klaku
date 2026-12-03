@@ -43,10 +43,22 @@
               exec nixGLIntel flutter run -d linux "$@"
             '';
           };
+
+          # The browser extension: lib/main_extension.dart built for the web
+          # and assembled by remote_embedder into build/extension, which loads
+          # unpacked at chrome://extensions. Extra arguments go to the build.
+          stickyExtension = pkgs.writeShellApplication {
+            name = "sticky-extension";
+            runtimeInputs = [ pkgs.gitMinimal ];
+            text = ''
+              cd "$(git rev-parse --show-toplevel)"
+              exec dart run remote_embedder build --flutter-arg=--target=lib/main_extension.dart "$@"
+            '';
+          };
         in
         {
           default = pkgs.mkShell {
-            nativeBuildInputs = [ flutter ]
+            nativeBuildInputs = [ flutter stickyExtension ]
               ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ nixGLIntel stickyRun ];
 
             # Plain `dart` finds the Flutter SDK only through this.

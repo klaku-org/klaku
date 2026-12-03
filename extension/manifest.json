@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Sticky Notes",
+  "version": "0.1.0",
+  "description": "Stick notes on web pages. They are there when you come back.",
+  "minimum_chrome_version": "116",
+  "permissions": ["offscreen", "storage", "contextMenus", "activeTab"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Add a sticky note to this page" },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["note.html", "note.js", "remote_embedder/config.js", "remote_embedder/remote-view.js"],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}

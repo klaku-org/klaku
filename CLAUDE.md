@@ -1,0 +1,29 @@
+# sticky-notes
+
+Desktop sticky notes (Flutter, one window per note) and a Chrome extension
+that puts notes on web pages (the same note UI, drawn by
+`flutter-remote-embedder`). Open work is in `todo.md`.
+
+## Running
+
+- Desktop: `sticky-run` (`GDK_BACKEND=x11 sticky-run` to keep window positions).
+- Extension: `sticky-extension` builds `build/extension`.
+- Tests: `flutter test`; `flutter analyze`.
+
+## Driving the extension
+
+The `sticky-chromium` MCP server (`.mcp.json`, config in
+`tool/playwright-mcp.json`) opens a visible Chromium with `build/extension`
+loaded and its own profile in `build/chromium-profile`.
+
+- After `sticky-extension`, reload rather than restart the browser:
+  `browser_run_code_unsafe` with the service worker calling
+  `chrome.runtime.reload()`, then reload the page.
+- Content scripts only run on http(s) pages. Serve test pages with Node's
+  `http` module; there is no Python on this machine.
+- The service worker and the offscreen engine are not tabs. Reach them from
+  `browser_run_code_unsafe`: `page.context().serviceWorkers()`, and a CDP
+  session (`Target.getTargets`, `Target.attachToTarget` with `flatten: false`)
+  for the offscreen document's console and `Runtime.evaluate`.
+- Without the `tabs` permission the worker cannot see tab URLs; to add a note
+  from code, send `{type: "sticky:add-here"}` to every tab.

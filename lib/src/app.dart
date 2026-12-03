@@ -9,6 +9,7 @@ import 'note.dart';
 import 'note_page.dart';
 import 'note_store.dart';
 import 'notes_list.dart';
+import 'theme.dart';
 import 'window_platform.dart';
 
 /// The app: one process, a list of every note, and a window per open note.
@@ -144,7 +145,7 @@ class _StickyNotesAppState extends State<StickyNotesApp> {
           RegularWindow(
             key: const ValueKey('list'),
             controller: list,
-            child: _themed(
+            child: themedApp(
               NotesList(
                 store: _store,
                 onNew: _newNote,
@@ -157,12 +158,11 @@ class _StickyNotesAppState extends State<StickyNotesApp> {
           RegularWindow(
             key: ValueKey(id),
             controller: window,
-            child: _themed(
+            child: themedApp(
               NotePage(
                 store: _store,
                 id: id,
-                window: window,
-                platform: _platform,
+                host: WindowNoteHost(window, _platform),
                 autofocus: _justCreated.contains(id),
                 onNew: _newNote,
                 onClose: () => _closeNote(id),
@@ -174,16 +174,6 @@ class _StickyNotesAppState extends State<StickyNotesApp> {
       ],
     );
   }
-
-  Widget _themed(Widget home) => MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'Sticky Notes',
-        theme: ThemeData(
-          colorSchemeSeed: const Color(0xFF7A6400),
-          visualDensity: VisualDensity.compact,
-        ),
-        home: home,
-      );
 }
 
 /// Routes the window manager's close (Alt+F4, the dock) through the same path

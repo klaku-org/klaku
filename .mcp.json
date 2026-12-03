@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "sticky-chromium": {
+      "type": "stdio",
+      "command": "pnpm",
+      "args": ["dlx", "@playwright/mcp@latest", "--config", "/home/willm/git/sticky-notes/tool/playwright-mcp.json"],
+      "env": {}
+    }
+  }
+}

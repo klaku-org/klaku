@@ -6,6 +6,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 
 import 'note.dart';
+import 'note_host.dart';
 import 'palette.dart';
 
 /// Every note, and the two places they are kept.
@@ -18,7 +19,7 @@ import 'palette.dart';
 ///
 /// A note with no words is never written. Creating one and closing it again
 /// leaves nothing behind.
-class NoteStore extends ChangeNotifier {
+class NoteStore extends NoteBook {
   NoteStore._(this.notesDir, this.layoutFile);
 
   final Directory notesDir;
@@ -44,6 +45,7 @@ class NoteStore extends ChangeNotifier {
   /// Newest first, the order the list shows them in.
   List<Note> get notes => _notes.values.toList()..sort((a, b) => b.modified.compareTo(a.modified));
 
+  @override
   Note? operator [](String id) => _notes[id];
 
   Future<void> _load() async {
@@ -91,6 +93,7 @@ class NoteStore extends ChangeNotifier {
     return note;
   }
 
+  @override
   void setText(String id, String text) {
     final note = _notes[id];
     if (note == null || note.text == text) return;
@@ -102,6 +105,7 @@ class NoteStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  @override
   void setColor(String id, NoteColor color) {
     final note = _notes[id];
     if (note == null || note.color == color) return;

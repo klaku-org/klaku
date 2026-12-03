@@ -1,13 +1,8 @@
-// ignore_for_file: invalid_use_of_internal_member, implementation_imports
-
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/material.dart';
-import 'package:flutter/src/widgets/_window.dart';
 
-import 'gtk.dart';
-import 'note_store.dart';
+import 'note_host.dart';
 import 'palette.dart';
-import 'window_platform.dart';
 
 /// One note, filling its window.
 ///
@@ -20,25 +15,25 @@ class NotePage extends StatefulWidget {
   const NotePage({
     required this.store,
     required this.id,
-    required this.window,
-    required this.platform,
-    required this.onNew,
-    required this.onClose,
+    required this.host,
     required this.onDelete,
-    required this.onShowList,
+    this.onNew,
+    this.onClose,
+    this.onShowList,
     this.autofocus = false,
     super.key,
   });
 
-  final NoteStore store;
+  final NoteBook store;
   final String id;
-  final RegularWindowController window;
-  final WindowPlatform platform;
+  final NoteHost host;
   final bool autofocus;
-  final VoidCallback onNew;
-  final VoidCallback onClose;
   final VoidCallback onDelete;
-  final VoidCallback onShowList;
+
+  /// Commands a host may not have; each is left out of the note when null.
+  final VoidCallback? onNew;
+  final VoidCallback? onClose;
+  final VoidCallback? onShowList;
 
   @override
   State<NotePage> createState() => _NotePageState();
@@ -63,7 +58,7 @@ class _NotePageState extends State<NotePage> {
     final title = widget.store[widget.id]?.title;
     if (title != null && title != _title) {
       _title = title;
-      widget.window.setTitle(title);
+      widget.host.setTitle(title);
     }
   }
 
@@ -93,29 +88,30 @@ class _NotePageState extends State<NotePage> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([widget.store, widget.window]),
+      listenable: Listenable.merge([widget.store, widget.host]),
       builder: (context, _) {
         final note = widget.store[widget.id];
         if (note == null) return const SizedBox.shrink();
         final color = note.color;
-        final handled = _hovered || _menuOpen || widget.window.isActivated;
+        final handled = _hovered || _menuOpen || widget.host.isActive;
         return MouseRegion(
           onEnter: (_) => setState(() => _hovered = true),
           onExit: (_) => setState(() => _hovered = false),
           child: Material(
             color: color.paper,
             child: _ResizeFrame(
-              enabled: widget.platform.frameless,
-              onResize: (edge) => widget.platform.beginResize(widget.window, edge),
+              enabled: widget.host.canDrag,
+              onResize: (edge) => widget.host.beginResize(context, edge),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _Band(
                     color: color,
                     visible: handled,
-                    onDragStart: widget.platform.frameless ? () => widget.platform.beginMove(widget.window) : null,
+                    onDragStart: widget.host.canDrag ? () => widget.host.beginMove(context) : null,
                     children: [
-                      _BandButton(icon: Icons.add, tooltip: 'New note', ink: color.ink, onPressed: widget.onNew),
+                      if (widget.onNew case final onNew?)
+                        _BandButton(icon: Icons.add, tooltip: 'New note', ink: color.ink, onPressed: onNew),
                       const Spacer(),
                       MenuAnchor(
                         onOpen: () => setState(() => _menuOpen = true),
@@ -126,11 +122,12 @@ class _NotePageState extends State<NotePage> {
                             onSelected: (c) => widget.store.setColor(widget.id, c),
                           ),
                           const Divider(height: 1),
-                          MenuItemButton(
-                            leadingIcon: const Icon(Icons.list),
-                            onPressed: widget.onShowList,
-                            child: const Text('Notes list'),
-                          ),
+                          if (widget.onShowList case final onShowList?)
+                            MenuItemButton(
+                              leadingIcon: const Icon(Icons.list),
+                              onPressed: onShowList,
+                              child: const Text('Notes list'),
+                            ),
                           MenuItemButton(
                             leadingIcon: const Icon(Icons.delete_outline),
                             onPressed: _confirmDelete,
@@ -144,7 +141,8 @@ class _NotePageState extends State<NotePage> {
                           onPressed: () => menu.isOpen ? menu.close() : menu.open(),
                         ),
                       ),
-                      _BandButton(icon: Icons.close, tooltip: 'Close', ink: color.ink, onPressed: widget.onClose),
+                      if (widget.onClose case final onClose?)
+                        _BandButton(icon: Icons.close, tooltip: 'Close', ink: color.ink, onPressed: onClose),
                     ],
                   ),
                   Expanded(
@@ -284,7 +282,7 @@ class _ResizeFrame extends StatelessWidget {
   const _ResizeFrame({required this.enabled, required this.onResize, required this.child});
 
   final bool enabled;
-  final ValueChanged<WindowEdge> onResize;
+  final ValueChanged<NoteEdge> onResize;
   final Widget child;
 
   static const _edge = 5.0;
@@ -293,7 +291,7 @@ class _ResizeFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!enabled) return child;
-    Widget grip(WindowEdge edge, MouseCursor cursor) => Listener(
+    Widget grip(NoteEdge edge, MouseCursor cursor) => Listener(
           behavior: HitTestBehavior.opaque,
           onPointerDown: (event) {
             if (event.buttons == kPrimaryButton) onResize(edge);
@@ -304,21 +302,21 @@ class _ResizeFrame extends StatelessWidget {
       children: [
         Positioned.fill(child: child),
         Positioned(left: _corner, right: _corner, top: 0, height: _edge,
-            child: grip(WindowEdge.north, SystemMouseCursors.resizeUp)),
+            child: grip(NoteEdge.north, SystemMouseCursors.resizeUp)),
         Positioned(left: _corner, right: _corner, bottom: 0, height: _edge,
-            child: grip(WindowEdge.south, SystemMouseCursors.resizeDown)),
+            child: grip(NoteEdge.south, SystemMouseCursors.resizeDown)),
         Positioned(top: _corner, bottom: _corner, left: 0, width: _edge,
-            child: grip(WindowEdge.west, SystemMouseCursors.resizeLeft)),
+            child: grip(NoteEdge.west, SystemMouseCursors.resizeLeft)),
         Positioned(top: _corner, bottom: _corner, right: 0, width: _edge,
-            child: grip(WindowEdge.east, SystemMouseCursors.resizeRight)),
+            child: grip(NoteEdge.east, SystemMouseCursors.resizeRight)),
         Positioned(left: 0, top: 0, width: _corner, height: _edge,
-            child: grip(WindowEdge.northWest, SystemMouseCursors.resizeUpLeft)),
+            child: grip(NoteEdge.northWest, SystemMouseCursors.resizeUpLeft)),
         Positioned(right: 0, top: 0, width: _corner, height: _edge,
-            child: grip(WindowEdge.northEast, SystemMouseCursors.resizeUpRight)),
+            child: grip(NoteEdge.northEast, SystemMouseCursors.resizeUpRight)),
         Positioned(left: 0, bottom: 0, width: _corner, height: _corner,
-            child: grip(WindowEdge.southWest, SystemMouseCursors.resizeDownLeft)),
+            child: grip(NoteEdge.southWest, SystemMouseCursors.resizeDownLeft)),
         Positioned(right: 0, bottom: 0, width: _corner, height: _corner,
-            child: grip(WindowEdge.southEast, SystemMouseCursors.resizeDownRight)),
+            child: grip(NoteEdge.southEast, SystemMouseCursors.resizeDownRight)),
       ],
     );
   }

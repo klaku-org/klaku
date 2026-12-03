@@ -1,0 +1,22 @@
+# Configuration for `dart run remote_embedder build`.
+extension_dir: extension        # extension sources (manifest, scripts, pages)
+output_dir: build/extension     # loadable unpacked extension (generated)
+
+device_pixel_ratio: 2
+background: "#FFF7D1"           # painted before the first frame: yellow paper
+
+# Every sticky on a page is its own engine view, keyed by the note's id.
+views:
+  note:
+    dynamic: true
+    width: 280
+    height: 280
+    keep_alive_ms: 60000         # a note scrolled away or in a closed tab comes back warm for a minute
+
+snapshot:
+  enabled: true                 # each note's last frame, in chrome.storage.session (memory-only)
+  idle_ms: 250
+  quality: 0.85
+
+offscreen:
+  justification: "Hosts a persistent Flutter engine that draws the sticky notes placed on web pages."

@@ -9,6 +9,7 @@ import 'package:flutter/src/widgets/_window_linux.dart';
 import 'package:flutter/widgets.dart';
 
 import 'gtk.dart';
+import 'note_host.dart';
 
 /// Everything a note window needs from the platform that Flutter's windowing
 /// API does not give it: no frame, moving and resizing itself without one,
@@ -40,7 +41,7 @@ abstract class WindowPlatform {
   bool get frameless;
 
   void beginMove(RegularWindowController window);
-  void beginResize(RegularWindowController window, WindowEdge edge);
+  void beginResize(RegularWindowController window, NoteEdge edge);
 
   Offset? positionOf(RegularWindowController window);
   void moveTo(RegularWindowController window, Offset position);
@@ -82,7 +83,7 @@ class _GtkPlatform implements WindowPlatform {
   void beginMove(RegularWindowController window) => Gtk.beginMove(_gtk(window).windowHandle);
 
   @override
-  void beginResize(RegularWindowController window, WindowEdge edge) =>
+  void beginResize(RegularWindowController window, NoteEdge edge) =>
       Gtk.beginResize(_gtk(window).windowHandle, edge);
 
   @override
@@ -117,11 +118,40 @@ class _PlainPlatform implements WindowPlatform {
   void beginMove(RegularWindowController window) {}
 
   @override
-  void beginResize(RegularWindowController window, WindowEdge edge) {}
+  void beginResize(RegularWindowController window, NoteEdge edge) {}
 
   @override
   Offset? positionOf(RegularWindowController window) => null;
 
   @override
   void moveTo(RegularWindowController window, Offset position) {}
+}
+
+/// A note shown in a desktop window of its own.
+class WindowNoteHost implements NoteHost {
+  WindowNoteHost(this.window, this.platform);
+
+  final RegularWindowController window;
+  final WindowPlatform platform;
+
+  @override
+  bool get isActive => window.isActivated;
+
+  @override
+  bool get canDrag => platform.frameless;
+
+  @override
+  void beginMove(BuildContext context) => platform.beginMove(window);
+
+  @override
+  void beginResize(BuildContext context, NoteEdge edge) => platform.beginResize(window, edge);
+
+  @override
+  void setTitle(String title) => window.setTitle(title);
+
+  @override
+  void addListener(VoidCallback listener) => window.addListener(listener);
+
+  @override
+  void removeListener(VoidCallback listener) => window.removeListener(listener);
 }
