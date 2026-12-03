@@ -1,0 +1,49 @@
+# Todo
+
+## Placement
+
+- **GNOME Wayland positions.** A client cannot read or set its position, so
+  notes reopen at the right size but wherever GNOME puts them. Plan: a small
+  GNOME Shell extension the app talks to over D-Bus (move, report position,
+  keep on top), as another `WindowPlatform`.
+- **KDE.** Same job through a KWin script loaded at runtime over D-Bus
+  (`org.kde.kwin.Scripting`); nothing for the user to install.
+- **COSMIC / wlroots.** Layer-shell via `gtk-layer-shell`, which has to be set
+  up before the window is shown — same timing problem as the titlebar below.
+  Sway, Hyprland and niri could use their IPC instead.
+- **Saved positions on screens that are gone.** Clamp a note back onto a
+  monitor that exists; handle mixed DPI.
+- **Always on top**, per note, once a backend can do it.
+
+## Windows
+
+- **Frameless on KDE and COSMIC.** `set_decorated(false)` alone gets a
+  server-side title bar there. The fix is an empty GTK title bar
+  (`gtk_window_set_titlebar` with an empty `GtkFixed`), which must go in
+  before the window is realized — and `RegularWindowControllerLinux` realizes
+  in its constructor. Needs a different way of creating note windows.
+- **GObject criticals.** Each window logs `invalid (NULL) pointer instance` /
+  `g_signal_connect_object` assertion from inside Flutter's window setup.
+  Harmless so far; find out where.
+- **Raising an open note** on Wayland may only flag it as wanting attention
+  rather than focus it, without an `xdg_activation_v1` token.
+- **Single instance.** Launching the app a second time starts a second
+  process over the same notes.
+- **macOS and Windows** still use system frames and system placement. Need
+  their own `WindowPlatform`: frameless, `setFrame`/`SetWindowPos`, window
+  level / `HWND_TOPMOST`; on macOS decide Spaces and Dock vs menu bar.
+
+## Notes
+
+- **Watch `~/Notes`.** Edits made outside the app show up only after a
+  restart. Watch the folder, settle events, and let unsaved keystrokes win
+  over the disk.
+- **Rich text** (bold, italic, bullets) like Microsoft's app. Would change the
+  `.txt`-is-the-note format, so decide that first.
+- **Undo after delete** rather than (or as well as) the confirm dialog.
+
+## Riding on an experimental API
+
+Flutter's windowing API is `@internal` and enabled by setting
+`isWindowingEnabled` in `main()`. It can change in any release, patch versions
+included; check it whenever the flake's Flutter moves.
