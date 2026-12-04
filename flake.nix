@@ -1,5 +1,5 @@
 {
-  description = "sticky-notes — desktop sticky notes, one window per note";
+  description = "Klaku Notes — sticky notes on the desktop, one window per note, and on web pages";
 
   inputs = {
     # Flutter tracks unstable, same as ~/git/death-rattle, so the projects can
@@ -29,8 +29,8 @@
           # nixGLIntel is the Mesa wrapper (Intel, AMD, nouveau).
           nixGLIntel = nixgl.packages.${system}.nixGLIntel;
 
-          stickyRun = pkgs.writeShellApplication {
-            name = "sticky-run";
+          notesRun = pkgs.writeShellApplication {
+            name = "klaku-notes-run";
             runtimeInputs = [ pkgs.gitMinimal nixGLIntel ];
             text = ''
               root="$(git rev-parse --show-toplevel)"
@@ -47,8 +47,8 @@
           # The browser extension: lib/main_extension.dart built for the web
           # and assembled by remote_embedder into build/extension, which loads
           # unpacked at chrome://extensions. Extra arguments go to the build.
-          stickyExtension = pkgs.writeShellApplication {
-            name = "sticky-extension";
+          notesExtension = pkgs.writeShellApplication {
+            name = "klaku-notes-extension";
             runtimeInputs = [ pkgs.gitMinimal ];
             text = ''
               cd "$(git rev-parse --show-toplevel)"
@@ -58,8 +58,8 @@
         in
         {
           default = pkgs.mkShell {
-            nativeBuildInputs = [ flutter stickyExtension ]
-              ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ nixGLIntel stickyRun ];
+            nativeBuildInputs = [ flutter notesExtension ]
+              ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ nixGLIntel notesRun ];
 
             # Plain `dart` finds the Flutter SDK only through this.
             FLUTTER_ROOT = "${flutter}";

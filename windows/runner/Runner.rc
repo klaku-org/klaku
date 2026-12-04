@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.willmartian" "\0"
-            VALUE "FileDescription", "sticky_notes" "\0"
+            VALUE "CompanyName", "Klaku" "\0"
+            VALUE "FileDescription", "Klaku Notes" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "sticky_notes" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.willmartian. All rights reserved." "\0"
-            VALUE "OriginalFilename", "sticky_notes.exe" "\0"
-            VALUE "ProductName", "sticky_notes" "\0"
+            VALUE "InternalName", "klaku_notes" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Will Martin. All rights reserved." "\0"
+            VALUE "OriginalFilename", "klaku_notes.exe" "\0"
+            VALUE "ProductName", "Klaku Notes" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

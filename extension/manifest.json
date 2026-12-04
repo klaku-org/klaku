@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Sticky Notes",
+  "name": "Klaku Notes",
   "version": "0.1.0",
   "description": "Stick notes on web pages. They are there when you come back.",
   "minimum_chrome_version": "116",

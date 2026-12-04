@@ -2,8 +2,8 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sticky_notes/src/note_store.dart';
-import 'package:sticky_notes/src/palette.dart';
+import 'package:klaku_notes/src/note_store.dart';
+import 'package:klaku_notes/src/palette.dart';
 
 void main() {
   late Directory root;
@@ -11,7 +11,7 @@ void main() {
   late File layoutFile;
 
   setUp(() async {
-    root = await Directory.systemTemp.createTemp('sticky_notes_test');
+    root = await Directory.systemTemp.createTemp('klaku_notes_test');
     notesDir = Directory('${root.path}/Notes');
     layoutFile = File('${root.path}/state/notes.json');
   });

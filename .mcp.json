@@ -1,9 +1,9 @@
 {
   "mcpServers": {
-    "sticky-chromium": {
+    "klaku-chromium": {
       "type": "stdio",
       "command": "pnpm",
-      "args": ["dlx", "@playwright/mcp@latest", "--config", "/home/willm/git/sticky-notes/tool/playwright-mcp.json"],
+      "args": ["dlx", "@playwright/mcp@latest", "--config", "/home/willm/git/klaku-notes/tool/playwright-mcp.json"],
       "env": {}
     }
   }

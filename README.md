@@ -1,4 +1,4 @@
-# sticky_notes
+# Klaku Notes
 
 A new Flutter project.
 

@@ -1,4 +1,4 @@
-# sticky-notes
+# Klaku Notes
 
 Desktop sticky notes (Flutter, one window per note) and a Chrome extension
 that puts notes on web pages (the same note UI, drawn by
@@ -6,17 +6,17 @@ that puts notes on web pages (the same note UI, drawn by
 
 ## Running
 
-- Desktop: `sticky-run` (`GDK_BACKEND=x11 sticky-run` to keep window positions).
-- Extension: `sticky-extension` builds `build/extension`.
+- Desktop: `klaku-notes-run` (`GDK_BACKEND=x11 klaku-notes-run` to keep window positions).
+- Extension: `klaku-notes-extension` builds `build/extension`.
 - Tests: `flutter test`; `flutter analyze`.
 
 ## Driving the extension
 
-The `sticky-chromium` MCP server (`.mcp.json`, config in
+The `klaku-chromium` MCP server (`.mcp.json`, config in
 `tool/playwright-mcp.json`) opens a visible Chromium with `build/extension`
 loaded and its own profile in `build/chromium-profile`.
 
-- After `sticky-extension`, reload rather than restart the browser:
+- After `klaku-notes-extension`, reload rather than restart the browser:
   `browser_run_code_unsafe` with the service worker calling
   `chrome.runtime.reload()`, then reload the page.
 - Content scripts only run on http(s) pages. Serve test pages with Node's

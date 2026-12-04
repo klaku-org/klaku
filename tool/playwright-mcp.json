@@ -2,13 +2,13 @@
   "browser": {
     "browserName": "chromium",
     "isolated": false,
-    "userDataDir": "/home/willm/git/sticky-notes/build/chromium-profile",
+    "userDataDir": "/home/willm/git/klaku-notes/build/chromium-profile",
     "launchOptions": {
       "executablePath": "/run/current-system/sw/bin/chromium",
       "headless": false,
       "args": [
-        "--disable-extensions-except=/home/willm/git/sticky-notes/build/extension",
-        "--load-extension=/home/willm/git/sticky-notes/build/extension"
+        "--disable-extensions-except=/home/willm/git/klaku-notes/build/extension",
+        "--load-extension=/home/willm/git/klaku-notes/build/extension"
       ]
     },
     "contextOptions": {

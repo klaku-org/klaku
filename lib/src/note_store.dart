@@ -30,16 +30,32 @@ class NoteStore extends NoteBook {
 
   static const _settle = Duration(milliseconds: 300);
 
-  /// Notes from `$STICKY_NOTES_DIR` or `~/Notes`, with their layout from
-  /// `$XDG_STATE_HOME/sticky-notes`.
+  /// Notes from `$KLAKU_NOTES_DIR` or `~/Notes`, with their layout from
+  /// `$XDG_STATE_HOME/klaku-notes`.
   static Future<NoteStore> open({Directory? notesDir, File? layoutFile}) async {
     final env = Platform.environment;
     final home = env['HOME'] ?? env['USERPROFILE'] ?? '.';
-    notesDir ??= Directory(env['STICKY_NOTES_DIR'] ?? '$home/Notes');
-    layoutFile ??= File('${env['XDG_STATE_HOME'] ?? '$home/.local/state'}/sticky-notes/notes.json');
+    notesDir ??= Directory(env['KLAKU_NOTES_DIR'] ?? '$home/Notes');
+    if (layoutFile == null) {
+      final state = env['XDG_STATE_HOME'] ?? '$home/.local/state';
+      layoutFile = File('$state/klaku-notes/notes.json');
+      await _adoptLayout(File('$state/sticky-notes/notes.json'), layoutFile);
+    }
     final store = NoteStore._(notesDir, layoutFile);
     await store._load();
     return store;
+  }
+
+  /// Moves the layout kept before the app was named Klaku Notes to where it
+  /// is kept now, once, so notes keep their colours and places.
+  static Future<void> _adoptLayout(File old, File current) async {
+    if (await current.exists() || !await old.exists()) return;
+    try {
+      await current.parent.create(recursive: true);
+      await old.rename(current.path);
+    } on FileSystemException {
+      // The layout is a cache; starting without it costs colours, not notes.
+    }
   }
 
   /// Newest first, the order the list shows them in.

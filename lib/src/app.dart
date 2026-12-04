@@ -17,17 +17,17 @@ import 'window_platform.dart';
 /// A note that is already open is raised rather than opened twice, because
 /// two windows onto one note is how a sentence gets lost. Closing the list
 /// leaves the notes where they are; the app ends when its last window does.
-class StickyNotesApp extends StatefulWidget {
-  const StickyNotesApp({required this.store, required this.platform, super.key});
+class KlakuNotesApp extends StatefulWidget {
+  const KlakuNotesApp({required this.store, required this.platform, super.key});
 
   final NoteStore store;
   final WindowPlatform platform;
 
   @override
-  State<StickyNotesApp> createState() => _StickyNotesAppState();
+  State<KlakuNotesApp> createState() => _KlakuNotesAppState();
 }
 
-class _StickyNotesAppState extends State<StickyNotesApp> {
+class _KlakuNotesAppState extends State<KlakuNotesApp> {
   NoteStore get _store => widget.store;
   WindowPlatform get _platform => widget.platform;
 
@@ -54,7 +54,7 @@ class _StickyNotesAppState extends State<StickyNotesApp> {
     setState(() {
       _list = RegularWindowController(
         size: const Size(360, 520),
-        title: 'Sticky Notes',
+        title: 'Klaku Notes',
         delegate: _CloseHandler(_closeList),
       );
     });

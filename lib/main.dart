@@ -15,5 +15,5 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final store = await NoteStore.open();
-  runWidget(StickyNotesApp(store: store, platform: WindowPlatform.current()));
+  runWidget(KlakuNotesApp(store: store, platform: WindowPlatform.current()));
 }

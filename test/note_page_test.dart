@@ -1,10 +1,10 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sticky_notes/src/note.dart';
-import 'package:sticky_notes/src/note_host.dart';
-import 'package:sticky_notes/src/note_page.dart';
-import 'package:sticky_notes/src/palette.dart';
+import 'package:klaku_notes/src/note.dart';
+import 'package:klaku_notes/src/note_host.dart';
+import 'package:klaku_notes/src/note_page.dart';
+import 'package:klaku_notes/src/palette.dart';
 
 class _Book extends NoteBook {
   final note = Note(id: 'n', text: 'hello');

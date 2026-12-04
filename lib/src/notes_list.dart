@@ -41,7 +41,7 @@ class _NotesListState extends State<NotesList> {
             padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
             child: Row(
               children: [
-                Expanded(child: Text('Sticky Notes', style: theme.textTheme.titleLarge)),
+                Expanded(child: Text('Klaku Notes', style: theme.textTheme.titleLarge)),
                 IconButton(icon: const Icon(Icons.add), tooltip: 'New note', onPressed: widget.onNew),
               ],
             ),
