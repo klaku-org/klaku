@@ -52,3 +52,7 @@ app.*.map.json
 
 # Local path overrides for dependencies
 pubspec_overrides.yaml
+
+# The website (site/)
+node_modules/
+site/_site/

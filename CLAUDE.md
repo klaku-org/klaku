@@ -9,6 +9,10 @@ covers the repository.
 - `apps/notes`: **Klaku Notes**, desktop sticky notes, one window per note.
   Open work is in `apps/notes/todo.md`. The Chrome extension that puts notes
   on web pages lives on the `extension` branch, from before the workspace.
+- `site`: **klaku.org**, built with 11ty (Node comes with the flake). Pages
+  are markdown in `site/src`, the layout `src/_includes/base.njk`. From
+  `site`: `npm install` once, `npm start` to serve with reload, `npm run
+  build` into `_site/`. Not hosted anywhere yet.
 
 ## Klaku Notes
 
