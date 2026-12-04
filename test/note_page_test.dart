@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/data/repositories/note_book.dart';
 import 'package:klaku_notes/src/domain/note.dart';
@@ -10,7 +11,8 @@ import 'package:klaku_notes/src/ui/note/note_page.dart';
 import 'package:klaku_notes/src/ui/note/note_view_model.dart';
 
 class _Book extends NoteBook {
-  var note = Note(id: 'n', text: 'hello');
+  _Book([String text = 'hello']) : note = Note(id: 'n', text: text);
+  Note note;
   @override
   Note? operator [](String id) => id == 'n' ? note : null;
   @override
@@ -36,12 +38,12 @@ class _Host extends ChangeNotifier implements NoteHost {
 void main() {
   late _Host host;
 
-  Future<void> pumpNote(WidgetTester tester) async {
+  Future<void> pumpNote(WidgetTester tester, {String text = 'hello', Size size = const Size(280, 280)}) async {
     host = _Host();
-    tester.view.physicalSize = const Size(280, 280);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(home: NotePage(viewModel: NoteViewModel(book: _Book(), id: 'n', host: host), onDelete: () {})));
+    await tester.pumpWidget(MaterialApp(home: NotePage(viewModel: NoteViewModel(book: _Book(text), id: 'n', host: host), onDelete: () {})));
   }
 
   Future<void> press(WidgetTester tester, Offset at) async {
@@ -66,5 +68,58 @@ void main() {
     await press(tester, const Offset(140, 277));
     await press(tester, const Offset(277, 140));
     expect(host.moves, ['southEast', 'southWest', 'south', 'east']);
+  });
+
+  testWidgets('the caret keeps to its line, through markers, code, headings and lists', (tester) async {
+    const text = '# Big **bold**\nsome **bold** and `code` and *it* here\n- [ ] task\n- [x] done\n- item\n```\nx\n```\nend';
+    // Wide enough that no line wraps.
+    await pumpNote(tester, text: text, size: const Size(1000, 400));
+    await tester.showKeyboard(find.byType(TextField));
+    final controller = tester.widget<TextField>(find.byType(TextField)).controller!;
+    final editable = tester.state<EditableTextState>(find.byType(EditableText)).renderEditable;
+    var lineStart = 0;
+    for (final line in text.split('\n')) {
+      final tops = <double>{};
+      for (var at = lineStart; at <= lineStart + line.length; at++) {
+        controller.selection = TextSelection.collapsed(offset: at);
+        await tester.pump();
+        tops.add(editable.getLocalRectForCaret(TextPosition(offset: at)).top);
+      }
+      expect(tops, hasLength(1), reason: 'caret tops along "$line": $tops');
+      lineStart += line.length + 1;
+    }
+  });
+
+  testWidgets('tapping a checkbox ticks the task', (tester) async {
+    await pumpNote(tester, text: '- [ ] milk', size: const Size(600, 300));
+    final box = find.byWidgetPredicate((w) => w is Semantics && w.properties.checked == false);
+    expect(box, findsOneWidget);
+    await tester.tap(box);
+    await tester.pump();
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '- [x] milk');
+  });
+
+  testWidgets('Ctrl+B makes the selection bold', (tester) async {
+    await pumpNote(tester, text: 'buy milk', size: const Size(600, 300));
+    await tester.showKeyboard(find.byType(TextField));
+    final controller = tester.widget<TextField>(find.byType(TextField)).controller!;
+    controller.selection = const TextSelection(baseOffset: 4, extentOffset: 8);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyB);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    expect(controller.text, 'buy **milk**');
+  });
+
+  testWidgets('Enter carries a list on', (tester) async {
+    await pumpNote(tester, text: '- milk', size: const Size(600, 300));
+    await tester.showKeyboard(find.byType(TextField));
+    final controller = tester.widget<TextField>(find.byType(TextField)).controller!;
+    controller.selection = const TextSelection.collapsed(offset: 6);
+    await tester.pump();
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(text: '- milk\n', selection: TextSelection.collapsed(offset: 7)),
+    );
+    await tester.pump();
+    expect(controller.text, '- milk\n- ');
   });
 }

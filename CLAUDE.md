@@ -6,7 +6,8 @@ that puts notes on web pages (the same note UI, drawn by
 
 ## Layout
 
-- `lib/src/domain`: the immutable `Note`, `NoteColor`, `NoteEdge`.
+- `lib/src/domain`: the immutable `Note`, `NoteColor`, `NoteEdge`, and the
+  markdown parser (`markdown/`), whose nodes know their source offsets.
 - `lib/src/data/services`: I/O with no rules: `NoteFiles` (disk),
   `ExtensionStorage` (service worker), `Gtk` and `WindowPlatform`.
 - `lib/src/data/repositories`: `NoteStore` (desktop) and `ExtensionNoteBook`,

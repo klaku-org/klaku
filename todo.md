@@ -38,8 +38,21 @@
 - **Watch `~/Notes`.** Edits made outside the app show up only after a
   restart. Watch the folder, settle events, and let unsaved keystrokes win
   over the disk.
-- **Rich text** (bold, italic, bullets) like Microsoft's app. Would change the
-  `.txt`-is-the-note format, so decide that first.
+- **Markdown, next steps.** Notes are markdown, drawn as Obsidian's live
+  preview: markers are drawn at no size except around the caret
+  (`lib/src/domain/markdown`, `ui/core/markdown_spans.dart`), so the `.txt`
+  stays exactly what was typed. A `-` is drawn as a dot and `[ ]` as a
+  checkbox you can tick, each a widget standing in for one character. Ctrl+B /
+  Ctrl+I wrap the selection; Enter carries a list or quote on. Still to do:
+  - Tab / Shift+Tab to indent and outdent a list item.
+  - Draw blocks the caret is not in as widgets (tables as grids, images),
+    the block holding the caret staying editable source, as Obsidian does.
+  - `[[wiki links]]` and backlinks: an inline node, then an index of titles
+    in `NoteBook` that survives renames; page notes are a separate set.
+  - Monospace in page notes: CanvasKit cannot use system fonts, so code and
+    tables may need a bundled mono font. Not checked in Chromium yet.
+  - Reference links (`[a][1]`), setext headings and indented code are read
+    as plain text.
 - **Undo after delete** rather than (or as well as) the confirm dialog.
 
 ## Browser extension

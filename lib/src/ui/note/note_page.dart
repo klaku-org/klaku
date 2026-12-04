@@ -1,9 +1,12 @@
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../domain/note_color.dart';
 import '../../domain/note_edge.dart';
 import '../core/confirm_delete.dart';
+import 'markdown_controller.dart';
+import 'markdown_editing.dart';
 import 'note_view_model.dart';
 
 /// One note, filling its window.
@@ -36,7 +39,9 @@ class NotePage extends StatefulWidget {
 }
 
 class _NotePageState extends State<NotePage> {
-  late final TextEditingController _text;
+  late final MarkdownController _text;
+  // Redrawing on focus shows the markers being edited, and hides them after.
+  late final _focus = FocusNode()..addListener(() => setState(() {}));
   bool _hovered = false;
   bool _menuOpen = false;
 
@@ -45,12 +50,13 @@ class _NotePageState extends State<NotePage> {
   @override
   void initState() {
     super.initState();
-    _text = TextEditingController(text: _viewModel.note?.text)..addListener(() => _viewModel.setText(_text.text));
+    _text = MarkdownController(focusNode: _focus, text: _viewModel.note?.text)..addListener(() => _viewModel.setText(_text.text));
   }
 
   @override
   void dispose() {
     _text.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -123,16 +129,25 @@ class _NotePageState extends State<NotePage> {
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                      child: TextField(
-                        controller: _text,
-                        autofocus: _viewModel.autofocus,
-                        maxLines: null,
-                        expands: true,
-                        cursorColor: color.ink,
-                        style: TextStyle(color: color.ink, fontSize: 15, height: 1.4),
-                        decoration: InputDecoration.collapsed(
-                          hintText: 'Take a note…',
-                          hintStyle: TextStyle(color: color.ink.withValues(alpha: 0.45)),
+                      child: CallbackShortcuts(
+                        bindings: {
+                          for (final (key, marker) in [(LogicalKeyboardKey.keyB, '**'), (LogicalKeyboardKey.keyI, '*')])
+                            for (final activator in [SingleActivator(key, control: true), SingleActivator(key, meta: true)])
+                              activator: () => _text.value = toggleWrap(_text.value, marker),
+                        },
+                        child: TextField(
+                          controller: _text,
+                          focusNode: _focus,
+                          inputFormatters: [ContinueListsFormatter()],
+                          autofocus: _viewModel.autofocus,
+                          maxLines: null,
+                          expands: true,
+                          cursorColor: color.ink,
+                          style: TextStyle(color: color.ink, fontSize: 15, height: 1.4),
+                          decoration: InputDecoration.collapsed(
+                            hintText: 'Take a note…',
+                            hintStyle: TextStyle(color: color.ink.withValues(alpha: 0.45)),
+                          ),
                         ),
                       ),
                     ),

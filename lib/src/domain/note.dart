@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 
+import 'markdown/markdown.dart';
 import 'note_color.dart';
 
 /// One note: its words, and how it was last laid out on the screen.
@@ -43,15 +44,9 @@ class Note {
 
   bool get isEmpty => text.trim().isEmpty;
 
-  /// The first line with something on it, which names the window and the note
-  /// in the list.
-  String get title {
-    for (final line in text.split('\n')) {
-      final trimmed = line.trim();
-      if (trimmed.isNotEmpty) return trimmed;
-    }
-    return 'Sticky note';
-  }
+  /// The first line with something on it, without its markdown, which names
+  /// the window and the note in the list.
+  String get title => markdownTitle(text) ?? 'Sticky note';
 
   /// This note with some of it replaced. A null [position] keeps the old one;
   /// a note's place is forgotten only by building it afresh.

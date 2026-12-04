@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../../domain/note.dart';
 import '../core/confirm_delete.dart';
+import '../core/markdown_spans.dart';
 import 'notes_list_view_model.dart';
 
 /// Every note, open or not, newest first.
@@ -305,13 +306,14 @@ class _NoteCard extends StatelessWidget {
   /// text takes, which is how far a raised card pushes the deck below it.
   /// [style] is the text style the card inherits, measured as it is drawn.
   static ({int lines, double reveal}) measure(Note note, double side, TextStyle style, TextScaler scaler) {
-    final (_, rest) = _split(note.text);
+    final rest = _body(note.text);
+    final spans = markdownSpans(rest.isEmpty ? ' ' : rest, style: style.merge(_bodyStyle));
     final painter = TextPainter(
-      text: TextSpan(text: rest.isEmpty ? ' ' : rest, style: style.merge(_bodyStyle)),
+      text: spans,
       ellipsis: '…',
       textDirection: TextDirection.ltr,
       textScaler: scaler,
-    );
+    )..setPlaceholderDimensions(markerDimensions(spans));
     try {
       painter.layout(maxWidth: side - 2 * _inset);
       final lines = max(1, ((side - collapsed - _inset) / painter.preferredLineHeight).floor());
@@ -332,7 +334,8 @@ class _NoteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ink = note.color.ink;
-    final (title, rest) = _split(note.text);
+    final title = note.title;
+    final rest = _body(note.text);
     return Semantics(
       button: true,
       label: title,
@@ -378,11 +381,10 @@ class _NoteCard extends StatelessWidget {
               if (rest.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(_inset, 0, _inset, _inset),
-                  child: Text(
-                    rest,
+                  child: Text.rich(
+                    markdownSpans(rest, style: _bodyStyle.copyWith(color: ink.withValues(alpha: 0.85))),
                     maxLines: bodyLines,
                     overflow: TextOverflow.ellipsis,
-                    style: _bodyStyle.copyWith(color: ink.withValues(alpha: 0.85)),
                   ),
                 ),
             ],
@@ -393,12 +395,11 @@ class _NoteCard extends StatelessWidget {
   }
 }
 
-/// A note's first line, which titles its card, and what follows it.
-(String, String) _split(String text) {
+/// What follows a note's first line, which titles its card.
+String _body(String text) {
   final trimmed = text.trim();
   final newline = trimmed.indexOf('\n');
-  if (newline < 0) return (trimmed, '');
-  return (trimmed.substring(0, newline).trim(), trimmed.substring(newline + 1).trim());
+  return newline < 0 ? '' : trimmed.substring(newline + 1).trim();
 }
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
