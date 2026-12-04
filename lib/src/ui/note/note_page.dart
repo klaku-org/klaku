@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../domain/note_color.dart';
-import '../../domain/note_edge.dart';
 import '../core/confirm_delete.dart';
+import '../core/resize_frame.dart';
 import 'markdown_controller.dart';
 import 'markdown_editing.dart';
 import 'note_view_model.dart';
@@ -101,7 +101,7 @@ class _NotePageState extends State<NotePage> {
           onExit: (_) => setState(() => _hovered = false),
           child: Material(
             color: color.paper,
-            child: _ResizeFrame(
+            child: ResizeFrame(
               enabled: _viewModel.host.canDrag,
               onResize: (edge) => _viewModel.host.beginResize(context, edge),
               child: Column(
@@ -283,52 +283,6 @@ class _ColorRow extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// Thin margins along every edge and corner that start a resize, standing in
-/// for the frame the window does not have.
-class _ResizeFrame extends StatelessWidget {
-  const _ResizeFrame({required this.enabled, required this.onResize, required this.child});
-
-  final bool enabled;
-  final ValueChanged<NoteEdge> onResize;
-  final Widget child;
-
-  static const _edge = 5.0;
-  static const _corner = 14.0;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!enabled) return child;
-    Widget grip(NoteEdge edge, MouseCursor cursor) => Listener(
-          behavior: HitTestBehavior.opaque,
-          onPointerDown: (event) {
-            if (event.buttons == kPrimaryButton) onResize(edge);
-          },
-          child: MouseRegion(cursor: cursor),
-        );
-    return Stack(
-      children: [
-        Positioned.fill(child: child),
-        Positioned(left: _corner, right: _corner, top: 0, height: _edge,
-            child: grip(NoteEdge.north, SystemMouseCursors.resizeUp)),
-        Positioned(left: _corner, right: _corner, bottom: 0, height: _edge,
-            child: grip(NoteEdge.south, SystemMouseCursors.resizeDown)),
-        Positioned(top: _corner, bottom: _corner, left: 0, width: _edge,
-            child: grip(NoteEdge.west, SystemMouseCursors.resizeLeft)),
-        Positioned(top: _corner, bottom: _corner, right: 0, width: _edge,
-            child: grip(NoteEdge.east, SystemMouseCursors.resizeRight)),
-        Positioned(left: 0, top: 0, width: _corner, height: _edge,
-            child: grip(NoteEdge.northWest, SystemMouseCursors.resizeUpLeft)),
-        Positioned(right: 0, top: 0, width: _corner, height: _edge,
-            child: grip(NoteEdge.northEast, SystemMouseCursors.resizeUpRight)),
-        Positioned(left: 0, bottom: 0, width: _corner, height: _corner,
-            child: grip(NoteEdge.southWest, SystemMouseCursors.resizeDownLeft)),
-        Positioned(right: 0, bottom: 0, width: _corner, height: _corner,
-            child: grip(NoteEdge.southEast, SystemMouseCursors.resizeDownRight)),
-      ],
     );
   }
 }

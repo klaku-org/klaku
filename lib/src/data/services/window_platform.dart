@@ -29,7 +29,7 @@ abstract class WindowPlatform {
   /// Whether [positionOf] and [moveTo] do anything.
   bool get canPlace;
 
-  /// The notes list's window, with the system's frame.
+  /// The notes list's window: undecorated, like a note's, where [frameless].
   RegularWindowController createListWindow({
     required Size size,
     required String title,
@@ -43,8 +43,8 @@ abstract class WindowPlatform {
     required RegularWindowControllerDelegate delegate,
   });
 
-  /// Whether note windows come without a frame, so the note has to offer its
-  /// own way to move and resize.
+  /// Whether windows come without a frame, so what is in them has to offer its
+  /// own way to move, resize and close.
   bool get frameless;
 
   void beginMove(RegularWindowController window);
@@ -69,10 +69,17 @@ class _GtkPlatform implements WindowPlatform {
     required String title,
     required RegularWindowControllerDelegate delegate,
   }) =>
-      RegularWindowController(size: size, title: title, delegate: delegate);
+      _undecorated(size: size, title: title, delegate: delegate);
 
   @override
   RegularWindowController createNoteWindow({
+    required Size size,
+    required String title,
+    required RegularWindowControllerDelegate delegate,
+  }) =>
+      _undecorated(size: size, title: title, delegate: delegate);
+
+  static RegularWindowController _undecorated({
     required Size size,
     required String title,
     required RegularWindowControllerDelegate delegate,

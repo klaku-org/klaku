@@ -9,6 +9,7 @@ import '../../data/repositories/note_store.dart';
 import '../../data/services/settings_file.dart';
 import '../../data/services/window_platform.dart';
 import '../../domain/note.dart';
+import '../../domain/note_edge.dart';
 import '../note/note_view_model.dart';
 import '../notes_list/notes_list_view_model.dart';
 import 'window_note_host.dart';
@@ -73,6 +74,18 @@ class NotesAppViewModel extends ChangeNotifier {
       NotesListViewModel(store: _store),
     );
     notifyListeners();
+  }
+
+  /// Whether the list's window has no frame, so the list offers its own way
+  /// to move, resize and close it.
+  bool get listIsFrameless => _platform.frameless;
+
+  void beginListMove() {
+    if (_list case final list?) _platform.beginMove(list.controller);
+  }
+
+  void beginListResize(NoteEdge edge) {
+    if (_list case final list?) _platform.beginResize(list.controller, edge);
   }
 
   void closeList() {

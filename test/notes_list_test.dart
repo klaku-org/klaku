@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/data/repositories/note_store.dart';
 import 'package:klaku_notes/src/data/services/note_files.dart';
@@ -10,7 +9,9 @@ import 'package:klaku_notes/src/ui/notes_list/notes_list.dart';
 import 'package:klaku_notes/src/ui/notes_list/notes_list_view_model.dart';
 
 void main() {
-  testWidgets('riffling down the deck: titles stay put, and the next card meets the pointer', (tester) async {
+  /// A store holding notes titled [titles], the first newest; each has
+  /// [body] under its title.
+  Future<NoteStore> storeOf(WidgetTester tester, List<String> titles, {String body = 'line a'}) async {
     late NoteStore store;
     await tester.runAsync(() async {
       final root = await Directory.systemTemp.createTemp('klaku_notes_deck_test');
@@ -18,63 +19,84 @@ void main() {
       store = await NoteStore.open(
         NoteFiles(notesDir: Directory('${root.path}/Notes'), layoutFile: File('${root.path}/notes.json')),
       );
-      // Oldest first, so the deck reads One, Two, Three, Four.
-      // Two runs far past its square; the rest are short.
-      for (final title in ['Four', 'Three', 'Two', 'One']) {
-        final body = title == 'Two' ? List.filled(60, 'more').join('\n') : 'line a';
+      for (final title in titles.reversed) {
         store.setText(store.create().id, '$title\n$body');
         await Future<void>.delayed(const Duration(milliseconds: 2));
       }
     });
-    final list = NotesListViewModel(store: store);
+    return store;
+  }
+
+  testWidgets('the deck lies still: each card shows its title and one line, and the pointer moves nothing', (tester) async {
+    final store = await storeOf(tester, ['One', 'Two', 'Three'], body: '${List.filled(30, 'long').join(' ')}\nsecond line');
     final opened = <String>[];
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(home: NotesList(viewModel: list, onNew: () {}, onOpen: opened.add, onDelete: (_) {})),
+      MaterialApp(home: NotesList(viewModel: NotesListViewModel(store: store), onNew: () {}, onOpen: opened.add, onDelete: (_) {})),
     );
 
     double top(String title) => tester.getTopLeft(find.text(title)).dy;
-    final rest = {for (final t in ['One', 'Two', 'Three', 'Four']) t: top(t)};
-    final step = rest['Two']! - rest['One']!;
-    expect(step, greaterThan(0));
+    final rest = {for (final t in ['One', 'Two', 'Three']) t: top(t)};
+    final stride = rest['Two']! - rest['One']!;
+    expect(rest['Three']! - rest['Two']!, stride, reason: 'cards lie at an even step');
+
+    // Covered cards show one line, cut short; the last shows more.
+    final bodies = tester.widgetList<RichText>(find.byType(RichText))
+        .where((t) => t.text.toPlainText().startsWith('long'))
+        .toList();
+    expect([for (final b in bodies) b.maxLines], [1, 1, greaterThan(1)]);
+    expect(bodies.first.overflow, TextOverflow.ellipsis);
 
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: Offset(180, rest['One']!));
-    await tester.pumpAndSettle();
-    expect(top('One'), rest['One'], reason: 'the raised card keeps its place');
-    expect(top('Two'), greaterThan(rest['Two']!), reason: 'the cards below make room');
+    await tester.pump(const Duration(milliseconds: 500));
+    expect({for (final t in rest.keys) t: top(t)}, rest, reason: 'nothing moves under the pointer');
 
-    // One title further down is the next card, wherever it is drawn just now.
-    await mouse.moveTo(Offset(180, rest['Two']!));
-    await tester.pumpAndSettle();
-    expect(top('One'), rest['One']);
-    expect(top('Two'), rest['Two'], reason: 'the next card slid up to meet the pointer');
-    expect(top('Three'), greaterThan(rest['Three']!));
-
-    await mouse.down(Offset(180, rest['Two']!));
+    // A card is opened from its strip, the line under its title included.
+    await mouse.down(Offset(180, rest['Two']! + stride / 2));
     await mouse.up();
     await tester.pump();
     expect(opened, [store.notes[1].id]);
+  });
 
-    // Every card is a square; one too long for it is cut off, and raising it
-    // opens it to the edge of its square and no further.
-    final side = tester.getSize(find.byType(NotesList)).width - 32;
-    final longBody = tester.renderObject<RenderParagraph>(find.textContaining('more\nmore'));
-    expect(longBody.didExceedMaxLines, isTrue);
-    expect(top('Three') - rest['Three']!, moreOrLessEquals(side - step + 8));
+  testWidgets('frameless, the list offers close, a strip to drag and edges to resize', (tester) async {
+    final store = await storeOf(tester, ['One']);
+    final calls = <String>[];
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      home: NotesList(
+        viewModel: NotesListViewModel(store: store),
+        onNew: () {},
+        onOpen: (_) {},
+        onDelete: (_) {},
+        onClose: () => calls.add('close'),
+        onBeginMove: () => calls.add('move'),
+        onBeginResize: (edge) => calls.add(edge.name),
+      ),
+    ));
+    expect(find.text('Klaku Notes'), findsNothing);
+    final search = tester.getRect(find.byType(TextField));
+    expect(tester.getCenter(find.byTooltip('New note')).dy, closeTo(search.center.dy, 1), reason: 'on the search line');
 
-    await mouse.moveTo(Offset(180, rest['One']!));
-    await tester.pumpAndSettle();
-    expect(top('Two') - rest['Two']!, lessThan(side / 2), reason: 'a short note opens only as far as its words');
+    await tester.tap(find.byTooltip('Close'));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    for (final at in [Offset(search.left + 20, search.top - 6), const Offset(358, 320)]) {
+      await mouse.down(at);
+      await mouse.up();
+    }
+    expect(calls, ['close', 'move', 'east']);
+  });
 
-    await mouse.removePointer();
-    await tester.pumpAndSettle();
-    expect(top('Three'), rest['Three'], reason: 'the deck lies flat again once the pointer leaves');
-
-    list.dispose();
-    store.dispose();
+  testWidgets('with a frame, none of that is drawn', (tester) async {
+    final store = await storeOf(tester, ['One']);
+    await tester.pumpWidget(MaterialApp(
+      home: NotesList(viewModel: NotesListViewModel(store: store), onNew: () {}, onOpen: (_) {}, onDelete: (_) {}),
+    ));
+    expect(find.byTooltip('Close'), findsNothing);
   });
 
   testWidgets('a window too narrow for a card lays out without failing', (tester) async {
