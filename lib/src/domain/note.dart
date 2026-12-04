@@ -1,13 +1,19 @@
 import 'dart:math';
 import 'dart:ui';
 
-import 'palette.dart';
+import 'package:flutter/foundation.dart';
+
+import 'note_color.dart';
 
 /// One note: its words, and how it was last laid out on the screen.
 ///
 /// The words are the note; they live in a `.txt` of their own. Everything else
 /// here is presentation, kept beside the notes rather than in them, and losing
 /// it costs a note its colour and place, never its text.
+///
+/// Immutable: a repository changes a note by replacing it, so whoever holds
+/// one can tell it changed by identity alone.
+@immutable
 class Note {
   Note({
     required this.id,
@@ -22,18 +28,18 @@ class Note {
   static const defaultSize = Size(320, 320);
 
   final String id;
-  String text;
-  NoteColor color;
-  Size size;
+  final String text;
+  final NoteColor color;
+  final Size size;
 
   /// Where the window was, or null where the platform would not say. Plain
   /// Wayland is the usual reason: a client there cannot read its position.
-  Offset? position;
+  final Offset? position;
 
   /// Whether the note had a window when the app last ran, so it gets one back.
-  bool open;
+  final bool open;
 
-  DateTime modified;
+  final DateTime modified;
 
   bool get isEmpty => text.trim().isEmpty;
 
@@ -47,24 +53,25 @@ class Note {
     return 'Sticky note';
   }
 
-  Map<String, Object?> layoutToJson() => {
-        'color': color.name,
-        'open': open,
-        'width': size.width,
-        'height': size.height,
-        if (position != null) 'x': position!.dx,
-        if (position != null) 'y': position!.dy,
-      };
-
-  /// Applies a saved layout. Anything missing or malformed keeps the default.
-  void applyLayout(Map<String, Object?> json) {
-    color = NoteColor.parse(json['color']);
-    open = json['open'] == true;
-    final w = json['width'], h = json['height'];
-    if (w is num && h is num && w > 0 && h > 0) size = Size(w.toDouble(), h.toDouble());
-    final x = json['x'], y = json['y'];
-    position = (x is num && y is num) ? Offset(x.toDouble(), y.toDouble()) : null;
-  }
+  /// This note with some of it replaced. A null [position] keeps the old one;
+  /// a note's place is forgotten only by building it afresh.
+  Note copyWith({
+    String? text,
+    NoteColor? color,
+    Size? size,
+    Offset? position,
+    bool? open,
+    DateTime? modified,
+  }) =>
+      Note(
+        id: id,
+        text: text ?? this.text,
+        color: color ?? this.color,
+        size: size ?? this.size,
+        position: position ?? this.position,
+        open: open ?? this.open,
+        modified: modified ?? this.modified,
+      );
 }
 
 /// A new id: sortable by creation time, and safe as a filename everywhere.

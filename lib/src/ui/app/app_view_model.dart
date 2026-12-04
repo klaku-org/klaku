@@ -1,0 +1,156 @@
+// ignore_for_file: invalid_use_of_internal_member, implementation_imports
+
+import 'dart:io';
+
+import 'package:flutter/src/widgets/_window.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../data/repositories/note_store.dart';
+import '../../data/services/window_platform.dart';
+import '../../domain/note.dart';
+import '../note/note_view_model.dart';
+import '../notes_list/notes_list_view_model.dart';
+import 'window_note_host.dart';
+
+/// The desktop app's windows: the notes list, and one window per open note.
+///
+/// A note that is already open is raised rather than opened twice, because
+/// two windows onto one note is how a sentence gets lost. Closing the list
+/// leaves the notes where they are; the app ends when its last window does.
+class NotesAppViewModel extends ChangeNotifier {
+  NotesAppViewModel({required this._store, required this._platform, Future<void> Function()? quit})
+      : _quit = quit ?? (() async => exit(0));
+
+  final NoteStore _store;
+  final WindowPlatform _platform;
+  final Future<void> Function() _quit;
+
+  AppWindow<NotesListViewModel>? _list;
+  final Map<String, AppWindow<NoteViewModel>> _notes = {};
+
+  /// The notes list's window, while it is open.
+  AppWindow<NotesListViewModel>? get list => _list;
+
+  /// Every open note's window.
+  Iterable<AppWindow<NoteViewModel>> get notes => _notes.values;
+
+  /// Reopens the notes that were open when the app last ran, and brings up
+  /// the list, which is how the app is found again.
+  void start() {
+    for (final note in _store.notes.reversed) {
+      if (note.open) _openWindow(note);
+    }
+    showList();
+  }
+
+  void showList() {
+    final list = _list;
+    if (list != null) {
+      list.controller.activate();
+      return;
+    }
+    _list = AppWindow(
+      _platform.createListWindow(size: const Size(360, 520), title: 'Klaku Notes', delegate: _CloseHandler(closeList)),
+      NotesListViewModel(store: _store),
+    );
+    notifyListeners();
+  }
+
+  void closeList() {
+    final list = _list;
+    if (list == null) return;
+    _list = null;
+    notifyListeners();
+    list.dispose();
+    _quitIfDone();
+  }
+
+  void newNote() => _openWindow(_store.create(), autofocus: true);
+
+  void openNote(String id) {
+    final note = _store[id];
+    if (note != null) _openWindow(note);
+  }
+
+  void _openWindow(Note note, {bool autofocus = false}) {
+    final existing = _notes[note.id];
+    if (existing != null) {
+      existing.controller.activate();
+      return;
+    }
+    final window = _platform.createNoteWindow(
+      size: note.size,
+      title: note.title,
+      delegate: _CloseHandler(() => closeNote(note.id)),
+    );
+    if (note.position case final position?) _platform.moveTo(window, position);
+    window.addListener(() => _remember(note.id, window));
+    _store.setOpen(note.id, open: true);
+    _notes[note.id] = AppWindow(
+      window,
+      NoteViewModel(book: _store, id: note.id, host: WindowNoteHost(window, _platform), autofocus: autofocus),
+    );
+    notifyListeners();
+  }
+
+  /// Keeps the note's size and place as the window manager reports them.
+  void _remember(String id, RegularWindowController window) {
+    if (!_notes.containsKey(id)) return;
+    _store.setFrame(id, size: window.contentSize, position: _platform.positionOf(window));
+  }
+
+  /// Puts the note away. An empty note is not kept: closing it is the same
+  /// as never having written it.
+  void closeNote(String id) {
+    final window = _notes.remove(id);
+    if (window == null) return;
+    notifyListeners();
+    window.dispose();
+    if (_store[id]?.isEmpty ?? false) {
+      _store.delete(id);
+    } else {
+      _store.setOpen(id, open: false);
+    }
+    _quitIfDone();
+  }
+
+  Future<void> deleteNote(String id) async {
+    final window = _notes.remove(id);
+    if (window != null) {
+      notifyListeners();
+      window.dispose();
+    }
+    await _store.delete(id);
+    _quitIfDone();
+  }
+
+  Future<void> _quitIfDone() async {
+    if (_list != null || _notes.isNotEmpty) return;
+    await _store.flush();
+    await _quit();
+  }
+}
+
+/// A window and the view model of what it shows, which live and go together.
+class AppWindow<T extends ChangeNotifier> {
+  AppWindow(this.controller, this.viewModel);
+
+  final RegularWindowController controller;
+  final T viewModel;
+
+  void dispose() {
+    controller.destroy();
+    viewModel.dispose();
+  }
+}
+
+/// Routes the window manager's close (Alt+F4, the dock) through the same path
+/// as the note's own close button.
+class _CloseHandler with RegularWindowControllerDelegate {
+  _CloseHandler(this.onClose);
+
+  final VoidCallback onClose;
+
+  @override
+  void onWindowCloseRequested(RegularWindowController controller) => onClose();
+}

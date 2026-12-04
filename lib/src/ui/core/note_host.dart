@@ -1,17 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import 'note.dart';
-import 'palette.dart';
-
-/// The notes a note page reads and edits, wherever they are kept.
-///
-/// On the desktop that is a folder of text files; in the browser extension it
-/// is the extension's storage, reached through its service worker.
-abstract class NoteBook extends ChangeNotifier {
-  Note? operator [](String id);
-  void setText(String id, String text);
-  void setColor(String id, NoteColor color);
-}
+import '../../domain/note_edge.dart';
 
 /// Where a note page is shown: a desktop window, or a frame on a web page.
 ///
@@ -33,7 +22,3 @@ abstract class NoteHost implements Listenable {
   /// Names the note where its host can show a name: a window title.
   void setTitle(String title);
 }
-
-/// An edge or corner of a note, in the order GTK's `GdkWindowEdge` declares
-/// them, so a GTK call can take [index] as it is.
-enum NoteEdge { northWest, north, northEast, west, east, southWest, south, southEast }

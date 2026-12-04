@@ -1,8 +1,10 @@
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/material.dart';
 
-import 'note_host.dart';
-import 'palette.dart';
+import '../../domain/note_color.dart';
+import '../../domain/note_edge.dart';
+import '../core/confirm_delete.dart';
+import 'note_view_model.dart';
 
 /// One note, filling its window.
 ///
@@ -13,21 +15,15 @@ import 'palette.dart';
 /// would be a fifth of the note.
 class NotePage extends StatefulWidget {
   const NotePage({
-    required this.store,
-    required this.id,
-    required this.host,
+    required this.viewModel,
     required this.onDelete,
     this.onNew,
     this.onClose,
     this.onShowList,
-    this.autofocus = false,
     super.key,
   });
 
-  final NoteBook store;
-  final String id;
-  final NoteHost host;
-  final bool autofocus;
+  final NoteViewModel viewModel;
   final VoidCallback onDelete;
 
   /// Commands a host may not have; each is left out of the note when null.
@@ -43,23 +39,13 @@ class _NotePageState extends State<NotePage> {
   late final TextEditingController _text;
   bool _hovered = false;
   bool _menuOpen = false;
-  String _title = '';
+
+  NoteViewModel get _viewModel => widget.viewModel;
 
   @override
   void initState() {
     super.initState();
-    final note = widget.store[widget.id]!;
-    _text = TextEditingController(text: note.text)..addListener(_onEdited);
-    _title = note.title;
-  }
-
-  void _onEdited() {
-    widget.store.setText(widget.id, _text.text);
-    final title = widget.store[widget.id]?.title;
-    if (title != null && title != _title) {
-      _title = title;
-      widget.host.setTitle(title);
-    }
+    _text = TextEditingController(text: _viewModel.note?.text)..addListener(() => _viewModel.setText(_text.text));
   }
 
   @override
@@ -68,47 +54,36 @@ class _NotePageState extends State<NotePage> {
     super.dispose();
   }
 
-  Future<void> _confirmDelete() async {
-    final note = widget.store[widget.id];
+  Future<void> _delete() async {
     // Nothing to lose, so nothing to ask.
-    if (note == null || note.isEmpty) return widget.onDelete();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete this note?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Keep')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
-        ],
-      ),
-    );
-    if (confirmed ?? false) widget.onDelete();
+    if (_viewModel.deleteNeedsConfirmation && !await confirmDelete(context)) return;
+    widget.onDelete();
   }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([widget.store, widget.host]),
+      listenable: _viewModel,
       builder: (context, _) {
-        final note = widget.store[widget.id];
+        final note = _viewModel.note;
         if (note == null) return const SizedBox.shrink();
         final color = note.color;
-        final handled = _hovered || _menuOpen || widget.host.isActive;
+        final handled = _hovered || _menuOpen || _viewModel.isActive;
         return MouseRegion(
           onEnter: (_) => setState(() => _hovered = true),
           onExit: (_) => setState(() => _hovered = false),
           child: Material(
             color: color.paper,
             child: _ResizeFrame(
-              enabled: widget.host.canDrag,
-              onResize: (edge) => widget.host.beginResize(context, edge),
+              enabled: _viewModel.host.canDrag,
+              onResize: (edge) => _viewModel.host.beginResize(context, edge),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _Band(
                     color: color,
                     visible: handled,
-                    onDragStart: widget.host.canDrag ? () => widget.host.beginMove(context) : null,
+                    onDragStart: _viewModel.host.canDrag ? () => _viewModel.host.beginMove(context) : null,
                     children: [
                       if (widget.onNew case final onNew?)
                         _BandButton(icon: Icons.add, tooltip: 'New note', ink: color.ink, onPressed: onNew),
@@ -119,7 +94,7 @@ class _NotePageState extends State<NotePage> {
                         menuChildren: [
                           _ColorRow(
                             selected: color,
-                            onSelected: (c) => widget.store.setColor(widget.id, c),
+                            onSelected: _viewModel.setColor,
                           ),
                           const Divider(height: 1),
                           if (widget.onShowList case final onShowList?)
@@ -130,7 +105,7 @@ class _NotePageState extends State<NotePage> {
                             ),
                           MenuItemButton(
                             leadingIcon: const Icon(Icons.delete_outline),
-                            onPressed: _confirmDelete,
+                            onPressed: _delete,
                             child: const Text('Delete note'),
                           ),
                         ],
@@ -150,7 +125,7 @@ class _NotePageState extends State<NotePage> {
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                       child: TextField(
                         controller: _text,
-                        autofocus: widget.autofocus,
+                        autofocus: _viewModel.autofocus,
                         maxLines: null,
                         expands: true,
                         cursorColor: color.ink,

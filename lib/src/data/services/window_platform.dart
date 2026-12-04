@@ -8,8 +8,8 @@ import 'package:flutter/src/widgets/_window.dart';
 import 'package:flutter/src/widgets/_window_linux.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../domain/note_edge.dart';
 import 'gtk.dart';
-import 'note_host.dart';
 
 /// Everything a note window needs from the platform that Flutter's windowing
 /// API does not give it: no frame, moving and resizing itself without one,
@@ -28,6 +28,13 @@ abstract class WindowPlatform {
 
   /// Whether [positionOf] and [moveTo] do anything.
   bool get canPlace;
+
+  /// The notes list's window, with the system's frame.
+  RegularWindowController createListWindow({
+    required Size size,
+    required String title,
+    required RegularWindowControllerDelegate delegate,
+  });
 
   /// A window for a note: undecorated where the note can draw its own frame.
   RegularWindowController createNoteWindow({
@@ -55,6 +62,14 @@ class _GtkPlatform implements WindowPlatform {
 
   @override
   bool get frameless => true;
+
+  @override
+  RegularWindowController createListWindow({
+    required Size size,
+    required String title,
+    required RegularWindowControllerDelegate delegate,
+  }) =>
+      RegularWindowController(size: size, title: title, delegate: delegate);
 
   @override
   RegularWindowController createNoteWindow({
@@ -107,6 +122,14 @@ class _PlainPlatform implements WindowPlatform {
   bool get frameless => false;
 
   @override
+  RegularWindowController createListWindow({
+    required Size size,
+    required String title,
+    required RegularWindowControllerDelegate delegate,
+  }) =>
+      RegularWindowController(size: size, title: title, delegate: delegate);
+
+  @override
   RegularWindowController createNoteWindow({
     required Size size,
     required String title,
@@ -125,33 +148,4 @@ class _PlainPlatform implements WindowPlatform {
 
   @override
   void moveTo(RegularWindowController window, Offset position) {}
-}
-
-/// A note shown in a desktop window of its own.
-class WindowNoteHost implements NoteHost {
-  WindowNoteHost(this.window, this.platform);
-
-  final RegularWindowController window;
-  final WindowPlatform platform;
-
-  @override
-  bool get isActive => window.isActivated;
-
-  @override
-  bool get canDrag => platform.frameless;
-
-  @override
-  void beginMove(BuildContext context) => platform.beginMove(window);
-
-  @override
-  void beginResize(BuildContext context, NoteEdge edge) => platform.beginResize(window, edge);
-
-  @override
-  void setTitle(String title) => window.setTitle(title);
-
-  @override
-  void addListener(VoidCallback listener) => window.addListener(listener);
-
-  @override
-  void removeListener(VoidCallback listener) => window.removeListener(listener);
 }

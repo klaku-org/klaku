@@ -1,25 +1,18 @@
 import 'dart:async';
-import 'dart:js_interop';
-import 'dart:js_interop_unsafe';
 
-import '../note.dart';
-import '../note_host.dart';
-import '../palette.dart';
-
-@JS('chrome.runtime.sendMessage')
-external JSPromise<JSAny?> _sendMessage(JSAny message);
-
-Future<JSObject?> _send(Map<String, Object?> message) async =>
-    await _sendMessage(message.jsify()!).toDart as JSObject?;
+import '../../domain/note.dart';
+import '../../domain/note_color.dart';
+import '../services/extension_storage.dart';
+import 'note_book.dart';
 
 /// The notes stuck on web pages, as the browser extension keeps them.
 ///
-/// The engine runs in an offscreen document, which can message the
-/// extension's service worker but cannot reach `chrome.storage` itself, so
-/// every read and write goes through the worker (`extension/background.js`).
 /// This side owns a note's words and colour; where it sits on its page is the
 /// content script's, in a record of its own.
 class ExtensionNoteBook extends NoteBook {
+  ExtensionNoteBook(this._storage);
+
+  final ExtensionStorage _storage;
   final Map<String, Note> _notes = {};
   final Map<String, Future<Note>> _loading = {};
   final Map<String, Timer> _pending = {};
@@ -40,9 +33,7 @@ class ExtensionNoteBook extends NoteBook {
   }
 
   Future<Note> _read(String id) async {
-    final record = await _send({'type': 'sticky:read', 'id': id});
-    final text = record?.getProperty<JSString?>('text'.toJS)?.toDart ?? '';
-    final color = record?.getProperty<JSString?>('color'.toJS)?.toDart;
+    final (:text, :color) = await _storage.read(id);
     return _notes[id] = Note(id: id, text: text, color: NoteColor.parse(color), open: true);
   }
 
@@ -50,9 +41,7 @@ class ExtensionNoteBook extends NoteBook {
   void setText(String id, String text) {
     final note = _notes[id];
     if (note == null || note.text == text) return;
-    note
-      ..text = text
-      ..modified = DateTime.now();
+    _notes[id] = note.copyWith(text: text, modified: DateTime.now());
     _schedule(id);
     notifyListeners();
   }
@@ -61,7 +50,7 @@ class ExtensionNoteBook extends NoteBook {
   void setColor(String id, NoteColor color) {
     final note = _notes[id];
     if (note == null || note.color == color) return;
-    note.color = color;
+    _notes[id] = note.copyWith(color: color);
     _schedule(id);
     notifyListeners();
   }
@@ -75,18 +64,25 @@ class ExtensionNoteBook extends NoteBook {
     _pending.remove(id);
     final note = _notes[id];
     if (note == null) return;
-    await _send({'type': 'sticky:write', 'id': id, 'text': note.text, 'color': note.color.name});
+    await _storage.write(id, text: note.text, color: note.color.name);
   }
 
-  /// Takes the note off its page and out of storage. The page hears about it
-  /// from storage and removes the frame.
+  /// Takes the note off its page and out of storage.
   Future<void> delete(String id) async {
     _pending.remove(id)?.cancel();
     _notes.remove(id);
     notifyListeners();
-    await _send({'type': 'sticky:delete', 'id': id});
+    await _storage.delete(id);
   }
 
   /// A new note on the same page, just below and to the right of [id].
-  Future<void> addBeside(String id) => _send({'type': 'sticky:spawn', 'from': id});
+  Future<void> addBeside(String id) => _storage.spawnBeside(id);
+
+  @override
+  void dispose() {
+    for (final timer in _pending.values) {
+      timer.cancel();
+    }
+    super.dispose();
+  }
 }

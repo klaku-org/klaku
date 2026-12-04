@@ -2,8 +2,9 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:klaku_notes/src/note_store.dart';
-import 'package:klaku_notes/src/palette.dart';
+import 'package:klaku_notes/src/data/repositories/note_store.dart';
+import 'package:klaku_notes/src/data/services/note_files.dart';
+import 'package:klaku_notes/src/domain/note_color.dart';
 
 void main() {
   late Directory root;
@@ -17,7 +18,7 @@ void main() {
   });
   tearDown(() => root.delete(recursive: true));
 
-  Future<NoteStore> open() => NoteStore.open(notesDir: notesDir, layoutFile: layoutFile);
+  Future<NoteStore> open() => NoteStore.open(NoteFiles(notesDir: notesDir, layoutFile: layoutFile));
 
   test('a note is its text in a .txt, and its layout survives a restart', () async {
     final store = await open();

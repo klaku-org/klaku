@@ -1,19 +1,22 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:klaku_notes/src/note.dart';
-import 'package:klaku_notes/src/note_host.dart';
-import 'package:klaku_notes/src/note_page.dart';
-import 'package:klaku_notes/src/palette.dart';
+import 'package:klaku_notes/src/data/repositories/note_book.dart';
+import 'package:klaku_notes/src/domain/note.dart';
+import 'package:klaku_notes/src/domain/note_color.dart';
+import 'package:klaku_notes/src/domain/note_edge.dart';
+import 'package:klaku_notes/src/ui/core/note_host.dart';
+import 'package:klaku_notes/src/ui/note/note_page.dart';
+import 'package:klaku_notes/src/ui/note/note_view_model.dart';
 
 class _Book extends NoteBook {
-  final note = Note(id: 'n', text: 'hello');
+  var note = Note(id: 'n', text: 'hello');
   @override
   Note? operator [](String id) => id == 'n' ? note : null;
   @override
-  void setText(String id, String text) => note.text = text;
+  void setText(String id, String text) => note = note.copyWith(text: text);
   @override
-  void setColor(String id, NoteColor color) => note.color = color;
+  void setColor(String id, NoteColor color) => note = note.copyWith(color: color);
 }
 
 class _Host extends ChangeNotifier implements NoteHost {
@@ -38,7 +41,7 @@ void main() {
     tester.view.physicalSize = const Size(280, 280);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(home: NotePage(store: _Book(), id: 'n', host: host, onDelete: () {})));
+    await tester.pumpWidget(MaterialApp(home: NotePage(viewModel: NoteViewModel(book: _Book(), id: 'n', host: host), onDelete: () {})));
   }
 
   Future<void> press(WidgetTester tester, Offset at) async {

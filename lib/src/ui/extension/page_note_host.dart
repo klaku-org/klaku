@@ -1,7 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:remote_embedder/remote_embedder.dart';
 
-import '../note_host.dart';
+import '../../domain/note_edge.dart';
+import '../core/note_host.dart';
 
 /// A note shown in a frame on a web page.
 ///

@@ -4,7 +4,7 @@ import 'dart:ui';
 
 import 'package:ffi/ffi.dart';
 
-import 'note_host.dart';
+import '../../domain/note_edge.dart';
 
 /// The GTK calls the windowing API does not make for us, on a `GtkWindow*`
 /// from `WindowControllerLinux.windowHandle`.

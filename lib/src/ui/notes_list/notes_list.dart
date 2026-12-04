@@ -1,33 +1,27 @@
 import 'package:flutter/material.dart';
 
-import 'note.dart';
-import 'note_store.dart';
+import '../../domain/note.dart';
+import '../core/confirm_delete.dart';
+import 'notes_list_view_model.dart';
 
 /// Every note, open or not, newest first.
 ///
 /// This is the index, not a board: it answers which notes exist, since a note
 /// whose window was closed has nowhere else to be found. Where a note sits is
 /// its window's business.
-class NotesList extends StatefulWidget {
+class NotesList extends StatelessWidget {
   const NotesList({
-    required this.store,
+    required this.viewModel,
     required this.onNew,
     required this.onOpen,
     required this.onDelete,
     super.key,
   });
 
-  final NoteStore store;
+  final NotesListViewModel viewModel;
   final VoidCallback onNew;
   final ValueChanged<String> onOpen;
   final ValueChanged<String> onDelete;
-
-  @override
-  State<NotesList> createState() => _NotesListState();
-}
-
-class _NotesListState extends State<NotesList> {
-  String _query = '';
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +36,7 @@ class _NotesListState extends State<NotesList> {
             child: Row(
               children: [
                 Expanded(child: Text('Klaku Notes', style: theme.textTheme.titleLarge)),
-                IconButton(icon: const Icon(Icons.add), tooltip: 'New note', onPressed: widget.onNew),
+                IconButton(icon: const Icon(Icons.add), tooltip: 'New note', onPressed: onNew),
               ],
             ),
           ),
@@ -57,21 +51,19 @@ class _NotesListState extends State<NotesList> {
                 fillColor: Colors.white,
                 border: OutlineInputBorder(borderSide: BorderSide.none),
               ),
-              onChanged: (value) => setState(() => _query = value.trim().toLowerCase()),
+              onChanged: viewModel.search,
             ),
           ),
           const SizedBox(height: 8),
           Expanded(
             child: ListenableBuilder(
-              listenable: widget.store,
+              listenable: viewModel,
               builder: (context, _) {
-                final notes = widget.store.notes
-                    .where((n) => !n.isEmpty && (_query.isEmpty || n.text.toLowerCase().contains(_query)))
-                    .toList();
+                final notes = viewModel.notes;
                 if (notes.isEmpty) {
                   return Center(
                     child: Text(
-                      _query.isEmpty ? 'No notes yet. Press + to start one.' : 'No notes match.',
+                      !viewModel.isSearching ? 'No notes yet. Press + to start one.' : 'No notes match.',
                       style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
                     ),
                   );
@@ -82,8 +74,8 @@ class _NotesListState extends State<NotesList> {
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
                   itemBuilder: (context, i) => _NoteCard(
                     note: notes[i],
-                    onOpen: () => widget.onOpen(notes[i].id),
-                    onDelete: () => widget.onDelete(notes[i].id),
+                    onOpen: () => onOpen(notes[i].id),
+                    onDelete: () => onDelete(notes[i].id),
                   ),
                 );
               },
@@ -110,7 +102,9 @@ class _NoteCard extends StatelessWidget {
         MenuItemButton(leadingIcon: const Icon(Icons.open_in_new), onPressed: onOpen, child: const Text('Open note')),
         MenuItemButton(
           leadingIcon: const Icon(Icons.delete_outline),
-          onPressed: () => _confirmDelete(context),
+          onPressed: () async {
+            if (await confirmDelete(context)) onDelete();
+          },
           child: const Text('Delete note'),
         ),
       ],
@@ -147,20 +141,6 @@ class _NoteCard extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  Future<void> _confirmDelete(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete this note?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Keep')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
-        ],
-      ),
-    );
-    if (confirmed ?? false) onDelete();
   }
 }
 

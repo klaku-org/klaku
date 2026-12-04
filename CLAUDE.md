@@ -4,6 +4,17 @@ Desktop sticky notes (Flutter, one window per note) and a Chrome extension
 that puts notes on web pages (the same note UI, drawn by
 `flutter-remote-embedder`). Open work is in `todo.md`.
 
+## Layout
+
+- `lib/src/domain`: the immutable `Note`, `NoteColor`, `NoteEdge`.
+- `lib/src/data/services`: I/O with no rules: `NoteFiles` (disk),
+  `ExtensionStorage` (service worker), `Gtk` and `WindowPlatform`.
+- `lib/src/data/repositories`: `NoteStore` (desktop) and `ExtensionNoteBook`,
+  both a `NoteBook`; they hold the rules about notes (settling writes, empty
+  notes not kept).
+- `lib/src/ui/<feature>`: a view and its `ChangeNotifier` view model. Window
+  lifecycle is `NotesAppViewModel`; views take their view model in.
+
 ## Running
 
 - Desktop: `klaku-notes-run` (`GDK_BACKEND=x11 klaku-notes-run` to keep window positions).
