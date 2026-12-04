@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/data/repositories/note_store.dart';
 import 'package:klaku_notes/src/data/services/note_files.dart';
+import 'package:klaku_notes/src/data/services/settings_file.dart';
 import 'package:klaku_notes/src/data/services/window_platform.dart';
 import 'package:klaku_notes/src/domain/note_edge.dart';
 import 'package:klaku_notes/src/ui/app/app_view_model.dart';
@@ -194,5 +195,70 @@ void main() {
     expect(store[id], isNull);
     expect(app.notes, isEmpty);
     expect(platform.notes.single.destroyed, isTrue);
+  });
+
+  test('a later launch asking for a new note gets one; any other raises the list', () async {
+    final (app, _) = await start();
+    app.handle('new');
+    expect(app.notes, hasLength(1));
+    expect(app.notes.single.viewModel.autofocus, isTrue);
+    app.handle('show');
+    expect(platform.lists, hasLength(1));
+    expect(platform.lists.single.activations, 1);
+  });
+
+  test('launched for a new note, the app opens one without the list', () async {
+    final store = await NoteStore.open(files);
+    final app = NotesAppViewModel(store: store, platform: platform, quit: () async => quit.complete())..start('new');
+    expect(app.notes, hasLength(1));
+    expect(app.list, isNull);
+  });
+
+  test('a note deleted outside the app closes its window', () async {
+    await seed(open: ['doomed']);
+    final (app, store) = await start();
+    store.watchFolder();
+    addTearDown(store.dispose);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    final id = app.notes.single.viewModel.id;
+    await File('${files.notesDir.path}/$id.txt').delete();
+    final deadline = DateTime.now().add(const Duration(seconds: 5));
+    while (app.notes.isNotEmpty && DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    expect(app.notes, isEmpty);
+    expect(platform.notes.single.destroyed, isTrue);
+  });
+
+  test('changing the notes folder keeps the choice, writes everything and starts again', () async {
+    final settings = SettingsFile(File('${root.path}/config/settings.json'));
+    final relaunched = Completer<void>();
+    final store = await NoteStore.open(files);
+    final app = NotesAppViewModel(
+      store: store,
+      platform: platform,
+      quit: () async => quit.complete(),
+      settings: settings,
+      relaunch: () async => relaunched.complete(),
+    )..start();
+    app.newNote();
+    store.setText(app.notes.single.viewModel.id, 'unsaved');
+
+    final elsewhere = Directory('${root.path}/Elsewhere');
+    await app.changeNotesFolder(elsewhere);
+    expect(relaunched.isCompleted, isTrue);
+    expect(elsewhere.existsSync(), isTrue);
+    expect((await settings.notesDir())!.path, elsewhere.absolute.path);
+    expect(store.hasPendingWrites, isFalse);
+  });
+
+  test('choosing the folder already in use changes nothing', () async {
+    final settings = SettingsFile(File('${root.path}/config/settings.json'));
+    var relaunched = false;
+    final store = await NoteStore.open(files);
+    final app = NotesAppViewModel(store: store, platform: platform, settings: settings, relaunch: () async => relaunched = true);
+    await app.changeNotesFolder(files.notesDir);
+    expect(relaunched, isFalse);
+    expect(settings.file.existsSync(), isFalse);
   });
 }

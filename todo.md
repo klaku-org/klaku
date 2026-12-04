@@ -27,17 +27,17 @@
   Harmless so far; find out where.
 - **Raising an open note** on Wayland may only flag it as wanting attention
   rather than focus it, without an `xdg_activation_v1` token.
-- **Single instance.** Launching the app a second time starts a second
-  process over the same notes.
+- **Dies under X11 here.** With `GDK_BACKEND=x11`, the app exits within
+  seconds with `GLXBadDrawable` or `BadAccess` (X errors from GTK/GLX).
+  Seen as far back as 0c4f743, so not from the markdown or single-instance
+  work; native Wayland runs fine. Find out whether it is this machine or the
+  windowing API's X11 path.
 - **macOS and Windows** still use system frames and system placement. Need
   their own `WindowPlatform`: frameless, `setFrame`/`SetWindowPos`, window
   level / `HWND_TOPMOST`; on macOS decide Spaces and Dock vs menu bar.
 
 ## Notes
 
-- **Watch `~/Notes`.** Edits made outside the app show up only after a
-  restart. Watch the folder, settle events, and let unsaved keystrokes win
-  over the disk.
 - **Markdown, next steps.** Notes are markdown, drawn as Obsidian's live
   preview: markers are drawn at no size except around the caret
   (`lib/src/domain/markdown`, `ui/core/markdown_spans.dart`), so the `.txt`

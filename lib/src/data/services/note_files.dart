@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'settings_file.dart';
+
 /// The two places desktop notes are kept on disk, and nothing about what a
 /// note is.
 ///
@@ -13,17 +15,29 @@ class NoteFiles {
   final Directory notesDir;
   final File layoutFile;
 
-  /// Notes in `$KLAKU_NOTES_DIR` or `~/Notes`, with their layout in
-  /// `$XDG_STATE_HOME/klaku-notes`.
-  static Future<NoteFiles> locate() async {
+  /// The default home of the notes: `~/Notes`.
+  static Directory get defaultNotesDir {
+    final env = Platform.environment;
+    return Directory('${env['HOME'] ?? env['USERPROFILE'] ?? '.'}/Notes');
+  }
+
+  /// Notes in `$KLAKU_NOTES_DIR`, else the folder chosen in [settings], else
+  /// [defaultNotesDir]; their layout in `$XDG_STATE_HOME/klaku-notes`, one
+  /// file per folder, so going back to a folder finds its notes where they
+  /// were left.
+  static Future<NoteFiles> locate({SettingsFile? settings}) async {
     final env = Platform.environment;
     final home = env['HOME'] ?? env['USERPROFILE'] ?? '.';
     final state = env['XDG_STATE_HOME'] ?? '$home/.local/state';
+    final chosen = env['KLAKU_NOTES_DIR'];
+    final notesDir = chosen != null ? Directory(chosen) : await settings?.notesDir() ?? defaultNotesDir;
+    // The default folder keeps the layout file it has always had.
+    final isDefault = notesDir.absolute.path == defaultNotesDir.absolute.path;
     final files = NoteFiles(
-      notesDir: Directory(env['KLAKU_NOTES_DIR'] ?? '$home/Notes'),
-      layoutFile: File('$state/klaku-notes/notes.json'),
+      notesDir: notesDir,
+      layoutFile: File('$state/klaku-notes/${isDefault ? 'notes' : 'notes-${folderKey(notesDir)}'}.json'),
     );
-    await _adoptLayout(File('$state/sticky-notes/notes.json'), files.layoutFile);
+    if (isDefault) await _adoptLayout(File('$state/sticky-notes/notes.json'), files.layoutFile);
     return files;
   }
 
@@ -56,6 +70,33 @@ class NoteFiles {
       }
     }
     return texts;
+  }
+
+  /// One note's words as they are on disk now, or null when its file is gone
+  /// or cannot be read.
+  Future<({String text, DateTime modified})?> readText(String id) async {
+    final file = _fileFor(id);
+    try {
+      return (text: await file.readAsString(), modified: await file.lastModified());
+    } on FileSystemException {
+      return null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// The ids of notes whose files may have changed, as the folder reports
+  /// them: written, made, deleted or renamed, by this app or anything else.
+  Stream<String> watchTexts() async* {
+    await notesDir.create(recursive: true);
+    yield* notesDir
+        .watch()
+        .expand((event) => [event.path, if (event is FileSystemMoveEvent) ?event.destination])
+        .where((path) => path.endsWith('.txt'))
+        .map((path) {
+      final name = path.substring(path.lastIndexOf('/') + 1);
+      return name.substring(0, name.length - '.txt'.length);
+    });
   }
 
   Future<void> writeText(String id, String text) => _writeAtomically(_fileFor(id), text);
@@ -96,4 +137,14 @@ class NoteFiles {
     await temp.writeAsString(contents, flush: true);
     await temp.rename(file.path);
   }
+}
+
+/// A short name for [dir] that is the same in every run, for files kept per
+/// notes folder.
+String folderKey(Directory dir) {
+  var hash = 0x811c9dc5;
+  for (final byte in utf8.encode(dir.absolute.path)) {
+    hash = ((hash ^ byte) * 0x01000193) & 0xffffffff;
+  }
+  return hash.toRadixString(16).padLeft(8, '0');
 }

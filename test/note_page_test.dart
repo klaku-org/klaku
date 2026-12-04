@@ -19,6 +19,12 @@ class _Book extends NoteBook {
   void setText(String id, String text) => note = note.copyWith(text: text);
   @override
   void setColor(String id, NoteColor color) => note = note.copyWith(color: color);
+
+  /// The note as another program left it.
+  void editElsewhere(String text) {
+    note = note.copyWith(text: text);
+    notifyListeners();
+  }
 }
 
 class _Host extends ChangeNotifier implements NoteHost {
@@ -37,13 +43,14 @@ class _Host extends ChangeNotifier implements NoteHost {
 
 void main() {
   late _Host host;
+  late _Book book;
 
   Future<void> pumpNote(WidgetTester tester, {String text = 'hello', Size size = const Size(280, 280)}) async {
     host = _Host();
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(home: NotePage(viewModel: NoteViewModel(book: _Book(text), id: 'n', host: host), onDelete: () {})));
+    await tester.pumpWidget(MaterialApp(home: NotePage(viewModel: NoteViewModel(book: book = _Book(text), id: 'n', host: host), onDelete: () {})));
   }
 
   Future<void> press(WidgetTester tester, Offset at) async {
@@ -121,5 +128,20 @@ void main() {
     );
     await tester.pump();
     expect(controller.text, '- milk\n- ');
+  });
+
+  testWidgets('an open note takes an edit made elsewhere, keeping the caret', (tester) async {
+    await pumpNote(tester, text: 'hello', size: const Size(600, 300));
+    await tester.showKeyboard(find.byType(TextField));
+    final controller = tester.widget<TextField>(find.byType(TextField)).controller!;
+    controller.selection = const TextSelection.collapsed(offset: 2);
+    book.editElsewhere('hello from elsewhere');
+    await tester.pump();
+    expect(controller.text, 'hello from elsewhere');
+    expect(controller.selection, const TextSelection.collapsed(offset: 2));
+
+    book.editElsewhere('h');
+    await tester.pump();
+    expect(controller.selection, const TextSelection.collapsed(offset: 1), reason: 'clamped to the new text');
   });
 }

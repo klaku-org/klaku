@@ -73,4 +73,69 @@ void main() {
     expect(File('${notesDir.path}/$id.txt').existsSync(), isFalse);
     expect(store[id], isNull);
   });
+
+  group('watching the folder', () {
+    /// Waits for [condition], which the folder's events make true in time.
+    Future<void> eventually(bool Function() condition) async {
+      final deadline = DateTime.now().add(const Duration(seconds: 5));
+      while (!condition()) {
+        if (DateTime.now().isAfter(deadline)) fail('timed out');
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    }
+
+    Future<NoteStore> watching() async {
+      final store = await open();
+      store.watchFolder();
+      addTearDown(store.dispose);
+      // Let the watch start before anything changes.
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      return store;
+    }
+
+    test('an edit made by another program shows up', () async {
+      final seeded = await open();
+      final id = seeded.create().id;
+      seeded.setText(id, 'before');
+      await seeded.flush();
+
+      final store = await watching();
+      await File('${notesDir.path}/$id.txt').writeAsString('after');
+      await eventually(() => store[id]!.text == 'after');
+    });
+
+    test('a file added becomes a note; a file deleted takes its note away', () async {
+      final store = await watching();
+      final file = File('${notesDir.path}/from-elsewhere.txt');
+      await file.writeAsString('synced in');
+      await eventually(() => store['from-elsewhere']?.text == 'synced in');
+      await file.delete();
+      await eventually(() => store['from-elsewhere'] == null);
+    });
+
+    test('typing not yet written wins over the disk, and is written over it', () async {
+      final store = await watching();
+      final id = store.create().id;
+      store.setText(id, 'typed');
+      await store.flush();
+
+      store.setText(id, 'typed more');
+      await File('${notesDir.path}/$id.txt').writeAsString('changed elsewhere');
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+      expect(store[id]!.text, 'typed more');
+      await eventually(() => File('${notesDir.path}/$id.txt').readAsStringSync() == 'typed more');
+    });
+
+    test('its own writes change nothing', () async {
+      final store = await watching();
+      final id = store.create().id;
+      store.setText(id, 'mine');
+      var changes = 0;
+      store.addListener(() => changes++);
+      await store.flush();
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+      expect(changes, 0);
+      expect(store[id]!.text, 'mine');
+    });
+  });
 }

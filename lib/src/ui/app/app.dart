@@ -11,9 +11,12 @@ import 'app_view_model.dart';
 /// The app: one process, a list of every note, and a window per open note,
 /// as [NotesAppViewModel] has them.
 class KlakuNotesApp extends StatefulWidget {
-  const KlakuNotesApp({required this.viewModel, super.key});
+  const KlakuNotesApp({required this.viewModel, this.request = 'show', super.key});
 
   final NotesAppViewModel viewModel;
+
+  /// What this launch asked for; see [NotesAppViewModel.handle].
+  final String request;
 
   @override
   State<KlakuNotesApp> createState() => _KlakuNotesAppState();
@@ -23,7 +26,7 @@ class _KlakuNotesAppState extends State<KlakuNotesApp> {
   @override
   void initState() {
     super.initState();
-    widget.viewModel.start();
+    widget.viewModel.start(widget.request);
   }
 
   @override
@@ -43,6 +46,8 @@ class _KlakuNotesAppState extends State<KlakuNotesApp> {
                   onNew: app.newNote,
                   onOpen: app.openNote,
                   onDelete: app.deleteNote,
+                  notesFolder: app.notesFolder,
+                  onChangeFolder: app.changeNotesFolder,
                 ),
               ),
             ),

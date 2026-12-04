@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -23,6 +24,8 @@ class NoteStore extends NoteBook {
   final Map<String, Note> _notes = {};
   final Map<String, Timer> _pendingText = {};
   Timer? _pendingLayout;
+  StreamSubscription<String>? _watch;
+  final Map<String, Timer> _pendingReads = {};
 
   static const _settle = Duration(milliseconds: 300);
 
@@ -31,6 +34,9 @@ class NoteStore extends NoteBook {
     await store._load();
     return store;
   }
+
+  /// The folder the notes are in.
+  Directory get folder => _files.notesDir;
 
   /// Newest first, the order the list shows them in.
   List<Note> get notes => _notes.values.toList()..sort((a, b) => b.modified.compareTo(a.modified));
@@ -46,6 +52,42 @@ class NoteStore extends NoteBook {
       final note = _notes[key];
       if (note != null && value is Map<String, Object?>) _notes[key] = _withLayout(note, value);
     }
+  }
+
+  /// Keeps up with the folder: a note edited, added or deleted by anything
+  /// else (an editor, a sync tool) changes here too. Typing not yet written
+  /// wins over the disk, and is written over it once it settles.
+  void watchFolder() {
+    _watch ??= _files.watchTexts().listen(
+      (id) {
+        // One save is several events (a temporary file, a rename); read once
+        // they are over.
+        _pendingReads[id]?.cancel();
+        _pendingReads[id] = Timer(_settle, () => _reread(id));
+      },
+      // Without a watch the app still works; outside edits wait for a restart.
+      onError: (Object _) {},
+    );
+  }
+
+  Future<void> _reread(String id) async {
+    _pendingReads.remove(id);
+    final onDisk = await _files.readText(id);
+    if (_pendingText.containsKey(id)) return;
+    final note = _notes[id];
+    if (onDisk == null) {
+      // Gone from disk. A note with no words was never there to begin with.
+      if (note == null || note.isEmpty) return;
+      _notes.remove(id);
+      _scheduleLayout();
+    } else if (note == null) {
+      _notes[id] = Note(id: id, text: onDisk.text, modified: onDisk.modified);
+    } else if (note.text != onDisk.text) {
+      _notes[id] = note.copyWith(text: onDisk.text, modified: onDisk.modified);
+    } else {
+      return;
+    }
+    notifyListeners();
   }
 
   /// A new, empty note. It exists in memory until it has words.
@@ -165,7 +207,8 @@ class NoteStore extends NoteBook {
 
   @override
   void dispose() {
-    for (final timer in _pendingText.values) {
+    _watch?.cancel();
+    for (final timer in [..._pendingText.values, ..._pendingReads.values]) {
       timer.cancel();
     }
     _pendingLayout?.cancel();

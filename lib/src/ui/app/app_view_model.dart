@@ -6,6 +6,7 @@ import 'package:flutter/src/widgets/_window.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../data/repositories/note_store.dart';
+import '../../data/services/settings_file.dart';
 import '../../data/services/window_platform.dart';
 import '../../domain/note.dart';
 import '../note/note_view_model.dart';
@@ -18,12 +19,25 @@ import 'window_note_host.dart';
 /// two windows onto one note is how a sentence gets lost. Closing the list
 /// leaves the notes where they are; the app ends when its last window does.
 class NotesAppViewModel extends ChangeNotifier {
-  NotesAppViewModel({required this._store, required this._platform, Future<void> Function()? quit})
-      : _quit = quit ?? (() async => exit(0));
+  NotesAppViewModel({
+    required this._store,
+    required this._platform,
+    Future<void> Function()? quit,
+    SettingsFile? settings,
+    Future<void> Function()? relaunch,
+  })  : _quit = quit ?? (() async => exit(0)),
+        _settings = settings ?? SettingsFile.locate(),
+        _relaunch = relaunch ?? quit ?? (() async => exit(0)) {
+    _store.addListener(_closeVanished);
+  }
 
   final NoteStore _store;
   final WindowPlatform _platform;
   final Future<void> Function() _quit;
+  final SettingsFile _settings;
+
+  /// Ends this run and starts the app again, which reads its settings anew.
+  final Future<void> Function() _relaunch;
 
   AppWindow<NotesListViewModel>? _list;
   final Map<String, AppWindow<NoteViewModel>> _notes = {};
@@ -34,14 +48,19 @@ class NotesAppViewModel extends ChangeNotifier {
   /// Every open note's window.
   Iterable<AppWindow<NoteViewModel>> get notes => _notes.values;
 
-  /// Reopens the notes that were open when the app last ran, and brings up
-  /// the list, which is how the app is found again.
-  void start() {
+  /// Reopens the notes that were open when the app last ran, then does what
+  /// the launch asked for.
+  void start([String request = 'show']) {
     for (final note in _store.notes.reversed) {
       if (note.open) _openWindow(note);
     }
-    showList();
+    handle(request);
   }
+
+  /// What a launch asked for, this one's or a later one's handed over: `new`
+  /// for a new note; anything else brings up the list, which is how the app
+  /// is found again.
+  void handle(String request) => request == 'new' ? newNote() : showList();
 
   void showList() {
     final list = _list;
@@ -63,6 +82,21 @@ class NotesAppViewModel extends ChangeNotifier {
     notifyListeners();
     list.dispose();
     _quitIfDone();
+  }
+
+  /// The folder the notes are in.
+  Directory get notesFolder => _store.folder;
+
+  /// Keeps the notes in [dir] from now on. The app writes everything, then
+  /// starts again over the notes there; notes already written stay in the
+  /// folder they are in. Throws a [FileSystemException] if [dir] cannot be
+  /// made, and changes nothing.
+  Future<void> changeNotesFolder(Directory dir) async {
+    if (dir.absolute.path == notesFolder.absolute.path) return;
+    await dir.create(recursive: true);
+    await _settings.setNotesDir(dir);
+    await _store.flush();
+    await _relaunch();
   }
 
   void newNote() => _openWindow(_store.create(), autofocus: true);
@@ -121,6 +155,18 @@ class NotesAppViewModel extends ChangeNotifier {
       window.dispose();
     }
     await _store.delete(id);
+    _quitIfDone();
+  }
+
+  /// A note deleted outside the app takes its window with it.
+  void _closeVanished() {
+    final gone = [for (final id in _notes.keys) if (_store[id] == null) id];
+    if (gone.isEmpty) return;
+    final windows = [for (final id in gone) _notes.remove(id)!];
+    notifyListeners();
+    for (final window in windows) {
+      window.dispose();
+    }
     _quitIfDone();
   }
 

@@ -1,21 +1,50 @@
 // ignore_for_file: invalid_use_of_internal_member, implementation_imports
 
+import 'dart:io';
+
 import 'package:flutter/src/foundation/_features.dart' show isWindowingEnabled;
 import 'package:flutter/widgets.dart';
 
 import 'src/data/repositories/note_store.dart';
 import 'src/data/services/note_files.dart';
+import 'src/data/services/settings_file.dart';
+import 'src/data/services/single_instance.dart';
 import 'src/data/services/window_platform.dart';
 import 'src/ui/app/app.dart';
 import 'src/ui/app/app_view_model.dart';
 
-Future<void> main() async {
+/// `klaku_notes` brings up the notes list; `klaku_notes --new` starts a note.
+/// Either goes to the app already running over the same notes, if there is
+/// one.
+Future<void> main(List<String> args) async {
   // The windowing API is gated on a flag the Flutter tool sets only on the
   // master channel. It is a plain framework variable, and nothing in the
   // engine checks it, so a stable SDK can turn it on here.
   isWindowingEnabled = true;
   WidgetsFlutterBinding.ensureInitialized();
 
-  final store = await NoteStore.open(await NoteFiles.locate());
-  runWidget(KlakuNotesApp(viewModel: NotesAppViewModel(store: store, platform: WindowPlatform.current())));
+  final settings = SettingsFile.locate();
+  final files = await NoteFiles.locate(settings: settings);
+  final request = args.contains('--new') ? 'new' : 'show';
+  final instance = await SingleInstance.claim(files.notesDir, request: request);
+  if (instance == null) exit(0);
+
+  final store = await NoteStore.open(files)..watchFolder();
+  final app = NotesAppViewModel(
+    store: store,
+    platform: WindowPlatform.current(),
+    settings: settings,
+    quit: () async {
+      await instance.close();
+      exit(0);
+    },
+    // The new run must find the socket free, so this one lets go of it first.
+    relaunch: () async {
+      await instance.close();
+      await Process.start(Platform.resolvedExecutable, const [], mode: ProcessStartMode.detached);
+      exit(0);
+    },
+  );
+  instance.requests.listen(app.handle);
+  runWidget(KlakuNotesApp(viewModel: app, request: request));
 }

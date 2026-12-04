@@ -76,4 +76,75 @@ void main() {
     list.dispose();
     store.dispose();
   });
+
+  testWidgets('a window too narrow for a card lays out without failing', (tester) async {
+    late NoteStore store;
+    await tester.runAsync(() async {
+      final root = await Directory.systemTemp.createTemp('klaku_notes_narrow_test');
+      addTearDown(() => root.delete(recursive: true));
+      store = await NoteStore.open(
+        NoteFiles(notesDir: Directory('${root.path}/Notes'), layoutFile: File('${root.path}/notes.json')),
+      );
+      store.setText(store.create().id, 'Title\nbody');
+    });
+    // A window manager maps a window at a sliver before giving it its size.
+    tester.view.physicalSize = const Size(20, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(home: NotesList(viewModel: NotesListViewModel(store: store), onNew: () {}, onOpen: (_) {}, onDelete: (_) {})),
+    );
+    expect(tester.takeException(), isNot(isA<AssertionError>()));
+  });
+
+  group('the notes folder', () {
+    Future<List<Directory>> pumpList(WidgetTester tester, {Future<void> Function(Directory)? onChange}) async {
+      late NoteStore store;
+      await tester.runAsync(() async {
+        final root = await Directory.systemTemp.createTemp('klaku_notes_folder_test');
+        addTearDown(() => root.delete(recursive: true));
+        store = await NoteStore.open(
+          NoteFiles(notesDir: Directory('${root.path}/Notes'), layoutFile: File('${root.path}/notes.json')),
+        );
+      });
+      final chosen = <Directory>[];
+      tester.view.physicalSize = const Size(500, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        home: NotesList(
+          viewModel: NotesListViewModel(store: store),
+          onNew: () {},
+          onOpen: (_) {},
+          onDelete: (_) {},
+          notesFolder: Directory('/somewhere/Notes'),
+          onChangeFolder: onChange ?? (dir) async => chosen.add(dir),
+        ),
+      ));
+      await tester.tap(find.byTooltip('Menu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Notes folder…'));
+      await tester.pumpAndSettle();
+      return chosen;
+    }
+
+    testWidgets('the menu shows where the notes are, and changes it', (tester) async {
+      final chosen = await pumpList(tester);
+      expect(find.text('/somewhere/Notes'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).last, '/elsewhere');
+      await tester.tap(find.text('Use this folder'));
+      await tester.pumpAndSettle();
+      expect([for (final d in chosen) d.path], ['/elsewhere']);
+      expect(find.text('Use this folder'), findsNothing, reason: 'the dialog closes');
+    });
+
+    testWidgets('a folder that cannot be used says why, and the dialog stays', (tester) async {
+      await pumpList(tester, onChange: (dir) async => throw const FileSystemException('no', '/nope', OSError('Permission denied', 13)));
+      await tester.enterText(find.byType(TextField).last, '/nope');
+      await tester.tap(find.text('Use this folder'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Permission denied'), findsOneWidget);
+      expect(find.text('Use this folder'), findsOneWidget);
+    });
+  });
 }

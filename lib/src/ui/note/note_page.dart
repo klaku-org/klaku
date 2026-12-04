@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -51,10 +53,29 @@ class _NotePageState extends State<NotePage> {
   void initState() {
     super.initState();
     _text = MarkdownController(focusNode: _focus, text: _viewModel.note?.text)..addListener(() => _viewModel.setText(_text.text));
+    _viewModel.addListener(_takeOutsideEdit);
+  }
+
+  /// The note changed other than by typing here: edited in another program.
+  /// The caret stays where it was, as far as the new text reaches.
+  void _takeOutsideEdit() {
+    final text = _viewModel.note?.text;
+    if (text == null || text == _text.text) return;
+    final selection = _text.selection;
+    _text.value = TextEditingValue(
+      text: text,
+      selection: selection.isValid
+          ? TextSelection(
+              baseOffset: min(selection.baseOffset, text.length),
+              extentOffset: min(selection.extentOffset, text.length),
+            )
+          : TextSelection.collapsed(offset: text.length),
+    );
   }
 
   @override
   void dispose() {
+    _viewModel.removeListener(_takeOutsideEdit);
     _text.dispose();
     _focus.dispose();
     super.dispose();

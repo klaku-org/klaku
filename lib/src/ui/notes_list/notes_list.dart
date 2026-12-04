@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/scheduler.dart';
 import '../../domain/note.dart';
 import '../core/confirm_delete.dart';
 import '../core/markdown_spans.dart';
+import 'notes_folder_dialog.dart';
 import 'notes_list_view_model.dart';
 
 /// Every note, open or not, newest first.
@@ -19,6 +21,8 @@ class NotesList extends StatelessWidget {
     required this.onNew,
     required this.onOpen,
     required this.onDelete,
+    this.notesFolder,
+    this.onChangeFolder,
     super.key,
   });
 
@@ -26,6 +30,11 @@ class NotesList extends StatelessWidget {
   final VoidCallback onNew;
   final ValueChanged<String> onOpen;
   final ValueChanged<String> onDelete;
+
+  /// Where the notes are, and how to move them elsewhere; the menu offering
+  /// it is left out without both.
+  final Directory? notesFolder;
+  final Future<void> Function(Directory dir)? onChangeFolder;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +50,21 @@ class NotesList extends StatelessWidget {
               children: [
                 Expanded(child: Text('Klaku Notes', style: theme.textTheme.titleLarge)),
                 IconButton(icon: const Icon(Icons.add), tooltip: 'New note', onPressed: onNew),
+                if ((notesFolder, onChangeFolder) case (final folder?, final onChange?))
+                  MenuAnchor(
+                    menuChildren: [
+                      MenuItemButton(
+                        leadingIcon: const Icon(Icons.folder_outlined),
+                        onPressed: () => showNotesFolderDialog(context, current: folder, onChange: onChange),
+                        child: const Text('Notes folder…'),
+                      ),
+                    ],
+                    builder: (context, menu, _) => IconButton(
+                      icon: const Icon(Icons.more_vert),
+                      tooltip: 'Menu',
+                      onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -196,7 +220,8 @@ class _DeckState extends State<_Deck> with SingleTickerProviderStateMixin {
         },
         child: SingleChildScrollView(
           padding: _padding,
-          child: _deck(context, constraints.maxWidth - _padding.horizontal),
+          // A window is mapped at a sliver before it gets its size.
+          child: _deck(context, max(0, constraints.maxWidth - _padding.horizontal)),
         ),
       ),
     );
@@ -315,12 +340,12 @@ class _NoteCard extends StatelessWidget {
       textScaler: scaler,
     )..setPlaceholderDimensions(markerDimensions(spans));
     try {
-      painter.layout(maxWidth: side - 2 * _inset);
+      painter.layout(maxWidth: max(0, side - 2 * _inset));
       final lines = max(1, ((side - collapsed - _inset) / painter.preferredLineHeight).floor());
       if (rest.isEmpty) return (lines: lines, reveal: collapsed + _inset / 2);
       painter
         ..maxLines = lines
-        ..layout(maxWidth: side - 2 * _inset);
+        ..layout(maxWidth: max(0, side - 2 * _inset));
       // Cut short, a card opens to its whole square, so it reads as one.
       if (painter.didExceedMaxLines) return (lines: lines, reveal: side);
       return (lines: lines, reveal: min(side, collapsed + painter.height + _inset));
