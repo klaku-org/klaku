@@ -1,5 +1,5 @@
 {
-  description = "Klaku Notes — sticky notes on the desktop, one window per note, and on web pages";
+  description = "Klaku Notes — sticky notes on the desktop, one window per note";
 
   inputs = {
     # Flutter tracks unstable, same as ~/git/death-rattle, so the projects can
@@ -43,22 +43,10 @@
               exec nixGLIntel flutter run -d linux "$@"
             '';
           };
-
-          # The browser extension: lib/main_extension.dart built for the web
-          # and assembled by remote_embedder into build/extension, which loads
-          # unpacked at chrome://extensions. Extra arguments go to the build.
-          notesExtension = pkgs.writeShellApplication {
-            name = "klaku-notes-extension";
-            runtimeInputs = [ pkgs.gitMinimal ];
-            text = ''
-              cd "$(git rev-parse --show-toplevel)"
-              exec dart run remote_embedder build --flutter-arg=--target=lib/main_extension.dart "$@"
-            '';
-          };
         in
         {
           default = pkgs.mkShell {
-            nativeBuildInputs = [ flutter notesExtension ]
+            nativeBuildInputs = [ flutter ]
               ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ nixGLIntel notesRun ];
 
             # Plain `dart` finds the Flutter SDK only through this.

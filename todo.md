@@ -48,65 +48,10 @@
   - Draw blocks the caret is not in as widgets (tables as grids, images),
     the block holding the caret staying editable source, as Obsidian does.
   - `[[wiki links]]` and backlinks: an inline node, then an index of titles
-    in `NoteBook` that survives renames; page notes are a separate set.
-  - Monospace in page notes: CanvasKit cannot use system fonts, so code and
-    tables may need a bundled mono font. Not checked in Chromium yet.
+    in `NoteBook` that survives renames.
   - Reference links (`[a][1]`), setext headings and indented code are read
     as plain text.
 - **Undo after delete** rather than (or as well as) the confirm dialog.
-
-## Browser extension
-
-- **Chrome only.** The engine lives in an offscreen document, which Firefox
-  and Safari do not have; remote_embedder plans a background-page host for
-  Firefox.
-- **Page notes are their own set** (`chrome.storage.local`, `note:<id>` for
-  place and `text:<id>` for words). The desktop list should show them later,
-  through a native messaging host; ids already match the desktop's format.
-- **No index of page notes.** A note is only found by going back to its page.
-  A popup listing them, by page, is the obvious next surface.
-- **Anchoring.** Notes sit at document coordinates on `origin + path`, so a
-  responsive layout or a changed page can leave one beside the wrong thing,
-  and pages differing only by query string share notes. Anchoring to an
-  element would fix the first.
-- **Notes can be dragged partly off the right or bottom of a page,** and a
-  site's own top-most overlays can still cover them.
-- **Commands show on hover only** on a page: a frame cannot tell the engine it
-  has focus, so `PageNoteHost.isActive` is always false.
-- **No IME composition and no screen reader** in page notes: each is a bitmap
-  of the engine view (remote_embedder limits).
-- **Checked in headless Chromium only.** Adding, typing, moving, resizing from
-  every edge and reloading were driven end to end there; pointer routing in a
-  real Chrome window has not been tried by hand.
-- **Cost per note grows faster than the number of notes.** Measured in
-  headless Chromium (software rendering, so absolute numbers run high; the
-  trend is the point), CPU as % of one core across all of Chromium:
-
-  | Notes | All shown | Idle | Typing in one |
-  |---|---|---|---|
-  | 1 | 0.8 s | 19% | 98% |
-  | 5 | 1.0 s | 52% | 214% |
-  | 15 | 1.8 s | 119% | 253% |
-  | 30 | 3.8 s | 182% | 245% |
-
-  The fixes are all in remote_embedder, in this order:
-  1. **Stop polling when idle.** Every `<remote-flutter-view>` pulls a frame on
-     every animation frame forever, which is the whole idle cost. The engine
-     should say when a view has new pixels, and the element pull only then.
-  2. **A channel per element.** Everything goes over one `BroadcastChannel`,
-     so each message reaches every note's frame (about N² deliveries) and
-     bitmaps are copied to every listener. Give each element its own
-     `MessagePort` and transfer bitmaps to the one that asked.
-  3. **Pause notes scrolled out of view.** Elements pause only when their tab
-     is hidden; an `IntersectionObserver` should pause them off screen too.
-  4. **Capture only the view that drew.** Any engine frame re-captures every
-     view, and the 150 ms settle window is global, so typing in one note
-     re-captures all of them. Needs per-view change tracking (watching each
-     view's canvases rather than the shared frame counter); the hardest of the
-     four, so do it once the first three are measured.
-
-  Re-run the benchmark after each (the harness drove N notes on one page and
-  summed Chromium's CPU from `/proc`).
 
 ## Riding on an experimental API
 

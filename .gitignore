@@ -50,5 +50,5 @@ app.*.map.json
 # direnv
 .direnv/
 
-# Local path overrides, e.g. remote_embedder from ../flutter-remote-embedder
+# Local path overrides for dependencies
 pubspec_overrides.yaml

@@ -2,10 +2,10 @@ import 'package:flutter/widgets.dart';
 
 import '../../domain/note_edge.dart';
 
-/// Where a note page is shown: a desktop window, or a frame on a web page.
+/// Where a note page is shown: a desktop window.
 ///
-/// Both lack a frame of their own, so the page offers its own handles and
-/// asks the host to do the moving.
+/// It lacks a frame of its own, so the page offers its own handles and asks
+/// the host to do the moving.
 abstract class NoteHost implements Listenable {
   /// Whether the note has focus, which keeps its commands showing.
   bool get isActive;
