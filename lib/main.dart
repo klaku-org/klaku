@@ -13,9 +13,9 @@ import 'src/data/services/window_platform.dart';
 import 'src/ui/app/app.dart';
 import 'src/ui/app/app_view_model.dart';
 
-/// `klaku_notes` brings up the notes list; `klaku_notes --new` starts a note.
-/// Either goes to the app already running over the same notes, if there is
-/// one.
+/// `klaku_notes` brings up the notes list; `klaku_notes --new` starts a note;
+/// `klaku_notes ~/Notes/Groceries.md` opens that note. Each goes to the app
+/// already running over the same notes, if there is one.
 Future<void> main(List<String> args) async {
   // The windowing API is gated on a flag the Flutter tool sets only on the
   // master channel. It is a plain framework variable, and nothing in the
@@ -25,8 +25,13 @@ Future<void> main(List<String> args) async {
 
   final settings = SettingsFile.locate();
   final files = await NoteFiles.locate(settings: settings);
-  final request = args.contains('--new') ? 'new' : 'show';
-  final instance = await SingleInstance.claim(files.notesDir, request: request);
+  final requests = [
+    if (args.contains('--new')) 'new',
+    for (final arg in args)
+      if (!arg.startsWith('--')) 'open ${File(arg).absolute.path}',
+  ];
+  if (requests.isEmpty) requests.add('show');
+  final instance = await SingleInstance.claim(files.notesDir, requests: requests);
   if (instance == null) exit(0);
 
   final store = await NoteStore.open(files)..watchFolder();
@@ -46,5 +51,5 @@ Future<void> main(List<String> args) async {
     },
   );
   instance.requests.listen(app.handle);
-  runWidget(KlakuNotesApp(viewModel: app, request: request));
+  runWidget(KlakuNotesApp(viewModel: app, requests: requests));
 }

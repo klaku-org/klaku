@@ -5,7 +5,7 @@ import 'dart:io';
 import 'note_files.dart';
 
 /// One app per notes folder. The first launch listens on a socket; a later
-/// one hands its request to it and ends, rather than opening a second app
+/// one hands its requests to it and ends, rather than opening a second app
 /// whose writes would race the first's over the same files.
 class SingleInstance {
   SingleInstance._(this._server, this._socket) {
@@ -27,8 +27,12 @@ class SingleInstance {
   Stream<String> get requests => _requests.stream;
 
   /// This launch as the one instance for [notesDir], or null when another
-  /// already is, in which case [request] has been handed to it.
-  static Future<SingleInstance?> claim(Directory notesDir, {required String request, Directory? socketDir}) async {
+  /// already is, in which case [requests] have been handed to it, a line each.
+  static Future<SingleInstance?> claim(
+    Directory notesDir, {
+    required List<String> requests,
+    Directory? socketDir,
+  }) async {
     final socket = socketFor(notesDir, socketDir: socketDir);
     final address = InternetAddress(socket.path, type: InternetAddressType.unix);
     for (var attempt = 0; attempt < 2; attempt++) {
@@ -40,7 +44,9 @@ class SingleInstance {
       }
       try {
         final other = await Socket.connect(address, 0, timeout: const Duration(seconds: 2));
-        other.write('$request\n');
+        for (final request in requests) {
+          other.write('$request\n');
+        }
         await other.flush();
         await other.close();
         return null;

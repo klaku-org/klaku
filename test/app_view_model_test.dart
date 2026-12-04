@@ -209,7 +209,7 @@ void main() {
 
   test('launched for a new note, the app opens one without the list', () async {
     final store = await NoteStore.open(files);
-    final app = NotesAppViewModel(store: store, platform: platform, quit: () async => quit.complete())..start('new');
+    final app = NotesAppViewModel(store: store, platform: platform, quit: () async => quit.complete())..start(const ['new']);
     expect(app.notes, hasLength(1));
     expect(app.list, isNull);
   });
@@ -260,5 +260,40 @@ void main() {
     await app.changeNotesFolder(files.notesDir);
     expect(relaunched, isFalse);
     expect(settings.file.existsSync(), isFalse);
+  });
+
+  group('opening a note by its file', () {
+    test('opens the note in that file', () async {
+      await seed(open: [], closed: ['Groceries\nmilk']);
+      final (app, _) = await start();
+      await app.handle('open ${files.notesDir.path}/Groceries.md');
+      expect([for (final w in app.notes) w.viewModel.note!.text], ['Groceries\nmilk']);
+    });
+
+    test('reads a file made since the app last looked', () async {
+      final (app, _) = await start();
+      await File('${files.notesDir.path}/Just now.md').create(recursive: true);
+      await File('${files.notesDir.path}/Just now.md').writeAsString('Just now');
+      await app.handle('open ${files.notesDir.path}/Just now.md');
+      expect([for (final w in app.notes) w.viewModel.note!.text], ['Just now']);
+    });
+
+    test('a file outside the notes folder brings up the list instead', () async {
+      final (app, _) = await start();
+      final elsewhere = File('${root.path}/elsewhere.md')..writeAsStringSync('not here');
+      await app.handle('open ${elsewhere.path}');
+      expect(app.notes, isEmpty);
+      expect(platform.lists.single.activations, 1);
+    });
+
+    test('launched with files, the app opens them without the list', () async {
+      await seed(open: [], closed: ['One', 'Two']);
+      final store = await NoteStore.open(files);
+      final app = NotesAppViewModel(store: store, platform: platform, quit: () async => quit.complete())
+        ..start(['open ${files.notesDir.path}/One.md', 'open ${files.notesDir.path}/Two.md']);
+      await pumpEventQueue();
+      expect([for (final w in app.notes) w.viewModel.note!.text], ['One', 'Two']);
+      expect(app.list, isNull);
+    });
   });
 }

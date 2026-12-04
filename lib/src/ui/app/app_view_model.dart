@@ -51,17 +51,30 @@ class NotesAppViewModel extends ChangeNotifier {
 
   /// Reopens the notes that were open when the app last ran, then does what
   /// the launch asked for.
-  void start([String request = 'show']) {
+  void start([List<String> requests = const ['show']]) {
     for (final note in _store.notes.reversed) {
       if (note.open) _openWindow(note);
     }
-    handle(request);
+    requests.forEach(handle);
   }
 
   /// What a launch asked for, this one's or a later one's handed over: `new`
-  /// for a new note; anything else brings up the list, which is how the app
-  /// is found again.
-  void handle(String request) => request == 'new' ? newNote() : showList();
+  /// for a new note, `open <path>` for the note in that file; anything else
+  /// brings up the list, which is how the app is found again.
+  Future<void> handle(String request) async {
+    if (request == 'new') return newNote();
+    if (request.startsWith('open ')) return openFile(File(request.substring('open '.length)));
+    showList();
+  }
+
+  /// Opens the note in [file]. A file that is not a note in the notes folder
+  /// cannot be opened as one, and brings up the list instead.
+  Future<void> openFile(File file) async {
+    final id = await _store.noteIn(file);
+    if (id != null) return openNote(id);
+    stderr.writeln('klaku-notes: ${file.path} is not a note in ${notesFolder.path}');
+    showList();
+  }
 
   void showList() {
     final list = _list;

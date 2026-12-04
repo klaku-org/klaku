@@ -75,10 +75,31 @@ class NoteStore extends NoteBook {
         null => null,
       };
 
-  /// The note in [file], if it is one of these.
-  String? idOfFile(File file) {
-    if (file.parent.absolute.path != _files.notesDir.absolute.path) return null;
-    return _idOf(file.uri.pathSegments.last);
+  /// The note in [file], read now if the folder's watch has not caught up
+  /// with it yet; null if [file] is not a note in this folder.
+  Future<String?> noteIn(File file) async {
+    final name = file.uri.pathSegments.last;
+    if (!NoteFiles.isNote(name) || !_sameDirectory(file.parent, _files.notesDir)) return null;
+    if (_idOf(name) case final id?) return id;
+    final onDisk = await _files.readNote(name);
+    if (onDisk == null) return null;
+    // Read in the meantime by the watch.
+    if (_idOf(name) case final id?) return id;
+    final id = newNoteId();
+    _notes[id] = Note(id: id, text: onDisk.text, modified: onDisk.modified);
+    _names[id] = name;
+    if (isNamedForTitle(name, onDisk.text)) _following.add(id);
+    notifyListeners();
+    return id;
+  }
+
+  /// Whether [a] and [b] are one folder, however each was reached.
+  static bool _sameDirectory(Directory a, Directory b) {
+    try {
+      return a.resolveSymbolicLinksSync() == b.resolveSymbolicLinksSync();
+    } on FileSystemException {
+      return false;
+    }
   }
 
   String? _idOf(String name) {

@@ -19,8 +19,12 @@ Desktop sticky notes (Flutter, one window per note). Open work is in
 ## Running
 
 - Desktop: `klaku-notes-run` (`GDK_BACKEND=x11 klaku-notes-run` to keep window positions).
-- `klaku_notes --new` starts a note; a second launch hands its request to
-  the app already running over the same folder.
+- `klaku_notes --new` starts a note and `klaku_notes path/to/Note.md` opens
+  one; a second launch hands its requests to the app already running over
+  the same folder. `linux/org.klaku.notes.desktop` declares both for a
+  launcher and "Open with" (installed by packaging, not yet written).
+- Notes are files named for their titles (`Groceries.md`, `Groceries 1.md`),
+  renamed when the title settles if they were named for it.
 - Notes are in `~/Notes`, or the folder in
   `~/.config/klaku-notes/settings.json` (the list's menu sets it);
   `KLAKU_NOTES_DIR` overrides both, which keeps test runs off real notes.

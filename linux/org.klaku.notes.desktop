@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Klaku Notes
+Comment=Sticky notes on your desktop, kept as markdown files
+Exec=klaku_notes %F
+Icon=org.klaku.notes
+Terminal=false
+Categories=Utility;
+Keywords=notes;sticky;markdown;
+MimeType=text/markdown;text/plain;
+StartupWMClass=org.klaku.notes
+Actions=new-note;
+
+[Desktop Action new-note]
+Name=New Note
+Exec=klaku_notes --new
