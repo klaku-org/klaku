@@ -35,8 +35,14 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   ffi: ^2.2.0
+  # Pinned: it reaches into Flutter web engine internals, so it moves with
+  # the Flutter version. To work on both at once, use a path override in
+  # pubspec_overrides.yaml (../flutter-remote-embedder/packages/remote_embedder).
   remote_embedder:
-    path: ../flutter-remote-embedder/packages/remote_embedder
+    git:
+      url: https://github.com/willmartian/flutter-remote-embedder.git
+      path: packages/remote_embedder
+      ref: 99223020e47a291673d1f2983fc791b5c0181d47
 
 dev_dependencies:
   flutter_test:

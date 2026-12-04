@@ -9,6 +9,10 @@ that puts notes on web pages (the same note UI, drawn by
 - Desktop: `klaku-notes-run` (`GDK_BACKEND=x11 klaku-notes-run` to keep window positions).
 - Extension: `klaku-notes-extension` builds `build/extension`.
 - Tests: `flutter test`; `flutter analyze`.
+- remote_embedder is pinned to a commit of
+  github.com/willmartian/flutter-remote-embedder. To change both at once,
+  add a `pubspec_overrides.yaml` (gitignored) pointing `remote_embedder` at
+  `../flutter-remote-embedder/packages/remote_embedder`, then move the pin.
 
 ## Driving the extension
 

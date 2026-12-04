@@ -62,8 +62,6 @@
   has focus, so `PageNoteHost.isActive` is always false.
 - **No IME composition and no screen reader** in page notes: each is a bitmap
   of the engine view (remote_embedder limits).
-- **Depends on remote_embedder by path** (`../flutter-remote-embedder`); switch
-  to a git ref once its dynamic views, resizing and host drags are committed.
 - **Checked in headless Chromium only.** Adding, typing, moving, resizing from
   every edge and reloading were driven end to end there; pointer routing in a
   real Chrome window has not been tried by hand.

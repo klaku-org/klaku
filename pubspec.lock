@@ -158,9 +158,11 @@ packages:
   remote_embedder:
     dependency: "direct main"
     description:
-      path: "../flutter-remote-embedder/packages/remote_embedder"
-      relative: true
-    source: path
+      path: "packages/remote_embedder"
+      ref: "99223020e47a291673d1f2983fc791b5c0181d47"
+      resolved-ref: "99223020e47a291673d1f2983fc791b5c0181d47"
+      url: "https://github.com/willmartian/flutter-remote-embedder.git"
+    source: git
     version: "0.2.0"
   sky_engine:
     dependency: transitive
