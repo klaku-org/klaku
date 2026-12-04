@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 
 import 'src/data/repositories/note_store.dart';
 import 'src/data/repositories/settings_store.dart';
+import 'src/data/services/app_dirs.dart';
 import 'src/data/services/autostart.dart';
 import 'src/data/services/note_files.dart';
 import 'src/data/services/settings_file.dart';
@@ -15,8 +16,8 @@ import 'src/data/services/window_platform.dart';
 import 'src/ui/app/app.dart';
 import 'src/ui/app/app_view_model.dart';
 
-/// `klaku_notes` brings up the notes list; `klaku_notes --new` starts a note;
-/// `klaku_notes ~/Notes/Groceries.md` opens that note. Each goes to the app
+/// `klaku-notes` brings up the notes list; `klaku-notes --new` starts a note;
+/// `klaku-notes ~/Notes/Groceries.md` opens that note. Each goes to the app
 /// already running over the same notes, if there is one.
 Future<void> main(List<String> args) async {
   // The windowing API is gated on a flag the Flutter tool sets only on the
@@ -25,8 +26,9 @@ Future<void> main(List<String> args) async {
   isWindowingEnabled = true;
   WidgetsFlutterBinding.ensureInitialized();
 
+  await AppDirs.adoptOldLocations();
   final settings = await SettingsStore.open(SettingsFile.locate());
-  final files = await NoteFiles.locate(chosen: settings.settings.notesDir);
+  final files = NoteFiles.locate(chosen: settings.settings.notesDir);
   // At login (`--restore`) the app asks for nothing: only the notes left open.
   final restoring = args.contains(Autostart.argument);
   final requests = [

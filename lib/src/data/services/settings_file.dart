@@ -3,8 +3,9 @@ import 'dart:io';
 
 import '../../domain/note_color.dart';
 import '../../domain/settings.dart';
+import 'app_dirs.dart';
 
-/// The app's settings, in `$XDG_CONFIG_HOME/klaku-notes/settings.json`.
+/// The app's settings, in `settings.json` in [AppDirs.config].
 ///
 /// Read leniently, like the layout: a missing or broken file is no settings,
 /// a value this version cannot read is that setting's default, and keys it
@@ -14,12 +15,7 @@ class SettingsFile {
 
   final File file;
 
-  static SettingsFile locate() {
-    final env = Platform.environment;
-    final home = env['HOME'] ?? env['USERPROFILE'] ?? '.';
-    final config = env['XDG_CONFIG_HOME'] ?? '$home/.config';
-    return SettingsFile(File('$config/klaku-notes/settings.json'));
-  }
+  static SettingsFile locate() => SettingsFile(File('${AppDirs.config.path}/settings.json'));
 
   Future<Settings> read() async {
     final json = await _read();

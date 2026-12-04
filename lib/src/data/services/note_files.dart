@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'app_dirs.dart';
+
 
 /// The two places desktop notes are kept on disk, and nothing about what a
 /// note is.
@@ -23,35 +25,17 @@ class NoteFiles {
   }
 
   /// Notes in `$KLAKU_NOTES_DIR`, else [chosen] (from the settings), else
-  /// [defaultNotesDir]; their layout in `$XDG_STATE_HOME/klaku-notes`, one
-  /// file per folder, so going back to a folder finds its notes where they
-  /// were left.
-  static Future<NoteFiles> locate({String? chosen}) async {
-    final env = Platform.environment;
-    final home = env['HOME'] ?? env['USERPROFILE'] ?? '.';
-    final state = env['XDG_STATE_HOME'] ?? '$home/.local/state';
-    final path = env['KLAKU_NOTES_DIR'] ?? chosen;
+  /// [defaultNotesDir]; their layout in [AppDirs.state], one file per folder,
+  /// so going back to a folder finds its notes where they were left.
+  static NoteFiles locate({String? chosen}) {
+    final path = Platform.environment['KLAKU_NOTES_DIR'] ?? chosen;
     final notesDir = path != null ? Directory(path) : defaultNotesDir;
     // The default folder keeps the layout file it has always had.
     final isDefault = notesDir.absolute.path == defaultNotesDir.absolute.path;
-    final files = NoteFiles(
+    return NoteFiles(
       notesDir: notesDir,
-      layoutFile: File('$state/klaku-notes/${isDefault ? 'notes' : 'notes-${folderKey(notesDir)}'}.json'),
+      layoutFile: File('${AppDirs.state.path}/${isDefault ? 'notes' : 'notes-${folderKey(notesDir)}'}.json'),
     );
-    if (isDefault) await _adoptLayout(File('$state/sticky-notes/notes.json'), files.layoutFile);
-    return files;
-  }
-
-  /// Moves the layout kept before the app was named Klaku Notes to where it
-  /// is kept now, once, so notes keep their colours and places.
-  static Future<void> _adoptLayout(File old, File current) async {
-    if (await current.exists() || !await old.exists()) return;
-    try {
-      await current.parent.create(recursive: true);
-      await old.rename(current.path);
-    } on FileSystemException {
-      // The layout is a cache; starting without it costs colours, not notes.
-    }
   }
 
   /// Whether the file [name] in [notesDir] is a note: markdown, or plain

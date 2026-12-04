@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'app_dirs.dart';
 import 'note_files.dart';
 
 /// One app per notes folder. The first launch listens on a socket; a later
@@ -34,6 +35,7 @@ class SingleInstance {
     Directory? socketDir,
   }) async {
     final socket = socketFor(notesDir, socketDir: socketDir);
+    await socket.parent.create(recursive: true);
     final address = InternetAddress(socket.path, type: InternetAddressType.unix);
     for (var attempt = 0; attempt < 2; attempt++) {
       try {
@@ -63,12 +65,10 @@ class SingleInstance {
     return SingleInstance._(null, socket);
   }
 
-  /// The socket for [notesDir]: in the user's runtime directory, named for
-  /// the folder, so two folders can each have their app.
-  static File socketFor(Directory notesDir, {Directory? socketDir}) {
-    final dir = socketDir ?? Directory(Platform.environment['XDG_RUNTIME_DIR'] ?? Directory.systemTemp.path);
-    return File('${dir.path}/klaku-notes-${folderKey(notesDir)}.sock');
-  }
+  /// The socket for [notesDir], in [AppDirs.runtime] (or [socketDir]): named
+  /// for the folder, so two folders can each have their app.
+  static File socketFor(Directory notesDir, {Directory? socketDir}) =>
+      File('${(socketDir ?? AppDirs.runtime).path}/notes-${folderKey(notesDir)}.sock');
 
   /// Stops listening and takes the socket away, so the next launch is first.
   Future<void> close() async {

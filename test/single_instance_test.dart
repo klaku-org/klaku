@@ -42,6 +42,7 @@ void main() {
 
   test('a socket left by a crash does not stop the next launch', () async {
     final leftover = SingleInstance.socketFor(notes, socketDir: root);
+    leftover.parent.createSync(recursive: true);
     // A crashed instance's socket: the file is there, nobody listens.
     final server = await ServerSocket.bind(InternetAddress(leftover.path, type: InternetAddressType.unix), 0);
     await server.close();

@@ -18,7 +18,7 @@ void main() {
     await tester.runAsync(() async {
       final root = await Directory.systemTemp.createTemp('klaku_settings_page_test');
       addTearDown(() => root.delete(recursive: true));
-      autostart = Autostart(File('${root.path}/autostart/org.klaku.notes.desktop'), executable: '/bin/klaku_notes');
+      autostart = Autostart(File('${root.path}/autostart/org.klaku.Notes.desktop'), executable: '/bin/klaku_notes');
     });
     store = SettingsStore.memory();
     chosen = [];

@@ -49,13 +49,22 @@ void main() {
 
   group('starting at login', () {
     test('is an autostart entry that starts this program to restore its notes', () async {
-      final autostart = Autostart(File('${root.path}/autostart/org.klaku.notes.desktop'), executable: '/opt/klaku notes/klaku_notes');
+      final autostart = Autostart(File('${root.path}/autostart/org.klaku.Notes.desktop'), executable: '/opt/klaku notes/klaku_notes');
       expect(autostart.isEnabled, isFalse);
       await autostart.setEnabled(true);
       expect(autostart.isEnabled, isTrue);
       expect(autostart.entry.readAsStringSync(), contains('Exec="/opt/klaku notes/klaku_notes" --restore'));
       await autostart.setEnabled(false);
       expect(autostart.isEnabled, isFalse);
+    });
+
+    test('an entry under the old app id counts, and goes when the switch is next used', () async {
+      final autostart = Autostart(File('${root.path}/autostart/org.klaku.Notes.desktop'), executable: '/bin/klaku-notes');
+      final old = File('${root.path}/autostart/org.klaku.notes.desktop')..createSync(recursive: true);
+      expect(autostart.isEnabled, isTrue);
+      await autostart.setEnabled(true);
+      expect(old.existsSync(), isFalse);
+      expect(autostart.isEnabled, isTrue);
     });
   });
 }
