@@ -8,9 +8,10 @@ import 'note_color.dart';
 
 /// One note: its words, and how it was last laid out on the screen.
 ///
-/// The words are the note; they live in a `.txt` of their own. Everything else
-/// here is presentation, kept beside the notes rather than in them, and losing
-/// it costs a note its colour and place, never its text.
+/// The words are the note; they live in a file of their own, named for the
+/// title. Everything else here is presentation, kept beside the notes rather
+/// than in them, and losing it costs a note its colour and place, never its
+/// text.
 ///
 /// Immutable: a repository changes a note by replacing it, so whoever holds
 /// one can tell it changed by identity alone.

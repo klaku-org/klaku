@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/data/repositories/note_store.dart';
 import 'package:klaku_notes/src/data/services/note_files.dart';
+import 'package:klaku_notes/src/domain/note.dart';
 import 'package:klaku_notes/src/domain/note_color.dart';
 
 void main() {
@@ -20,19 +21,26 @@ void main() {
 
   Future<NoteStore> open() => NoteStore.open(NoteFiles(notesDir: notesDir, layoutFile: layoutFile));
 
-  test('a note is its text in a .txt, and its layout survives a restart', () async {
+  /// The files in the notes folder, hidden ones aside.
+  List<String> files() => [
+        for (final f in notesDir.listSync()) f.uri.pathSegments.last,
+      ].where((n) => !n.startsWith('.')).toList()..sort();
+
+  Note withText(NoteStore store, String text) => store.notes.firstWhere((n) => n.text == text);
+
+  test('a note is a file named for its title, and its layout survives a restart', () async {
     final store = await open();
     final id = store.create().id;
     store
-      ..setText(id, 'Buy milk\nand eggs')
+      ..setText(id, '# Buy milk\nand eggs')
       ..setColor(id, NoteColor.blue)
       ..setFrame(id, size: const Size(400, 250), position: const Offset(10, 20));
     await store.flush();
 
-    expect(await File('${notesDir.path}/$id.txt').readAsString(), 'Buy milk\nand eggs');
+    expect(files(), ['Buy milk.md']);
+    expect(await File('${notesDir.path}/Buy milk.md').readAsString(), '# Buy milk\nand eggs');
 
-    final reopened = await open();
-    final note = reopened[id]!;
+    final note = withText(await open(), '# Buy milk\nand eggs');
     expect(note.title, 'Buy milk');
     expect(note.color, NoteColor.blue);
     expect(note.size, const Size(400, 250));
@@ -40,28 +48,86 @@ void main() {
     expect(note.open, isTrue);
   });
 
+  test('two notes of one title are told apart by a number', () async {
+    final store = await open();
+    for (final text in ['Groceries\nmilk', 'Groceries\neggs', 'Groceries 2024\nbudget']) {
+      store.setText(store.create().id, text);
+    }
+    await store.flush();
+    expect(files(), ['Groceries 1.md', 'Groceries 2024.md', 'Groceries.md']);
+  });
+
+  test('a changed title renames the file, once it has settled', () async {
+    final store = await open();
+    final id = store.create().id;
+    store.setText(id, 'G');
+    await store.flush();
+    expect(files(), ['G.md']);
+
+    store
+      ..setText(id, 'Gr')
+      ..setText(id, 'Groceries\nmilk');
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+    expect(files(), ['G.md'], reason: 'the title may still be changing');
+    await store.flush();
+    expect(files(), ['Groceries.md']);
+    expect(store.fileOf(id)!.path, '${notesDir.path}/Groceries.md');
+  });
+
+  test('a file named some other way keeps its name', () async {
+    await notesDir.create(recursive: true);
+    await File('${notesDir.path}/My list.md').writeAsString('# Shopping');
+    final store = await open();
+    final id = withText(store, '# Shopping').id;
+    store.setText(id, '# Shopping for Saturday');
+    await store.flush();
+    expect(files(), ['My list.md']);
+  });
+
+  test('notes named by time are renamed for their titles, layout and all', () async {
+    await notesDir.create(recursive: true);
+    await File('${notesDir.path}/20261204-120000-0a1b2.txt').writeAsString('Old note\nbody');
+    await File('${notesDir.path}/notes.txt').writeAsString('Not ours to rename');
+    await layoutFile.parent.create(recursive: true);
+    await layoutFile.writeAsString('{"notes": {"20261204-120000-0a1b2": {"color": "pink", "open": true}}}');
+
+    final store = await open();
+    expect(files(), ['Old note.md', 'notes.txt']);
+    final note = withText(store, 'Old note\nbody');
+    expect(note.color, NoteColor.pink);
+    expect(note.open, isTrue);
+    expect(withText(await open(), 'Old note\nbody').color, NoteColor.pink, reason: 'the layout moved with it');
+  });
+
+  test('a title a file name cannot hold is made into one', () async {
+    final store = await open();
+    store.setText(store.create().id, 'a/b: c? [[d]] #e');
+    store.setText(store.create().id, '...');
+    await store.flush();
+    expect(files(), ['Untitled.md', 'ab c d e.md']);
+  });
+
   test('an empty note leaves nothing on disk, and emptying one removes it', () async {
     final store = await open();
-    final blank = store.create().id;
+    store.create();
     final written = store.create().id;
     store.setText(written, 'something');
     await store.flush();
-    expect(File('${notesDir.path}/$blank.txt').existsSync(), isFalse);
+    expect(files(), ['something.md']);
 
     store.setText(written, '   ');
     await store.flush();
-    expect(File('${notesDir.path}/$written.txt').existsSync(), isFalse);
+    expect(files(), isEmpty);
   });
 
   test('a broken layout file costs colour, not notes', () async {
     await notesDir.create(recursive: true);
-    await File('${notesDir.path}/abc.txt').writeAsString('kept');
+    await File('${notesDir.path}/abc.md').writeAsString('kept');
     await layoutFile.parent.create(recursive: true);
     await layoutFile.writeAsString('{not json');
 
-    final store = await open();
-    expect(store['abc']!.text, 'kept');
-    expect(store['abc']!.color, NoteColor.yellow);
+    final note = withText(await open(), 'kept');
+    expect(note.color, NoteColor.yellow);
   });
 
   test('delete removes the file', () async {
@@ -70,7 +136,7 @@ void main() {
     store.setText(id, 'gone soon');
     await store.flush();
     await store.delete(id);
-    expect(File('${notesDir.path}/$id.txt').existsSync(), isFalse);
+    expect(files(), isEmpty);
     expect(store[id], isNull);
   });
 
@@ -94,23 +160,31 @@ void main() {
     }
 
     test('an edit made by another program shows up', () async {
-      final seeded = await open();
-      final id = seeded.create().id;
-      seeded.setText(id, 'before');
-      await seeded.flush();
-
+      await notesDir.create(recursive: true);
+      await File('${notesDir.path}/before.md').writeAsString('before');
       final store = await watching();
-      await File('${notesDir.path}/$id.txt').writeAsString('after');
+      final id = withText(store, 'before').id;
+      await File('${notesDir.path}/before.md').writeAsString('after');
       await eventually(() => store[id]!.text == 'after');
     });
 
     test('a file added becomes a note; a file deleted takes its note away', () async {
       final store = await watching();
-      final file = File('${notesDir.path}/from-elsewhere.txt');
+      final file = File('${notesDir.path}/From elsewhere.md');
       await file.writeAsString('synced in');
-      await eventually(() => store['from-elsewhere']?.text == 'synced in');
+      await eventually(() => store.notes.any((n) => n.text == 'synced in'));
       await file.delete();
-      await eventually(() => store['from-elsewhere'] == null);
+      await eventually(() => store.notes.isEmpty);
+    });
+
+    test('a note renamed elsewhere stays the same note', () async {
+      final store = await watching();
+      final id = store.create().id;
+      store.setText(id, 'Groceries');
+      await store.flush();
+      await File('${notesDir.path}/Groceries.md').rename('${notesDir.path}/Shopping.md');
+      await eventually(() => store.fileOf(id)?.path == '${notesDir.path}/Shopping.md');
+      expect(store[id]!.text, 'Groceries');
     });
 
     test('typing not yet written wins over the disk, and is written over it', () async {
@@ -119,23 +193,26 @@ void main() {
       store.setText(id, 'typed');
       await store.flush();
 
-      store.setText(id, 'typed more');
-      await File('${notesDir.path}/$id.txt').writeAsString('changed elsewhere');
+      store.setText(id, 'typed\nmore');
+      await File('${notesDir.path}/typed.md').writeAsString('changed elsewhere');
       await Future<void>.delayed(const Duration(milliseconds: 800));
-      expect(store[id]!.text, 'typed more');
-      await eventually(() => File('${notesDir.path}/$id.txt').readAsStringSync() == 'typed more');
+      expect(store[id]!.text, 'typed\nmore');
+      await eventually(() => File('${notesDir.path}/typed.md').readAsStringSync() == 'typed\nmore');
     });
 
-    test('its own writes change nothing', () async {
+    test('its own writes and renames change nothing', () async {
       final store = await watching();
       final id = store.create().id;
       store.setText(id, 'mine');
+      await store.flush();
+      store.setText(id, 'still mine');
       var changes = 0;
       store.addListener(() => changes++);
       await store.flush();
       await Future<void>.delayed(const Duration(milliseconds: 800));
       expect(changes, 0);
-      expect(store[id]!.text, 'mine');
+      expect(store.notes.single.text, 'still mine');
+      expect(files(), ['still mine.md']);
     });
   });
 }

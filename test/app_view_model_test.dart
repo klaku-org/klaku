@@ -174,7 +174,7 @@ void main() {
     await quit.future.timeout(const Duration(seconds: 5));
 
     expect(store.hasPendingWrites, isFalse);
-    expect(await File('${files.notesDir.path}/$id.txt').readAsString(), 'last words');
+    expect(await File('${files.notesDir.path}/last words.md').readAsString(), 'last words');
   });
 
   test('a note remembers where its window was moved and resized to', () async {
@@ -221,7 +221,7 @@ void main() {
     addTearDown(store.dispose);
     await Future<void>.delayed(const Duration(milliseconds: 100));
     final id = app.notes.single.viewModel.id;
-    await File('${files.notesDir.path}/$id.txt').delete();
+    await store.fileOf(id)!.delete();
     final deadline = DateTime.now().add(const Duration(seconds: 5));
     while (app.notes.isNotEmpty && DateTime.now().isBefore(deadline)) {
       await Future<void>.delayed(const Duration(milliseconds: 20));
