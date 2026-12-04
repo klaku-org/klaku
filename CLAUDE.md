@@ -1,10 +1,20 @@
-# Klaku Notes
+# Klaku
 
-Desktop sticky notes (Flutter, one window per note). Open work is in
-`todo.md`. The Chrome extension that puts notes on web pages lives on the
-`extension` branch.
+A suite of small Flutter desktop apps in one Dart workspace: the root
+`pubspec.yaml` lists the apps, which share one lockfile and one Flutter (the
+flake's). Apps live in `apps/`; code two apps come to share goes in
+`packages/` when there is a second app to share it. `LICENSE` (GPL-3.0)
+covers the repository.
 
-## Layout
+- `apps/notes`: **Klaku Notes**, desktop sticky notes, one window per note.
+  Open work is in `apps/notes/todo.md`. The Chrome extension that puts notes
+  on web pages lives on the `extension` branch, from before the workspace.
+
+## Klaku Notes
+
+Paths below are in `apps/notes`.
+
+### Layout
 
 - `lib/src/domain`: the immutable `Note`, `NoteColor`, `NoteEdge`, and the
   markdown parser (`markdown/`), whose nodes know their source offsets.
@@ -20,7 +30,7 @@ Desktop sticky notes (Flutter, one window per note). Open work is in
 - `lib/src/ui/<feature>`: a view and its `ChangeNotifier` view model. Window
   lifecycle is `NotesAppViewModel`; views take their view model in.
 
-## Running
+### Running
 
 - Desktop: `klaku-notes-run` (`GDK_BACKEND=x11 klaku-notes-run` to keep window positions).
 - `klaku-notes --new` starts a note and `klaku-notes path/to/Note.md` opens
@@ -33,5 +43,6 @@ Desktop sticky notes (Flutter, one window per note). Open work is in
   `~/.config/klaku/notes/settings.json` (the settings window sets it, with
   the colour of new notes and text size);
   `KLAKU_NOTES_DIR` overrides both, which keeps test runs off real notes.
-- Tests: `flutter test`; `flutter analyze`.
+- Tests: `flutter test`; `flutter analyze`, from `apps/notes`. `flutter pub
+  get` anywhere in the repository resolves the whole workspace.
 

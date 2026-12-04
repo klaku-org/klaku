@@ -1,5 +1,5 @@
 {
-  description = "Klaku Notes — sticky notes on the desktop, one window per note";
+  description = "Klaku — a suite of small desktop apps, starting with Klaku Notes";
 
   inputs = {
     # Flutter tracks unstable, same as ~/git/death-rattle, so the projects can
@@ -34,7 +34,7 @@
             runtimeInputs = [ pkgs.gitMinimal nixGLIntel ];
             text = ''
               root="$(git rev-parse --show-toplevel)"
-              cd "$root"
+              cd "$root/apps/notes"
               # NixOS provides the host driver itself; nixGL there brings a
               # second Mesa that fails in EGL.
               if [ -d /run/opengl-driver ]; then
