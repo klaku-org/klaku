@@ -6,15 +6,18 @@ import 'package:flutter/src/widgets/_window.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../data/repositories/note_store.dart';
-import '../../data/services/settings_file.dart';
+import '../../data/repositories/settings_store.dart';
+import '../../data/services/autostart.dart';
 import '../../data/services/window_platform.dart';
 import '../../domain/note.dart';
 import '../../domain/note_edge.dart';
 import '../note/note_view_model.dart';
 import '../notes_list/notes_list_view_model.dart';
+import '../settings/settings_view_model.dart';
 import 'window_note_host.dart';
 
-/// The desktop app's windows: the notes list, and one window per open note.
+/// The desktop app's windows: the notes list, the settings, and one window
+/// per open note.
 ///
 /// A note that is already open is raised rather than opened twice, because
 /// two windows onto one note is how a sentence gets lost. Closing the list
@@ -24,10 +27,12 @@ class NotesAppViewModel extends ChangeNotifier {
     required this._store,
     required this._platform,
     Future<void> Function()? quit,
-    SettingsFile? settings,
+    SettingsStore? settings,
+    Autostart? autostart,
     Future<void> Function()? relaunch,
   })  : _quit = quit ?? (() async => exit(0)),
-        _settings = settings ?? SettingsFile.locate(),
+        settings = settings ?? SettingsStore.memory(),
+        _autostart = autostart ?? Autostart.locate(),
         _relaunch = relaunch ?? quit ?? (() async => exit(0)) {
     _store.addListener(_closeVanished);
   }
@@ -35,27 +40,36 @@ class NotesAppViewModel extends ChangeNotifier {
   final NoteStore _store;
   final WindowPlatform _platform;
   final Future<void> Function() _quit;
-  final SettingsFile _settings;
+  final Autostart _autostart;
+
+  /// What the app is set to; every window draws by it.
+  final SettingsStore settings;
 
   /// Ends this run and starts the app again, which reads its settings anew.
   final Future<void> Function() _relaunch;
 
   AppWindow<NotesListViewModel>? _list;
+  AppWindow<SettingsViewModel>? _settingsWindow;
   final Map<String, AppWindow<NoteViewModel>> _notes = {};
 
   /// The notes list's window, while it is open.
   AppWindow<NotesListViewModel>? get list => _list;
 
+  /// The settings window, while it is open.
+  AppWindow<SettingsViewModel>? get settingsWindow => _settingsWindow;
+
   /// Every open note's window.
   Iterable<AppWindow<NoteViewModel>> get notes => _notes.values;
 
   /// Reopens the notes that were open when the app last ran, then does what
-  /// the launch asked for.
+  /// the launch asked for. Asked for nothing, as at login, the app is only
+  /// the notes left open; with none, there is nothing to show, and it ends.
   void start([List<String> requests = const ['show']]) {
     for (final note in _store.notes.reversed) {
       if (note.open) _openWindow(note);
     }
     requests.forEach(handle);
+    if (requests.isEmpty) _quitIfDone();
   }
 
   /// What a launch asked for, this one's or a later one's handed over: `new`
@@ -89,17 +103,15 @@ class NotesAppViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Whether the list's window has no frame, so the list offers its own way
-  /// to move, resize and close it.
-  bool get listIsFrameless => _platform.frameless;
+  /// Whether the list's and settings' windows have no frame, so they offer
+  /// their own way to move, resize and close them.
+  bool get panelsAreFrameless => _platform.frameless;
 
-  void beginListMove() {
-    if (_list case final list?) _platform.beginMove(list.controller);
-  }
+  /// Hands [window] to the window manager to be dragged.
+  void beginMove(RegularWindowController window) => _platform.beginMove(window);
 
-  void beginListResize(NoteEdge edge) {
-    if (_list case final list?) _platform.beginResize(list.controller, edge);
-  }
+  /// Hands [window] to the window manager to be resized from [edge].
+  void beginResize(RegularWindowController window, NoteEdge edge) => _platform.beginResize(window, edge);
 
   void closeList() {
     final list = _list;
@@ -107,6 +119,37 @@ class NotesAppViewModel extends ChangeNotifier {
     _list = null;
     notifyListeners();
     list.dispose();
+    _quitIfDone();
+  }
+
+  /// Brings up the settings, raising the window if it is open already.
+  void showSettings() {
+    if (_settingsWindow case final open?) {
+      open.controller.activate();
+      return;
+    }
+    _settingsWindow = AppWindow(
+      _platform.createSettingsWindow(
+        size: const Size(420, 540),
+        title: 'Klaku Notes Settings',
+        delegate: _CloseHandler(closeSettings),
+      ),
+      SettingsViewModel(
+        settings: settings,
+        autostart: _autostart,
+        notesFolder: notesFolder,
+        changeNotesFolder: changeNotesFolder,
+      ),
+    );
+    notifyListeners();
+  }
+
+  void closeSettings() {
+    final window = _settingsWindow;
+    if (window == null) return;
+    _settingsWindow = null;
+    notifyListeners();
+    window.dispose();
     _quitIfDone();
   }
 
@@ -120,12 +163,13 @@ class NotesAppViewModel extends ChangeNotifier {
   Future<void> changeNotesFolder(Directory dir) async {
     if (dir.absolute.path == notesFolder.absolute.path) return;
     await dir.create(recursive: true);
-    await _settings.setNotesDir(dir);
+    await settings.setNotesDir(dir.absolute.path);
     await _store.flush();
     await _relaunch();
   }
 
-  void newNote() => _openWindow(_store.create(), autofocus: true);
+  /// A new note, in the colour the settings give new notes.
+  void newNote() => _openWindow(_store.create(color: settings.settings.defaultColor), autofocus: true);
 
   void openNote(String id) {
     final note = _store[id];
@@ -197,7 +241,7 @@ class NotesAppViewModel extends ChangeNotifier {
   }
 
   Future<void> _quitIfDone() async {
-    if (_list != null || _notes.isNotEmpty) return;
+    if (_list != null || _settingsWindow != null || _notes.isNotEmpty) return;
     await _store.flush();
     await _quit();
   }

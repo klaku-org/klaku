@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/gestures.dart' show kPrimaryButton;
@@ -9,7 +8,6 @@ import '../../domain/note_edge.dart';
 import '../core/confirm_delete.dart';
 import '../core/markdown_spans.dart';
 import '../core/resize_frame.dart';
-import 'notes_folder_dialog.dart';
 import 'notes_list_view_model.dart';
 
 /// Every note, open or not, newest first.
@@ -23,8 +21,7 @@ class NotesList extends StatelessWidget {
     required this.onNew,
     required this.onOpen,
     required this.onDelete,
-    this.notesFolder,
-    this.onChangeFolder,
+    this.onShowSettings,
     this.onClose,
     this.onBeginMove,
     this.onBeginResize,
@@ -36,10 +33,8 @@ class NotesList extends StatelessWidget {
   final ValueChanged<String> onOpen;
   final ValueChanged<String> onDelete;
 
-  /// Where the notes are, and how to move them elsewhere; the menu offering
-  /// it is left out without both.
-  final Directory? notesFolder;
-  final Future<void> Function(Directory dir)? onChangeFolder;
+  /// Brings up the settings; the menu offering it is left out without it.
+  final VoidCallback? onShowSettings;
 
   /// What a frameless window needs from the list in place of a frame: a close
   /// button, a strip to drag it by, and edges to resize it from. Each is left
@@ -89,13 +84,13 @@ class NotesList extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     IconButton(icon: const Icon(Icons.add), tooltip: 'New note', onPressed: onNew),
-                    if ((notesFolder, onChangeFolder) case (final folder?, final onChange?))
+                    if (onShowSettings case final showSettings?)
                       MenuAnchor(
                         menuChildren: [
                           MenuItemButton(
-                            leadingIcon: const Icon(Icons.folder_outlined),
-                            onPressed: () => showNotesFolderDialog(context, current: folder, onChange: onChange),
-                            child: const Text('Notes folder…'),
+                            leadingIcon: const Icon(Icons.settings_outlined),
+                            onPressed: showSettings,
+                            child: const Text('Settings…'),
                           ),
                         ],
                         builder: (context, menu, _) => IconButton(

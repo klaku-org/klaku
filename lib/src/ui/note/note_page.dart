@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../domain/note_color.dart';
+import '../core/color_row.dart';
 import '../core/confirm_delete.dart';
 import '../core/resize_frame.dart';
 import 'markdown_controller.dart';
@@ -25,6 +26,7 @@ class NotePage extends StatefulWidget {
     this.onNew,
     this.onClose,
     this.onShowList,
+    this.onShowSettings,
     super.key,
   });
 
@@ -35,6 +37,7 @@ class NotePage extends StatefulWidget {
   final VoidCallback? onNew;
   final VoidCallback? onClose;
   final VoidCallback? onShowList;
+  final VoidCallback? onShowSettings;
 
   @override
   State<NotePage> createState() => _NotePageState();
@@ -119,7 +122,7 @@ class _NotePageState extends State<NotePage> {
                         onOpen: () => setState(() => _menuOpen = true),
                         onClose: () => setState(() => _menuOpen = false),
                         menuChildren: [
-                          _ColorRow(
+                          ColorRow(
                             selected: color,
                             onSelected: _viewModel.setColor,
                           ),
@@ -129,6 +132,12 @@ class _NotePageState extends State<NotePage> {
                               leadingIcon: const Icon(Icons.list),
                               onPressed: onShowList,
                               child: const Text('Notes list'),
+                            ),
+                          if (widget.onShowSettings case final onShowSettings?)
+                            MenuItemButton(
+                              leadingIcon: const Icon(Icons.settings_outlined),
+                              onPressed: onShowSettings,
+                              child: const Text('Settings…'),
                             ),
                           MenuItemButton(
                             leadingIcon: const Icon(Icons.delete_outline),
@@ -242,47 +251,4 @@ class _BandButton extends StatelessWidget {
         tooltip: tooltip,
         onPressed: onPressed,
       );
-}
-
-class _ColorRow extends StatelessWidget {
-  const _ColorRow({required this.selected, required this.onSelected});
-
-  final NoteColor selected;
-  final ValueChanged<NoteColor> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(8),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final color in NoteColor.values)
-            Padding(
-              padding: const EdgeInsets.all(3),
-              child: Semantics(
-                button: true,
-                selected: color == selected,
-                label: color.name,
-                child: InkWell(
-                  onTap: () => onSelected(color),
-                  child: Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: color.band,
-                      border: Border.all(
-                        color: color == selected ? const Color(0xFF201F1E) : const Color(0x33000000),
-                        width: color == selected ? 2 : 1,
-                      ),
-                    ),
-                    child: color == selected ? Icon(Icons.check, size: 16, color: color.ink) : null,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 }

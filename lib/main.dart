@@ -6,6 +6,8 @@ import 'package:flutter/src/foundation/_features.dart' show isWindowingEnabled;
 import 'package:flutter/widgets.dart';
 
 import 'src/data/repositories/note_store.dart';
+import 'src/data/repositories/settings_store.dart';
+import 'src/data/services/autostart.dart';
 import 'src/data/services/note_files.dart';
 import 'src/data/services/settings_file.dart';
 import 'src/data/services/single_instance.dart';
@@ -23,14 +25,16 @@ Future<void> main(List<String> args) async {
   isWindowingEnabled = true;
   WidgetsFlutterBinding.ensureInitialized();
 
-  final settings = SettingsFile.locate();
-  final files = await NoteFiles.locate(settings: settings);
+  final settings = await SettingsStore.open(SettingsFile.locate());
+  final files = await NoteFiles.locate(chosen: settings.settings.notesDir);
+  // At login (`--restore`) the app asks for nothing: only the notes left open.
+  final restoring = args.contains(Autostart.argument);
   final requests = [
     if (args.contains('--new')) 'new',
     for (final arg in args)
       if (!arg.startsWith('--')) 'open ${File(arg).absolute.path}',
   ];
-  if (requests.isEmpty) requests.add('show');
+  if (requests.isEmpty && !restoring) requests.add('show');
   final instance = await SingleInstance.claim(files.notesDir, requests: requests);
   if (instance == null) exit(0);
 
@@ -39,6 +43,7 @@ Future<void> main(List<String> args) async {
     store: store,
     platform: WindowPlatform.current(),
     settings: settings,
+    autostart: Autostart.locate(),
     quit: () async {
       await instance.close();
       exit(0);

@@ -1,25 +1,61 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:klaku_notes/src/data/repositories/settings_store.dart';
+import 'package:klaku_notes/src/data/services/autostart.dart';
 import 'package:klaku_notes/src/data/services/settings_file.dart';
+import 'package:klaku_notes/src/domain/note_color.dart';
+import 'package:klaku_notes/src/domain/settings.dart';
 
 void main() {
   late Directory root;
   setUp(() async => root = await Directory.systemTemp.createTemp('klaku_settings_test'));
   tearDown(() => root.delete(recursive: true));
 
-  test('no settings is the default folder', () async {
-    expect(await SettingsFile(File('${root.path}/settings.json')).notesDir(), isNull);
+  test('no settings is the defaults', () async {
+    expect(await SettingsFile(File('${root.path}/settings.json')).read(), const Settings());
   });
 
-  test('a chosen folder is kept, as an absolute path', () async {
-    final settings = SettingsFile(File('${root.path}/config/settings.json'));
-    await settings.setNotesDir(Directory('${root.path}/Elsewhere'));
-    expect((await SettingsFile(settings.file).notesDir())!.path, '${root.path}/Elsewhere');
+  test('settings are kept, and read back as they were', () async {
+    final file = SettingsFile(File('${root.path}/config/settings.json'));
+    const settings = Settings(notesDir: '/somewhere/Notes', defaultColor: NoteColor.blue, textSize: TextSize.large);
+    await file.write(settings);
+    expect(await SettingsFile(file.file).read(), settings);
   });
 
-  test('a broken file is no settings', () async {
+  test('a broken file, or a value this version cannot read, is the default', () async {
     final file = File('${root.path}/settings.json')..writeAsStringSync('{not json');
-    expect(await SettingsFile(file).notesDir(), isNull);
+    expect(await SettingsFile(file).read(), const Settings());
+    file.writeAsStringSync('{"defaultColor": "ultraviolet", "textSize": 7, "notesDir": ""}');
+    expect(await SettingsFile(file).read(), const Settings());
+  });
+
+  test('keys this version does not know are kept for the one that does', () async {
+    final file = File('${root.path}/settings.json')..writeAsStringSync('{"fromTheFuture": true}');
+    await SettingsFile(file).write(const Settings(textSize: TextSize.small));
+    expect(file.readAsStringSync(), contains('"fromTheFuture": true'));
+  });
+
+  test('the store writes a change straight away, and says so', () async {
+    final file = SettingsFile(File('${root.path}/settings.json'));
+    final store = await SettingsStore.open(file);
+    var heard = 0;
+    store.addListener(() => heard++);
+    await store.setTextSize(TextSize.larger);
+    await store.setTextSize(TextSize.larger);
+    expect(heard, 1, reason: 'no change, no news');
+    expect((await file.read()).textSize, TextSize.larger);
+  });
+
+  group('starting at login', () {
+    test('is an autostart entry that starts this program to restore its notes', () async {
+      final autostart = Autostart(File('${root.path}/autostart/org.klaku.notes.desktop'), executable: '/opt/klaku notes/klaku_notes');
+      expect(autostart.isEnabled, isFalse);
+      await autostart.setEnabled(true);
+      expect(autostart.isEnabled, isTrue);
+      expect(autostart.entry.readAsStringSync(), contains('Exec="/opt/klaku notes/klaku_notes" --restore'));
+      await autostart.setEnabled(false);
+      expect(autostart.isEnabled, isFalse);
+    });
   });
 }

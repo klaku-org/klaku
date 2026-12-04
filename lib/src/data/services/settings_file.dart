@@ -1,11 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 
-/// The app's settings, in `$XDG_CONFIG_HOME/klaku-notes/settings.json`: for
-/// now, only which folder the notes are in.
+import '../../domain/note_color.dart';
+import '../../domain/settings.dart';
+
+/// The app's settings, in `$XDG_CONFIG_HOME/klaku-notes/settings.json`.
 ///
 /// Read leniently, like the layout: a missing or broken file is no settings,
-/// and the defaults apply.
+/// a value this version cannot read is that setting's default, and keys it
+/// does not know are kept as they are for the version that does.
 class SettingsFile {
   SettingsFile(this.file);
 
@@ -18,18 +21,28 @@ class SettingsFile {
     return SettingsFile(File('$config/klaku-notes/settings.json'));
   }
 
-  /// The folder chosen for the notes, or null for the default.
-  Future<Directory?> notesDir() async {
-    final path = (await _read())['notesDir'];
-    return path is String && path.isNotEmpty ? Directory(path) : null;
+  Future<Settings> read() async {
+    final json = await _read();
+    final notesDir = json['notesDir'];
+    return Settings(
+      notesDir: notesDir is String && notesDir.isNotEmpty ? notesDir : null,
+      defaultColor: NoteColor.parse(json['defaultColor']),
+      textSize: TextSize.parse(json['textSize']),
+    );
   }
 
-  Future<void> setNotesDir(Directory dir) async {
-    final settings = await _read();
-    settings['notesDir'] = dir.absolute.path;
+  Future<void> write(Settings settings) async {
+    final json = await _read()
+      ..['defaultColor'] = settings.defaultColor.name
+      ..['textSize'] = settings.textSize.name;
+    if (settings.notesDir case final dir?) {
+      json['notesDir'] = dir;
+    } else {
+      json.remove('notesDir');
+    }
     await file.parent.create(recursive: true);
     final temp = File('${file.path}.tmp');
-    await temp.writeAsString(const JsonEncoder.withIndent('  ').convert(settings), flush: true);
+    await temp.writeAsString(const JsonEncoder.withIndent('  ').convert(json), flush: true);
     await temp.rename(file.path);
   }
 

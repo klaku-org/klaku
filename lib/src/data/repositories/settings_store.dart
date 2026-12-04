@@ -1,0 +1,35 @@
+import 'package:flutter/foundation.dart';
+
+import '../../domain/note_color.dart';
+import '../../domain/settings.dart';
+import '../services/settings_file.dart';
+
+/// The settings, as the app runs with them: changed here, written straight
+/// away, and announced, so every open window takes a change at once.
+class SettingsStore extends ChangeNotifier {
+  SettingsStore._(this._file, this._settings);
+
+  /// Settings kept nowhere, as when nothing should be written.
+  SettingsStore.memory([Settings settings = const Settings()]) : this._(null, settings);
+
+  final SettingsFile? _file;
+  Settings _settings;
+
+  static Future<SettingsStore> open(SettingsFile file) async => SettingsStore._(file, await file.read());
+
+  Settings get settings => _settings;
+
+  Future<void> setDefaultColor(NoteColor color) => _set(_settings.copyWith(defaultColor: color));
+
+  Future<void> setTextSize(TextSize size) => _set(_settings.copyWith(textSize: size));
+
+  /// Takes effect when the app next starts; see `NotesAppViewModel`.
+  Future<void> setNotesDir(String path) => _set(_settings.copyWith(notesDir: path));
+
+  Future<void> _set(Settings settings) async {
+    if (settings == _settings) return;
+    _settings = settings;
+    notifyListeners();
+    await _file?.write(settings);
+  }
+}

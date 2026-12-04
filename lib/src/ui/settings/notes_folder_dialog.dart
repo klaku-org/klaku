@@ -26,17 +26,9 @@ class _NotesFolderDialog extends StatefulWidget {
 }
 
 class _NotesFolderDialogState extends State<_NotesFolderDialog> {
-  late final _path = TextEditingController(text: _shortened(widget.current.path));
+  late final _path = TextEditingController(text: shortenedPath(widget.current.path));
   String? _error;
   bool _busy = false;
-
-  static final _home = Platform.environment['HOME'];
-
-  /// `~/Notes` rather than `/home/someone/Notes`, as it reads.
-  static String _shortened(String path) {
-    final home = _home;
-    return home != null && path.startsWith('$home/') ? '~${path.substring(home.length)}' : path;
-  }
 
   static String _expanded(String path) {
     final home = _home;
@@ -51,7 +43,7 @@ class _NotesFolderDialogState extends State<_NotesFolderDialog> {
 
   Future<void> _browse() async {
     final chosen = await getDirectoryPath(initialDirectory: _expanded(_path.text.trim()), confirmButtonText: 'Choose');
-    if (chosen != null) setState(() => _path.text = _shortened(chosen));
+    if (chosen != null) setState(() => _path.text = shortenedPath(chosen));
   }
 
   Future<void> _use() async {
@@ -115,4 +107,12 @@ class _NotesFolderDialogState extends State<_NotesFolderDialog> {
       ],
     );
   }
+}
+
+final _home = Platform.environment['HOME'];
+
+/// `~/Notes` rather than `/home/someone/Notes`, as it reads.
+String shortenedPath(String path) {
+  final home = _home;
+  return home != null && path.startsWith('$home/') ? '~${path.substring(home.length)}' : path;
 }

@@ -36,6 +36,13 @@ abstract class WindowPlatform {
     required RegularWindowControllerDelegate delegate,
   });
 
+  /// The settings window, made as the list's is.
+  RegularWindowController createSettingsWindow({
+    required Size size,
+    required String title,
+    required RegularWindowControllerDelegate delegate,
+  });
+
   /// A window for a note: undecorated where the note can draw its own frame.
   RegularWindowController createNoteWindow({
     required Size size,
@@ -65,6 +72,14 @@ class _GtkPlatform implements WindowPlatform {
 
   @override
   RegularWindowController createListWindow({
+    required Size size,
+    required String title,
+    required RegularWindowControllerDelegate delegate,
+  }) =>
+      _undecorated(size: size, title: title, delegate: delegate);
+
+  @override
+  RegularWindowController createSettingsWindow({
     required Size size,
     required String title,
     required RegularWindowControllerDelegate delegate,
@@ -130,6 +145,14 @@ class _PlainPlatform implements WindowPlatform {
 
   @override
   RegularWindowController createListWindow({
+    required Size size,
+    required String title,
+    required RegularWindowControllerDelegate delegate,
+  }) =>
+      RegularWindowController(size: size, title: title, delegate: delegate);
+
+  @override
+  RegularWindowController createSettingsWindow({
     required Size size,
     required String title,
     required RegularWindowControllerDelegate delegate,

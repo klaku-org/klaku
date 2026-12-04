@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// One app per window or page frame, all dressed alike.
-Widget themedApp(Widget home) => MaterialApp(
+/// One app per window, all dressed alike, text drawn at [textScale] of its
+/// designed size.
+Widget themedApp(Widget home, {double textScale = 1}) => MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Klaku Notes',
       theme: ThemeData(
@@ -15,4 +16,8 @@ Widget themedApp(Widget home) => MaterialApp(
         ),
       ),
       home: home,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
     );

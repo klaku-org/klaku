@@ -7,10 +7,13 @@ import 'package:flutter/src/widgets/_window.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/data/repositories/note_store.dart';
+import 'package:klaku_notes/src/data/repositories/settings_store.dart';
 import 'package:klaku_notes/src/data/services/note_files.dart';
 import 'package:klaku_notes/src/data/services/settings_file.dart';
 import 'package:klaku_notes/src/data/services/window_platform.dart';
+import 'package:klaku_notes/src/domain/note_color.dart';
 import 'package:klaku_notes/src/domain/note_edge.dart';
+import 'package:klaku_notes/src/domain/settings.dart';
 import 'package:klaku_notes/src/ui/app/app_view_model.dart';
 
 class _Window extends ChangeNotifier implements RegularWindowController {
@@ -51,6 +54,7 @@ class _Window extends ChangeNotifier implements RegularWindowController {
 class _Platform implements WindowPlatform {
   final lists = <_Window>[];
   final notes = <_Window>[];
+  final settings = <_Window>[];
 
   @override
   bool get canPlace => true;
@@ -65,6 +69,17 @@ class _Platform implements WindowPlatform {
   }) {
     final window = _Window(delegate, title, size);
     lists.add(window);
+    return window;
+  }
+
+  @override
+  RegularWindowController createSettingsWindow({
+    required Size size,
+    required String title,
+    required RegularWindowControllerDelegate delegate,
+  }) {
+    final window = _Window(delegate, title, size);
+    settings.add(window);
     return window;
   }
 
@@ -231,7 +246,8 @@ void main() {
   });
 
   test('changing the notes folder keeps the choice, writes everything and starts again', () async {
-    final settings = SettingsFile(File('${root.path}/config/settings.json'));
+    final file = SettingsFile(File('${root.path}/config/settings.json'));
+    final settings = await SettingsStore.open(file);
     final relaunched = Completer<void>();
     final store = await NoteStore.open(files);
     final app = NotesAppViewModel(
@@ -248,18 +264,19 @@ void main() {
     await app.changeNotesFolder(elsewhere);
     expect(relaunched.isCompleted, isTrue);
     expect(elsewhere.existsSync(), isTrue);
-    expect((await settings.notesDir())!.path, elsewhere.absolute.path);
+    expect((await file.read()).notesDir, elsewhere.absolute.path);
     expect(store.hasPendingWrites, isFalse);
   });
 
   test('choosing the folder already in use changes nothing', () async {
-    final settings = SettingsFile(File('${root.path}/config/settings.json'));
+    final file = SettingsFile(File('${root.path}/config/settings.json'));
+    final settings = await SettingsStore.open(file);
     var relaunched = false;
     final store = await NoteStore.open(files);
     final app = NotesAppViewModel(store: store, platform: platform, settings: settings, relaunch: () async => relaunched = true);
     await app.changeNotesFolder(files.notesDir);
     expect(relaunched, isFalse);
-    expect(settings.file.existsSync(), isFalse);
+    expect(file.file.existsSync(), isFalse);
   });
 
   group('opening a note by its file', () {
@@ -295,5 +312,45 @@ void main() {
       expect([for (final w in app.notes) w.viewModel.note!.text], ['One', 'Two']);
       expect(app.list, isNull);
     });
+  });
+
+  test('a new note starts in the colour the settings give new notes', () async {
+    final store = await NoteStore.open(files);
+    final app = NotesAppViewModel(
+      store: store,
+      platform: platform,
+      settings: SettingsStore.memory(const Settings(defaultColor: NoteColor.green)),
+    )..newNote();
+    expect(app.notes.single.viewModel.note!.color, NoteColor.green);
+  });
+
+  test('the settings window opens once, and keeps the app open', () async {
+    final (app, _) = await start();
+    app
+      ..showSettings()
+      ..showSettings();
+    expect(platform.settings, hasLength(1));
+    expect(platform.settings.single.activations, 1);
+
+    app.closeList();
+    await pumpEventQueue();
+    expect(quit.isCompleted, isFalse, reason: 'the settings are still open');
+    app.closeSettings();
+    await quit.future.timeout(const Duration(seconds: 5));
+  });
+
+  test('launched at login, the app reopens what was open and nothing more', () async {
+    await seed(open: ['left open']);
+    final store = await NoteStore.open(files);
+    final app = NotesAppViewModel(store: store, platform: platform, quit: () async => quit.complete())..start(const []);
+    expect(app.notes, hasLength(1));
+    expect(app.list, isNull);
+  });
+
+  test('launched at login with nothing left open, the app quietly ends', () async {
+    final store = await NoteStore.open(files);
+    NotesAppViewModel(store: store, platform: platform, quit: () async => quit.complete()).start(const []);
+    await quit.future.timeout(const Duration(seconds: 5));
+    expect(platform.lists, isEmpty);
   });
 }

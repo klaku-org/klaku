@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'settings_file.dart';
 
 /// The two places desktop notes are kept on disk, and nothing about what a
 /// note is.
@@ -23,16 +22,16 @@ class NoteFiles {
     return Directory('${env['HOME'] ?? env['USERPROFILE'] ?? '.'}/Notes');
   }
 
-  /// Notes in `$KLAKU_NOTES_DIR`, else the folder chosen in [settings], else
+  /// Notes in `$KLAKU_NOTES_DIR`, else [chosen] (from the settings), else
   /// [defaultNotesDir]; their layout in `$XDG_STATE_HOME/klaku-notes`, one
   /// file per folder, so going back to a folder finds its notes where they
   /// were left.
-  static Future<NoteFiles> locate({SettingsFile? settings}) async {
+  static Future<NoteFiles> locate({String? chosen}) async {
     final env = Platform.environment;
     final home = env['HOME'] ?? env['USERPROFILE'] ?? '.';
     final state = env['XDG_STATE_HOME'] ?? '$home/.local/state';
-    final chosen = env['KLAKU_NOTES_DIR'];
-    final notesDir = chosen != null ? Directory(chosen) : await settings?.notesDir() ?? defaultNotesDir;
+    final path = env['KLAKU_NOTES_DIR'] ?? chosen;
+    final notesDir = path != null ? Directory(path) : defaultNotesDir;
     // The default folder keeps the layout file it has always had.
     final isDefault = notesDir.absolute.path == defaultNotesDir.absolute.path;
     final files = NoteFiles(
