@@ -4,7 +4,8 @@ import 'package:flutter/widgets.dart';
 import '../../domain/note_edge.dart';
 
 /// Thin margins along every edge and corner that start a resize, standing in
-/// for the frame the window does not have.
+/// for the frame the window does not have, and a hairline around it, so that
+/// windows stacked over one another do not run together.
 class ResizeFrame extends StatelessWidget {
   const ResizeFrame({required this.enabled, required this.onResize, required this.child, super.key});
 
@@ -14,6 +15,10 @@ class ResizeFrame extends StatelessWidget {
 
   static const _edge = 5.0;
   static const _corner = 14.0;
+
+  /// Dark enough to part two notes of one colour; on charcoal, where it is
+  /// lost, the paper itself parts them.
+  static const _line = Color(0x2E000000);
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +33,11 @@ class ResizeFrame extends StatelessWidget {
     return Stack(
       children: [
         Positioned.fill(child: child),
+        const Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(decoration: BoxDecoration(border: Border.fromBorderSide(BorderSide(color: _line)))),
+          ),
+        ),
         Positioned(left: _corner, right: _corner, top: 0, height: _edge,
             child: grip(NoteEdge.north, SystemMouseCursors.resizeUp)),
         Positioned(left: _corner, right: _corner, bottom: 0, height: _edge,
