@@ -5,12 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if title %}{{ title }} · {% endif %}Klaku</title>
   {% if description %}<meta name="description" content="{{ description }}">{% endif %}
+  <link rel="preload" href="/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
   <header class="site-header">
-    <a class="site-name" href="/">Klaku</a>
+    <h1>{{ title or "Klaku" }}</h1>
     <nav>
+      {%- if page.url != "/" %}
+      <a href="/">Klaku</a>
+      {%- endif %}
       <a href="/notes/"{% if page.url == "/notes/" %} aria-current="page"{% endif %}>Notes</a>
       <a href="/about/"{% if page.url == "/about/" %} aria-current="page"{% endif %}>About</a>
     </nav>

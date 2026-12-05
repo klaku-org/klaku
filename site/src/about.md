@@ -5,8 +5,6 @@ description: "Will Martin is Klaku's principal: a software engineer, designer an
 permalink: /about/
 ---
 
-# About
-
 [Will Martin](https://willmartian.com) is Klaku's principal: a software
 engineer, designer and writer in Atlanta, who designs and builds every app.
 

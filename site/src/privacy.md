@@ -5,8 +5,6 @@ description: Klaku apps collect nothing. Your notes stay on your device, as file
 permalink: /privacy/
 ---
 
-# Privacy
-
 Klaku apps collect nothing about you. No accounts, no analytics, no crash
 reports, no ads. What you make stays on your device.
 
