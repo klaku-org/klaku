@@ -12,7 +12,7 @@ covers the repository.
 - `site`: **klaku.org**, built with 11ty (Node comes with the flake). Pages
   are markdown in `site/src`, the layout `src/_includes/base.njk`. From
   `site`: `npm install` once, `npm start` to serve with reload, `npm run
-  build` into `_site/`. Not hosted anywhere yet.
+  build` into `_site/`. Netlify builds it from `netlify.toml` at the root.
 
 ## Klaku Notes
 
