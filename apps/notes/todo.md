@@ -129,9 +129,15 @@ A first pass: the list as home, a note full screen over it, notes as files
 in `Documents/Notes` behind all-files access (the storage permission on
 Android 10 and before, with legacy storage).
 
-- **Try it on a phone**: the access screen and coming back from Android's
-  settings, the keyboard over a long note, Back, the folder watch on shared
-  storage (inotify through Android's FUSE), Syncthing alongside.
+- **Tried on an LG G7 (Android 10)**: access, opening and writing a note,
+  the keyboard over a long one, Back, settings, an empty note not kept.
+  Still to try: typing on the keyboard by hand (adb's keys put it in
+  hardware mode), the folder watch on shared storage (inotify through
+  Android's FUSE) with Syncthing alongside, and Android 11's all-files page.
+- **The notes folder in settings** reads `/storage/emulated/0/Documents/Notes`;
+  show it from shared storage, `Documents/Notes`, as the desktop shows `~`.
+- **The access screen's status bar** is grey rather than the page's: it has
+  no `AnnotatedRegion`, which the other pages get from `MobileApp`.
 - **Choosing the notes folder** is a typed path on Android; the system
   picker gives a content URI, not a folder. Turn a tree URI's
   `primary:Documents/Notes` into a path, or write a picker of our own.
