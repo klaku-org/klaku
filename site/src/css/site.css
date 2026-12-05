@@ -140,3 +140,67 @@ main { flex: 1; padding: 1.25rem 0 3rem; }
 
 .site-footer p { margin: 0; }
 .site-footer a { color: inherit; }
+
+/* The web demo: wider than the column, as wide as the window allows, at the
+   proportions of a small desktop. */
+.demo {
+  margin: 1.5rem 0 2rem;
+  width: min(60rem, 100vw - 2 * clamp(1rem, 7vw, 7rem));
+  max-width: none;
+}
+
+/* A screen in its bezel, with a desktop's top panel: the demo is an app on
+   a desktop, not a picture of one. */
+.desktop {
+  padding: 10px;
+  border-radius: 16px;
+  background: #1c1c1e;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 18px 50px -12px rgb(0 0 0 / 0.35);
+}
+
+.desktop-panel {
+  display: grid;
+  place-items: center;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 7px 7px 0 0;
+  background: #0e0e10;
+  color: #e6e6e6;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  user-select: none;
+}
+
+.desktop-panel time { font-variant-numeric: tabular-nums; }
+
+.demo-frame {
+  position: relative;
+  aspect-ratio: 960 / 560;
+  border-radius: 0 0 7px 7px;
+  overflow: hidden;
+  background: #5b6470;
+}
+
+.demo-frame img,
+.demo-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.demo figcaption {
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+/* Windows to drag want a mouse and room: on a phone, a picture of the demo
+   instead, and the demo, hidden, is never loaded. */
+.demo-frame img { display: none; }
+
+@media (max-width: 720px), (pointer: coarse) {
+  .demo-frame iframe { display: none; }
+  .demo-frame img { display: block; }
+}

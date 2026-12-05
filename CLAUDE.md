@@ -13,7 +13,9 @@ covers the repository.
 - `site`: **klaku.org**, built with 11ty (Node comes with the flake). Pages
   are markdown in `site/src`, the layout `src/_includes/base.njk`. From
   `site`: `npm install` once, `npm start` to serve with reload, `npm run
-  build` into `_site/`. Netlify builds it from `netlify.toml` at the root.
+  build` into `_site/`; `npm run demo` first builds the Notes web demo into
+  `src/notes/demo/` (not kept in git; Netlify has no Flutter yet). Netlify
+  builds it from `netlify.toml` at the root.
 
 ## Klaku Notes
 
