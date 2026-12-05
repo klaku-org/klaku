@@ -23,12 +23,21 @@ Paths below are in `apps/notes`.
 
 - `lib/src/domain`: the immutable `Note`, `NoteColor`, `NoteEdge`, and the
   markdown parser (`markdown/`), whose nodes know their source offsets.
-- `lib/src/data/services`: I/O with no rules: `NoteFiles` (disk, and the
-  folder watch), `SettingsFile`, `Autostart` (the login entry),
-  `SingleInstance` (one app per notes folder, over a socket in
-  `$XDG_RUNTIME_DIR/klaku`), `Gtk` and `WindowPlatform`. `AppDirs` has the
-  paths: everything kept outside the notes is under a `klaku/notes` folder,
-  `klaku` being the suite.
+- `lib/src/data/services`: I/O with no rules. Files go through
+  `package:file`'s `FileSystem`: `NoteFiles` (the notes folder, layout, and
+  its watch) and `SettingsFile` are written once against it, on
+  `LocalFiles.fs` on the desktop and the phone and a `MemoryFileSystem` in
+  the web demo and tests. Other platform services are interfaces:
+  `WindowPlatform` (`nativeWindowPlatform`, `Gtk`; the desk on the web) and
+  `Autostart` (`DesktopEntryAutostart`, the login entry). Only these and
+  `main.dart` may import `dart:io`, `dart:ffi`, `package:file/local.dart` or
+  Flutter's internal windowing API; `test/layering_test.dart` holds the line,
+  since the web build would compile it and fail only at run time.
+  `SingleInstance` is one app per notes folder, over a socket in
+  `$XDG_RUNTIME_DIR/klaku`. `AppDirs` has the paths: everything kept outside
+  the notes is under a `klaku/notes` folder, `klaku` being the suite.
+- `lib/src/desk`: a window manager drawn in the page, `DeskPlatform`, the
+  `WindowPlatform` of the web demo. Nothing in it knows about notes.
 - `lib/src/data/repositories`: `NoteStore`, a `NoteBook`, holds the rules
   about notes (settling writes, empty notes not kept, file names);
   `SettingsStore` holds the settings every window draws by.
@@ -40,6 +49,9 @@ Paths below are in `apps/notes`.
 ### Running
 
 - Desktop: `klaku-notes-run` (`GDK_BACKEND=x11 klaku-notes-run` to keep window positions).
+- Web demo: `flutter run -d chrome -t lib/main_web.dart` from `apps/notes`,
+  or `flutter build web -t lib/main_web.dart` into `build/web`: the desktop
+  app on a desk in the page, over sample notes kept in memory.
 - Android: `flutter run` from `apps/notes` with a phone on USB (debugging
   on). The flake brings the SDK, NDK and JDK. Notes are files in
   `Documents/Notes` in shared storage, which takes all-files access (the

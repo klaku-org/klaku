@@ -1,0 +1,62 @@
+import 'package:file/memory.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+
+import 'src/data/repositories/note_store.dart';
+import 'src/data/repositories/settings_store.dart';
+import 'src/data/services/note_files.dart';
+import 'src/desk/desk_platform.dart';
+import 'src/ui/app/app.dart';
+import 'src/ui/app/app_view_model.dart';
+
+/// The web demo: the desktop app as it is, on a desk in the page, over notes
+/// kept in memory. Nothing typed here leaves the page, and none of it stays.
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Right-click is the deck's menu, not the browser's.
+  await BrowserContextMenu.disableContextMenu();
+
+  final store = await NoteStore.open(await _sampleNotes());
+  late final NotesAppViewModel app;
+  app = NotesAppViewModel(
+    store: store,
+    platform: DeskPlatform(size: _pageSize()),
+    settings: SettingsStore.memory(),
+    // The page goes on when the last window closes: the list comes back.
+    quit: () async => app.showList(),
+  );
+  runApp(KlakuNotesApp(viewModel: app));
+}
+
+/// A folder of sample notes in memory, laid out as if left that way.
+Future<NoteFiles> _sampleNotes() async {
+  final files = NoteFiles(fs: MemoryFileSystem(), folder: '/Notes', layoutPath: '/state/notes.json');
+  for (final MapEntry(key: name, value: text) in _notes.entries) {
+    await files.writeNote(name, text);
+  }
+  await files.writeLayouts(_layouts);
+  return files;
+}
+
+/// The page's size, before anything is laid out in it.
+Size _pageSize() {
+  final view = WidgetsBinding.instance.platformDispatcher.views.first;
+  return view.physicalSize / view.devicePixelRatio;
+}
+
+const _notes = {
+  'Welcome.md': 'Welcome\n'
+      'Each note is a window of its own. Drag one by its bar, resize it from an edge, '
+      'and close it when you are done; the list keeps every note.\n\n'
+      'On your computer, each note is a plain text file in ~/Notes.',
+  'Groceries.md': 'Groceries\n- [ ] oat milk\n- [x] lemons\n- [ ] **bread**',
+  'Markdown.md': 'Markdown\nWrite *italics*, **bold**, lists, and\n- [ ] boxes to tick',
+  'Book club.md': 'Book club\nChapters 4–6 by Thursday',
+};
+
+const _layouts = <String, Object?>{
+  'Welcome.md': {'color': 'yellow', 'open': true, 'width': 320.0, 'height': 280.0, 'x': 64.0, 'y': 56.0},
+  'Groceries.md': {'color': 'green', 'open': true, 'width': 260.0, 'height': 240.0, 'x': 420.0, 'y': 150.0},
+  'Markdown.md': {'color': 'pink', 'open': true, 'width': 280.0, 'height': 220.0, 'x': 140.0, 'y': 390.0},
+  'Book club.md': {'color': 'purple', 'open': false, 'width': 280.0, 'height': 280.0},
+};
