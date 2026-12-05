@@ -145,14 +145,42 @@ Android 10 and before, with legacy storage).
   Play with it as a "document management app" (its Android help page), the
   case to make here too; F-Droid has no such rule. Should it be refused, or
   for an app that asks for less: notes through the Storage Access Framework,
-  a second `NoteFiles` over content URIs, with no folder watch (rescan on
-  resume) and no atomic rename.
+  a `package:file` `FileSystem` over content URIs under `NoteFiles`, with no
+  folder watch (rescan on resume) and no atomic rename.
 - **Share to Klaku Notes** (`ACTION_SEND` text) to start a note from any
   app; a quick-settings tile or launcher shortcut for a new note.
 - **A home-screen widget** showing a note: the sticky note, on a phone.
 - **Icon** for the launcher (adaptive, from the same SVG as the desktop's)
   and a release signing key; now the Flutter defaults.
 - **Tablets and Chromebooks**: the list and the note side by side when wide.
+
+## Web demo
+
+The desktop app on a desk in the page (`lib/main_web.dart`, `lib/src/desk`),
+on the Notes page of klaku.org, built by Netlify with Flutter from
+`site/plugins/flutter`.
+
+- **The first deploy is untested.** Rehearsed locally from a clean checkout,
+  not on Netlify. Check that the local plugin path in `netlify.toml` resolves
+  from the base (`site/`), and that Netlify keeps the cache: Flutter and what
+  the build fetches come to 2.4 GB. If it is not kept, builds download
+  Flutter each time (about a minute more); trim what is cached (the SDK's
+  `.git`, artifacts for other platforms) before anything else.
+- **Icons**: the demo's tab icon and manifest icons are Flutter's defaults
+  (`web/`), and the site has no favicon at all.
+- **The poster** (`site/src/notes/demo-poster.png`, shown on phones) is a
+  screenshot of the demo; take it again when the look changes.
+- **The desk** is a sketch of a window manager: no switching windows from the
+  keyboard, no close from the desk itself, menus and dialogs kept inside
+  their window, and one `MaterialApp` per window.
+- **For the suite**, when a second app wants a demo: a `DeskApp` hook per app
+  (name, icon, launch), an `apps/demo` with one desk and a dock of them, and
+  the desk with `WindowPlatform`, `WindowRole` and `NoteEdge` (renamed for
+  windows) moved to `packages/`.
+- **A real web app, if ever**: notes in the browser's private file storage
+  (an OPFS `FileSystem` for `package:file`, under the same `NoteFiles`), the
+  Android layout rather than the desk, the notes kept in step across tabs
+  over `BroadcastChannel`, settings in `localStorage`.
 
 ## Browser extension
 
