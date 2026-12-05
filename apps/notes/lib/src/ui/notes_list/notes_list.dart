@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../domain/note.dart';
 import '../../domain/note_color.dart';
@@ -55,13 +56,12 @@ class NotesList extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // The list is a grey note: the same bar as every note, in grey,
-          // with the same commands in the same places.
+          // with the same commands in the same places, and search.
           WindowBar(
             color: _paper,
             onDragStart: onBeginMove,
             children: [
-              BarButton(icon: Icons.add, tooltip: 'New note', ink: _paper.ink, onPressed: onNew),
-              const Spacer(),
+              _Search(viewModel: viewModel, onNew: onNew, ink: _paper.ink),
               if (onShowSettings case final showSettings?)
                 MenuAnchor(
                   menuChildren: [
@@ -80,31 +80,6 @@ class NotesList extends StatelessWidget {
                 ),
               if (onClose case final close?) BarButton(icon: Icons.close, tooltip: 'Close', ink: _paper.ink, onPressed: close),
             ],
-          ),
-          // Search is the list's content, not the window's, so it sits on
-          // the paper under the bar.
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-            child: SizedBox(
-              height: 32,
-              child: TextField(
-                style: TextStyle(color: _paper.ink, fontSize: 13.5),
-                decoration: InputDecoration(
-                  hintText: 'Search…',
-                  hintStyle: TextStyle(color: _paper.ink.withValues(alpha: 0.45)),
-                  prefixIcon: Icon(Icons.search, size: 18, color: _paper.ink.withValues(alpha: 0.6)),
-                  prefixIconConstraints: const BoxConstraints(minWidth: 34),
-                  contentPadding: EdgeInsets.zero,
-                  filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.7),
-                  border: const OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(6)),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-                onChanged: viewModel.search,
-              ),
-            ),
           ),
           Expanded(
             child: ListenableBuilder(
@@ -131,6 +106,103 @@ class NotesList extends StatelessWidget {
   }
 }
 
+/// New and search, on the left of the list's bar. Search is a button until
+/// pressed; then it opens into a field across the bar, until it is put away
+/// with back or Escape, or left empty.
+class _Search extends StatefulWidget {
+  const _Search({required this.viewModel, required this.onNew, required this.ink});
+
+  final NotesListViewModel viewModel;
+  final VoidCallback onNew;
+  final Color ink;
+
+  @override
+  State<_Search> createState() => _SearchState();
+}
+
+class _SearchState extends State<_Search> {
+  final _text = TextEditingController();
+  final _focus = FocusNode();
+  bool _open = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() {
+      if (!_focus.hasFocus && _text.text.trim().isEmpty) _close();
+    });
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _close() {
+    _text.clear();
+    widget.viewModel.search('');
+    setState(() => _open = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = widget.ink;
+    // Keyed, so the back button is never the new-note button rebuilt: an
+    // empty field shuts when the press on back takes its focus, before the
+    // release, which would otherwise land on new.
+    if (!_open) {
+      return Expanded(
+        child: Row(
+          key: const ValueKey('closed'),
+          children: [
+            BarButton(icon: Icons.add, tooltip: 'New note', ink: ink, onPressed: widget.onNew),
+            const Spacer(),
+            BarButton(icon: Icons.search, tooltip: 'Search', ink: ink, onPressed: () => setState(() => _open = true)),
+          ],
+        ),
+      );
+    }
+    return Expanded(
+      child: Row(
+        key: const ValueKey('open'),
+        children: [
+          BarButton(icon: Icons.arrow_back, tooltip: 'Done searching', ink: ink, onPressed: _close),
+          Expanded(
+            child: CallbackShortcuts(
+              bindings: {const SingleActivator(LogicalKeyboardKey.escape): _close},
+              child: SizedBox(
+                height: 26,
+                child: TextField(
+                  controller: _text,
+                  focusNode: _focus,
+                  autofocus: true,
+                  style: TextStyle(color: ink, fontSize: 13.5),
+                  cursorColor: ink,
+                  decoration: InputDecoration(
+                    hintText: 'Search…',
+                    hintStyle: TextStyle(color: ink.withValues(alpha: 0.45)),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                    filled: true,
+                    fillColor: Colors.white.withValues(alpha: 0.7),
+                    border: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(6)),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                  onChanged: widget.viewModel.search,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
+    );
+  }
+}
+
 /// The notes as a deck: each card lies over the one before it, so of every
 /// card but the last only its band and title show. The last has nothing on
 /// it and shows whole.
@@ -146,7 +218,7 @@ class _Deck extends StatefulWidget {
 }
 
 class _DeckState extends State<_Deck> {
-  static const _padding = EdgeInsets.fromLTRB(16, 4, 16, 16);
+  static const _padding = EdgeInsets.fromLTRB(16, 12, 16, 16);
 
   final _menu = MenuController();
   final _scroll = ScrollController();

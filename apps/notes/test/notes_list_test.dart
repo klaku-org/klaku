@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/data/repositories/note_store.dart';
 import 'package:klaku_notes/src/data/services/note_files.dart';
@@ -78,8 +79,7 @@ void main() {
       ),
     ));
     expect(find.text('Klaku Notes'), findsNothing);
-    final search = tester.getRect(find.byType(TextField));
-    expect(tester.getCenter(find.byTooltip('New note')).dy, lessThan(search.top), reason: 'in the bar, over the search');
+    expect(tester.getCenter(find.byTooltip('New note')).dy, 18, reason: 'in the bar');
 
     await tester.tap(find.byTooltip('Close'));
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
@@ -89,6 +89,47 @@ void main() {
     }
     expect(calls, ['close', 'move', 'east']);
   });
+
+  testWidgets('search opens in the bar, narrows the deck, and Escape puts it away', (tester) async {
+    final store = await storeOf(tester, ['Groceries', 'Plumber']);
+    await tester.pumpWidget(MaterialApp(
+      home: NotesList(viewModel: NotesListViewModel(store: store), onNew: () {}, onOpen: (_) {}, onDelete: (_) {}),
+    ));
+    expect(find.byType(TextField), findsNothing);
+
+    await tester.tap(find.byTooltip('Search'));
+    await tester.pump();
+    expect(find.byTooltip('New note'), findsNothing, reason: 'the field takes the bar');
+    await tester.enterText(find.byType(TextField), 'groc');
+    await tester.pump();
+    expect(find.text('Plumber'), findsNothing);
+    expect(find.text('Groceries'), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Plumber'), findsOneWidget, reason: 'put away, search is cleared');
+  });
+
+  testWidgets('putting search away with back starts no note', (tester) async {
+    final store = await storeOf(tester, ['One']);
+    var created = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: NotesList(viewModel: NotesListViewModel(store: store), onNew: () => created++, onOpen: (_) {}, onDelete: (_) {}),
+    ));
+    await tester.tap(find.byTooltip('Search'));
+    // The field takes the cursor a frame after it opens.
+    await tester.pump();
+    await tester.pump();
+    // A mouse press anywhere but the field takes its focus, on the desktop.
+    // The bar rebuilds between the press and the release, as a real click.
+    final click = await tester.startGesture(tester.getCenter(find.byTooltip('Done searching')), kind: PointerDeviceKind.mouse);
+    await tester.pump();
+    await click.up();
+    await tester.pump();
+    expect(find.byType(TextField), findsNothing);
+    expect(created, 0);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets('with a frame, none of that is drawn', (tester) async {
     final store = await storeOf(tester, ['One']);
