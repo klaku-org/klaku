@@ -9,7 +9,7 @@ import 'package:klaku_notes/src/ui/notes_list/notes_list.dart';
 import 'package:klaku_notes/src/ui/notes_list/notes_list_view_model.dart';
 
 void main() {
-  /// A store holding notes titled [titles], the first newest; each has
+  /// A store holding notes titled [titles], the last newest; each has
   /// [body] under its title.
   Future<NoteStore> storeOf(WidgetTester tester, List<String> titles, {String body = 'line a'}) async {
     late NoteStore store;
@@ -19,7 +19,7 @@ void main() {
       store = await NoteStore.open(
         NoteFiles(notesDir: Directory('${root.path}/Notes'), layoutFile: File('${root.path}/notes.json')),
       );
-      for (final title in titles.reversed) {
+      for (final title in titles) {
         store.setText(store.create().id, '$title\n$body');
         await Future<void>.delayed(const Duration(milliseconds: 2));
       }

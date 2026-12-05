@@ -63,8 +63,8 @@ class NoteStore extends NoteBook {
   /// The folder the notes are in.
   Directory get folder => _files.notesDir;
 
-  /// Newest first, the order the list shows them in.
-  List<Note> get notes => _notes.values.toList()..sort((a, b) => b.modified.compareTo(a.modified));
+  /// Oldest first, the order the list shows them in.
+  List<Note> get notes => _notes.values.toList()..sort((a, b) => a.modified.compareTo(b.modified));
 
   @override
   Note? operator [](String id) => _notes[id];

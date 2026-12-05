@@ -65,7 +65,7 @@ class NotesAppViewModel extends ChangeNotifier {
   /// the launch asked for. Asked for nothing, as at login, the app is only
   /// the notes left open; with none, there is nothing to show, and it ends.
   void start([List<String> requests = const ['show']]) {
-    for (final note in _store.notes.reversed) {
+    for (final note in _store.notes) {
       if (note.open) _openWindow(note);
     }
     requests.forEach(handle);

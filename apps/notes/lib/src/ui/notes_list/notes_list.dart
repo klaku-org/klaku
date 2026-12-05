@@ -11,7 +11,7 @@ import '../core/resize_frame.dart';
 import '../core/theme.dart';
 import 'notes_list_view_model.dart';
 
-/// Every note, open or not, newest first.
+/// Every note, open or not, newest last.
 ///
 /// This is the index, not a board: it answers which notes exist, since a note
 /// whose window was closed has nowhere else to be found. Where a note sits is
@@ -150,7 +150,23 @@ class _DeckState extends State<_Deck> {
   static const _padding = EdgeInsets.fromLTRB(16, 4, 16, 16);
 
   final _menu = MenuController();
+  final _scroll = ScrollController();
   String? _menuFor;
+
+  @override
+  void initState() {
+    super.initState();
+    // The newest note is at the bottom, so the deck opens there.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   /// The card whose showing strip holds [y], in the deck's own coordinates.
   /// The last card has no card on it, so everything below is the last card.
@@ -164,6 +180,7 @@ class _DeckState extends State<_Deck> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
+        controller: _scroll,
         padding: _padding,
         // A window is mapped at a sliver before it gets its size.
         child: _deck(context, max(0, constraints.maxWidth - _padding.horizontal)),

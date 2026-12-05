@@ -25,12 +25,12 @@ void main() {
 
   List<String> shown() => [for (final note in list.notes) note.text];
 
-  test('lists notes with words, newest first', () async {
+  test('lists notes with words, newest last', () async {
     store.create();
     store.setText(store.create().id, 'Older');
     await Future<void>.delayed(const Duration(milliseconds: 2));
     store.setText(store.create().id, 'Newer');
-    expect(shown(), ['Newer', 'Older']);
+    expect(shown(), ['Older', 'Newer']);
   });
 
   test('search ignores case and surrounding space, and speaks up once', () {
