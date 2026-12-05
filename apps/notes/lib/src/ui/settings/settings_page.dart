@@ -63,10 +63,11 @@ class SettingsPage extends StatelessWidget {
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
                   children: [
+                    if (viewModel.canChangeNotesFolder) ...[
                     const _Heading('Notes'),
                     ListTile(
                       title: const Text('Notes folder'),
-                      subtitle: Text(shortenedPath(viewModel.notesFolder.path)),
+                      subtitle: Text(shortenedPath(viewModel.notesFolder)),
                       trailing: OutlinedButton(
                         onPressed: () => showNotesFolderDialog(
                           context,
@@ -76,6 +77,7 @@ class SettingsPage extends StatelessWidget {
                         child: const Text('Change…'),
                       ),
                     ),
+                    ],
                     const _Heading('Appearance'),
                     ListTile(
                       title: const Text('Colour of new notes'),

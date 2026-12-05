@@ -9,11 +9,10 @@ import 'src/data/repositories/note_store.dart';
 import 'src/data/repositories/settings_store.dart';
 import 'src/data/services/android_storage.dart';
 import 'src/data/services/app_dirs.dart';
-import 'src/data/services/autostart.dart';
-import 'src/data/services/note_files.dart';
-import 'src/data/services/settings_file.dart';
+import 'src/data/services/desktop_entry_autostart.dart';
+import 'src/data/services/local_files.dart';
 import 'src/data/services/single_instance.dart';
-import 'src/data/services/window_platform.dart';
+import 'src/data/services/native_window_platform.dart';
 import 'src/ui/app/app.dart';
 import 'src/ui/app/app_view_model.dart';
 import 'src/ui/core/theme.dart';
@@ -34,8 +33,8 @@ Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await AppDirs.adoptOldLocations();
-  final settings = await SettingsStore.open(SettingsFile.locate());
-  final files = NoteFiles.locate(chosen: settings.settings.notesDir);
+  final settings = await SettingsStore.open(LocalFiles.settings());
+  final files = LocalFiles.notes(chosen: settings.settings.notesDir);
   // At login (`--restore`) the app asks for nothing: only the notes left open.
   final restoring = args.contains(Autostart.argument);
   final requests = [
@@ -44,15 +43,16 @@ Future<void> main(List<String> args) async {
       if (!arg.startsWith('--')) 'open ${File(arg).absolute.path}',
   ];
   if (requests.isEmpty && !restoring) requests.add('show');
-  final instance = await SingleInstance.claim(files.notesDir, requests: requests);
+  final instance = await SingleInstance.claim(Directory(files.folder), requests: requests);
   if (instance == null) exit(0);
 
   final store = await NoteStore.open(files)..watchFolder();
   final app = NotesAppViewModel(
     store: store,
-    platform: WindowPlatform.current(),
+    platform: nativeWindowPlatform(),
     settings: settings,
-    autostart: Autostart.locate(),
+    autostart: DesktopEntryAutostart.locate(),
+    warn: stderr.writeln,
     quit: () async {
       await instance.close();
       exit(0);
@@ -73,7 +73,7 @@ Future<void> main(List<String> args) async {
 Future<void> _runAndroid() async {
   WidgetsFlutterBinding.ensureInitialized();
   final storage = await AndroidStorage.open();
-  final settings = await SettingsStore.open(SettingsFile(File('${storage.config.path}/settings.json')));
+  final settings = await SettingsStore.open(LocalFiles.settings(configDir: storage.config.path));
 
   MobileAppViewModel? app;
   NoteStore? store;
@@ -83,19 +83,19 @@ Future<void> _runAndroid() async {
   Future<void> run() async {
     app?.dispose();
     store?.dispose();
-    final files = NoteFiles.locate(
+    final files = LocalFiles.notes(
       chosen: settings.settings.notesDir,
-      defaultDir: storage.defaultNotesDir,
-      stateDir: storage.state,
+      defaultDir: storage.defaultNotesDir.path,
+      stateDir: storage.state.path,
     );
     final opened = store = await NoteStore.open(files)..watchFolder();
     final running = app = MobileAppViewModel(
       store: opened,
       settings: settings,
-      changeNotesFolder: (dir) async {
-        if (dir.absolute.path == opened.folder.absolute.path) return;
-        await dir.create(recursive: true);
-        await settings.setNotesDir(dir.absolute.path);
+      changeNotesFolder: (path) async {
+        final folder = await opened.makeFolder(path);
+        if (folder == opened.folder) return;
+        await settings.setNotesDir(folder);
         await opened.flush();
         await run();
       },

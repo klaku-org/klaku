@@ -1,181 +1,66 @@
-// The windowing API is internal and experimental; this file is the one place
-// that reaches past its public face, so a change there is a change here.
-// ignore_for_file: invalid_use_of_internal_member, implementation_imports
-
-import 'dart:io';
-
-import 'package:flutter/src/widgets/_window.dart';
-import 'package:flutter/src/widgets/_window_linux.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../domain/note_edge.dart';
-import 'gtk.dart';
 
-/// Everything a note window needs from the platform that Flutter's windowing
-/// API does not give it: no frame, moving and resizing itself without one,
-/// and saying and choosing where it is.
-///
-/// Placement is the part that differs per desktop. Here it is X11 (including
-/// XWayland), where any client may place itself, and plain Wayland, where no
-/// client may and positions are simply not kept. A desktop that can be asked
-/// some other way — a GNOME Shell extension, a KWin script — is another
-/// implementation of this, and nothing above it changes.
-abstract class WindowPlatform {
-  factory WindowPlatform.current() {
-    if (Platform.isLinux) return _GtkPlatform(canPlace: Gtk.isX11);
-    return const _PlainPlatform();
-  }
-
-  /// Whether [positionOf] and [moveTo] do anything.
-  bool get canPlace;
-
-  /// The notes list's window: undecorated, like a note's, where [frameless].
-  RegularWindowController createListWindow({
-    required Size size,
-    required String title,
-    required RegularWindowControllerDelegate delegate,
-  });
-
-  /// The settings window, made as the list's is.
-  RegularWindowController createSettingsWindow({
-    required Size size,
-    required String title,
-    required RegularWindowControllerDelegate delegate,
-  });
-
-  /// A window for a note: undecorated where the note can draw its own frame.
-  RegularWindowController createNoteWindow({
-    required Size size,
-    required String title,
-    required RegularWindowControllerDelegate delegate,
-  });
-
+/// Where the app's windows come from: real windows on the desktop
+/// ([nativeWindowPlatform]), or windows drawn on a desk in a web page.
+abstract interface class WindowPlatform {
   /// Whether windows come without a frame, so what is in them has to offer its
   /// own way to move, resize and close.
   bool get frameless;
 
-  void beginMove(RegularWindowController window);
-  void beginResize(RegularWindowController window, NoteEdge edge);
+  /// A new window in [role]. [onCloseRequested] is the platform's own close:
+  /// Alt+F4, the dock.
+  PlatformWindow createWindow({
+    required WindowRole role,
+    required Size size,
+    required String title,
+    required VoidCallback onCloseRequested,
+  });
 
-  Offset? positionOf(RegularWindowController window);
-  void moveTo(RegularWindowController window, Offset position);
+  /// Shows each of [windows] with its content in it.
+  Widget present(List<PresentedWindow> windows);
 }
 
-class _GtkPlatform implements WindowPlatform {
-  _GtkPlatform({required this.canPlace});
+/// What a window is to its app, which is what a window manager places it by.
+enum WindowRole {
+  /// The app's own window: in Klaku Notes, the list.
+  main,
 
-  @override
-  final bool canPlace;
+  /// A window of tools beside the work: the settings.
+  utility,
 
-  @override
-  bool get frameless => true;
-
-  @override
-  RegularWindowController createListWindow({
-    required Size size,
-    required String title,
-    required RegularWindowControllerDelegate delegate,
-  }) =>
-      _undecorated(size: size, title: title, delegate: delegate);
-
-  @override
-  RegularWindowController createSettingsWindow({
-    required Size size,
-    required String title,
-    required RegularWindowControllerDelegate delegate,
-  }) =>
-      _undecorated(size: size, title: title, delegate: delegate);
-
-  @override
-  RegularWindowController createNoteWindow({
-    required Size size,
-    required String title,
-    required RegularWindowControllerDelegate delegate,
-  }) =>
-      _undecorated(size: size, title: title, delegate: delegate);
-
-  static RegularWindowController _undecorated({
-    required Size size,
-    required String title,
-    required RegularWindowControllerDelegate delegate,
-  }) {
-    // Built directly rather than through the owner, which has no way to ask
-    // for an undecorated window. Under GNOME that is all it takes. KDE and
-    // COSMIC answer `set_decorated(false)` with a title bar of their own; the
-    // fix is an empty GTK title bar, which has to go in before the window is
-    // realized, and this constructor realizes it before returning. Not done
-    // yet.
-    return RegularWindowControllerLinux(
-      owner: WidgetsBinding.instance.windowingOwner as WindowingOwnerLinux,
-      delegate: delegate,
-      size: size,
-      title: title,
-      decorated: false,
-    );
-  }
-
-  static WindowControllerLinux _gtk(RegularWindowController window) => window as WindowControllerLinux;
-
-  @override
-  void beginMove(RegularWindowController window) => Gtk.beginMove(_gtk(window).windowHandle);
-
-  @override
-  void beginResize(RegularWindowController window, NoteEdge edge) =>
-      Gtk.beginResize(_gtk(window).windowHandle, edge);
-
-  @override
-  Offset? positionOf(RegularWindowController window) => canPlace ? Gtk.position(_gtk(window).windowHandle) : null;
-
-  @override
-  void moveTo(RegularWindowController window, Offset position) {
-    if (canPlace) Gtk.move(_gtk(window).windowHandle, position);
-  }
+  /// A window onto one piece of work: a note.
+  document,
 }
 
-/// macOS and Windows until they have their own: system frames, and the
-/// system's choice of where windows go.
-class _PlainPlatform implements WindowPlatform {
-  const _PlainPlatform();
+/// A window and what is in it, for [WindowPlatform.present].
+typedef PresentedWindow = ({Key key, PlatformWindow window, Widget child});
 
-  @override
-  bool get canPlace => false;
+/// One window, as the platform has it. Tells its listeners when it moves,
+/// changes size, or gains or loses focus.
+abstract interface class PlatformWindow implements Listenable {
+  Size get contentSize;
 
-  @override
-  bool get frameless => false;
+  /// Where the window is, where the platform says so: not under Wayland.
+  Offset? get position;
 
-  @override
-  RegularWindowController createListWindow({
-    required Size size,
-    required String title,
-    required RegularWindowControllerDelegate delegate,
-  }) =>
-      RegularWindowController(size: size, title: title, delegate: delegate);
+  /// Whether this is the window being worked in.
+  bool get isActive;
 
-  @override
-  RegularWindowController createSettingsWindow({
-    required Size size,
-    required String title,
-    required RegularWindowControllerDelegate delegate,
-  }) =>
-      RegularWindowController(size: size, title: title, delegate: delegate);
+  void setTitle(String title);
 
-  @override
-  RegularWindowController createNoteWindow({
-    required Size size,
-    required String title,
-    required RegularWindowControllerDelegate delegate,
-  }) =>
-      RegularWindowController(size: size, title: title, delegate: delegate);
+  /// Brings the window up and gives it focus.
+  void activate();
 
-  @override
-  void beginMove(RegularWindowController window) {}
+  /// Puts the window at [position], where the platform lets an app do that.
+  void moveTo(Offset position);
 
-  @override
-  void beginResize(RegularWindowController window, NoteEdge edge) {}
+  /// Hands the window to the window manager to follow the pointer.
+  void beginMove();
 
-  @override
-  Offset? positionOf(RegularWindowController window) => null;
+  /// Hands the window to the window manager to be resized from [edge].
+  void beginResize(NoteEdge edge);
 
-  @override
-  void moveTo(RegularWindowController window, Offset position) {}
+  void destroy();
 }

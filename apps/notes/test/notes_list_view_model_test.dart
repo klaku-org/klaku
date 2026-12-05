@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:file/local.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/data/repositories/note_store.dart';
 import 'package:klaku_notes/src/data/services/note_files.dart';
@@ -13,7 +14,7 @@ void main() {
   setUp(() async {
     root = await Directory.systemTemp.createTemp('klaku_notes_list_test');
     store = await NoteStore.open(
-      NoteFiles(notesDir: Directory('${root.path}/Notes'), layoutFile: File('${root.path}/state/notes.json')),
+      NoteFiles(fs: const LocalFileSystem(), folder: '${root.path}/Notes', layoutPath: '${root.path}/state/notes.json'),
     );
     list = NotesListViewModel(store: store);
   });

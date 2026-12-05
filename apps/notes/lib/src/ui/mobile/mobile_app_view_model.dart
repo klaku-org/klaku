@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 
 import '../../data/repositories/note_store.dart';
@@ -30,7 +28,7 @@ class MobileAppViewModel extends ChangeNotifier {
   final SettingsStore settings;
 
   /// Writes everything, and runs the app over the notes in a folder.
-  final Future<void> Function(Directory dir) _changeNotesFolder;
+  final Future<void> Function(String path) _changeNotesFolder;
 
   final NotesListViewModel list;
 
@@ -44,7 +42,7 @@ class MobileAppViewModel extends ChangeNotifier {
   SettingsViewModel? get settingsPage => _settingsPage;
 
   /// The folder the notes are in.
-  Directory get notesFolder => _store.folder;
+  String get notesFolder => _store.folder;
 
   /// A new note, in the colour the settings give new notes.
   void newNote() => _show(_store.create(color: settings.settings.defaultColor), autofocus: true);

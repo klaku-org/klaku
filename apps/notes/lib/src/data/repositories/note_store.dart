@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -61,7 +60,11 @@ class NoteStore extends NoteBook {
   }
 
   /// The folder the notes are in.
-  Directory get folder => _files.notesDir;
+  String get folder => _files.folder;
+
+  /// Makes the folder at [path] ready for notes, and gives its absolute path.
+  /// Throws a [NoteFilesException] when it cannot.
+  Future<String> makeFolder(String path) => _files.makeFolder(path);
 
   /// Oldest first, the order the list shows them in.
   List<Note> get notes => _notes.values.toList()..sort((a, b) => a.modified.compareTo(b.modified));
@@ -69,17 +72,17 @@ class NoteStore extends NoteBook {
   @override
   Note? operator [](String id) => _notes[id];
 
-  /// The file note [id] is in, or null before it is written.
-  File? fileOf(String id) => switch (_names[id]) {
-        final name? => _files.fileOf(name),
+  /// Where note [id] is kept, or null before it is written.
+  String? pathOf(String id) => switch (_names[id]) {
+        final name? => _files.pathOf(name),
         null => null,
       };
 
-  /// The note in [file], read now if the folder's watch has not caught up
-  /// with it yet; null if [file] is not a note in this folder.
-  Future<String?> noteIn(File file) async {
-    final name = file.uri.pathSegments.last;
-    if (!NoteFiles.isNote(name) || !_sameDirectory(file.parent, _files.notesDir)) return null;
+  /// The note at [path], read now if the folder's watch has not caught up
+  /// with it yet; null if [path] is not a note in this folder.
+  Future<String?> noteAt(String path) async {
+    final name = await _files.nameAt(path);
+    if (name == null) return null;
     if (_idOf(name) case final id?) return id;
     final onDisk = await _files.readNote(name);
     if (onDisk == null) return null;
@@ -91,15 +94,6 @@ class NoteStore extends NoteBook {
     if (isNamedForTitle(name, onDisk.text)) _following.add(id);
     notifyListeners();
     return id;
-  }
-
-  /// Whether [a] and [b] are one folder, however each was reached.
-  static bool _sameDirectory(Directory a, Directory b) {
-    try {
-      return a.resolveSymbolicLinksSync() == b.resolveSymbolicLinksSync();
-    } on FileSystemException {
-      return false;
-    }
   }
 
   String? _idOf(String name) {
@@ -133,7 +127,7 @@ class NoteStore extends NoteBook {
           await _files.renameNote(name, target);
           name = target;
           migrated = true;
-        } on FileSystemException {
+        } on NoteFilesException {
           // Left as it was; it is a note all the same.
         }
       }
@@ -346,7 +340,7 @@ class NoteStore extends NoteBook {
         await _files.renameNote(name, target);
         _names[id] = target;
         _scheduleLayout();
-      } on FileSystemException {
+      } on NoteFilesException {
         // Taken in the meantime, or the old file gone: it keeps its name.
       }
     });

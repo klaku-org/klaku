@@ -1,9 +1,7 @@
-// ignore_for_file: invalid_use_of_internal_member, implementation_imports
-
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/src/widgets/_window.dart';
+import 'package:file/local.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/data/repositories/note_store.dart';
@@ -16,29 +14,35 @@ import 'package:klaku_notes/src/domain/note_edge.dart';
 import 'package:klaku_notes/src/domain/settings.dart';
 import 'package:klaku_notes/src/ui/app/app_view_model.dart';
 
-class _Window extends ChangeNotifier implements RegularWindowController {
-  _Window(this.delegate, this.title, this.contentSize);
+class _Window extends ChangeNotifier implements PlatformWindow {
+  _Window(this.onCloseRequested, this.title, this.contentSize);
 
-  final RegularWindowControllerDelegate delegate;
-  @override
+  final VoidCallback onCloseRequested;
   String title;
   @override
   Size contentSize;
+  @override
   Offset? position;
   int activations = 0;
   bool destroyed = false;
 
   @override
-  bool get isActivated => false;
+  bool get isActive => false;
   @override
   void activate() => activations++;
   @override
   void destroy() => destroyed = true;
   @override
   void setTitle(String title) => this.title = title;
+  @override
+  void moveTo(Offset position) => this.position = position;
+  @override
+  void beginMove() {}
+  @override
+  void beginResize(NoteEdge edge) {}
 
   /// Alt+F4, or the dock's close.
-  void closeFromWindowManager() => delegate.onWindowCloseRequested(this);
+  void closeFromWindowManager() => onCloseRequested();
 
   /// The window manager reporting where the window went.
   void frameChanged(Size size, Offset position) {
@@ -46,9 +50,6 @@ class _Window extends ChangeNotifier implements RegularWindowController {
     this.position = position;
     notifyListeners();
   }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Platform implements WindowPlatform {
@@ -57,51 +58,29 @@ class _Platform implements WindowPlatform {
   final settings = <_Window>[];
 
   @override
-  bool get canPlace => true;
-  @override
   bool get frameless => true;
 
   @override
-  RegularWindowController createListWindow({
+  PlatformWindow createWindow({
+    required WindowRole role,
     required Size size,
     required String title,
-    required RegularWindowControllerDelegate delegate,
+    required VoidCallback onCloseRequested,
   }) {
-    final window = _Window(delegate, title, size);
-    lists.add(window);
+    final window = _Window(onCloseRequested, title, size);
+    switch (role) {
+      case WindowRole.main:
+        lists.add(window);
+      case WindowRole.utility:
+        settings.add(window);
+      case WindowRole.document:
+        notes.add(window);
+    }
     return window;
   }
 
   @override
-  RegularWindowController createSettingsWindow({
-    required Size size,
-    required String title,
-    required RegularWindowControllerDelegate delegate,
-  }) {
-    final window = _Window(delegate, title, size);
-    settings.add(window);
-    return window;
-  }
-
-  @override
-  RegularWindowController createNoteWindow({
-    required Size size,
-    required String title,
-    required RegularWindowControllerDelegate delegate,
-  }) {
-    final window = _Window(delegate, title, size);
-    notes.add(window);
-    return window;
-  }
-
-  @override
-  void beginMove(RegularWindowController window) {}
-  @override
-  void beginResize(RegularWindowController window, NoteEdge edge) {}
-  @override
-  Offset? positionOf(RegularWindowController window) => (window as _Window).position;
-  @override
-  void moveTo(RegularWindowController window, Offset position) => (window as _Window).position = position;
+  Widget present(List<PresentedWindow> windows) => const SizedBox();
 }
 
 void main() {
@@ -112,7 +91,7 @@ void main() {
 
   setUp(() async {
     root = await Directory.systemTemp.createTemp('klaku_notes_app_test');
-    files = NoteFiles(notesDir: Directory('${root.path}/Notes'), layoutFile: File('${root.path}/state/notes.json'));
+    files = NoteFiles(fs: const LocalFileSystem(), folder: '${root.path}/Notes', layoutPath: '${root.path}/state/notes.json');
     platform = _Platform();
     quit = Completer();
   });
@@ -189,7 +168,7 @@ void main() {
     await quit.future.timeout(const Duration(seconds: 5));
 
     expect(store.hasPendingWrites, isFalse);
-    expect(await File('${files.notesDir.path}/last words.md').readAsString(), 'last words');
+    expect(await File('${files.folder}/last words.md').readAsString(), 'last words');
   });
 
   test('a note remembers where its window was moved and resized to', () async {
@@ -236,7 +215,7 @@ void main() {
     addTearDown(store.dispose);
     await Future<void>.delayed(const Duration(milliseconds: 100));
     final id = app.notes.single.viewModel.id;
-    await store.fileOf(id)!.delete();
+    await File(store.pathOf(id)!).delete();
     final deadline = DateTime.now().add(const Duration(seconds: 5));
     while (app.notes.isNotEmpty && DateTime.now().isBefore(deadline)) {
       await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -246,7 +225,7 @@ void main() {
   });
 
   test('changing the notes folder keeps the choice, writes everything and starts again', () async {
-    final file = SettingsFile(File('${root.path}/config/settings.json'));
+    final file = SettingsFile(const LocalFileSystem().file('${root.path}/config/settings.json'));
     final settings = await SettingsStore.open(file);
     final relaunched = Completer<void>();
     final store = await NoteStore.open(files);
@@ -261,7 +240,7 @@ void main() {
     store.setText(app.notes.single.viewModel.id, 'unsaved');
 
     final elsewhere = Directory('${root.path}/Elsewhere');
-    await app.changeNotesFolder(elsewhere);
+    await app.changeNotesFolder(elsewhere.path);
     expect(relaunched.isCompleted, isTrue);
     expect(elsewhere.existsSync(), isTrue);
     expect((await file.read()).notesDir, elsewhere.absolute.path);
@@ -269,12 +248,12 @@ void main() {
   });
 
   test('choosing the folder already in use changes nothing', () async {
-    final file = SettingsFile(File('${root.path}/config/settings.json'));
+    final file = SettingsFile(const LocalFileSystem().file('${root.path}/config/settings.json'));
     final settings = await SettingsStore.open(file);
     var relaunched = false;
     final store = await NoteStore.open(files);
-    final app = NotesAppViewModel(store: store, platform: platform, settings: settings, relaunch: () async => relaunched = true);
-    await app.changeNotesFolder(files.notesDir);
+    final app = NotesAppViewModel(store: store, platform: platform, quit: () async {}, settings: settings, relaunch: () async => relaunched = true);
+    await app.changeNotesFolder(files.folder);
     expect(relaunched, isFalse);
     expect(file.file.existsSync(), isFalse);
   });
@@ -283,15 +262,15 @@ void main() {
     test('opens the note in that file', () async {
       await seed(open: [], closed: ['Groceries\nmilk']);
       final (app, _) = await start();
-      await app.handle('open ${files.notesDir.path}/Groceries.md');
+      await app.handle('open ${files.folder}/Groceries.md');
       expect([for (final w in app.notes) w.viewModel.note!.text], ['Groceries\nmilk']);
     });
 
     test('reads a file made since the app last looked', () async {
       final (app, _) = await start();
-      await File('${files.notesDir.path}/Just now.md').create(recursive: true);
-      await File('${files.notesDir.path}/Just now.md').writeAsString('Just now');
-      await app.handle('open ${files.notesDir.path}/Just now.md');
+      await File('${files.folder}/Just now.md').create(recursive: true);
+      await File('${files.folder}/Just now.md').writeAsString('Just now');
+      await app.handle('open ${files.folder}/Just now.md');
       expect([for (final w in app.notes) w.viewModel.note!.text], ['Just now']);
     });
 
@@ -307,7 +286,7 @@ void main() {
       await seed(open: [], closed: ['One', 'Two']);
       final store = await NoteStore.open(files);
       final app = NotesAppViewModel(store: store, platform: platform, quit: () async => quit.complete())
-        ..start(['open ${files.notesDir.path}/One.md', 'open ${files.notesDir.path}/Two.md']);
+        ..start(['open ${files.folder}/One.md', 'open ${files.folder}/Two.md']);
       await pumpEventQueue();
       expect([for (final w in app.notes) w.viewModel.note!.text], ['One', 'Two']);
       expect(app.list, isNull);
@@ -319,6 +298,7 @@ void main() {
     final app = NotesAppViewModel(
       store: store,
       platform: platform,
+      quit: () async {},
       settings: SettingsStore.memory(const Settings(defaultColor: NoteColor.green)),
     )..newNote();
     expect(app.notes.single.viewModel.note!.color, NoteColor.green);

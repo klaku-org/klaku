@@ -2,8 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:klaku_notes/src/data/services/note_files.dart';
 import 'package:klaku_notes/src/data/repositories/settings_store.dart';
-import 'package:klaku_notes/src/data/services/autostart.dart';
+import 'package:klaku_notes/src/data/services/desktop_entry_autostart.dart';
 import 'package:klaku_notes/src/domain/note_color.dart';
 import 'package:klaku_notes/src/domain/settings.dart';
 import 'package:klaku_notes/src/ui/settings/settings_page.dart';
@@ -12,13 +13,13 @@ import 'package:klaku_notes/src/ui/settings/settings_view_model.dart';
 void main() {
   late SettingsStore store;
   late Autostart autostart;
-  late List<Directory> chosen;
+  late List<String> chosen;
 
-  Future<void> pumpSettings(WidgetTester tester, {Future<void> Function(Directory)? onChange}) async {
+  Future<void> pumpSettings(WidgetTester tester, {Future<void> Function(String)? onChange}) async {
     await tester.runAsync(() async {
       final root = await Directory.systemTemp.createTemp('klaku_settings_page_test');
       addTearDown(() => root.delete(recursive: true));
-      autostart = Autostart(File('${root.path}/autostart/org.klaku.Notes.desktop'), executable: '/bin/klaku_notes');
+      autostart = DesktopEntryAutostart(File('${root.path}/autostart/org.klaku.Notes.desktop'), executable: '/bin/klaku_notes');
     });
     store = SettingsStore.memory();
     chosen = [];
@@ -30,7 +31,7 @@ void main() {
         viewModel: SettingsViewModel(
           settings: store,
           autostart: autostart,
-          notesFolder: Directory('/somewhere/Notes'),
+          notesFolder: '/somewhere/Notes',
           changeNotesFolder: onChange ?? (dir) async => chosen.add(dir),
         ),
       ),
@@ -70,12 +71,12 @@ void main() {
       await tester.enterText(find.byType(TextField).last, '/elsewhere');
       await tester.tap(find.text('Use this folder'));
       await tester.pumpAndSettle();
-      expect([for (final d in chosen) d.path], ['/elsewhere']);
+      expect(chosen, ['/elsewhere']);
       expect(find.text('Use this folder'), findsNothing, reason: 'the dialog closes');
     });
 
     testWidgets('a folder that cannot be used says why, and the dialog stays', (tester) async {
-      await pumpSettings(tester, onChange: (dir) async => throw const FileSystemException('no', '/nope', OSError('Permission denied', 13)));
+      await pumpSettings(tester, onChange: (dir) async => throw const NoteFilesException('Permission denied'));
       await openDialog(tester);
       await tester.enterText(find.byType(TextField).last, '/nope');
       await tester.tap(find.text('Use this folder'));

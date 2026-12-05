@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:file/local.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/data/repositories/note_store.dart';
 import 'package:klaku_notes/src/data/services/note_files.dart';
@@ -19,7 +20,7 @@ void main() {
   });
   tearDown(() => root.delete(recursive: true));
 
-  Future<NoteStore> open() => NoteStore.open(NoteFiles(notesDir: notesDir, layoutFile: layoutFile));
+  Future<NoteStore> open() => NoteStore.open(NoteFiles(fs: const LocalFileSystem(), folder: notesDir.path, layoutPath: layoutFile.path));
 
   /// The files in the notes folder, hidden ones aside.
   List<String> files() => [
@@ -71,7 +72,7 @@ void main() {
     expect(files(), ['G.md'], reason: 'the title may still be changing');
     await store.flush();
     expect(files(), ['Groceries.md']);
-    expect(store.fileOf(id)!.path, '${notesDir.path}/Groceries.md');
+    expect(store.pathOf(id), '${notesDir.path}/Groceries.md');
   });
 
   test('a file named some other way keeps its name', () async {
@@ -183,7 +184,7 @@ void main() {
       store.setText(id, 'Groceries');
       await store.flush();
       await File('${notesDir.path}/Groceries.md').rename('${notesDir.path}/Shopping.md');
-      await eventually(() => store.fileOf(id)?.path == '${notesDir.path}/Shopping.md');
+      await eventually(() => store.pathOf(id) == '${notesDir.path}/Shopping.md');
       expect(store[id]!.text, 'Groceries');
     });
 

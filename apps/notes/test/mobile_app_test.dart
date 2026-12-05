@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:file/local.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/data/repositories/note_store.dart';
@@ -17,7 +18,7 @@ void main() {
       final root = await Directory.systemTemp.createTemp('klaku_mobile_app_widget_test');
       addTearDown(() => root.delete(recursive: true));
       store = await NoteStore.open(
-        NoteFiles(notesDir: Directory('${root.path}/Notes'), layoutFile: File('${root.path}/state/notes.json')),
+        NoteFiles(fs: const LocalFileSystem(), folder: '${root.path}/Notes', layoutPath: '${root.path}/state/notes.json'),
       );
     });
     addTearDown(() => store.dispose());

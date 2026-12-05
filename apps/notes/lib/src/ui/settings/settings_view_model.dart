@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 
 import '../../data/repositories/settings_store.dart';
@@ -14,7 +12,7 @@ class SettingsViewModel extends ChangeNotifier {
     required this._settings,
     this._autostart,
     required this.notesFolder,
-    required this._changeNotesFolder,
+    this._changeNotesFolder,
   }) {
     _settings.addListener(notifyListeners);
   }
@@ -22,15 +20,19 @@ class SettingsViewModel extends ChangeNotifier {
   final SettingsStore _settings;
   /// The login entry, where the app has one: not on a phone.
   final Autostart? _autostart;
-  final Future<void> Function(Directory dir) _changeNotesFolder;
+  /// Where the notes can be moved: not in the web demo.
+  final Future<void> Function(String path)? _changeNotesFolder;
 
   /// The folder the notes are in now.
-  final Directory notesFolder;
+  final String notesFolder;
 
   Settings get settings => _settings.settings;
 
-  /// Starts the app over the notes in [dir]; see `NotesAppViewModel`.
-  Future<void> changeNotesFolder(Directory dir) => _changeNotesFolder(dir);
+  bool get canChangeNotesFolder => _changeNotesFolder != null;
+
+  /// Starts the app over the notes in the folder at [path]; see
+  /// `NotesAppViewModel`.
+  Future<void> changeNotesFolder(String path) async => _changeNotesFolder?.call(path);
 
   void setDefaultColor(NoteColor color) => _settings.setDefaultColor(color);
 
@@ -43,11 +45,7 @@ class SettingsViewModel extends ChangeNotifier {
   /// Turns starting at login on or off. Where the entry cannot be written,
   /// nothing changes, and the switch shows as much.
   Future<void> setStartsAtLogin(bool on) async {
-    try {
-      await _autostart?.setEnabled(on);
-    } on FileSystemException {
-      // The switch reads the entry back, so it shows what is really so.
-    }
+    await _autostart?.setEnabled(on);
     notifyListeners();
   }
 

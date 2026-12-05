@@ -68,7 +68,7 @@ class SingleInstance {
   /// The socket for [notesDir], in [AppDirs.runtime] (or [socketDir]): named
   /// for the folder, so two folders can each have their app.
   static File socketFor(Directory notesDir, {Directory? socketDir}) =>
-      File('${(socketDir ?? AppDirs.runtime).path}/notes-${folderKey(notesDir)}.sock');
+      File('${(socketDir ?? AppDirs.runtime).path}/notes-${folderKey(notesDir.absolute.path)}.sock');
 
   /// Stops listening and takes the socket away, so the next launch is first.
   Future<void> close() async {

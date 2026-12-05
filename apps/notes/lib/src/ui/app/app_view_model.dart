@@ -1,8 +1,3 @@
-// ignore_for_file: invalid_use_of_internal_member, implementation_imports
-
-import 'dart:io';
-
-import 'package:flutter/src/widgets/_window.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../data/repositories/note_store.dart';
@@ -10,7 +5,6 @@ import '../../data/repositories/settings_store.dart';
 import '../../data/services/autostart.dart';
 import '../../data/services/window_platform.dart';
 import '../../domain/note.dart';
-import '../../domain/note_edge.dart';
 import '../note/note_view_model.dart';
 import '../notes_list/notes_list_view_model.dart';
 import '../settings/settings_view_model.dart';
@@ -26,27 +20,32 @@ class NotesAppViewModel extends ChangeNotifier {
   NotesAppViewModel({
     required this._store,
     required this._platform,
-    Future<void> Function()? quit,
+    required this._quit,
     SettingsStore? settings,
-    Autostart? autostart,
-    Future<void> Function()? relaunch,
-  })  : _quit = quit ?? (() async => exit(0)),
-        settings = settings ?? SettingsStore.memory(),
-        _autostart = autostart ?? Autostart.locate(),
-        _relaunch = relaunch ?? quit ?? (() async => exit(0)) {
+    this._autostart,
+    this._relaunch,
+    void Function(String message)? warn,
+  })  : settings = settings ?? SettingsStore.memory(),
+        _warn = warn ?? debugPrint {
     _store.addListener(_closeVanished);
   }
 
   final NoteStore _store;
   final WindowPlatform _platform;
   final Future<void> Function() _quit;
-  final Autostart _autostart;
+
+  /// The login entry, where there is one: not in the web demo.
+  final Autostart? _autostart;
+
+  /// Tells whoever started the app what it could not do.
+  final void Function(String message) _warn;
 
   /// What the app is set to; every window draws by it.
   final SettingsStore settings;
 
-  /// Ends this run and starts the app again, which reads its settings anew.
-  final Future<void> Function() _relaunch;
+  /// Ends this run and starts the app again, which reads its settings anew;
+  /// without one, as in the web demo, the notes stay where they are.
+  final Future<void> Function()? _relaunch;
 
   AppWindow<NotesListViewModel>? _list;
   AppWindow<SettingsViewModel>? _settingsWindow;
@@ -77,27 +76,27 @@ class NotesAppViewModel extends ChangeNotifier {
   /// brings up the list, which is how the app is found again.
   Future<void> handle(String request) async {
     if (request == 'new') return newNote();
-    if (request.startsWith('open ')) return openFile(File(request.substring('open '.length)));
+    if (request.startsWith('open ')) return openPath(request.substring('open '.length));
     showList();
   }
 
-  /// Opens the note in [file]. A file that is not a note in the notes folder
-  /// cannot be opened as one, and brings up the list instead.
-  Future<void> openFile(File file) async {
-    final id = await _store.noteIn(file);
+  /// Opens the note in the file at [path]. A file that is not a note in the
+  /// notes folder cannot be opened as one, and brings up the list instead.
+  Future<void> openPath(String path) async {
+    final id = await _store.noteAt(path);
     if (id != null) return openNote(id);
-    stderr.writeln('klaku-notes: ${file.path} is not a note in ${notesFolder.path}');
+    _warn('klaku-notes: $path is not a note in $notesFolder');
     showList();
   }
 
   void showList() {
     final list = _list;
     if (list != null) {
-      list.controller.activate();
+      list.window.activate();
       return;
     }
     _list = AppWindow(
-      _platform.createListWindow(size: const Size(360, 520), title: 'Klaku Notes', delegate: _CloseHandler(closeList)),
+      _platform.createWindow(role: WindowRole.main, size: const Size(360, 520), title: 'Klaku Notes', onCloseRequested: closeList),
       NotesListViewModel(store: _store),
     );
     notifyListeners();
@@ -107,11 +106,9 @@ class NotesAppViewModel extends ChangeNotifier {
   /// their own way to move, resize and close them.
   bool get panelsAreFrameless => _platform.frameless;
 
-  /// Hands [window] to the window manager to be dragged.
-  void beginMove(RegularWindowController window) => _platform.beginMove(window);
-
-  /// Hands [window] to the window manager to be resized from [edge].
-  void beginResize(RegularWindowController window, NoteEdge edge) => _platform.beginResize(window, edge);
+  /// Shows [windows] as the platform does: each a window of its own on the
+  /// desktop, on a desk in the web demo.
+  Widget present(List<PresentedWindow> windows) => _platform.present(windows);
 
   void closeList() {
     final list = _list;
@@ -125,20 +122,21 @@ class NotesAppViewModel extends ChangeNotifier {
   /// Brings up the settings, raising the window if it is open already.
   void showSettings() {
     if (_settingsWindow case final open?) {
-      open.controller.activate();
+      open.window.activate();
       return;
     }
     _settingsWindow = AppWindow(
-      _platform.createSettingsWindow(
+      _platform.createWindow(
+        role: WindowRole.utility,
         size: const Size(420, 540),
         title: 'Klaku Notes Settings',
-        delegate: _CloseHandler(closeSettings),
+        onCloseRequested: closeSettings,
       ),
       SettingsViewModel(
         settings: settings,
         autostart: _autostart,
         notesFolder: notesFolder,
-        changeNotesFolder: changeNotesFolder,
+        changeNotesFolder: _relaunch != null ? changeNotesFolder : null,
       ),
     );
     notifyListeners();
@@ -154,18 +152,20 @@ class NotesAppViewModel extends ChangeNotifier {
   }
 
   /// The folder the notes are in.
-  Directory get notesFolder => _store.folder;
+  String get notesFolder => _store.folder;
 
-  /// Keeps the notes in [dir] from now on. The app writes everything, then
-  /// starts again over the notes there; notes already written stay in the
-  /// folder they are in. Throws a [FileSystemException] if [dir] cannot be
-  /// made, and changes nothing.
-  Future<void> changeNotesFolder(Directory dir) async {
-    if (dir.absolute.path == notesFolder.absolute.path) return;
-    await dir.create(recursive: true);
-    await settings.setNotesDir(dir.absolute.path);
+  /// Keeps the notes in the folder at [path] from now on. The app writes
+  /// everything, then starts again over the notes there; notes already
+  /// written stay in the folder they are in. Throws a [NoteFilesException]
+  /// if the folder cannot be made, and changes nothing.
+  Future<void> changeNotesFolder(String path) async {
+    final relaunch = _relaunch;
+    if (relaunch == null) return;
+    final folder = await _store.makeFolder(path);
+    if (folder == notesFolder) return;
+    await settings.setNotesDir(folder);
     await _store.flush();
-    await _relaunch();
+    await relaunch();
   }
 
   /// A new note, in the colour the settings give new notes.
@@ -179,28 +179,29 @@ class NotesAppViewModel extends ChangeNotifier {
   void _openWindow(Note note, {bool autofocus = false}) {
     final existing = _notes[note.id];
     if (existing != null) {
-      existing.controller.activate();
+      existing.window.activate();
       return;
     }
-    final window = _platform.createNoteWindow(
+    final window = _platform.createWindow(
+      role: WindowRole.document,
       size: note.size,
       title: note.title,
-      delegate: _CloseHandler(() => closeNote(note.id)),
+      onCloseRequested: () => closeNote(note.id),
     );
-    if (note.position case final position?) _platform.moveTo(window, position);
+    if (note.position case final position?) window.moveTo(position);
     window.addListener(() => _remember(note.id, window));
     _store.setOpen(note.id, open: true);
     _notes[note.id] = AppWindow(
       window,
-      NoteViewModel(book: _store, id: note.id, host: WindowNoteHost(window, _platform), autofocus: autofocus),
+      NoteViewModel(book: _store, id: note.id, host: WindowNoteHost(window, frameless: _platform.frameless), autofocus: autofocus),
     );
     notifyListeners();
   }
 
   /// Keeps the note's size and place as the window manager reports them.
-  void _remember(String id, RegularWindowController window) {
+  void _remember(String id, PlatformWindow window) {
     if (!_notes.containsKey(id)) return;
-    _store.setFrame(id, size: window.contentSize, position: _platform.positionOf(window));
+    _store.setFrame(id, size: window.contentSize, position: window.position);
   }
 
   /// Puts the note away. An empty note is not kept: closing it is the same
@@ -249,24 +250,14 @@ class NotesAppViewModel extends ChangeNotifier {
 
 /// A window and the view model of what it shows, which live and go together.
 class AppWindow<T extends ChangeNotifier> {
-  AppWindow(this.controller, this.viewModel);
+  AppWindow(this.window, this.viewModel);
 
-  final RegularWindowController controller;
+  final PlatformWindow window;
   final T viewModel;
 
   void dispose() {
-    controller.destroy();
+    window.destroy();
     viewModel.dispose();
   }
 }
 
-/// Routes the window manager's close (Alt+F4, the dock) through the same path
-/// as the note's own close button.
-class _CloseHandler with RegularWindowControllerDelegate {
-  _CloseHandler(this.onClose);
-
-  final VoidCallback onClose;
-
-  @override
-  void onWindowCloseRequested(RegularWindowController controller) => onClose();
-}

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:file/local.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,7 +19,7 @@ void main() {
       final root = await Directory.systemTemp.createTemp('klaku_notes_deck_test');
       addTearDown(() => root.delete(recursive: true));
       store = await NoteStore.open(
-        NoteFiles(notesDir: Directory('${root.path}/Notes'), layoutFile: File('${root.path}/notes.json')),
+        NoteFiles(fs: const LocalFileSystem(), folder: '${root.path}/Notes', layoutPath: '${root.path}/notes.json'),
       );
       for (final title in titles) {
         store.setText(store.create().id, '$title\n$body');
@@ -145,7 +146,7 @@ void main() {
       final root = await Directory.systemTemp.createTemp('klaku_notes_narrow_test');
       addTearDown(() => root.delete(recursive: true));
       store = await NoteStore.open(
-        NoteFiles(notesDir: Directory('${root.path}/Notes'), layoutFile: File('${root.path}/notes.json')),
+        NoteFiles(fs: const LocalFileSystem(), folder: '${root.path}/Notes', layoutPath: '${root.path}/notes.json'),
       );
       store.setText(store.create().id, 'Title\nbody');
     });

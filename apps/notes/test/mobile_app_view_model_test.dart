@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:file/local.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/data/repositories/note_store.dart';
 import 'package:klaku_notes/src/data/repositories/settings_store.dart';
@@ -11,12 +12,12 @@ import 'package:klaku_notes/src/ui/mobile/mobile_app_view_model.dart';
 void main() {
   late Directory root;
   late NoteStore store;
-  late List<Directory> folders;
+  late List<String> folders;
 
   setUp(() async {
     root = await Directory.systemTemp.createTemp('klaku_mobile_app_test');
     store = await NoteStore.open(
-      NoteFiles(notesDir: Directory('${root.path}/Notes'), layoutFile: File('${root.path}/state/notes.json')),
+      NoteFiles(fs: const LocalFileSystem(), folder: '${root.path}/Notes', layoutPath: '${root.path}/state/notes.json'),
     );
     folders = [];
   });
@@ -94,7 +95,7 @@ void main() {
     store.watchFolder();
     final app = start()..openNote(id);
     await Future<void>.delayed(const Duration(milliseconds: 100));
-    await store.fileOf(id)!.delete();
+    await File(store.pathOf(id)!).delete();
     final deadline = DateTime.now().add(const Duration(seconds: 5));
     while (app.note != null && DateTime.now().isBefore(deadline)) {
       await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -108,10 +109,10 @@ void main() {
     app.showSettings();
     expect(app.settingsPage, same(page));
     expect(page.canStartAtLogin, isFalse);
-    expect(page.notesFolder.path, '${root.path}/Notes');
+    expect(page.notesFolder, '${root.path}/Notes');
 
-    await page.changeNotesFolder(Directory('/sdcard/Elsewhere'));
-    expect([for (final d in folders) d.path], ['/sdcard/Elsewhere']);
+    await page.changeNotesFolder('/sdcard/Elsewhere');
+    expect(folders, ['/sdcard/Elsewhere']);
 
     app.closeSettings();
     expect(app.settingsPage, isNull);

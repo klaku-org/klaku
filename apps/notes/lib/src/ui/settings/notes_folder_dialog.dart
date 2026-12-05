@@ -1,14 +1,16 @@
-import 'dart:io';
-
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import '../../data/services/home_dir.dart';
+import '../../data/services/note_files.dart';
 
 /// Asks where the notes should be kept, starting from [current]. [onChange]
 /// moves the app there; if it fails, the reason shows and the dialog stays.
 Future<void> showNotesFolderDialog(
   BuildContext context, {
-  required Directory current,
-  required Future<void> Function(Directory dir) onChange,
+  required String current,
+  required Future<void> Function(String path) onChange,
 }) =>
     showDialog<void>(
       context: context,
@@ -18,15 +20,15 @@ Future<void> showNotesFolderDialog(
 class _NotesFolderDialog extends StatefulWidget {
   const _NotesFolderDialog({required this.current, required this.onChange});
 
-  final Directory current;
-  final Future<void> Function(Directory dir) onChange;
+  final String current;
+  final Future<void> Function(String path) onChange;
 
   @override
   State<_NotesFolderDialog> createState() => _NotesFolderDialogState();
 }
 
 class _NotesFolderDialogState extends State<_NotesFolderDialog> {
-  late final _path = TextEditingController(text: shortenedPath(widget.current.path));
+  late final _path = TextEditingController(text: shortenedPath(widget.current));
   String? _error;
   bool _busy = false;
 
@@ -54,13 +56,13 @@ class _NotesFolderDialogState extends State<_NotesFolderDialog> {
       _error = null;
     });
     try {
-      await widget.onChange(Directory(path));
+      await widget.onChange(path);
       if (mounted) Navigator.of(context).pop();
-    } on FileSystemException catch (e) {
+    } on NoteFilesException catch (e) {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = 'Could not use that folder: ${e.osError?.message ?? e.message}';
+          _error = 'Could not use that folder: ${e.message}';
         });
       }
     }
@@ -95,7 +97,7 @@ class _NotesFolderDialogState extends State<_NotesFolderDialog> {
                   ),
                 ),
                 // Android's picker gives a content URI, not a folder.
-                if (!Platform.isAndroid) ...[
+                if (defaultTargetPlatform != TargetPlatform.android) ...[
                   const SizedBox(width: 8),
                   OutlinedButton(onPressed: _busy ? null : _browse, child: const Text('Browse…')),
                 ],
@@ -112,7 +114,7 @@ class _NotesFolderDialogState extends State<_NotesFolderDialog> {
   }
 }
 
-final _home = Platform.environment['HOME'];
+final _home = homeDir;
 
 /// `~/Notes` rather than `/home/someone/Notes`, as it reads.
 String shortenedPath(String path) {

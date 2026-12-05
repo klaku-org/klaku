@@ -1,11 +1,12 @@
 import 'dart:convert';
-import 'dart:io';
+
+import 'package:file/file.dart';
 
 import '../../domain/note_color.dart';
 import '../../domain/settings.dart';
-import 'app_dirs.dart';
 
-/// The app's settings, in `settings.json` in [AppDirs.config].
+/// The app's settings, in a JSON file: `settings.json` in the config folder
+/// on the desktop.
 ///
 /// Read leniently, like the layout: a missing or broken file is no settings,
 /// a value this version cannot read is that setting's default, and keys it
@@ -14,8 +15,6 @@ class SettingsFile {
   SettingsFile(this.file);
 
   final File file;
-
-  static SettingsFile locate() => SettingsFile(File('${AppDirs.config.path}/settings.json'));
 
   Future<Settings> read() async {
     final json = await _read();
@@ -37,7 +36,7 @@ class SettingsFile {
       json.remove('notesDir');
     }
     await file.parent.create(recursive: true);
-    final temp = File('${file.path}.tmp');
+    final temp = file.fileSystem.file('${file.path}.tmp');
     await temp.writeAsString(const JsonEncoder.withIndent('  ').convert(json), flush: true);
     await temp.rename(file.path);
   }
