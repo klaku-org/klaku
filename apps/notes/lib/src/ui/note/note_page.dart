@@ -1,13 +1,12 @@
 import 'dart:math';
 
-import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../domain/note_color.dart';
 import '../core/color_row.dart';
 import '../core/confirm_delete.dart';
 import '../core/resize_frame.dart';
+import '../core/window_bar.dart';
 import 'markdown_controller.dart';
 import 'markdown_editing.dart';
 import 'note_view_model.dart';
@@ -110,13 +109,13 @@ class _NotePageState extends State<NotePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _Band(
+                  WindowBar(
                     color: color,
                     visible: handled,
                     onDragStart: _viewModel.host.canDrag ? () => _viewModel.host.beginMove(context) : null,
                     children: [
                       if (widget.onNew case final onNew?)
-                        _BandButton(icon: Icons.add, tooltip: 'New note', ink: color.ink, onPressed: onNew),
+                        BarButton(icon: Icons.add, tooltip: 'New note', ink: color.ink, onPressed: onNew),
                       const Spacer(),
                       MenuAnchor(
                         onOpen: () => setState(() => _menuOpen = true),
@@ -145,7 +144,7 @@ class _NotePageState extends State<NotePage> {
                             child: const Text('Delete note'),
                           ),
                         ],
-                        builder: (context, menu, _) => _BandButton(
+                        builder: (context, menu, _) => BarButton(
                           icon: Icons.more_horiz,
                           tooltip: 'Menu',
                           ink: color.ink,
@@ -153,7 +152,7 @@ class _NotePageState extends State<NotePage> {
                         ),
                       ),
                       if (widget.onClose case final onClose?)
-                        _BandButton(icon: Icons.close, tooltip: 'Close', ink: color.ink, onPressed: onClose),
+                        BarButton(icon: Icons.close, tooltip: 'Close', ink: color.ink, onPressed: onClose),
                     ],
                   ),
                   Expanded(
@@ -190,65 +189,4 @@ class _NotePageState extends State<NotePage> {
       },
     );
   }
-}
-
-/// The strip across the top: commands, and the handle the window moves by.
-class _Band extends StatelessWidget {
-  const _Band({required this.color, required this.visible, required this.children, this.onDragStart});
-
-  final NoteColor color;
-  final bool visible;
-  final List<Widget> children;
-  final VoidCallback? onDragStart;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 36,
-      child: AnimatedOpacity(
-        opacity: visible ? 1 : 0,
-        duration: const Duration(milliseconds: 150),
-        // Faded commands stay where a screen reader can find them; hover is
-        // not something a screen reader can do.
-        alwaysIncludeSemantics: true,
-        child: IgnorePointer(
-          ignoring: !visible,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              // Behind the buttons, so a press on one is the button's alone.
-              // A raw Listener, not a drag gesture: the compositor takes the
-              // pointer as soon as it goes down, and a recognizer waiting to
-              // see whether this is a drag would miss its moment.
-              Listener(
-                behavior: HitTestBehavior.opaque,
-                onPointerDown: (event) {
-                  if (event.buttons == kPrimaryButton) onDragStart?.call();
-                },
-                child: ColoredBox(color: color.band),
-              ),
-              Row(children: children),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BandButton extends StatelessWidget {
-  const _BandButton({required this.icon, required this.tooltip, required this.ink, required this.onPressed});
-
-  final IconData icon;
-  final String tooltip;
-  final Color ink;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => IconButton(
-        icon: Icon(icon, size: 18),
-        color: ink,
-        tooltip: tooltip,
-        onPressed: onPressed,
-      );
 }

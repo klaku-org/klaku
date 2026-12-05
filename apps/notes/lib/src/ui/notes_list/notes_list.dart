@@ -1,14 +1,14 @@
 import 'dart:math';
 
-import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/material.dart';
 
 import '../../domain/note.dart';
+import '../../domain/note_color.dart';
 import '../../domain/note_edge.dart';
 import '../core/confirm_delete.dart';
 import '../core/markdown_spans.dart';
 import '../core/resize_frame.dart';
-import '../core/theme.dart';
+import '../core/window_bar.dart';
 import 'notes_list_view_model.dart';
 
 /// Every note, open or not, newest last.
@@ -29,6 +29,8 @@ class NotesList extends StatelessWidget {
     super.key,
   });
 
+  static const _paper = NoteColor.gray;
+
   final NotesListViewModel viewModel;
   final VoidCallback onNew;
   final ValueChanged<String> onOpen;
@@ -48,64 +50,61 @@ class NotesList extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     Widget list = Scaffold(
-      backgroundColor: panelBackground,
+      backgroundColor: _paper.paper,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Stack(
+          // The list is a grey note: the same bar as every note, in grey,
+          // with the same commands in the same places.
+          WindowBar(
+            color: _paper,
+            onDragStart: onBeginMove,
             children: [
-              // Behind the search and buttons, so the strip around them is
-              // what the window is dragged by. A raw Listener, as on a note's
-              // band: the compositor takes the pointer as soon as it is down.
-              if (onBeginMove case final move?)
-                Positioned.fill(
-                  child: Listener(
-                    behavior: HitTestBehavior.opaque,
-                    onPointerDown: (event) {
-                      if (event.buttons == kPrimaryButton) move();
-                    },
+              BarButton(icon: Icons.add, tooltip: 'New note', ink: _paper.ink, onPressed: onNew),
+              const Spacer(),
+              if (onShowSettings case final showSettings?)
+                MenuAnchor(
+                  menuChildren: [
+                    MenuItemButton(
+                      leadingIcon: const Icon(Icons.settings_outlined),
+                      onPressed: showSettings,
+                      child: const Text('Settings…'),
+                    ),
+                  ],
+                  builder: (context, menu, _) => BarButton(
+                    icon: Icons.more_horiz,
+                    tooltip: 'Menu',
+                    ink: _paper.ink,
+                    onPressed: () => menu.isOpen ? menu.close() : menu.open(),
                   ),
                 ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        decoration: const InputDecoration(
-                          hintText: 'Search…',
-                          prefixIcon: Icon(Icons.search),
-                          isDense: true,
-                          filled: true,
-                          fillColor: Colors.white,
-                          border: OutlineInputBorder(borderSide: BorderSide.none),
-                        ),
-                        onChanged: viewModel.search,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    IconButton(icon: const Icon(Icons.add), tooltip: 'New note', onPressed: onNew),
-                    if (onShowSettings case final showSettings?)
-                      MenuAnchor(
-                        menuChildren: [
-                          MenuItemButton(
-                            leadingIcon: const Icon(Icons.settings_outlined),
-                            onPressed: showSettings,
-                            child: const Text('Settings…'),
-                          ),
-                        ],
-                        builder: (context, menu, _) => IconButton(
-                          icon: const Icon(Icons.more_vert),
-                          tooltip: 'Menu',
-                          onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-                        ),
-                      ),
-                    if (onClose case final close?)
-                      IconButton(icon: const Icon(Icons.close), tooltip: 'Close', onPressed: close),
-                  ],
-                ),
-              ),
+              if (onClose case final close?) BarButton(icon: Icons.close, tooltip: 'Close', ink: _paper.ink, onPressed: close),
             ],
+          ),
+          // Search is the list's content, not the window's, so it sits on
+          // the paper under the bar.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+            child: SizedBox(
+              height: 32,
+              child: TextField(
+                style: TextStyle(color: _paper.ink, fontSize: 13.5),
+                decoration: InputDecoration(
+                  hintText: 'Search…',
+                  hintStyle: TextStyle(color: _paper.ink.withValues(alpha: 0.45)),
+                  prefixIcon: Icon(Icons.search, size: 18, color: _paper.ink.withValues(alpha: 0.6)),
+                  prefixIconConstraints: const BoxConstraints(minWidth: 34),
+                  contentPadding: EdgeInsets.zero,
+                  filled: true,
+                  fillColor: Colors.white.withValues(alpha: 0.7),
+                  border: const OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(6)),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+                onChanged: viewModel.search,
+              ),
+            ),
           ),
           Expanded(
             child: ListenableBuilder(

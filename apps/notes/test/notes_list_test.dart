@@ -79,11 +79,11 @@ void main() {
     ));
     expect(find.text('Klaku Notes'), findsNothing);
     final search = tester.getRect(find.byType(TextField));
-    expect(tester.getCenter(find.byTooltip('New note')).dy, closeTo(search.center.dy, 1), reason: 'on the search line');
+    expect(tester.getCenter(find.byTooltip('New note')).dy, lessThan(search.top), reason: 'in the bar, over the search');
 
     await tester.tap(find.byTooltip('Close'));
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-    for (final at in [Offset(search.left + 20, search.top - 6), const Offset(358, 320)]) {
+    for (final at in const [Offset(180, 18), Offset(358, 320)]) {
       await mouse.down(at);
       await mouse.up();
     }
