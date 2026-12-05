@@ -1,0 +1,6 @@
+name: flutter
+inputs:
+  - name: version
+    description: The Flutter release to build with, the flake's.
+  - name: sha256
+    description: The release archive's checksum, from Flutter's releases_linux.json.
