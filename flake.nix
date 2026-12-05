@@ -22,9 +22,32 @@
     {
       devShells = forAllSystems (system:
         let
-          pkgs = nixpkgs.legacyPackages.${system};
+          pkgs = import nixpkgs {
+            inherit system;
+            # The Android SDK is unfree, and Google's licence has to be
+            # accepted to build it.
+            config = {
+              allowUnfree = true;
+              android_sdk.accept_license = true;
+            };
+          };
           inherit (pkgs) lib;
           flutter = pkgs.flutter347;
+
+          # Google ships no Android SDK for Linux on ARM.
+          withAndroid = system != "aarch64-linux";
+
+          # What this Flutter builds Android with: compileSdk and targetSdk
+          # 36 and its NDK (flutter_tools' FlutterExtension.kt). The SDK is
+          # read-only in the store, so Gradle cannot fetch anything missing.
+          android = pkgs.androidenv.composeAndroidPackages {
+            platformVersions = [ "35" "36" ];
+            buildToolsVersions = [ "35.0.0" "36.0.0" ];
+            includeNDK = true;
+            ndkVersions = [ "28.2.13676358" ];
+            cmakeVersions = [ "3.22.1" ];
+          };
+          androidSdk = "${android.androidsdk}/libexec/android-sdk";
 
           # nixGLIntel is the Mesa wrapper (Intel, AMD, nouveau).
           nixGLIntel = nixgl.packages.${system}.nixGLIntel;
@@ -45,14 +68,22 @@
           };
         in
         {
-          default = pkgs.mkShell {
+          default = pkgs.mkShell ({
             # Node is for the website in site/ (11ty).
             nativeBuildInputs = [ flutter pkgs.nodejs ]
-              ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ nixGLIntel notesRun ];
+              ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ nixGLIntel notesRun ]
+              ++ lib.optionals withAndroid [ android.platform-tools pkgs.jdk21 ];
 
             # Plain `dart` finds the Flutter SDK only through this.
             FLUTTER_ROOT = "${flutter}";
-          };
+          } // lib.optionalAttrs withAndroid {
+            ANDROID_HOME = androidSdk;
+            ANDROID_SDK_ROOT = androidSdk;
+            JAVA_HOME = pkgs.jdk21.home;
+            # Gradle's own aapt2 comes from Maven, built for a usual Linux
+            # that NixOS is not; the SDK's runs.
+            GRADLE_OPTS = "-Dorg.gradle.project.android.aapt2FromMavenOverride=${androidSdk}/build-tools/36.0.0/aapt2";
+          });
         });
 
       formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixpkgs-fmt);
