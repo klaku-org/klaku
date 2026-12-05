@@ -27,7 +27,7 @@ void main() {
     return store;
   }
 
-  testWidgets('the deck lies still: each card shows its title and one line, and the pointer moves nothing', (tester) async {
+  testWidgets('the deck lies still: each covered card shows only its title, and the pointer moves nothing', (tester) async {
     final store = await storeOf(tester, ['One', 'Two', 'Three'], body: '${List.filled(30, 'long').join(' ')}\nsecond line');
     final opened = <String>[];
     tester.view.physicalSize = const Size(360, 640);
@@ -42,19 +42,18 @@ void main() {
     final stride = rest['Two']! - rest['One']!;
     expect(rest['Three']! - rest['Two']!, stride, reason: 'cards lie at an even step');
 
-    // Covered cards show one line, cut short; the last shows more.
+    // Covered cards show no body; the last shows lines of it.
     final bodies = tester.widgetList<RichText>(find.byType(RichText))
         .where((t) => t.text.toPlainText().startsWith('long'))
         .toList();
-    expect([for (final b in bodies) b.maxLines], [1, 1, greaterThan(1)]);
-    expect(bodies.first.overflow, TextOverflow.ellipsis);
+    expect([for (final b in bodies) b.maxLines], [greaterThan(1)]);
 
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: Offset(180, rest['One']!));
     await tester.pump(const Duration(milliseconds: 500));
     expect({for (final t in rest.keys) t: top(t)}, rest, reason: 'nothing moves under the pointer');
 
-    // A card is opened from its strip, the line under its title included.
+    // A card is opened from anywhere in its strip.
     await mouse.down(Offset(180, rest['Two']! + stride / 2));
     await mouse.up();
     await tester.pump();

@@ -133,8 +133,8 @@ class NotesList extends StatelessWidget {
 }
 
 /// The notes as a deck: each card lies over the one before it, so of every
-/// card but the last only its band, title and first line show. The last has
-/// nothing on it and shows whole.
+/// card but the last only its band and title show. The last has nothing on
+/// it and shows whole.
 class _Deck extends StatefulWidget {
   const _Deck({required this.notes, required this.onOpen, required this.onDelete});
 
@@ -192,7 +192,7 @@ class _DeckState extends State<_Deck> {
     final notes = widget.notes;
     final scaler = MediaQuery.textScalerOf(context);
     final style = DefaultTextStyle.of(context).style;
-    final stride = _NoteCard.strideFor(style, scaler);
+    const stride = _NoteCard.stride;
     // Every card is a square as wide as the deck.
     final height = notes.isEmpty ? 0.0 : (notes.length - 1) * stride + width;
 
@@ -244,9 +244,8 @@ class _DeckState extends State<_Deck> {
                     child: IgnorePointer(
                       child: _NoteCard(
                         note: note,
-                        // Covered, a card shows one line of its body, cut
-                        // short where it runs on.
-                        bodyLines: i == notes.length - 1 ? _NoteCard.linesIn(width, style, scaler) : 1,
+                        // Covered, a card shows only its title.
+                        bodyLines: i == notes.length - 1 ? _NoteCard.linesIn(width, style, scaler) : 0,
                         onOpen: () => widget.onOpen(note.id),
                       ),
                     ),
@@ -265,7 +264,7 @@ class _NoteCard extends StatelessWidget {
 
   final Note note;
 
-  /// How many lines of its body the card shows.
+  /// How many lines of its body the card shows, none when covered.
   final int bodyLines;
 
   /// For assistive technology only; the deck takes pointer input itself.
@@ -277,13 +276,9 @@ class _NoteCard extends StatelessWidget {
   static const _bodyStyle = TextStyle(fontSize: 13.5, height: 1.35);
   static const _inset = 12.0;
 
-  /// Air between a covered card's line and the edge of the card over it.
-  static const _peek = 6.0;
-
   /// How far each card lies below the one before it: far enough to show its
-  /// band, its title and one line of its body. [style] is the text style the
-  /// card inherits, measured as it is drawn.
-  static double strideFor(TextStyle style, TextScaler scaler) => _band + _header + _lineHeight(style, scaler) + _peek;
+  /// band and its title.
+  static const stride = _band + _header;
 
   /// How many lines of body fit under the title of a card [side] square.
   static int linesIn(double side, TextStyle style, TextScaler scaler) =>
@@ -351,7 +346,7 @@ class _NoteCard extends StatelessWidget {
                   ),
                 ),
               ),
-              if (rest.isNotEmpty)
+              if (rest.isNotEmpty && bodyLines > 0)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(_inset, 0, _inset, _inset),
                   child: Text.rich(
