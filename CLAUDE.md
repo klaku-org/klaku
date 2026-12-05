@@ -6,7 +6,8 @@ flake's). Apps live in `apps/`; code two apps come to share goes in
 `packages/` when there is a second app to share it. `LICENSE` (GPL-3.0)
 covers the repository.
 
-- `apps/notes`: **Klaku Notes**, desktop sticky notes, one window per note.
+- `apps/notes`: **Klaku Notes**, sticky notes: on the desktop one window per
+  note, on Android a list with a note open over it.
   Open work is in `apps/notes/todo.md`. The Chrome extension that puts notes
   on web pages lives on the `extension` branch, from before the workspace.
 - `site`: **klaku.org**, built with 11ty (Node comes with the flake). Pages
@@ -32,11 +33,17 @@ Paths below are in `apps/notes`.
   about notes (settling writes, empty notes not kept, file names);
   `SettingsStore` holds the settings every window draws by.
 - `lib/src/ui/<feature>`: a view and its `ChangeNotifier` view model. Window
-  lifecycle is `NotesAppViewModel`; views take their view model in.
+  lifecycle is `NotesAppViewModel`; on Android, `ui/mobile` has the pages
+  (`MobileAppViewModel`) and `AndroidStorage` the folders, over a channel to
+  `MainActivity`. Views take their view model in.
 
 ### Running
 
 - Desktop: `klaku-notes-run` (`GDK_BACKEND=x11 klaku-notes-run` to keep window positions).
+- Android: `flutter run` from `apps/notes` with a phone on USB (debugging
+  on). The flake brings the SDK, NDK and JDK. Notes are files in
+  `Documents/Notes` in shared storage, which takes all-files access (the
+  storage permission before Android 11), asked for on first start.
 - `klaku-notes --new` starts a note and `klaku-notes path/to/Note.md` opens
   one; a second launch hands its requests to the app already running over
   the same folder. `linux/org.klaku.Notes.desktop` declares both for a

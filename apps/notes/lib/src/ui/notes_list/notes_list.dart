@@ -8,6 +8,7 @@ import '../../domain/note_edge.dart';
 import '../core/confirm_delete.dart';
 import '../core/markdown_spans.dart';
 import '../core/resize_frame.dart';
+import '../core/theme.dart';
 import 'notes_list_view_model.dart';
 
 /// Every note, open or not, newest first.
@@ -47,7 +48,7 @@ class NotesList extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     Widget list = Scaffold(
-      backgroundColor: const Color(0xFFF3F2F1),
+      backgroundColor: panelBackground,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -94,8 +94,11 @@ class _NotesFolderDialogState extends State<_NotesFolderDialog> {
                     onSubmitted: (_) => _use(),
                   ),
                 ),
-                const SizedBox(width: 8),
-                OutlinedButton(onPressed: _busy ? null : _browse, child: const Text('Browse…')),
+                // Android's picker gives a content URI, not a folder.
+                if (!Platform.isAndroid) ...[
+                  const SizedBox(width: 8),
+                  OutlinedButton(onPressed: _busy ? null : _browse, child: const Text('Browse…')),
+                ],
               ],
             ),
           ],

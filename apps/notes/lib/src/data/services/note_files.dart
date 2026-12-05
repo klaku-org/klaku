@@ -4,7 +4,7 @@ import 'dart:io';
 import 'app_dirs.dart';
 
 
-/// The two places desktop notes are kept on disk, and nothing about what a
+/// The two places notes are kept on disk, and nothing about what a
 /// note is.
 ///
 /// A note's words are a file of their own in [notesDir], named for its title
@@ -25,16 +25,18 @@ class NoteFiles {
   }
 
   /// Notes in `$KLAKU_NOTES_DIR`, else [chosen] (from the settings), else
-  /// [defaultNotesDir]; their layout in [AppDirs.state], one file per folder,
-  /// so going back to a folder finds its notes where they were left.
-  static NoteFiles locate({String? chosen}) {
+  /// [defaultDir]; their layout in [stateDir], one file per folder, so going
+  /// back to a folder finds its notes where they were left. Both default to
+  /// the desktop's: [defaultNotesDir] and [AppDirs.state].
+  static NoteFiles locate({String? chosen, Directory? defaultDir, Directory? stateDir}) {
+    final fallback = defaultDir ?? defaultNotesDir;
     final path = Platform.environment['KLAKU_NOTES_DIR'] ?? chosen;
-    final notesDir = path != null ? Directory(path) : defaultNotesDir;
+    final notesDir = path != null ? Directory(path) : fallback;
     // The default folder keeps the layout file it has always had.
-    final isDefault = notesDir.absolute.path == defaultNotesDir.absolute.path;
+    final isDefault = notesDir.absolute.path == fallback.absolute.path;
     return NoteFiles(
       notesDir: notesDir,
-      layoutFile: File('${AppDirs.state.path}/${isDefault ? 'notes' : 'notes-${folderKey(notesDir)}'}.json'),
+      layoutFile: File('${(stateDir ?? AppDirs.state).path}/${isDefault ? 'notes' : 'notes-${folderKey(notesDir)}'}.json'),
     );
   }
 

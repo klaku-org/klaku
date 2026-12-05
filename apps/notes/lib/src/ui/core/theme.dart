@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+/// The grey of the notes list and settings, behind their cards and fields.
+const panelBackground = Color(0xFFF3F2F1);
+
 /// One app per window, all dressed alike, text drawn at [textScale] of its
 /// designed size.
 Widget themedApp(Widget home, {double textScale = 1}) => MaterialApp(
@@ -7,7 +10,8 @@ Widget themedApp(Widget home, {double textScale = 1}) => MaterialApp(
       title: 'Klaku Notes',
       theme: ThemeData(
         colorSchemeSeed: const Color(0xFF7A6400),
-        visualDensity: VisualDensity.compact,
+        // Compact under a mouse; sized for fingers on a phone.
+        visualDensity: VisualDensity.adaptivePlatformDensity,
         // Squared off, so a hovered button reads as a button and not a dot.
         iconButtonTheme: IconButtonThemeData(
           style: IconButton.styleFrom(

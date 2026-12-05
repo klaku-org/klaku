@@ -12,7 +12,7 @@ import '../../domain/settings.dart';
 class SettingsViewModel extends ChangeNotifier {
   SettingsViewModel({
     required this._settings,
-    required this._autostart,
+    this._autostart,
     required this.notesFolder,
     required this._changeNotesFolder,
   }) {
@@ -20,7 +20,8 @@ class SettingsViewModel extends ChangeNotifier {
   }
 
   final SettingsStore _settings;
-  final Autostart _autostart;
+  /// The login entry, where the app has one: not on a phone.
+  final Autostart? _autostart;
   final Future<void> Function(Directory dir) _changeNotesFolder;
 
   /// The folder the notes are in now.
@@ -35,13 +36,15 @@ class SettingsViewModel extends ChangeNotifier {
 
   void setTextSize(TextSize size) => _settings.setTextSize(size);
 
-  bool get startsAtLogin => _autostart.isEnabled;
+  bool get canStartAtLogin => _autostart != null;
+
+  bool get startsAtLogin => _autostart?.isEnabled ?? false;
 
   /// Turns starting at login on or off. Where the entry cannot be written,
   /// nothing changes, and the switch shows as much.
   Future<void> setStartsAtLogin(bool on) async {
     try {
-      await _autostart.setEnabled(on);
+      await _autostart?.setEnabled(on);
     } on FileSystemException {
       // The switch reads the entry back, so it shows what is really so.
     }

@@ -3,10 +3,11 @@
 import 'dart:io';
 
 import 'package:flutter/src/foundation/_features.dart' show isWindowingEnabled;
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 import 'src/data/repositories/note_store.dart';
 import 'src/data/repositories/settings_store.dart';
+import 'src/data/services/android_storage.dart';
 import 'src/data/services/app_dirs.dart';
 import 'src/data/services/autostart.dart';
 import 'src/data/services/note_files.dart';
@@ -15,11 +16,17 @@ import 'src/data/services/single_instance.dart';
 import 'src/data/services/window_platform.dart';
 import 'src/ui/app/app.dart';
 import 'src/ui/app/app_view_model.dart';
+import 'src/ui/core/theme.dart';
+import 'src/ui/mobile/mobile_app.dart';
+import 'src/ui/mobile/mobile_app_view_model.dart';
+import 'src/ui/mobile/storage_access_page.dart';
 
-/// `klaku-notes` brings up the notes list; `klaku-notes --new` starts a note;
-/// `klaku-notes ~/Notes/Groceries.md` opens that note. Each goes to the app
-/// already running over the same notes, if there is one.
+/// On the desktop, `klaku-notes` brings up the notes list; `klaku-notes
+/// --new` starts a note; `klaku-notes ~/Notes/Groceries.md` opens that note.
+/// Each goes to the app already running over the same notes, if there is one.
 Future<void> main(List<String> args) async {
+  if (Platform.isAndroid) return _runAndroid();
+
   // The windowing API is gated on a flag the Flutter tool sets only on the
   // master channel. It is a plain framework variable, and nothing in the
   // engine checks it, so a stable SDK can turn it on here.
@@ -59,4 +66,53 @@ Future<void> main(List<String> args) async {
   );
   instance.requests.listen(app.handle);
   runWidget(KlakuNotesApp(viewModel: app, requests: requests));
+}
+
+/// On Android: one screen, the notes list, with a note or the settings over
+/// it. Notes are files in shared storage, which Android has to allow first.
+Future<void> _runAndroid() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final storage = await AndroidStorage.open();
+  final settings = await SettingsStore.open(SettingsFile(File('${storage.config.path}/settings.json')));
+
+  MobileAppViewModel? app;
+  NoteStore? store;
+
+  // Run again over the notes in the folder the settings name, as at start
+  // and after the folder is changed.
+  Future<void> run() async {
+    app?.dispose();
+    store?.dispose();
+    final files = NoteFiles.locate(
+      chosen: settings.settings.notesDir,
+      defaultDir: storage.defaultNotesDir,
+      stateDir: storage.state,
+    );
+    final opened = store = await NoteStore.open(files)..watchFolder();
+    final running = app = MobileAppViewModel(
+      store: opened,
+      settings: settings,
+      changeNotesFolder: (dir) async {
+        if (dir.absolute.path == opened.folder.absolute.path) return;
+        await dir.create(recursive: true);
+        await settings.setNotesDir(dir.absolute.path);
+        await opened.flush();
+        await run();
+      },
+    );
+    runApp(MobileApp(viewModel: running));
+  }
+
+  if (await storage.hasAccess()) return run();
+  final shown = storage.defaultNotesDir.path.substring(storage.sharedDir.path.length + 1);
+  runApp(
+    themedApp(
+      StorageAccessPage(
+        notesFolder: shown,
+        hasAccess: storage.hasAccess,
+        askForAccess: storage.askForAccess,
+        onGranted: run,
+      ),
+    ),
+  );
 }

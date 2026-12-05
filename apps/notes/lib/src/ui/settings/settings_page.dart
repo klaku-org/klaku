@@ -5,6 +5,7 @@ import '../../domain/note_edge.dart';
 import '../../domain/settings.dart';
 import '../core/color_row.dart';
 import '../core/resize_frame.dart';
+import '../core/theme.dart';
 import 'notes_folder_dialog.dart';
 import 'settings_view_model.dart';
 
@@ -26,7 +27,7 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     Widget page = Scaffold(
-      backgroundColor: const Color(0xFFF3F2F1),
+      backgroundColor: panelBackground,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -102,13 +103,15 @@ class SettingsPage extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const _Heading('Startup'),
-                    SwitchListTile(
-                      title: const Text('Start at login'),
-                      subtitle: const Text('Reopens the notes you left open'),
-                      value: viewModel.startsAtLogin,
-                      onChanged: viewModel.setStartsAtLogin,
-                    ),
+                    if (viewModel.canStartAtLogin) ...[
+                      const _Heading('Startup'),
+                      SwitchListTile(
+                        title: const Text('Start at login'),
+                        subtitle: const Text('Reopens the notes you left open'),
+                        value: viewModel.startsAtLogin,
+                        onChanged: viewModel.setStartsAtLogin,
+                      ),
+                    ],
                   ],
                 );
               },

@@ -123,6 +123,31 @@ After installing:
   files installed system-wide, and is GNOME only. First try the built-in
   search with `~/Notes` added to the search locations.
 
+## Android
+
+A first pass: the list as home, a note full screen over it, notes as files
+in `Documents/Notes` behind all-files access (the storage permission on
+Android 10 and before, with legacy storage).
+
+- **Try it on a phone**: the access screen and coming back from Android's
+  settings, the keyboard over a long note, Back, the folder watch on shared
+  storage (inotify through Android's FUSE), Syncthing alongside.
+- **Choosing the notes folder** is a typed path on Android; the system
+  picker gives a content URI, not a folder. Turn a tree URI's
+  `primary:Documents/Notes` into a path, or write a picker of our own.
+- **Google Play** reviews all-files access by declaration. Obsidian is on
+  Play with it as a "document management app" (its Android help page), the
+  case to make here too; F-Droid has no such rule. Should it be refused, or
+  for an app that asks for less: notes through the Storage Access Framework,
+  a second `NoteFiles` over content URIs, with no folder watch (rescan on
+  resume) and no atomic rename.
+- **Share to Klaku Notes** (`ACTION_SEND` text) to start a note from any
+  app; a quick-settings tile or launcher shortcut for a new note.
+- **A home-screen widget** showing a note: the sticky note, on a phone.
+- **Icon** for the launcher (adaptive, from the same SVG as the desktop's)
+  and a release signing key; now the Flutter defaults.
+- **Tablets and Chromebooks**: the list and the note side by side when wide.
+
 ## Browser extension
 
 On the `extension` branch, with its own open work in its `todo.md`.
