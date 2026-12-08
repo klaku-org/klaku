@@ -147,50 +147,59 @@ class _NotesListState extends State<NotesList> {
         // Across the window: it ends the header, as a dialog's rule does.
         const KDivider(),
         Expanded(
-          child: ListenableBuilder(
-            listenable: _viewModel,
-            builder: (context, _) {
-              final notes = _viewModel.notes.reversed.toList();
-              if (notes.isEmpty) {
-                return Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(gutter),
-                    child: Text(
-                      !_viewModel.isSearching ? 'No notes yet. Press + to start one.' : 'No notes match.',
-                      textAlign: TextAlign.center,
-                      style: theme.typography.bodySmall.copyWith(color: theme.colors.inkMuted),
+          // The canvas, so the room below the last note reads as the ground the
+          // notes lie on, not as a page left blank.
+          child: ColoredBox(
+            color: theme.colors.canvas,
+            child: ListenableBuilder(
+              listenable: _viewModel,
+              builder: (context, _) {
+                final notes = _viewModel.notes.reversed.toList();
+                if (notes.isEmpty) {
+                  return Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(gutter),
+                      child: Text(
+                        !_viewModel.isSearching ? 'No notes yet. Press + to start one.' : 'No notes match.',
+                        textAlign: TextAlign.center,
+                        style: theme.typography.bodySmall.copyWith(color: theme.colors.inkMuted),
+                      ),
+                    ),
+                  );
+                }
+                final menuFor = _menuFor;
+                return KMenuAnchor(
+                  controller: _menu,
+                  items: [
+                    if (menuFor != null) ...[
+                      KMenuItem(icon: KIcons.externalLink, label: 'Open note', onPressed: () => widget.onOpen(menuFor)),
+                      KMenuItem(
+                        icon: KIcons.trash2,
+                        label: 'Delete note',
+                        danger: true,
+                        onPressed: () async {
+                          if (await confirmDelete(context)) widget.onDelete(menuFor);
+                        },
+                      ),
+                    ],
+                  ],
+                  child: ListView.builder(
+                    itemCount: notes.length,
+                    itemBuilder: (context, i) => _NoteRow(
+                      note: notes[i],
+                      onOpen: () => widget.onOpen(notes[i].id),
+                      onContextMenu: (at) => _openMenu(notes[i].id, at),
                     ),
                   ),
                 );
-              }
-              final menuFor = _menuFor;
-              return KMenuAnchor(
-                controller: _menu,
-                items: [
-                  if (menuFor != null) ...[
-                    KMenuItem(icon: KIcons.externalLink, label: 'Open note', onPressed: () => widget.onOpen(menuFor)),
-                    KMenuItem(
-                      icon: KIcons.trash2,
-                      label: 'Delete note',
-                      danger: true,
-                      onPressed: () async {
-                        if (await confirmDelete(context)) widget.onDelete(menuFor);
-                      },
-                    ),
-                  ],
-                ],
-                child: ListView.builder(
-                  itemCount: notes.length,
-                  itemBuilder: (context, i) => _NoteRow(
-                    note: notes[i],
-                    onOpen: () => widget.onOpen(notes[i].id),
-                    onContextMenu: (at) => _openMenu(notes[i].id, at),
-                  ),
-                ),
-              );
-            },
+              },
+            ),
           ),
         ),
+        // A band of the window's own colour closes it at the foot, as the
+        // header does at the top, so the canvas is framed.
+        const KDivider(),
+        const SizedBox(height: KSpace.s16),
       ],
     );
     list = AtLeastWide(width: 240, child: list);
