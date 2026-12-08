@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:klaku_ui/klaku_ui.dart';
 
-import '../core/theme.dart';
+import '../core/notes_theme.dart';
 import '../note/note_page.dart';
 import '../notes_list/notes_list.dart';
 import '../settings/settings_page.dart';
@@ -21,12 +22,15 @@ class MobileApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: viewModel.settings,
-        builder: (context, _) => themedApp(
+        builder: (context, _) => notesApp(
           textScale: viewModel.settings.settings.textSize.scale,
-          // Every page is light, so the status bar's icons are dark.
-          AnnotatedRegion<SystemUiOverlayStyle>(
-            value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
-            child: _Pages(viewModel),
+          Builder(
+            // The status bar's icons dark on a light page, light on a dark one.
+            builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
+              value: (KlakuTheme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+                  .copyWith(statusBarColor: const Color(0x00000000)),
+              child: _Pages(viewModel),
+            ),
           ),
         ),
       );
@@ -56,44 +60,36 @@ class _PagesState extends State<_Pages> {
         builder: (context, _) => Navigator(
           key: _navigator,
           pages: [
-            MaterialPage(
+            KRoutePage(
               key: _listKey,
-              child: ColoredBox(
-                color: panelBackground,
-                child: SafeArea(
-                  child: NotesList(
-                    viewModel: app.list,
-                    onNew: app.newNote,
-                    onOpen: app.openNote,
-                    onDelete: app.deleteNote,
-                    onShowSettings: app.showSettings,
-                  ),
+              child: KPage(
+                child: NotesList(
+                  viewModel: app.list,
+                  onNew: app.newNote,
+                  onOpen: app.openNote,
+                  onDelete: app.deleteNote,
+                  onShowSettings: app.showSettings,
                 ),
               ),
             ),
             if (app.note case final note?)
-              MaterialPage(
+              KRoutePage(
                 key: ValueKey(note.id),
-                // A Scaffold, so the note gives way to the keyboard.
+                // A page, so the note gives way to the keyboard.
                 child: ListenableBuilder(
                   listenable: note,
-                  builder: (context, page) => Scaffold(backgroundColor: note.note?.color.paper, body: page),
-                  child: SafeArea(
-                    child: NotePage(
-                      viewModel: note,
-                      onClose: app.closeNote,
-                      onDelete: () => app.deleteNote(note.id),
-                    ),
+                  builder: (context, page) => KPage(background: note.note?.color.swatchIn(context).paper, child: page!),
+                  child: NotePage(
+                    viewModel: note,
+                    onClose: app.closeNote,
+                    onDelete: () => app.deleteNote(note.id),
                   ),
                 ),
               ),
             if (app.settingsPage case final settings?)
-              MaterialPage(
+              KRoutePage(
                 key: _settingsKey,
-                child: ColoredBox(
-                  color: panelBackground,
-                  child: SafeArea(child: SettingsPage(viewModel: settings, onClose: app.closeSettings)),
-                ),
+                child: KPage(child: SettingsPage(viewModel: settings, onClose: app.closeSettings)),
               ),
           ],
           onDidRemovePage: (page) {

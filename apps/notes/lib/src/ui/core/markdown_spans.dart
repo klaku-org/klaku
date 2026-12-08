@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/markdown/markdown.dart' as md;
 
@@ -17,6 +18,8 @@ import '../../domain/markdown/markdown.dart' as md;
 /// typed: they read as what they are.
 ///
 /// [style] is the body text, and its colour is the ink the rest is drawn in.
+/// [titleStyle], if given, is how a `# ` heading is drawn, the level that
+/// titles a note; without it, a heading is set larger and bold as the others.
 /// [composing] is underlined, as an input method expects.
 TextSpan markdownSpans(
   String source, {
@@ -25,8 +28,9 @@ TextSpan markdownSpans(
   TextSelection? reveal,
   TextRange? composing,
   ValueChanged<int>? onToggleTask,
+  TextStyle? titleStyle,
 }) {
-  final marks = _Marks(source, style, reveal, onToggleTask);
+  final marks = _Marks(source, style, reveal, onToggleTask, titleStyle);
   for (final block in blocks ?? md.parseMarkdown(source)) {
     marks.block(block);
   }
@@ -39,13 +43,14 @@ TextSpan markdownSpans(
 /// The styles of a source's ranges, in the order they apply: a later one
 /// wins where they disagree, so a block's style goes in before its words'.
 class _Marks {
-  _Marks(this.source, TextStyle style, this.reveal, this.onToggleTask)
+  _Marks(this.source, TextStyle style, this.reveal, this.onToggleTask, this.titleStyle)
       : ink = style.color ?? const Color(0xFF000000),
         fontSize = style.fontSize ?? 14;
 
   final String source;
   final TextSelection? reveal;
   final ValueChanged<int>? onToggleTask;
+  final TextStyle? titleStyle;
   final Color ink;
   final double fontSize;
   final _marks = <(int, int, TextStyle)>[];
@@ -90,7 +95,13 @@ class _Marks {
   void block(md.Block block) {
     switch (block) {
       case md.Heading(:final level, :final markerEnd, :final content):
-        add(block.start, block.end, TextStyle(fontSize: fontSize * (switch (level) { 1 => 1.4, 2 => 1.2, _ => 1.05 }), fontWeight: FontWeight.w700));
+        add(
+          block.start,
+          block.end,
+          level == 1 && titleStyle != null
+              ? titleStyle!
+              : TextStyle(fontSize: fontSize * (switch (level) { 1 => 1.4, 2 => 1.2, _ => 1.05 }), fontWeight: FontWeight.w700),
+        );
         marker(block.start, markerEnd, start: block.start, end: block.end);
         inlines(content);
       case md.Paragraph(:final content):
@@ -268,7 +279,7 @@ class MarkerSpan extends WidgetSpan {
                     border: Border.all(color: ink.withValues(alpha: 0.6), width: 1.3),
                     borderRadius: BorderRadius.circular(3),
                   ),
-                  child: checked ? Icon(Icons.check, size: box * 0.85, color: ink.withValues(alpha: 0.8)) : null,
+                  child: checked ? Icon(KIcons.check, size: box * 0.85, color: ink.withValues(alpha: 0.8)) : null,
                 ),
               ),
             ),

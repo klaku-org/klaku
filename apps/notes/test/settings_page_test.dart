@@ -1,6 +1,7 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import 'package:klaku_ui/klaku_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/data/services/note_files.dart';
 import 'package:klaku_notes/src/data/repositories/settings_store.dart';
@@ -26,7 +27,7 @@ void main() {
     tester.view.physicalSize = const Size(480, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(KlakuApp(
       home: SettingsPage(
         viewModel: SettingsViewModel(
           settings: store,
@@ -50,12 +51,12 @@ void main() {
   testWidgets('the switch turns starting at login on and off', (tester) async {
     await pumpSettings(tester);
     await tester.runAsync(() async {
-      await tester.tap(find.byType(Switch));
+      await tester.tap(find.byType(KSwitch));
       await Future<void>.delayed(const Duration(milliseconds: 50));
     });
     await tester.pump();
     expect(autostart.isEnabled, isTrue);
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+    expect(tester.widget<KSwitch>(find.byType(KSwitch)).value, isTrue);
   });
 
   group('the notes folder', () {
@@ -68,7 +69,7 @@ void main() {
     testWidgets('shows where the notes are, and changes it', (tester) async {
       await pumpSettings(tester);
       await openDialog(tester);
-      await tester.enterText(find.byType(TextField).last, '/elsewhere');
+      await tester.enterText(find.byType(KTextField).last, '/elsewhere');
       await tester.tap(find.text('Use this folder'));
       await tester.pumpAndSettle();
       expect(chosen, ['/elsewhere']);
@@ -78,7 +79,7 @@ void main() {
     testWidgets('a folder that cannot be used says why, and the dialog stays', (tester) async {
       await pumpSettings(tester, onChange: (dir) async => throw const NoteFilesException('Permission denied'));
       await openDialog(tester);
-      await tester.enterText(find.byType(TextField).last, '/nope');
+      await tester.enterText(find.byType(KTextField).last, '/nope');
       await tester.tap(find.text('Use this folder'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Permission denied'), findsOneWidget);

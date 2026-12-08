@@ -1,7 +1,8 @@
 import 'dart:io';
 
 import 'package:file/local.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import 'package:klaku_ui/klaku_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/data/repositories/note_store.dart';
 import 'package:klaku_notes/src/data/repositories/settings_store.dart';
@@ -37,7 +38,7 @@ void main() {
     await tester.tap(find.byTooltip('New note'));
     await tester.pumpAndSettle();
     expect(find.text('Take a note…'), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'Groceries');
+    await tester.enterText(find.byType(KTextField), 'Groceries');
 
     // Android's back.
     await tester.binding.handlePopRoute();

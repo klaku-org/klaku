@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/ui/core/markdown_spans.dart';
 
@@ -129,5 +129,12 @@ void main() {
   test('the composing range is underlined', () {
     final spans = markdownSpans('abc', style: _body, composing: const TextRange(start: 1, end: 2));
     expect(styleOf(spans, 'b').decoration, TextDecoration.underline);
+  });
+
+  test('a `# ` heading is drawn as the title; a plain first line is just words', () {
+    const title = TextStyle(fontSize: 24, fontWeight: FontWeight.w300);
+    expect(styleOf(markdownSpans('# Groceries\nmilk', style: _body, titleStyle: title), 'Groceries').fontSize, 24);
+    expect(pieces(markdownSpans('Jane 07700 900123\nmilk', style: _body, titleStyle: title)).first.$2.fontSize, isNot(24));
+    expect(styleOf(markdownSpans('## Aisle 3', style: _body, titleStyle: title), 'Aisle 3').fontWeight, FontWeight.w700, reason: 'lower headings stay bold');
   });
 }

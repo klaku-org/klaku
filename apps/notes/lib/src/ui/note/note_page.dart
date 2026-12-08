@@ -1,10 +1,11 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:klaku_ui/klaku_ui.dart';
 
-import '../core/color_row.dart';
 import '../core/confirm_delete.dart';
+import '../core/notes_theme.dart';
 import '../core/resize_frame.dart';
 import '../core/window_bar.dart';
 import 'markdown_controller.dart';
@@ -13,7 +14,8 @@ import 'note_view_model.dart';
 
 /// One note, filling its window.
 ///
-/// The paper is the whole window. Its commands sit on a band across the top
+/// The paper is the whole window, its first line the note's title, set large
+/// and light. Its commands sit on a bar across the top, ruled off below,
 /// that is also what the window is dragged by, and they show only while the
 /// note is being handled — hovered or focused — keeping their space when they
 /// fade, so the writing never moves. At 320px, commands that never went away
@@ -51,10 +53,12 @@ class _NotePageState extends State<NotePage> {
 
   NoteViewModel get _viewModel => widget.viewModel;
 
+  static final _titleStyle = KTypography.standard.title;
+
   @override
   void initState() {
     super.initState();
-    _text = MarkdownController(focusNode: _focus, text: _viewModel.note?.text)..addListener(() => _viewModel.setText(_text.text));
+    _text = MarkdownController(focusNode: _focus, titleStyle: _titleStyle, text: _viewModel.note?.text)..addListener(() => _viewModel.setText(_text.text));
     _viewModel.addListener(_takeOutsideEdit);
   }
 
@@ -97,12 +101,14 @@ class _NotePageState extends State<NotePage> {
         final note = _viewModel.note;
         if (note == null) return const SizedBox.shrink();
         final color = note.color;
+        final swatch = color.swatchIn(context);
+        final ink = swatch.ink;
         final handled = _hovered || _menuOpen || _viewModel.isActive;
         return MouseRegion(
           onEnter: (_) => setState(() => _hovered = true),
           onExit: (_) => setState(() => _hovered = false),
-          child: Material(
-            color: color.paper,
+          child: ColoredBox(
+            color: swatch.paper,
             child: ResizeFrame(
               enabled: _viewModel.host.canDrag,
               onResize: (edge) => _viewModel.host.beginResize(context, edge),
@@ -110,73 +116,65 @@ class _NotePageState extends State<NotePage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   WindowBar(
-                    color: color,
+                    rule: swatch.rule,
                     visible: handled,
                     onDragStart: _viewModel.host.canDrag ? () => _viewModel.host.beginMove(context) : null,
                     children: [
                       if (widget.onNew case final onNew?)
-                        BarButton(icon: Icons.add, tooltip: 'New note', ink: color.ink, onPressed: onNew),
+                        KIconButton(icon: KIcons.plus, tooltip: 'New note', color: ink, onPressed: onNew),
                       const Spacer(),
-                      MenuAnchor(
+                      KMenuAnchor(
+                        alignEnd: true,
                         onOpen: () => setState(() => _menuOpen = true),
                         onClose: () => setState(() => _menuOpen = false),
-                        menuChildren: [
-                          ColorRow(
-                            selected: color,
-                            onSelected: _viewModel.setColor,
-                          ),
-                          const Divider(height: 1),
+                        items: [
+                          KMenuSection(child: NoteColorPicker(selected: color, onSelected: _viewModel.setColor)),
+                          const KMenuDivider(),
                           if (widget.onShowList case final onShowList?)
-                            MenuItemButton(
-                              leadingIcon: const Icon(Icons.list),
-                              onPressed: onShowList,
-                              child: const Text('Notes list'),
-                            ),
+                            KMenuItem(icon: KIcons.list, label: 'Notes list', onPressed: onShowList),
                           if (widget.onShowSettings case final onShowSettings?)
-                            MenuItemButton(
-                              leadingIcon: const Icon(Icons.settings_outlined),
-                              onPressed: onShowSettings,
-                              child: const Text('Settings…'),
-                            ),
-                          MenuItemButton(
-                            leadingIcon: const Icon(Icons.delete_outline),
-                            onPressed: _delete,
-                            child: const Text('Delete note'),
-                          ),
+                            KMenuItem(icon: KIcons.settings2, label: 'Settings…', onPressed: onShowSettings),
+                          KMenuItem(icon: KIcons.trash2, label: 'Delete note', danger: true, onPressed: _delete),
                         ],
-                        builder: (context, menu, _) => BarButton(
-                          icon: Icons.more_horiz,
+                        builder: (context, menu, _) => KIconButton(
+                          icon: KIcons.ellipsis,
                           tooltip: 'Menu',
-                          ink: color.ink,
+                          color: ink,
+                          selected: menu.isOpen,
                           onPressed: () => menu.isOpen ? menu.close() : menu.open(),
                         ),
                       ),
                       if (widget.onClose case final onClose?)
-                        BarButton(icon: Icons.close, tooltip: 'Close', ink: color.ink, onPressed: onClose),
+                        KIconButton(icon: KIcons.x, tooltip: 'Close', color: ink, onPressed: onClose),
                     ],
                   ),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                      // On the gutter, as the bar's icons are and the list's words.
+                      padding: EdgeInsets.fromLTRB(
+                        KlakuTheme.of(context).density.gutter,
+                        KSpace.s12,
+                        KlakuTheme.of(context).density.gutter,
+                        KSpace.s16,
+                      ),
                       child: CallbackShortcuts(
                         bindings: {
                           for (final (key, marker) in [(LogicalKeyboardKey.keyB, '**'), (LogicalKeyboardKey.keyI, '*')])
                             for (final activator in [SingleActivator(key, control: true), SingleActivator(key, meta: true)])
                               activator: () => _text.value = toggleWrap(_text.value, marker),
                         },
-                        child: TextField(
+                        child: KTextField(
+                          variant: KTextFieldVariant.bare,
                           controller: _text,
                           focusNode: _focus,
                           inputFormatters: [ContinueListsFormatter()],
                           autofocus: _viewModel.autofocus,
                           maxLines: null,
                           expands: true,
-                          cursorColor: color.ink,
-                          style: TextStyle(color: color.ink, fontSize: 15, height: 1.4),
-                          decoration: InputDecoration.collapsed(
-                            hintText: 'Take a note…',
-                            hintStyle: TextStyle(color: color.ink.withValues(alpha: 0.45)),
-                          ),
+                          cursorColor: ink,
+                          style: TextStyle(color: ink),
+                          placeholder: 'Take a note…',
+                          placeholderStyle: TextStyle(color: swatch.inkMuted),
                         ),
                       ),
                     ),

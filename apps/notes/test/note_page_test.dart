@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import 'package:klaku_ui/klaku_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/data/repositories/note_book.dart';
@@ -50,7 +51,7 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(home: NotePage(viewModel: NoteViewModel(book: book = _Book(text), id: 'n', host: host), onDelete: () {})));
+    await tester.pumpWidget(KlakuApp(home: NotePage(viewModel: NoteViewModel(book: book = _Book(text), id: 'n', host: host), onDelete: () {})));
   }
 
   Future<void> press(WidgetTester tester, Offset at) async {
@@ -68,6 +69,21 @@ void main() {
     expect(host.moves, ['move']);
   });
 
+  testWidgets("the bar's icons end on the gutter the words start on", (tester) async {
+    host = _Host();
+    tester.view.physicalSize = const Size(280, 280);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(KlakuApp(
+      density: KDensity.compact,
+      home: NotePage(viewModel: NoteViewModel(book: _Book('# Hi'), id: 'n', host: host), onNew: () {}, onClose: () {}, onDelete: () {}),
+    ));
+    final icons = find.byType(Icon);
+    // Each glyph is 16px, centred in the box an Icon is given.
+    expect(tester.getCenter(icons.first).dx - 8, 20);
+    expect(tester.getCenter(icons.last).dx + 8, 280 - 20);
+  });
+
   testWidgets('each edge and corner resizes from that edge', (tester) async {
     await pumpNote(tester);
     await press(tester, const Offset(276, 276));
@@ -81,8 +97,8 @@ void main() {
     const text = '# Big **bold**\nsome **bold** and `code` and *it* here\n- [ ] task\n- [x] done\n- item\n```\nx\n```\nend';
     // Wide enough that no line wraps.
     await pumpNote(tester, text: text, size: const Size(1000, 400));
-    await tester.showKeyboard(find.byType(TextField));
-    final controller = tester.widget<TextField>(find.byType(TextField)).controller!;
+    await tester.showKeyboard(find.byType(KTextField));
+    final controller = tester.widget<KTextField>(find.byType(KTextField)).controller!;
     final editable = tester.state<EditableTextState>(find.byType(EditableText)).renderEditable;
     var lineStart = 0;
     for (final line in text.split('\n')) {
@@ -103,13 +119,13 @@ void main() {
     expect(box, findsOneWidget);
     await tester.tap(box);
     await tester.pump();
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '- [x] milk');
+    expect(tester.widget<KTextField>(find.byType(KTextField)).controller!.text, '- [x] milk');
   });
 
   testWidgets('Ctrl+B makes the selection bold', (tester) async {
     await pumpNote(tester, text: 'buy milk', size: const Size(600, 300));
-    await tester.showKeyboard(find.byType(TextField));
-    final controller = tester.widget<TextField>(find.byType(TextField)).controller!;
+    await tester.showKeyboard(find.byType(KTextField));
+    final controller = tester.widget<KTextField>(find.byType(KTextField)).controller!;
     controller.selection = const TextSelection(baseOffset: 4, extentOffset: 8);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyB);
@@ -119,8 +135,8 @@ void main() {
 
   testWidgets('Enter carries a list on', (tester) async {
     await pumpNote(tester, text: '- milk', size: const Size(600, 300));
-    await tester.showKeyboard(find.byType(TextField));
-    final controller = tester.widget<TextField>(find.byType(TextField)).controller!;
+    await tester.showKeyboard(find.byType(KTextField));
+    final controller = tester.widget<KTextField>(find.byType(KTextField)).controller!;
     controller.selection = const TextSelection.collapsed(offset: 6);
     await tester.pump();
     tester.testTextInput.updateEditingValue(
@@ -132,8 +148,8 @@ void main() {
 
   testWidgets('an open note takes an edit made elsewhere, keeping the caret', (tester) async {
     await pumpNote(tester, text: 'hello', size: const Size(600, 300));
-    await tester.showKeyboard(find.byType(TextField));
-    final controller = tester.widget<TextField>(find.byType(TextField)).controller!;
+    await tester.showKeyboard(find.byType(KTextField));
+    final controller = tester.widget<KTextField>(find.byType(KTextField)).controller!;
     controller.selection = const TextSelection.collapsed(offset: 2);
     book.editElsewhere('hello from elsewhere');
     await tester.pump();

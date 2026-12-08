@@ -3,7 +3,7 @@
 import 'dart:io';
 
 import 'package:flutter/src/foundation/_features.dart' show isWindowingEnabled;
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import 'src/data/repositories/note_store.dart';
 import 'src/data/repositories/settings_store.dart';
@@ -15,7 +15,7 @@ import 'src/data/services/single_instance.dart';
 import 'src/data/services/native_window_platform.dart';
 import 'src/ui/app/app.dart';
 import 'src/ui/app/app_view_model.dart';
-import 'src/ui/core/theme.dart';
+import 'src/ui/core/notes_theme.dart';
 import 'src/ui/mobile/mobile_app.dart';
 import 'src/ui/mobile/mobile_app_view_model.dart';
 import 'src/ui/mobile/storage_access_page.dart';
@@ -106,7 +106,7 @@ Future<void> _runAndroid() async {
   if (await storage.hasAccess()) return run();
   final shown = storage.defaultNotesDir.path.substring(storage.sharedDir.path.length + 1);
   runApp(
-    themedApp(
+    notesApp(
       StorageAccessPage(
         notesFolder: shown,
         hasAccess: storage.hasAccess,

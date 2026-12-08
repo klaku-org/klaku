@@ -1,6 +1,7 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../data/services/home_dir.dart';
 import '../../data/services/note_files.dart';
@@ -12,7 +13,7 @@ Future<void> showNotesFolderDialog(
   required String current,
   required Future<void> Function(String path) onChange,
 }) =>
-    showDialog<void>(
+    showKDialog<void>(
       context: context,
       builder: (context) => _NotesFolderDialog(current: current, onChange: onChange),
     );
@@ -70,45 +71,42 @@ class _NotesFolderDialogState extends State<_NotesFolderDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return AlertDialog(
-      title: const Text('Notes folder'),
-      content: SizedBox(
-        width: 360,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Each note is a text file in this folder. Choosing another starts Klaku Notes again '
-              'over the notes there; the notes already here stay where they are.',
-              style: theme.textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _path,
-                    enabled: !_busy,
-                    autofocus: true,
-                    decoration: InputDecoration(isDense: true, border: const OutlineInputBorder(), errorText: _error, errorMaxLines: 3),
-                    onSubmitted: (_) => _use(),
-                  ),
+    return KDialog(
+      title: 'Notes folder',
+      body: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Each note is a text file in this folder. Choosing another starts Klaku Notes again '
+            'over the notes there; the notes already here stay where they are.',
+          ),
+          const SizedBox(height: KSpace.s16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: KTextField(
+                  controller: _path,
+                  enabled: !_busy,
+                  autofocus: true,
+                  semanticLabel: 'Notes folder',
+                  errorText: _error,
+                  onSubmitted: (_) => _use(),
                 ),
-                // Android's picker gives a content URI, not a folder.
-                if (defaultTargetPlatform != TargetPlatform.android) ...[
-                  const SizedBox(width: 8),
-                  OutlinedButton(onPressed: _busy ? null : _browse, child: const Text('Browse…')),
-                ],
+              ),
+              // Android's picker gives a content URI, not a folder.
+              if (defaultTargetPlatform != TargetPlatform.android) ...[
+                const SizedBox(width: KSpace.s8),
+                KButton(label: 'Browse…', onPressed: _busy ? null : _browse),
               ],
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ),
       actions: [
-        TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: const Text('Cancel')),
-        FilledButton(onPressed: _busy ? null : _use, child: const Text('Use this folder')),
+        KButton(label: 'Cancel', variant: KButtonVariant.ghost, onPressed: _busy ? null : () => Navigator.of(context).pop()),
+        KButton(label: 'Use this folder', variant: KButtonVariant.primary, onPressed: _busy ? null : _use),
       ],
     );
   }

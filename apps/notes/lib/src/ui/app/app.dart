@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
-import '../core/theme.dart';
+import '../core/notes_theme.dart';
 import '../note/note_page.dart';
 import '../notes_list/notes_list.dart';
 import '../settings/settings_page.dart';
@@ -41,7 +41,7 @@ class _KlakuNotesAppState extends State<KlakuNotesApp> {
             (
               key: const ValueKey('list'),
               window: list.window,
-              child: themedApp(
+              child: notesApp(
                 textScale: textScale,
                 NotesList(
                   viewModel: list.viewModel,
@@ -59,7 +59,7 @@ class _KlakuNotesAppState extends State<KlakuNotesApp> {
             (
               key: ValueKey(note.viewModel.id),
               window: note.window,
-              child: themedApp(
+              child: notesApp(
                 textScale: textScale,
                 NotePage(
                   viewModel: note.viewModel,
@@ -75,7 +75,7 @@ class _KlakuNotesAppState extends State<KlakuNotesApp> {
             (
               key: const ValueKey('settings'),
               window: settings.window,
-              child: themedApp(
+              child: notesApp(
                 textScale: textScale,
                 SettingsPage(
                   viewModel: settings.viewModel,

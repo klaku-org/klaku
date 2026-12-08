@@ -10,10 +10,13 @@ import 'markdown_editing.dart';
 /// The text is never changed by the drawing, so what is saved is exactly what
 /// was typed.
 class MarkdownController extends TextEditingController {
-  MarkdownController({required this.focusNode, super.text});
+  MarkdownController({required this.focusNode, this.titleStyle, super.text});
 
   /// The field's focus: a note no one is typing in shows no markers at all.
   final FocusNode focusNode;
+
+  /// How a `# ` heading, the note's title, is drawn.
+  final TextStyle? titleStyle;
 
   // Moving the caret redraws; the text it is in has not changed.
   String? _parsed;
@@ -32,6 +35,7 @@ class MarkdownController extends TextEditingController {
       reveal: focusNode.hasFocus ? selection : null,
       composing: withComposing && value.isComposingRangeValid ? value.composing : null,
       onToggleTask: (checkboxStart) => value = toggleTask(value, checkboxStart),
+      titleStyle: titleStyle,
     );
   }
 }
