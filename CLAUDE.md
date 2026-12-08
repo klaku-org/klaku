@@ -1,15 +1,18 @@
 # Klaku
 
-A suite of small Flutter desktop apps in one Dart workspace: the root
-`pubspec.yaml` lists the apps, which share one lockfile and one Flutter (the
-flake's). Apps live in `apps/`; code two apps come to share goes in
-`packages/` when there is a second app to share it. `LICENSE` (GPL-3.0)
-covers the repository.
+A suite of small Flutter apps in one Dart workspace: the root
+`pubspec.yaml` lists the apps and packages, which share one lockfile and one
+Flutter (the flake's). Apps live in `apps/`, what they share in `packages/`.
+`LICENSE` (GPL-3.0) covers the repository.
 
 - `apps/notes`: **Klaku Notes**, sticky notes: on the desktop one window per
   note, on Android a list with a note open over it.
   Open work is in `apps/notes/todo.md`. The Chrome extension that puts notes
   on web pages lives on the `extension` branch, from before the workspace.
+- `packages/klaku_ui`: the **design system** every app draws with, on
+  Flutter's widgets layer; nothing imports Material or Cupertino, and tests
+  hold that. Its README is the guide; `example/` is the catalog. After a
+  change in look, `flutter test --update-goldens` there, and look at the diff.
 - `site`: **klaku.org**, built with 11ty (Node comes with the flake). Pages
   are markdown in `site/src`, the layout `src/_includes/base.njk`. From
   `site`: `npm install` once, `npm start` to serve with reload, `npm run
@@ -48,6 +51,8 @@ Paths below are in `apps/notes`.
   lifecycle is `NotesAppViewModel`; on Android, `ui/mobile` has the pages
   (`MobileAppViewModel`) and `AndroidStorage` the folders, over a channel to
   `MainActivity`. Views take their view model in.
+  Views draw with `klaku_ui` alone; `ui/core/notes_theme.dart` has the app
+  root (`notesApp`) and which swatch each `NoteColor` is.
 
 ### Running
 
@@ -63,8 +68,8 @@ Paths below are in `apps/notes`.
   one; a second launch hands its requests to the app already running over
   the same folder. `linux/org.klaku.Notes.desktop` declares both for a
   launcher and "Open with" (installed by packaging, not yet written).
-- Notes are files named for their titles (`Groceries.md`, `Groceries 1.md`),
-  renamed when the title settles if they were named for it.
+- Notes are files named for their `# ` titles; how, in
+  `lib/src/domain/note_names.dart`.
 - Notes are in `~/Notes`, or the folder in
   `~/.config/klaku/notes/settings.json` (the settings window sets it, with
   the colour of new notes and text size);
