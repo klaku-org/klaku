@@ -13,7 +13,7 @@ Sticky notes, as plain files.
     <div class="desktop-panel" aria-hidden="true"><time id="demo-clock"></time></div>
     <div class="demo-frame">
       <iframe src="/notes/demo/" title="Klaku Notes demo" loading="lazy"></iframe>
-      <img src="/notes/demo-poster.png" alt="Three sticky notes and the list of notes, on a grey desktop" width="960" height="560">
+      <img src="/notes/demo-poster.png" alt="Sticky notes and the list of notes, each in its colour, on a grey desktop" width="960" height="560">
     </div>
   </div>
   <figcaption>The app as it runs on Linux, with sample notes. What you type stays in this page, and is gone when you leave it.</figcaption>
