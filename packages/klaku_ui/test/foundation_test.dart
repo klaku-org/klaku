@@ -32,7 +32,7 @@ void main() {
 
   for (final colors in [KColors.light, KColors.dark]) {
     group('${colors.brightness.name} colours', () {
-      final surfaces = {'background': colors.background, 'surfaceSunken': colors.surfaceSunken, 'surfaceRaised': colors.surfaceRaised};
+      final surfaces = {'background': colors.background, 'surfaceSunken': colors.surfaceSunken, 'surfaceRaised': colors.surfaceRaised, 'canvas': colors.canvas};
 
       for (final MapEntry(key: surface, value: under) in surfaces.entries) {
         for (final MapEntry(key: name, value: text) in {

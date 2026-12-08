@@ -16,6 +16,7 @@ class KColors {
     required this.background,
     required this.surfaceSunken,
     required this.surfaceRaised,
+    required this.canvas,
     required this.ink,
     required this.inkMuted,
     required this.inkFaint,
@@ -40,11 +41,12 @@ class KColors {
     background: Color(0xFFFBFBF8),
     surfaceSunken: Color(0xFFF1F0EB),
     surfaceRaised: Color(0xFFFFFFFF),
+    canvas: Color(0xFFE6E5E0),
     ink: Color(0xFF1D1D1B),
     inkMuted: Color(0xFF65655F),
     inkFaint: Color(0xFFA3A29C),
     rule: Color(0xFFE4E4DE),
-    ruleStrong: Color(0xFF878680),
+    ruleStrong: Color(0xFF7F7E78),
     accent: Color(0xFF2F5FB3),
     onAccent: Color(0xFFFFFFFF),
     accentInk: Color(0xFF2F5FB3),
@@ -64,6 +66,7 @@ class KColors {
     background: Color(0xFF1A1A1C),
     surfaceSunken: Color(0xFF141416),
     surfaceRaised: Color(0xFF252528),
+    canvas: Color(0xFF111113),
     ink: Color(0xFFE8E8E3),
     inkMuted: Color(0xFF9E9E98),
     inkFaint: Color(0xFF5F5F5A),
@@ -93,6 +96,11 @@ class KColors {
 
   /// Over the background: a menu, a dialog.
   final Color surfaceRaised;
+
+  /// Deeper than the background: the ground a list's items lie on, so the
+  /// room below the last of them reads as ground and not as a page left
+  /// blank.
+  final Color canvas;
 
   /// Text and icons.
   final Color ink;
@@ -163,6 +171,7 @@ class KColors {
       background: c(a.background, b.background),
       surfaceSunken: c(a.surfaceSunken, b.surfaceSunken),
       surfaceRaised: c(a.surfaceRaised, b.surfaceRaised),
+      canvas: c(a.canvas, b.canvas),
       ink: c(a.ink, b.ink),
       inkMuted: c(a.inkMuted, b.inkMuted),
       inkFaint: c(a.inkFaint, b.inkFaint),
