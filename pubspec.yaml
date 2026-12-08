@@ -1,6 +1,6 @@
-# Klaku: a suite of small desktop apps, each under apps/, sharing one
-# lockfile and one Flutter. Packages the apps come to share go under
-# packages/ when there is a second app to share them.
+# Klaku: a suite of small apps, each under apps/, sharing one lockfile and
+# one Flutter, and the packages they share under packages/: klaku_ui, the
+# design system, and its catalog.
 name: klaku_workspace
 publish_to: none
 
@@ -9,3 +9,5 @@ environment:
 
 workspace:
   - apps/notes
+  - packages/klaku_ui
+  - packages/klaku_ui/example

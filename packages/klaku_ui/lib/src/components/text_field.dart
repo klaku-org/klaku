@@ -1,0 +1,309 @@
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+
+import '../foundation/metrics.dart';
+import '../theme/theme.dart';
+import 'text_selection.dart';
+
+/// How a [KTextField] is drawn.
+enum KTextFieldVariant {
+  /// A field among controls: sunken and edged, ringed in the focus colour
+  /// while typed in.
+  boxed,
+
+  /// Text alone, for a field that is the page: an editor, a title.
+  bare,
+}
+
+/// A field to type in, on Flutter's [EditableText]: selection by mouse,
+/// touch and keyboard as the platform has it, a menu of cut, copy and paste,
+/// and handles under a finger.
+///
+/// [placeholder] shows while it is empty. [errorText] shows under a
+/// [KTextFieldVariant.boxed] field, and edges it in danger. [leading] and
+/// [trailing] sit inside a boxed field's edge, such as a search icon.
+class KTextField extends StatefulWidget {
+  const KTextField({
+    this.controller,
+    this.focusNode,
+    this.variant = KTextFieldVariant.boxed,
+    this.placeholder,
+    this.errorText,
+    this.leading,
+    this.trailing,
+    this.style,
+    this.placeholderStyle,
+    this.cursorColor,
+    this.textAlign = TextAlign.start,
+    this.autofocus = false,
+    this.enabled = true,
+    this.readOnly = false,
+    this.obscureText = false,
+    this.maxLines = 1,
+    this.minLines,
+    this.expands = false,
+    this.keyboardType,
+    this.textInputAction,
+    this.textCapitalization = TextCapitalization.none,
+    this.inputFormatters,
+    this.onChanged,
+    this.onSubmitted,
+    this.onEditingComplete,
+    this.onTapOutside,
+    this.semanticLabel,
+    this.scrollPadding = const EdgeInsets.all(20),
+    this.contextMenu = true,
+    super.key,
+  });
+
+  /// One is made if not given.
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+
+  final KTextFieldVariant variant;
+  final String? placeholder;
+  final String? errorText;
+  final Widget? leading;
+  final Widget? trailing;
+
+  /// Over the default: the label style in a boxed field, body text in a bare
+  /// one, in the ink.
+  final TextStyle? style;
+
+  /// Over the default: [style] in the muted ink.
+  final TextStyle? placeholderStyle;
+
+  final Color? cursorColor;
+  final TextAlign textAlign;
+  final bool autofocus;
+  final bool enabled;
+  final bool readOnly;
+  final bool obscureText;
+
+  /// Null for as many lines as the text has.
+  final int? maxLines;
+  final int? minLines;
+
+  /// Whether to fill the height it is given; [maxLines] and [minLines] must
+  /// then be null.
+  final bool expands;
+
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final TextCapitalization textCapitalization;
+  final List<TextInputFormatter>? inputFormatters;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final VoidCallback? onEditingComplete;
+  final TapRegionCallback? onTapOutside;
+
+  /// What a screen reader calls the field, where nothing beside it says.
+  final String? semanticLabel;
+
+  final EdgeInsets scrollPadding;
+
+  /// Whether a right click or long press offers cut, copy and paste.
+  final bool contextMenu;
+
+  @override
+  State<KTextField> createState() => _KTextFieldState();
+}
+
+class _KTextFieldState extends State<KTextField> implements TextSelectionGestureDetectorBuilderDelegate {
+  TextEditingController? _ownController;
+  FocusNode? _ownFocusNode;
+  late final _selectionGestures = TextSelectionGestureDetectorBuilder(delegate: this);
+  bool _showHandles = false;
+  bool _hovered = false;
+
+  TextEditingController get _controller => widget.controller ?? (_ownController ??= TextEditingController());
+  FocusNode get _focusNode => widget.focusNode ?? (_ownFocusNode ??= FocusNode());
+
+  @override
+  final GlobalKey<EditableTextState> editableTextKey = GlobalKey<EditableTextState>();
+
+  @override
+  bool get forcePressEnabled => false;
+
+  @override
+  bool get selectionEnabled => true;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_redraw);
+  }
+
+  @override
+  void didUpdateWidget(KTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldFocus = oldWidget.focusNode ?? _ownFocusNode;
+    if (oldFocus != _focusNode) {
+      oldFocus?.removeListener(_redraw);
+      _focusNode.addListener(_redraw);
+    }
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_redraw);
+    _ownController?.dispose();
+    _ownFocusNode?.dispose();
+    super.dispose();
+  }
+
+  void _redraw() => setState(() {});
+
+  /// Handles show where the selection was made by touch, and not for an
+  /// empty field's caret unless asked for by a long press.
+  void _handleSelectionChanged(TextSelection selection, SelectionChangedCause? cause) {
+    final show = cause != SelectionChangedCause.keyboard &&
+        _selectionGestures.shouldShowSelectionToolbar &&
+        widget.enabled &&
+        (cause == SelectionChangedCause.longPress || _controller.text.isNotEmpty);
+    if (show != _showHandles) setState(() => _showHandles = show);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    final colors = theme.colors;
+    final boxed = widget.variant == KTextFieldVariant.boxed;
+    final focused = _focusNode.hasFocus;
+    final style = (boxed ? theme.typography.label.copyWith(fontWeight: FontWeight.w400) : theme.typography.body)
+        .copyWith(color: colors.ink)
+        .merge(widget.style);
+    final placeholderStyle = style.copyWith(color: colors.inkMuted).merge(widget.placeholderStyle);
+    final selection = DefaultSelectionStyle.of(context);
+
+    Widget field = EditableText(
+      key: editableTextKey,
+      controller: _controller,
+      focusNode: _focusNode,
+      style: style,
+      cursorColor: widget.cursorColor ?? selection.cursorColor ?? colors.accentInk,
+      backgroundCursorColor: colors.inkFaint,
+      cursorWidth: 1.5,
+      selectionColor: focused ? (selection.selectionColor ?? colors.selection) : null,
+      selectionControls: kTextSelectionControls,
+      showSelectionHandles: _showHandles,
+      onSelectionChanged: _handleSelectionChanged,
+      contextMenuBuilder: widget.contextMenu ? kTextContextMenu : null,
+      textAlign: widget.textAlign,
+      autofocus: widget.autofocus,
+      readOnly: widget.readOnly || !widget.enabled,
+      obscureText: widget.obscureText,
+      maxLines: widget.maxLines,
+      minLines: widget.minLines,
+      expands: widget.expands,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
+      textCapitalization: widget.textCapitalization,
+      inputFormatters: widget.inputFormatters,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      onEditingComplete: widget.onEditingComplete,
+      onTapOutside: widget.onTapOutside,
+      scrollPadding: widget.scrollPadding,
+      rendererIgnoresPointer: true,
+      mouseCursor: MouseCursor.defer,
+    );
+
+    if (widget.placeholder case final placeholder?) {
+      field = Stack(
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ListenableBuilder(
+                listenable: _controller,
+                builder: (context, _) => _controller.text.isEmpty
+                    ? Text(
+                        placeholder,
+                        style: placeholderStyle,
+                        textAlign: widget.textAlign,
+                        maxLines: widget.maxLines ?? (widget.expands ? null : 1),
+                        overflow: TextOverflow.ellipsis,
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ),
+          ),
+          field,
+        ],
+      );
+    }
+
+    field = _selectionGestures.buildGestureDetector(behavior: HitTestBehavior.translucent, child: field);
+
+    if (boxed) field = _box(context, field);
+
+    return MouseRegion(
+      cursor: widget.enabled ? SystemMouseCursors.text : SystemMouseCursors.basic,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: TextFieldTapRegion(
+        child: IgnorePointer(
+          ignoring: !widget.enabled,
+          child: Semantics(
+            label: widget.semanticLabel,
+            hint: widget.placeholder,
+            enabled: widget.enabled,
+            child: Opacity(opacity: widget.enabled ? 1 : 0.5, child: field),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _box(BuildContext context, Widget field) {
+    final theme = KlakuTheme.of(context);
+    final colors = theme.colors;
+    final focused = _focusNode.hasFocus;
+    final error = widget.errorText;
+    final multiline = widget.maxLines != 1;
+    final edge = error != null
+        ? colors.dangerInk
+        : focused
+            ? colors.focus
+            : _hovered
+                ? colors.ink.withValues(alpha: 0.6)
+                : colors.ruleStrong;
+    final box = AnimatedContainer(
+      duration: KMotion.of(context).fast,
+      constraints: BoxConstraints(minHeight: theme.density.controlHeight),
+      padding: EdgeInsets.symmetric(horizontal: KSpace.s8, vertical: multiline ? KSpace.s8 : 0),
+      decoration: BoxDecoration(
+        color: focused ? colors.surfaceRaised : colors.surfaceSunken,
+        borderRadius: const BorderRadius.all(KRadius.control),
+        border: Border.all(color: edge),
+        // A second pixel of edge while focused, outside, so nothing moves.
+        boxShadow: [if (focused || error != null) BoxShadow(color: edge, spreadRadius: 1)],
+      ),
+      alignment: multiline ? Alignment.topLeft : Alignment.centerLeft,
+      child: Row(
+        crossAxisAlignment: multiline ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+        children: [
+          if (widget.leading case final leading?) ...[
+            IconTheme.merge(data: IconThemeData(color: colors.inkMuted, size: theme.density.iconSize), child: leading),
+            const SizedBox(width: KSpace.s8),
+          ],
+          Expanded(child: field),
+          if (widget.trailing case final trailing?) ...[
+            const SizedBox(width: KSpace.s8),
+            IconTheme.merge(data: IconThemeData(color: colors.inkMuted, size: theme.density.iconSize), child: trailing),
+          ],
+        ],
+      ),
+    );
+    if (error == null) return box;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        box,
+        const SizedBox(height: KSpace.s4),
+        Text(error, style: theme.typography.caption.copyWith(color: colors.dangerInk)),
+      ],
+    );
+  }
+}

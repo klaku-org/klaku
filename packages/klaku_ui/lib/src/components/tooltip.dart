@@ -1,0 +1,59 @@
+import 'package:flutter/widgets.dart';
+
+import '../foundation/metrics.dart';
+import '../theme/theme.dart';
+
+/// A short label for [child], shown after the pointer rests on it or on a
+/// long press: what an icon does, and its shortcut if it has one.
+///
+/// Small, square and inverse, so it reads as a label and not a surface.
+/// [message] is also what a screen reader says for [child].
+class KTooltip extends StatelessWidget {
+  const KTooltip({required this.message, required this.child, this.shortcut, super.key});
+
+  final String message;
+
+  /// Shown after [message], fainter: `Ctrl N`.
+  final String? shortcut;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final motion = KMotion.of(context);
+    return RawTooltip(
+      semanticsTooltip: message,
+      hoverDelay: const Duration(milliseconds: 500),
+      animationStyle: AnimationStyle(duration: motion.fast, reverseDuration: motion.fast),
+      tooltipBuilder: (context, animation) => FadeTransition(opacity: animation, child: _Label(message: message, shortcut: shortcut)),
+      child: child,
+    );
+  }
+}
+
+class _Label extends StatelessWidget {
+  const _Label({required this.message, required this.shortcut});
+
+  final String message;
+  final String? shortcut;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    final colors = theme.colors;
+    final style = theme.typography.caption.copyWith(color: colors.onInverse);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: KSpace.s8, vertical: KSpace.s4),
+      decoration: BoxDecoration(color: colors.inverse, borderRadius: const BorderRadius.all(KRadius.control)),
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(text: message),
+            if (shortcut case final shortcut?) TextSpan(text: '  $shortcut', style: TextStyle(color: colors.onInverse.withValues(alpha: 0.6))),
+          ],
+        ),
+        style: style,
+      ),
+    );
+  }
+}

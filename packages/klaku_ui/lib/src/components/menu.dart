@@ -1,0 +1,342 @@
+import 'dart:math';
+
+import 'package:flutter/widgets.dart';
+
+import '../foundation/metrics.dart';
+import '../interaction/pressable.dart';
+import '../theme/theme.dart';
+
+/// A [MenuController] that can also open its menu where a pointer is, for a
+/// context menu.
+class KMenuController extends MenuController {
+  Offset? _at;
+
+  /// Opens the menu at [globalPosition], as a right click does.
+  void openAt(Offset globalPosition) {
+    _at = globalPosition;
+    super.open();
+  }
+
+  @override
+  void open({Offset? position}) {
+    _at = null;
+    super.open(position: position);
+  }
+}
+
+/// A menu of [items], anchored to what [builder] draws, which opens and
+/// closes it through the controller it is given.
+///
+/// The menu drops below its anchor, from the anchor's end when [alignEnd],
+/// and goes above where there is no room below. Opened by the keyboard, it
+/// takes focus at its first item and gives it back when it closes; the
+/// arrow keys move through it and Escape closes it. A [KMenuController]'s
+/// [KMenuController.openAt] opens it at a point instead, as a context menu.
+///
+/// [items] are [KMenuItem]s, [KMenuDivider]s and [KMenuSection]s.
+class KMenuAnchor extends StatefulWidget {
+  const KMenuAnchor({
+    required this.items,
+    this.builder,
+    this.child,
+    this.controller,
+    this.alignEnd = false,
+    this.onOpen,
+    this.onClose,
+    super.key,
+  }) : assert(builder != null || child != null);
+
+  final List<Widget> items;
+
+  /// Draws the anchor, given the controller to open the menu with.
+  final RawMenuAnchorChildBuilder? builder;
+
+  /// The anchor, or what [builder] is given to build it around.
+  final Widget? child;
+
+  /// To open and close the menu from outside; one is made if not given.
+  final MenuController? controller;
+
+  /// Whether the menu lines up with its anchor's end rather than its start:
+  /// for an anchor at the end of a bar.
+  final bool alignEnd;
+
+  final VoidCallback? onOpen;
+  final VoidCallback? onClose;
+
+  @override
+  State<KMenuAnchor> createState() => _KMenuAnchorState();
+}
+
+class _KMenuAnchorState extends State<KMenuAnchor> {
+  MenuController? _ownController;
+  MenuController get _controller => widget.controller ?? (_ownController ??= MenuController());
+
+  /// Has focus when anything in the anchor has it.
+  final _anchorScope = FocusNode(debugLabel: 'KMenuAnchor', canRequestFocus: false, skipTraversal: true);
+
+  /// Where focus was when the keyboard opened the menu, to go back to.
+  FocusNode? _returnFocus;
+
+  @override
+  void dispose() {
+    _anchorScope.dispose();
+    super.dispose();
+  }
+
+  void _handleOpen() {
+    final byKeyboard = _anchorScope.hasFocus && FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+    _returnFocus = byKeyboard ? FocusManager.instance.primaryFocus : null;
+    widget.onOpen?.call();
+  }
+
+  void _handleClose() {
+    final back = _returnFocus;
+    _returnFocus = null;
+    if (back != null && back.context != null) back.requestFocus();
+    widget.onClose?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = _controller;
+    return RawMenuAnchor(
+      controller: controller,
+      consumeOutsideTaps: true,
+      onOpen: _handleOpen,
+      onClose: _handleClose,
+      overlayBuilder: (context, info) => _MenuPanel(
+        info: info,
+        at: controller is KMenuController ? controller._at : null,
+        alignEnd: widget.alignEnd,
+        takeFocus: () => _returnFocus != null,
+        items: widget.items,
+      ),
+      builder: (context, controller, child) => Focus(
+        focusNode: _anchorScope,
+        child: widget.builder?.call(context, controller, child) ?? child!,
+      ),
+      child: widget.child,
+    );
+  }
+}
+
+class _MenuPanel extends StatefulWidget {
+  const _MenuPanel({required this.info, required this.at, required this.alignEnd, required this.takeFocus, required this.items});
+
+  final RawMenuOverlayInfo info;
+  final Offset? at;
+  final bool alignEnd;
+  /// Asked after the menu shows, once the anchor knows how it was opened.
+  final bool Function() takeFocus;
+  final List<Widget> items;
+
+  @override
+  State<_MenuPanel> createState() => _MenuPanelState();
+}
+
+class _MenuPanelState extends State<_MenuPanel> {
+  final _scope = FocusScopeNode(debugLabel: 'KMenu');
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.takeFocus()) _scope.traversalDescendants.firstOrNull?.requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    _scope.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    final colors = theme.colors;
+    final motion = KMotion.of(context);
+    final info = widget.info;
+
+    Offset? at = widget.at;
+    if (at != null) {
+      final overlay = Overlay.of(context).context.findRenderObject() as RenderBox?;
+      at = overlay?.globalToLocal(at);
+    } else if (info.position case final position?) {
+      at = info.anchorRect.topLeft + position;
+    }
+
+    return Positioned.fill(
+      child: CustomSingleChildLayout(
+        delegate: _MenuLayout(anchor: info.anchorRect, at: at, alignEnd: widget.alignEnd),
+        child: TapRegion(
+          groupId: info.tapRegionGroupId,
+          child: Semantics(
+            scopesRoute: true,
+            explicitChildNodes: true,
+            child: FocusScope(
+              node: _scope,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: motion.fast,
+                builder: (context, t, child) => Opacity(opacity: t, child: child),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: theme.density == KDensity.compact ? 200 : 240, maxWidth: 320),
+                  child: IntrinsicWidth(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: KSpace.s4),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceRaised,
+                        border: Border.all(color: colors.rule),
+                        borderRadius: const BorderRadius.all(KRadius.overlay),
+                        boxShadow: theme.shadows.overlay,
+                      ),
+                      child: SingleChildScrollView(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: widget.items),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Below the anchor or at a point, flipped above or to the left where it
+/// would run off, and kept off the overlay's edges.
+class _MenuLayout extends SingleChildLayoutDelegate {
+  _MenuLayout({required this.anchor, required this.at, required this.alignEnd});
+
+  final Rect anchor;
+  final Offset? at;
+  final bool alignEnd;
+
+  static const _margin = 8.0;
+  static const _gap = 4.0;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints.loose(constraints.biggest).deflate(const EdgeInsets.all(_margin));
+
+  @override
+  Offset getPositionForChild(Size size, Size child) {
+    double x, y;
+    if (at case final at?) {
+      x = at.dx + child.width > size.width - _margin ? at.dx - child.width : at.dx;
+      y = at.dy + child.height > size.height - _margin ? at.dy - child.height : at.dy;
+    } else {
+      x = alignEnd ? anchor.right - child.width : anchor.left;
+      y = anchor.bottom + _gap;
+      if (y + child.height > size.height - _margin && anchor.top - _gap - child.height >= _margin) {
+        y = anchor.top - _gap - child.height;
+      }
+    }
+    return Offset(
+      x.clamp(_margin, max(_margin, size.width - _margin - child.width)),
+      y.clamp(_margin, max(_margin, size.height - _margin - child.height)),
+    );
+  }
+
+  @override
+  bool shouldRelayout(_MenuLayout old) => anchor != old.anchor || at != old.at || alignEnd != old.alignEnd;
+}
+
+/// A command in a menu. It closes the menu, then calls [onPressed].
+///
+/// [icon] goes before the label and [shortcut] after it; [danger] colours it
+/// for a command that destroys. Under the keyboard, focus washes it as hover
+/// does, rather than ringing it.
+class KMenuItem extends StatelessWidget {
+  const KMenuItem({required this.label, required this.onPressed, this.icon, this.shortcut, this.danger = false, super.key});
+
+  final String label;
+
+  /// Null disables it.
+  final VoidCallback? onPressed;
+
+  final IconData? icon;
+
+  /// The keys that do it too: `Ctrl ,`.
+  final String? shortcut;
+
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    final colors = theme.colors;
+    final density = theme.density;
+    final ink = danger ? colors.dangerInk : colors.ink;
+    final onPressed = this.onPressed;
+    return KPressable(
+      onPressed: onPressed == null
+          ? null
+          : () {
+              MenuController.maybeOf(context)?.close();
+              onPressed();
+            },
+      enlargeHitArea: false,
+      builder: (context, states) {
+        final lit = states.contains(WidgetState.hovered) || states.isFocused;
+        return Opacity(
+          opacity: states.isDisabled ? 0.4 : 1,
+          child: Container(
+            height: density.menuItemHeight,
+            margin: const EdgeInsets.symmetric(horizontal: KSpace.s4),
+            padding: const EdgeInsets.symmetric(horizontal: KSpace.s8),
+            decoration: BoxDecoration(
+              color: colors.stateLayer({if (lit) WidgetState.hovered, ...states.where((s) => s == WidgetState.pressed)}, on: colors.ink),
+              borderRadius: const BorderRadius.all(KRadius.control),
+            ),
+            child: Row(
+              children: [
+                if (icon case final icon?) ...[
+                  Icon(icon, size: density.iconSize, color: danger ? ink : colors.inkMuted),
+                  const SizedBox(width: KSpace.s12),
+                ],
+                Expanded(
+                  child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.typography.label.copyWith(fontWeight: FontWeight.w400, color: ink)),
+                ),
+                if (shortcut case final shortcut?) ...[
+                  const SizedBox(width: KSpace.s24),
+                  Text(shortcut, style: theme.typography.caption.copyWith(color: colors.inkMuted)),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// A hairline between groups of menu items.
+class KMenuDivider extends StatelessWidget {
+  const KMenuDivider({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 1,
+        margin: const EdgeInsets.symmetric(vertical: KSpace.s4),
+        color: KlakuTheme.of(context).colors.rule,
+      );
+}
+
+/// Anything else in a menu, such as a row of colours to choose from, set in
+/// from the menu's edges as its items' words are.
+class KMenuSection extends StatelessWidget {
+  const KMenuSection({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(KSpace.s12, KSpace.s8, KSpace.s12, KSpace.s8),
+        child: child,
+      );
+}

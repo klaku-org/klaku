@@ -1,0 +1,95 @@
+import 'package:flutter/widgets.dart';
+
+/// The type scale, in Hanken Grotesk.
+///
+/// The large sizes are light and set tight: type is the chrome, as in Metro,
+/// a page's title doing what a toolbar would elsewhere. The small sizes are
+/// heavier and open, to hold up at the sizes a dense interface uses.
+///
+/// Styles carry no colour; [DefaultTextStyle] and the components give it.
+/// Sizes are before the text scale, which Flutter applies.
+@immutable
+class KTypography {
+  const KTypography({
+    required this.display,
+    required this.title,
+    required this.headline,
+    required this.strong,
+    required this.body,
+    required this.bodySmall,
+    required this.label,
+    required this.caption,
+    required this.micro,
+  });
+
+  static const family = 'Hanken Grotesk';
+  static const package = 'klaku_ui';
+
+  static const _base = TextStyle(
+    fontFamily: family,
+    package: package,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  static final standard = KTypography(
+    display: _base.copyWith(fontSize: 40, fontWeight: FontWeight.w300, letterSpacing: -1.4, height: 1.05),
+    title: _base.copyWith(fontSize: 24, fontWeight: FontWeight.w300, letterSpacing: -0.5, height: 1.2),
+    headline: _base.copyWith(fontSize: 20, fontWeight: FontWeight.w600, letterSpacing: -0.2, height: 1.3),
+    strong: _base.copyWith(fontSize: 15, fontWeight: FontWeight.w600, height: 1.4),
+    body: _base.copyWith(fontSize: 15, fontWeight: FontWeight.w400, height: 1.55),
+    bodySmall: _base.copyWith(fontSize: 13, fontWeight: FontWeight.w400, height: 1.45),
+    label: _base.copyWith(fontSize: 14, fontWeight: FontWeight.w500, height: 1.25),
+    caption: _base.copyWith(
+      fontSize: 12,
+      fontWeight: FontWeight.w400,
+      height: 1.35,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    ),
+    micro: _base.copyWith(fontSize: 11, fontWeight: FontWeight.w500, letterSpacing: 0.2, height: 1.2),
+  );
+
+  /// A page's title: the large, light word at the top of a list or a screen.
+  final TextStyle display;
+
+  /// A piece of content's title, a note's, a document's; and a header's
+  /// title beside its actions. Metro's title level: WinJS's `win-type-title`
+  /// is 24px at weight 300, light like every Metro heading.
+  final TextStyle title;
+
+  /// A dialog's title, a section's heading.
+  final TextStyle headline;
+
+  /// A list row's title; emphasis in a short line.
+  final TextStyle strong;
+
+  /// Reading text.
+  final TextStyle body;
+
+  /// Secondary text: a subtitle, a description.
+  final TextStyle bodySmall;
+
+  /// A control's words: a button, a menu item, a field.
+  final TextStyle label;
+
+  /// Small print: a date, a count. Figures are tabular, so a column of them
+  /// lines up.
+  final TextStyle caption;
+
+  /// The smallest: a command's label under its icon, a section label.
+  final TextStyle micro;
+
+  static KTypography lerp(KTypography a, KTypography b, double t) {
+    TextStyle s(TextStyle x, TextStyle y) => TextStyle.lerp(x, y, t)!;
+    return KTypography(
+      display: s(a.display, b.display),
+      title: s(a.title, b.title),
+      headline: s(a.headline, b.headline),
+      strong: s(a.strong, b.strong),
+      body: s(a.body, b.body),
+      bodySmall: s(a.bodySmall, b.bodySmall),
+      label: s(a.label, b.label),
+      caption: s(a.caption, b.caption),
+      micro: s(a.micro, b.micro),
+    );
+  }
+}

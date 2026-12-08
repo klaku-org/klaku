@@ -1,0 +1,21 @@
+# The design system's catalog: every component, in light and dark, compact
+# and comfortable. `flutter run -d linux` or `-d chrome` from here.
+name: klaku_ui_catalog
+description: The Klaku design system's catalog.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.3
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  klaku_ui: any
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

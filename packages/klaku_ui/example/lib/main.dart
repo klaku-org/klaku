@@ -1,0 +1,539 @@
+import 'package:flutter/widgets.dart';
+import 'package:klaku_ui/klaku_ui.dart';
+
+/// The design system's catalog: a page for each part, light or dark,
+/// compact or comfortable, switched from the command bar.
+void main() => runApp(const Catalog());
+
+class Catalog extends StatefulWidget {
+  const Catalog({super.key});
+
+  @override
+  State<Catalog> createState() => _CatalogState();
+}
+
+class _CatalogState extends State<Catalog> {
+  KThemeMode _mode = KThemeMode.system;
+  KDensity? _density;
+
+  @override
+  Widget build(BuildContext context) => KlakuApp(
+        title: 'Klaku UI',
+        themeMode: _mode,
+        density: _density,
+        home: _Shell(
+          mode: _mode,
+          density: _density,
+          onMode: (mode) => setState(() => _mode = mode),
+          onDensity: (density) => setState(() => _density = density),
+        ),
+      );
+}
+
+typedef _Section = ({String name, WidgetBuilder build});
+
+final List<_Section> _sections = [
+  (name: 'Colour', build: (_) => const _Colours()),
+  (name: 'Type', build: (_) => const _Type()),
+  (name: 'Icons', build: (_) => const _Icons()),
+  (name: 'Buttons', build: (_) => const _Buttons()),
+  (name: 'Toggles', build: (_) => const _Toggles()),
+  (name: 'Fields', build: (_) => const _Fields()),
+  (name: 'Lists', build: (_) => const _Lists()),
+  (name: 'Menus', build: (_) => const _Menus()),
+  (name: 'Dialogs', build: (_) => const _Dialogs()),
+];
+
+class _Shell extends StatefulWidget {
+  const _Shell({required this.mode, required this.density, required this.onMode, required this.onDensity});
+
+  final KThemeMode mode;
+  final KDensity? density;
+  final ValueChanged<KThemeMode> onMode;
+  final ValueChanged<KDensity?> onDensity;
+
+  @override
+  State<_Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<_Shell> {
+  int _shown = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    final narrow = MediaQuery.sizeOf(context).width < 720;
+    final index = ListView(
+      children: [
+        for (final (i, section) in _sections.indexed)
+          KListRow(title: Text(section.name), selected: i == _shown, divider: false, onPressed: () => setState(() => _shown = i)),
+      ],
+    );
+    final page = ListView(
+      padding: EdgeInsets.fromLTRB(theme.density.gutter, 0, theme.density.gutter, KSpace.s32),
+      children: [_sections[_shown].build(context)],
+    );
+    return KPage(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: KSpace.s16),
+          KPageTitle(title: narrow ? _sections[_shown].name.toLowerCase() : 'klaku ui', meta: narrow ? null : _sections[_shown].name.toLowerCase()),
+          const KDivider(),
+          Expanded(
+            child: narrow
+                ? page
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(width: 200, child: index),
+                      const KDivider(vertical: true),
+                      Expanded(child: Padding(padding: const EdgeInsets.only(top: KSpace.s16), child: page)),
+                    ],
+                  ),
+          ),
+          KCommandBar(
+            children: [
+              if (narrow)
+                KMenuAnchor(
+                  items: [
+                    for (final (i, section) in _sections.indexed) KMenuItem(label: section.name, onPressed: () => setState(() => _shown = i)),
+                  ],
+                  builder: (context, menu, _) => KCommandButton(icon: KIcons.list, label: 'parts', onPressed: () => menu.open()),
+                ),
+              KCommandButton(
+                icon: theme.brightness == Brightness.dark ? KIcons.sun : KIcons.moon,
+                label: theme.brightness == Brightness.dark ? 'light' : 'dark',
+                tooltip: 'Switch light and dark',
+                onPressed: () => widget.onMode(theme.brightness == Brightness.dark ? KThemeMode.light : KThemeMode.dark),
+              ),
+              KCommandButton(
+                icon: theme.density == KDensity.compact ? KIcons.hand : KIcons.mousePointer2,
+                label: theme.density == KDensity.compact ? 'touch' : 'mouse',
+                tooltip: 'Switch density',
+                onPressed: () => widget.onDensity(theme.density == KDensity.compact ? KDensity.comfortable : KDensity.compact),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A specimen under its name.
+class _Specimen extends StatelessWidget {
+  const _Specimen(this.name, this.child);
+
+  final String name;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          KSectionLabel(name, padding: const EdgeInsets.only(top: KSpace.s24, bottom: KSpace.s12)),
+          child,
+        ],
+      );
+}
+
+const _gap = SizedBox(width: KSpace.s12, height: KSpace.s12);
+
+class _Colours extends StatelessWidget {
+  const _Colours();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    final c = theme.colors;
+    final roles = {
+      'background': c.background,
+      'surfaceSunken': c.surfaceSunken,
+      'surfaceRaised': c.surfaceRaised,
+      'ink': c.ink,
+      'inkMuted': c.inkMuted,
+      'inkFaint': c.inkFaint,
+      'rule': c.rule,
+      'ruleStrong': c.ruleStrong,
+      'accent': c.accent,
+      'accentInk': c.accentInk,
+      'accentSubtle': c.accentSubtle,
+      'danger': c.danger,
+      'dangerInk': c.dangerInk,
+      'focus': c.focus,
+      'inverse': c.inverse,
+    };
+    Widget chip(String name, Color fill, {Color? ink}) => SizedBox(
+          width: 132,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: double.infinity,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: fill,
+                  borderRadius: const BorderRadius.all(KRadius.control),
+                  border: Border.all(color: c.rule),
+                ),
+                padding: const EdgeInsets.all(KSpace.s8),
+                child: ink == null ? null : Text('Aa', style: theme.typography.strong.copyWith(color: ink)),
+              ),
+              const SizedBox(height: KSpace.s4),
+              Text(name, style: theme.typography.caption.copyWith(color: c.inkMuted)),
+            ],
+          ),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Specimen('Roles', Wrap(spacing: KSpace.s12, runSpacing: KSpace.s12, children: [for (final e in roles.entries) chip(e.key, e.value)])),
+        _Specimen(
+          'Swatches',
+          Wrap(
+            spacing: KSpace.s12,
+            runSpacing: KSpace.s12,
+            children: [for (final s in theme.swatches.all) chip(s.name.name, s.paper, ink: s.ink)],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Type extends StatelessWidget {
+  const _Type();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = KlakuTheme.of(context).typography;
+    final muted = KlakuTheme.of(context).colors.inkMuted;
+    Widget row(String name, TextStyle style, String sample) => Padding(
+          padding: const EdgeInsets.only(bottom: KSpace.s16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('$name · ${style.fontSize!.round()} / ${style.fontWeight!.value}', style: t.caption.copyWith(color: muted)),
+              Text(sample, style: style),
+            ],
+          ),
+        );
+    return _Specimen(
+      'Scale',
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          row('display', t.display, 'notes'),
+          row('title', t.title, 'Groceries'),
+          row('headline', t.headline, 'Delete this note?'),
+          row('strong', t.strong, 'Ideas for the site'),
+          row('body', t.body, 'Each note is a plain text file, yours to open in anything.'),
+          row('bodySmall', t.bodySmall, 'Reopens the notes you left open'),
+          row('label', t.label, 'Use this folder'),
+          row('caption', t.caption, '09:12 · 12 Nov · 1,024'),
+          row('micro', t.micro, 'new   search   more'),
+        ],
+      ),
+    );
+  }
+}
+
+class _Icons extends StatelessWidget {
+  const _Icons();
+
+  static const _some = {
+    'plus': KIcons.plus,
+    'x': KIcons.x,
+    'search': KIcons.search,
+    'ellipsis': KIcons.ellipsis,
+    'list': KIcons.list,
+    'settings2': KIcons.settings2,
+    'trash2': KIcons.trash2,
+    'check': KIcons.check,
+    'externalLink': KIcons.externalLink,
+    'folderOpen': KIcons.folderOpen,
+    'pencil': KIcons.pencil,
+    'share2': KIcons.share2,
+    'calendar': KIcons.calendar,
+    'bell': KIcons.bell,
+    'star': KIcons.star,
+    'lock': KIcons.lock,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    return _Specimen(
+      'Lucide, as KIcons.name; every Lucide icon is there',
+      Wrap(
+        spacing: KSpace.s16,
+        runSpacing: KSpace.s16,
+        children: [
+          for (final MapEntry(key: name, value: icon) in _some.entries)
+            SizedBox(
+              width: 88,
+              child: Column(
+                children: [
+                  Icon(icon, size: 24),
+                  const SizedBox(height: KSpace.s4),
+                  Text(name, style: theme.typography.caption.copyWith(color: theme.colors.inkMuted)),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Buttons extends StatelessWidget {
+  const _Buttons();
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Specimen(
+            'KButton',
+            Wrap(spacing: KSpace.s8, runSpacing: KSpace.s8, children: [
+              KButton(label: 'Primary', variant: KButtonVariant.primary, onPressed: () {}),
+              KButton(label: 'Secondary', onPressed: () {}),
+              KButton(label: 'Ghost', variant: KButtonVariant.ghost, onPressed: () {}),
+              KButton(label: 'Danger', icon: KIcons.trash2, variant: KButtonVariant.danger, onPressed: () {}),
+              const KButton(label: 'Disabled', onPressed: null),
+            ]),
+          ),
+          _Specimen(
+            'KIconButton',
+            Row(children: [
+              KIconButton(icon: KIcons.plus, tooltip: 'New', shortcut: 'Ctrl N', onPressed: () {}),
+              KIconButton(icon: KIcons.ellipsis, tooltip: 'Selected', selected: true, onPressed: () {}),
+              const KIconButton(icon: KIcons.x, tooltip: 'Disabled', onPressed: null),
+            ]),
+          ),
+          _Specimen(
+            'KCommandBar',
+            KCommandBar(children: [
+              KCommandButton(icon: KIcons.plus, label: 'new', onPressed: () {}),
+              KCommandButton(icon: KIcons.search, label: 'search', selected: true, onPressed: () {}),
+              KCommandButton(icon: KIcons.ellipsis, label: 'more', onPressed: () {}),
+            ]),
+          ),
+        ],
+      );
+}
+
+class _Toggles extends StatefulWidget {
+  const _Toggles();
+
+  @override
+  State<_Toggles> createState() => _TogglesState();
+}
+
+class _TogglesState extends State<_Toggles> {
+  bool _box = true;
+  bool _switch = false;
+  int _segment = 1;
+  KSwatchName _swatch = KSwatchName.sage;
+
+  @override
+  Widget build(BuildContext context) {
+    final swatches = KlakuTheme.of(context).swatches;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Specimen('KCheckbox', KCheckbox(value: _box, label: 'Bold', onChanged: (v) => setState(() => _box = v))),
+        _Specimen('KSwitch', KSwitch(value: _switch, semanticLabel: 'Wrap', onChanged: (v) => setState(() => _switch = v))),
+        _Specimen(
+          'KSegmented',
+          KSegmented<int>(
+            segments: const [KSegment(value: 0, label: 'Small'), KSegment(value: 1, label: 'Default'), KSegment(value: 2, label: 'Large')],
+            selected: _segment,
+            onChanged: (v) => setState(() => _segment = v),
+          ),
+        ),
+        _Specimen(
+          'KSwatchPicker',
+          KSwatchPicker<KSwatchName>(
+            values: KSwatchName.values,
+            selected: _swatch,
+            onSelected: (v) => setState(() => _swatch = v),
+            colorOf: (v) => swatches[v].paper,
+            checkColorOf: (v) => swatches[v].ink,
+            labelOf: (v) => v.name,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Fields extends StatelessWidget {
+  const _Fields();
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Specimen('Boxed', KTextField(placeholder: 'Search', leading: Icon(KIcons.search))),
+            _gap,
+            KTextField(placeholder: 'Folder', errorText: 'Could not use that folder.'),
+            _gap,
+            KTextField(placeholder: 'Several lines', maxLines: 4, minLines: 3),
+            _Specimen('Bare, for an editor', SizedBox(height: 120, child: KTextField(variant: KTextFieldVariant.bare, placeholder: 'Take a note…', maxLines: null, expands: true))),
+          ],
+        ),
+      );
+}
+
+class _Lists extends StatefulWidget {
+  const _Lists();
+
+  @override
+  State<_Lists> createState() => _ListsState();
+}
+
+class _ListsState extends State<_Lists> {
+  bool _login = true;
+  int _selected = 1;
+
+  @override
+  Widget build(BuildContext context) {
+    final swatches = KlakuTheme.of(context).swatches;
+    final rows = [
+      ('Groceries', 'Oat milk, lemons, sourdough', '09:12', KSwatchName.butter),
+      ('Ideas for the site', 'A page per app, the demo above the fold', 'Thu', KSwatchName.lilac),
+      ('Books to read', 'The Dispossessed, Piranesi, Stoner', '12 Nov', KSwatchName.sage),
+    ];
+    return _Specimen(
+      'KListRow, KPageTitle and KSectionLabel make a list',
+      DecoratedBox(
+        decoration: BoxDecoration(border: Border.all(color: KlakuTheme.of(context).colors.rule)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: KSpace.s12),
+            const KPageTitle(title: 'notes', meta: '3'),
+            KDivider(indent: KlakuTheme.of(context).density.gutter),
+            for (final (i, (title, subtitle, meta, swatch)) in rows.indexed)
+              KListRow(
+                accent: swatches[swatch].mark,
+                title: Text(title),
+                subtitle: Text('$meta · $subtitle'),
+                selected: i == _selected,
+                onPressed: () => setState(() => _selected = i),
+              ),
+            const KSectionLabel('Startup'),
+            KListRow(
+              title: const Text('Start at login'),
+              subtitle: const Text('Reopens what was open'),
+              semanticsToggled: _login,
+              onPressed: () => setState(() => _login = !_login),
+              trailing: ExcludeSemantics(child: KSwitch(value: _login, onChanged: (v) => setState(() => _login = v))),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Menus extends StatefulWidget {
+  const _Menus();
+
+  @override
+  State<_Menus> createState() => _MenusState();
+}
+
+class _MenusState extends State<_Menus> {
+  final _context = KMenuController();
+  String _last = 'Nothing yet.';
+
+  List<Widget> _items() => [
+        KMenuItem(icon: KIcons.externalLink, label: 'Open', onPressed: () => setState(() => _last = 'Open')),
+        KMenuItem(icon: KIcons.settings2, label: 'Settings…', shortcut: 'Ctrl ,', onPressed: () => setState(() => _last = 'Settings')),
+        const KMenuDivider(),
+        KMenuItem(icon: KIcons.trash2, label: 'Delete', danger: true, onPressed: () => setState(() => _last = 'Delete')),
+      ];
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Specimen(
+          'KMenuAnchor from a button',
+          KMenuAnchor(
+            items: _items(),
+            builder: (context, menu, _) => KButton(label: 'Open menu', icon: KIcons.chevronDown, onPressed: () => menu.isOpen ? menu.close() : menu.open()),
+          ),
+        ),
+        _Specimen(
+          'A context menu: right-click or long-press',
+          KMenuAnchor(
+            controller: _context,
+            items: _items(),
+            child: GestureDetector(
+              onSecondaryTapUp: (d) => _context.openAt(d.globalPosition),
+              onLongPressStart: (d) => _context.openAt(d.globalPosition),
+              child: Container(
+                height: 120,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: theme.colors.surfaceSunken,
+                  border: Border.all(color: theme.colors.rule),
+                  borderRadius: const BorderRadius.all(KRadius.control),
+                ),
+                child: Text('Here', style: theme.typography.bodySmall.copyWith(color: theme.colors.inkMuted)),
+              ),
+            ),
+          ),
+        ),
+        _gap,
+        Text('Last chosen: $_last', style: theme.typography.caption.copyWith(color: theme.colors.inkMuted)),
+        _Specimen('KTooltip', KTooltip(message: 'A tooltip', shortcut: 'Ctrl T', child: KButton(label: 'Hover me', onPressed: () {}))),
+      ],
+    );
+  }
+}
+
+class _Dialogs extends StatelessWidget {
+  const _Dialogs();
+
+  @override
+  Widget build(BuildContext context) => _Specimen(
+        'showKConfirm and showKDialog',
+        Wrap(spacing: KSpace.s8, children: [
+          KButton(
+            label: 'Confirm',
+            onPressed: () => showKConfirm(context, title: 'Delete this note?', message: 'It cannot be brought back.', confirmLabel: 'Delete', danger: true),
+          ),
+          KButton(
+            label: 'Dialog',
+            onPressed: () => showKDialog<void>(
+              context: context,
+              builder: (context) => KDialog(
+                title: 'Notes folder',
+                body: const Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('Each note is a text file in this folder.'),
+                    SizedBox(height: KSpace.s16),
+                    KTextField(placeholder: '~/Notes', autofocus: true),
+                  ],
+                ),
+                actions: [
+                  KButton(label: 'Cancel', variant: KButtonVariant.ghost, onPressed: () => Navigator.pop(context)),
+                  KButton(label: 'Use this folder', variant: KButtonVariant.primary, onPressed: () => Navigator.pop(context)),
+                ],
+              ),
+            ),
+          ),
+        ]),
+      );
+}

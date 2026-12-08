@@ -1,0 +1,177 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+
+import '../foundation/metrics.dart';
+import '../interaction/pressable.dart';
+import '../theme/theme.dart';
+
+/// Selection handles for a touch screen: small accent squares hanging from
+/// the ends of the selection, the caret's on a short stem.
+class KTextSelectionControls extends TextSelectionControls with TextSelectionHandleControls {
+  static const _side = 24.0;
+  static const _block = 12.0;
+
+  @override
+  Size getHandleSize(double textLineHeight) => const Size(_side, _side);
+
+  @override
+  Offset getHandleAnchor(TextSelectionHandleType type, double textLineHeight) => switch (type) {
+        TextSelectionHandleType.left => const Offset(_block, 0),
+        TextSelectionHandleType.right => Offset.zero,
+        TextSelectionHandleType.collapsed => const Offset(_side / 2, 0),
+      };
+
+  @override
+  Widget buildHandle(BuildContext context, TextSelectionHandleType type, double textLineHeight, [VoidCallback? onTap]) {
+    final color = KlakuTheme.of(context).colors.accent;
+    final block = Container(width: _block, height: _block, color: color);
+    final Widget handle = switch (type) {
+      TextSelectionHandleType.left => Align(alignment: Alignment.topLeft, child: block),
+      TextSelectionHandleType.right => Align(alignment: Alignment.topLeft, child: block),
+      TextSelectionHandleType.collapsed => Column(
+          children: [Container(width: 2, height: 4, color: color), block],
+        ),
+    };
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: onTap,
+      child: SizedBox(width: _side, height: _side, child: handle),
+    );
+  }
+}
+
+/// The text controls' shared handles.
+final kTextSelectionControls = KTextSelectionControls();
+
+/// A field's menu of cut, copy, paste and the rest: on a phone a row of
+/// words above the selection, elsewhere a menu at the pointer.
+Widget kTextContextMenu(BuildContext context, EditableTextState state) =>
+    KTextContextMenu(anchors: state.contextMenuAnchors, items: state.contextMenuButtonItems);
+
+class KTextContextMenu extends StatelessWidget {
+  const KTextContextMenu({required this.anchors, required this.items, super.key});
+
+  final TextSelectionToolbarAnchors anchors;
+  final List<ContextMenuButtonItem> items;
+
+  static String labelOf(BuildContext context, ContextMenuButtonItem item) {
+    final words = WidgetsLocalizations.of(context);
+    return switch (item.type) {
+      ContextMenuButtonType.cut => words.cutButtonLabel,
+      ContextMenuButtonType.copy => words.copyButtonLabel,
+      ContextMenuButtonType.paste => words.pasteButtonLabel,
+      ContextMenuButtonType.selectAll => words.selectAllButtonLabel,
+      ContextMenuButtonType.lookUp => words.lookUpButtonLabel,
+      ContextMenuButtonType.searchWeb => words.searchWebButtonLabel,
+      ContextMenuButtonType.share => words.shareButtonLabel,
+      ContextMenuButtonType.delete => 'Delete',
+      ContextMenuButtonType.liveTextInput => 'Scan text',
+      ContextMenuButtonType.custom => item.label ?? '',
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (items.isEmpty) return const SizedBox.shrink();
+    final theme = KlakuTheme.of(context);
+    final colors = theme.colors;
+    final touch = switch (defaultTargetPlatform) {
+      TargetPlatform.android || TargetPlatform.iOS || TargetPlatform.fuchsia => true,
+      _ => false,
+    };
+    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox?;
+    Offset local(Offset global) => overlay?.globalToLocal(global) ?? global;
+
+    final panel = Container(
+      padding: touch ? EdgeInsets.zero : const EdgeInsets.symmetric(vertical: KSpace.s4),
+      decoration: BoxDecoration(
+        color: colors.surfaceRaised,
+        border: Border.all(color: colors.rule),
+        borderRadius: const BorderRadius.all(KRadius.overlay),
+        boxShadow: theme.shadows.overlay,
+      ),
+      child: touch
+          ? Row(mainAxisSize: MainAxisSize.min, children: [for (final item in items) _Item(item: item, horizontal: true)])
+          : IntrinsicWidth(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [for (final item in items) _Item(item: item, horizontal: false)],
+              ),
+            ),
+    );
+
+    return TextFieldTapRegion(
+      child: CustomSingleChildLayout(
+        delegate: _AtAnchor(
+          above: local(anchors.primaryAnchor),
+          below: local(anchors.secondaryAnchor ?? anchors.primaryAnchor),
+          toolbar: touch,
+        ),
+        child: panel,
+      ),
+    );
+  }
+}
+
+class _Item extends StatelessWidget {
+  const _Item({required this.item, required this.horizontal});
+
+  final ContextMenuButtonItem item;
+  final bool horizontal;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    final colors = theme.colors;
+    return KPressable(
+      onPressed: item.onPressed,
+      enlargeHitArea: false,
+      builder: (context, states) => Container(
+        height: theme.density.menuItemHeight,
+        constraints: BoxConstraints(minWidth: horizontal ? 0 : 160),
+        margin: horizontal ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: KSpace.s4),
+        padding: const EdgeInsets.symmetric(horizontal: KSpace.s12),
+        alignment: horizontal ? Alignment.center : Alignment.centerLeft,
+        decoration: BoxDecoration(
+          color: colors.stateLayer({...states, if (states.isFocused) WidgetState.hovered}, on: colors.ink),
+          borderRadius: const BorderRadius.all(KRadius.control),
+        ),
+        child: Text(KTextContextMenu.labelOf(context, item), style: theme.typography.label.copyWith(fontWeight: FontWeight.w400, color: colors.ink)),
+      ),
+    );
+  }
+}
+
+/// A toolbar above [above], or below [below] where there is no room; a menu
+/// with its corner at [above], kept on screen.
+class _AtAnchor extends SingleChildLayoutDelegate {
+  _AtAnchor({required this.above, required this.below, required this.toolbar});
+
+  final Offset above;
+  final Offset below;
+  final bool toolbar;
+
+  static const _margin = 8.0;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints.loose(constraints.biggest).deflate(const EdgeInsets.all(_margin));
+
+  @override
+  Offset getPositionForChild(Size size, Size child) {
+    double x, y;
+    if (toolbar) {
+      x = above.dx - child.width / 2;
+      y = above.dy - child.height - _margin;
+      if (y < _margin) y = below.dy + _margin * 3;
+    } else {
+      x = above.dx + child.width > size.width - _margin ? above.dx - child.width : above.dx;
+      y = above.dy + child.height > size.height - _margin ? above.dy - child.height : above.dy;
+    }
+    double clamp(double v, double max) => v.clamp(_margin, max < _margin ? _margin : max);
+    return Offset(clamp(x, size.width - _margin - child.width), clamp(y, size.height - _margin - child.height));
+  }
+
+  @override
+  bool shouldRelayout(_AtAnchor old) => above != old.above || below != old.below || toolbar != old.toolbar;
+}

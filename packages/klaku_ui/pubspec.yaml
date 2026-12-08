@@ -1,0 +1,59 @@
+# Klaku's design system: tokens, a theme and components, built on Flutter's
+# widgets layer. Nothing here imports Material or Cupertino; see README.md.
+name: klaku_ui
+description: The Klaku design system, on Flutter's widgets layer.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.3
+
+# One of the packages in the Klaku workspace; see the root pubspec.
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  fonts:
+    # Hanken Grotesk (SIL Open Font License, assets/fonts/OFL.txt), cut from
+    # its variable font into a file a weight: Flutter picks a file by weight,
+    # and does not move a variable font's axis to match.
+    - family: Hanken Grotesk
+      fonts:
+        - asset: assets/fonts/HankenGrotesk-300.ttf
+          weight: 300
+        - asset: assets/fonts/HankenGrotesk-300-Italic.ttf
+          weight: 300
+          style: italic
+        - asset: assets/fonts/HankenGrotesk-400.ttf
+          weight: 400
+        - asset: assets/fonts/HankenGrotesk-400-Italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/HankenGrotesk-500.ttf
+          weight: 500
+        - asset: assets/fonts/HankenGrotesk-500-Italic.ttf
+          weight: 500
+          style: italic
+        - asset: assets/fonts/HankenGrotesk-600.ttf
+          weight: 600
+        - asset: assets/fonts/HankenGrotesk-600-Italic.ttf
+          weight: 600
+          style: italic
+        - asset: assets/fonts/HankenGrotesk-700.ttf
+          weight: 700
+        - asset: assets/fonts/HankenGrotesk-700-Italic.ttf
+          weight: 700
+          style: italic
+    # Lucide (ISC License, assets/icons/LICENSE). A release build keeps only
+    # the glyphs an app uses.
+    - family: Lucide
+      fonts:
+        - asset: assets/icons/lucide.ttf

@@ -1,0 +1,150 @@
+# klaku_ui
+
+The Klaku design system: tokens, a theme and components for every Klaku app,
+desktop and phone, built on Flutter's widgets layer. Nothing here imports
+Material or Cupertino, and `test/foundation_test.dart` keeps it that way.
+
+```dart
+import 'package:klaku_ui/klaku_ui.dart';
+
+void main() => runApp(const KlakuApp(title: 'Klaku Notes', home: NotesPage()));
+```
+
+The catalog, `example/`, shows every part in light and dark, compact and
+comfortable: `flutter run -d linux` (or `-d chrome`) from there.
+
+## The look
+
+After Metro, with what has been learned since.
+
+- **Type is the chrome.** A screen is headed by a large, light word
+  (`KPageTitle`, "notes") rather than a toolbar; a note's title is set large
+  and light too. Chrome's own words are lower case (`new`, `search`); what a
+  person wrote never is.
+- **Flat, ruled, nearly square.** Hairline rules divide; shadows are for what
+  floats (a window, a dialog, a menu) and nothing else. Corners are 2px on a
+  control, 4px on what floats, 8px on a window.
+- **Warm neutrals, one accent.** Off-white and near-black, not white and
+  black. The accent (a blue) marks what is selected, focused or primary;
+  danger is its only other colour. Seven muted swatches are for what people
+  colour themselves.
+- **Dense where there is a mouse.** Compact on the desktop, comfortable on a
+  phone, where nothing to touch is under 48px.
+- **One left edge.** A screen's title, its rows' words and the rules between
+  rows all start at the density's gutter. Colour that marks a row is a strip
+  on the window's edge (`KListRow.accent`), outside that column, never an
+  indent; a row's date leads its second line rather than taking a column.
+- **A header is one line.** A screen, a window or a dialog is headed by one
+  band: the title, with its count, and then its actions as icon buttons,
+  close last, all on the title's line, as dialog and page headers are in
+  [Primer](https://primer.style/product/components/dialog/guidelines),
+  [Fluent](https://fluent2.microsoft.design/components/web/react/dialog/usage)
+  and [Carbon](https://carbondesignsystem.com/components/modal/usage).
+  `KPageTitle(actions:)` gives as much room above as at the sides and hangs
+  the buttons so the last icon ends on the gutter. Nothing in a header hides
+  until hovered, and no bar above the title holds only a close.
+- **One kind of command per place.** A header's actions are icon buttons
+  named by tooltips. `KCommandBar`, labelled commands along the foot after
+  Metro's app bar, is for a screen with more commands than a header holds;
+  a screen uses one or the other, not both.
+- **Window controls:** `KCaptionButton`, Windows' 46×32 caption buttons, is
+  for a title bar that draws window controls in the Windows way; a window
+  headed by a `KPageTitle` closes from its header instead.
+- **Learned since Metro:** tooltips naming every icon, a keyboard focus ring on everything
+  focusable (shown for the keyboard, not after a click), contrast checked by
+  test, hover states for a pointer, reduced motion respected.
+
+The typeface is Hanken Grotesk, 300 to 700 (the site uses it too); icons are
+Lucide, as `KIcons`.
+
+## Layers
+
+| | | |
+|---|---|---|
+| `foundation/` | Tokens, no widgets | `KColors`, `KSwatches`, `KTypography`, `KSpace`, `KRadius`, `KMotion`, `KDensity`, `KShadows`, `KIcons` |
+| `theme/` | Tokens handed down | `KlakuThemeData`, `KlakuTheme`, `AnimatedKlakuTheme` |
+| `app/` | The root | `KlakuApp`, `KlakuDefaults`, `KPageRoute`, `KRoutePage`, `KScrollBehavior` |
+| `interaction/` | Behaviour, no look | `KPressable`, `KFocusRing` |
+| `components/` | What apps use | below |
+
+**Components:** `KButton`, `KIconButton`, `KCaptionButton`, `KCommandBar` and
+`KCommandButton`, `KCheckbox`, `KSwitch`, `KSegmented`, `KSwatchPicker`,
+`KTextField`, `KListRow`, `KPageTitle`, `KSectionLabel`, `KDivider`,
+`KMenuAnchor` (with `KMenuItem`, `KMenuDivider`, `KMenuSection`,
+`KMenuController`), `KTooltip`, `KDialog` with `showKDialog` and
+`showKConfirm`, `KPage`.
+
+## Tokens
+
+Two tiers: a palette in the colour roles themselves, and the roles. There
+are no component tokens; a component reads roles. Read them with
+`KlakuTheme.of(context)`.
+
+- **Colour roles** (`KColors`): `background`, `surfaceSunken`,
+  `surfaceRaised`; `ink`, `inkMuted`, `inkFaint`; `rule`, `ruleStrong`;
+  `accent`/`onAccent`/`accentInk`/`accentSubtle`; `danger`/`onDanger`/
+  `dangerInk`; `focus`, `selection`, `scrim`, `inverse`/`onInverse`. The
+  `…Ink` roles are for text on the background, the plain ones for fills.
+  Text roles pass 4.5:1 on every surface and control edges 3:1, by test.
+- **State** is a wash of the colour drawn on a control, from
+  `colors.stateLayer(states, on: ink)`: 7% hovered, 12% pressed. It reads on
+  any fill, a swatch's included.
+- **Swatches** (`KSwatchName`: butter, sage, rose, lilac, sky, stone,
+  graphite) each give `paper` and `ink`, with `inkMuted` and `rule` from
+  them, and `mark`, the colour stronger, for a strip or a dot. They turn
+  dark with the theme.
+- **Type** (`KTypography`): `display` 40/300, `title` 30/300, `headline`
+  20/600, `strong` 15/600, `body` 15/400, `bodySmall` 13/400, `label`
+  14/500, `caption` 12/400 with tabular figures, `micro` 11/500. Styles
+  carry no colour.
+- **Space** is a 4px grid named by size: `KSpace.s4` … `KSpace.s48`.
+- **Density** (`KDensity.compact`, `.comfortable`) sets control heights,
+  icon size, row padding, the gutter and the least hit size. `KlakuApp`
+  picks it by platform.
+
+## Writing a component
+
+1. Build on `KPressable` for anything pressed: it gives hover, press, Tab
+   focus, Enter and Space, a right click or long press for a menu, semantics,
+   and the 48px hit area under a finger. Draw from its `states`.
+2. Take every colour from the theme's roles, every size from `KSpace`,
+   `KRadius` and `KDensity`, and every duration from `KMotion.of(context)`.
+   A literal colour or size in a component is a token missing.
+3. Show focus with `KFocusRing(visible: states.isFocused)`; disabled is
+   40% opacity.
+4. Add it to `test/goldens_test.dart`'s specimen and to the catalog, and
+   give its behaviour a test in `test/components_test.dart`. Then
+   `flutter test --update-goldens` and look at the three sheets in
+   `test/goldens/`.
+
+Flutter's unstyled widgets do the hard parts: `RawMenuAnchor` (menus),
+`RawTooltip`, `RawDialogRoute`, `EditableText` with
+`TextSelectionGestureDetectorBuilder` (fields), `FocusableActionDetector`,
+`OverlayPortal`. Build on those before building anew.
+
+## Tests
+
+`flutter test` from here: the import rule and contrast
+(`foundation_test.dart`), behaviour (`components_test.dart`), and goldens of
+every component in light, dark and touch (`goldens_test.dart`). Goldens are
+drawn on Linux; tests load the real fonts (`flutter_test_config.dart`). The
+test renderer draws shadows without blur, so they show as hard bands there.
+
+## Icons
+
+`KIcons` is generated from Lucide by `tool/generate_icons.dart`, which also
+says how to take a new Lucide. It names only glyphs the font has, and is
+marked `@staticIconProvider`, so a release build keeps only the icons an app
+uses (3KB of the font, for Notes). Lucide draws a 2px stroke; it cannot be
+made finer in a font.
+
+## Not yet
+
+- Components no app has needed yet: radio, slider, tabs, progress, a date
+  picker, toasts. Add each when an app needs it, by the steps above.
+- Right-to-left layouts and localisation beyond English are untested.
+- `KTextField`'s selection handles and toolbar on a phone are not yet
+  tried on a device, and it has no magnifier.
+- A web build warns that Cupertino's icon font is missing. Nothing here or
+  in Notes uses it, and the build completes; it comes from Flutter's
+  constant scan.

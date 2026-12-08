@@ -1,0 +1,165 @@
+import 'package:flutter/widgets.dart';
+
+/// Space, on a 4px grid. Named for its size, so a value reads as itself.
+abstract final class KSpace {
+  static const s2 = 2.0;
+  static const s4 = 4.0;
+  static const s8 = 8.0;
+  static const s12 = 12.0;
+  static const s16 = 16.0;
+  static const s20 = 20.0;
+  static const s24 = 24.0;
+  static const s32 = 32.0;
+  static const s40 = 40.0;
+  static const s48 = 48.0;
+}
+
+/// Corners: nearly square. A control's corner only softens its edge; a
+/// floating surface's is a little rounder, a window's more so.
+abstract final class KRadius {
+  static const control = Radius.circular(2);
+  static const overlay = Radius.circular(4);
+  static const window = Radius.circular(8);
+}
+
+/// Durations and curves. Motion is quick and plain: it shows where something
+/// came from, never performs. [KMotion.of] gives none when the platform asks
+/// for reduced motion.
+@immutable
+class KMotion {
+  const KMotion({required this.fast, required this.standard, required this.slow});
+
+  static const normal = KMotion(
+    fast: Duration(milliseconds: 100),
+    standard: Duration(milliseconds: 150),
+    slow: Duration(milliseconds: 250),
+  );
+
+  static const none = KMotion(fast: Duration.zero, standard: Duration.zero, slow: Duration.zero);
+
+  /// A hover, a press: state that follows the pointer.
+  final Duration fast;
+
+  /// A toggle, a fade: a control changing.
+  final Duration standard;
+
+  /// A dialog, a page: something arriving.
+  final Duration slow;
+
+  /// Coming in: fast, then settling.
+  static const enter = Curves.easeOutCubic;
+
+  /// Going out: gathering speed.
+  static const exit = Curves.easeInCubic;
+
+  static KMotion of(BuildContext context) => MediaQuery.maybeDisableAnimationsOf(context) ?? false ? none : normal;
+}
+
+/// How tightly controls are packed: [compact] under a mouse, [comfortable]
+/// under a finger, where nothing to touch is smaller than 48px.
+@immutable
+class KDensity {
+  const KDensity._({
+    required this.name,
+    required this.controlHeight,
+    required this.iconButtonSize,
+    required this.iconSize,
+    required this.rowPadding,
+    required this.menuItemHeight,
+    required this.gutter,
+    required this.minHitSize,
+  });
+
+  static const compact = KDensity._(
+    name: 'compact',
+    controlHeight: 28,
+    iconButtonSize: 28,
+    iconSize: 16,
+    rowPadding: 10,
+    menuItemHeight: 30,
+    gutter: 20,
+    minHitSize: 0,
+  );
+
+  static const comfortable = KDensity._(
+    name: 'comfortable',
+    controlHeight: 40,
+    iconButtonSize: 40,
+    iconSize: 20,
+    rowPadding: 14,
+    menuItemHeight: 44,
+    gutter: 16,
+    minHitSize: 48,
+  );
+
+  /// Compact on the desktop and the web, comfortable on a phone or tablet.
+  static KDensity forPlatform(TargetPlatform platform) => switch (platform) {
+        TargetPlatform.android || TargetPlatform.iOS || TargetPlatform.fuchsia => comfortable,
+        TargetPlatform.linux || TargetPlatform.macOS || TargetPlatform.windows => compact,
+      };
+
+  final String name;
+
+  /// A button's height, a single-line field's.
+  final double controlHeight;
+
+  /// An icon button's side.
+  final double iconButtonSize;
+
+  /// An icon's size in a control.
+  final double iconSize;
+
+  /// Above and below a list row's content.
+  final double rowPadding;
+
+  final double menuItemHeight;
+
+  /// The margin from a window's or screen's edge to its content.
+  final double gutter;
+
+  /// The least a control answers a tap over, whatever it draws. Zero where
+  /// the pointer is precise.
+  final double minHitSize;
+
+  @override
+  String toString() => 'KDensity.$name';
+}
+
+/// Shadows, for what floats and nothing else: a window, a dialog, a menu.
+@immutable
+class KShadows {
+  const KShadows({required this.overlay, required this.window});
+
+  static const light = KShadows(
+    overlay: [
+      BoxShadow(color: Color(0x141D1D1B), blurRadius: 2, offset: Offset(0, 1)),
+      BoxShadow(color: Color(0x1F1D1D1B), blurRadius: 24, offset: Offset(0, 8)),
+    ],
+    window: [
+      BoxShadow(color: Color(0x0F1D1D1B), blurRadius: 2, offset: Offset(0, 1)),
+      BoxShadow(color: Color(0x1A1D1D1B), blurRadius: 32, offset: Offset(0, 12)),
+    ],
+  );
+
+  static const dark = KShadows(
+    overlay: [
+      BoxShadow(color: Color(0x66000000), blurRadius: 4, offset: Offset(0, 2)),
+      BoxShadow(color: Color(0x80000000), blurRadius: 28, offset: Offset(0, 10)),
+    ],
+    window: [
+      BoxShadow(color: Color(0x66000000), blurRadius: 2, offset: Offset(0, 1)),
+      BoxShadow(color: Color(0x73000000), blurRadius: 32, offset: Offset(0, 12)),
+    ],
+  );
+
+  /// A menu, a tooltip.
+  final List<BoxShadow> overlay;
+
+  /// A window, a dialog.
+  final List<BoxShadow> window;
+
+  static KShadows lerp(KShadows a, KShadows b, double t) => KShadows(
+        overlay: BoxShadow.lerpList(a.overlay, b.overlay, t)!,
+        window: BoxShadow.lerpList(a.window, b.window, t)!,
+      );
+}

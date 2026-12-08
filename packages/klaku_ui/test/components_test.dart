@@ -1,0 +1,316 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:klaku_ui/klaku_ui.dart';
+
+Future<void> pumpK(WidgetTester tester, Widget child, {KDensity density = KDensity.compact}) => tester.pumpWidget(
+      KlakuApp(themeMode: KThemeMode.light, density: density, home: Center(child: child)),
+    );
+
+bool ringShown(WidgetTester tester, Finder within) =>
+    tester.widgetList<KFocusRing>(find.descendant(of: within, matching: find.byType(KFocusRing))).any((r) => r.visible);
+
+void main() {
+  group('KButton', () {
+    testWidgets('a click and Enter press it; disabled, neither does', (tester) async {
+      var presses = 0;
+      await pumpK(tester, KButton(label: 'Save', onPressed: () => presses++));
+      await tester.tap(find.text('Save'));
+      expect(presses, 1);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      expect(presses, 2);
+
+      await pumpK(tester, const KButton(label: 'Save', onPressed: null));
+      await tester.tap(find.text('Save'));
+      expect(presses, 2);
+    });
+
+    testWidgets('focus shows from the keyboard, not after a click', (tester) async {
+      await pumpK(tester, KButton(label: 'Save', onPressed: () {}));
+      final button = find.byType(KButton);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.down(tester.getCenter(button));
+      await mouse.up();
+      await tester.pump();
+      expect(ringShown(tester, button), isFalse);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(ringShown(tester, button), isTrue);
+    });
+
+    testWidgets('a screen reader hears a button with its words', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpK(tester, KButton(label: 'Save', onPressed: () {}));
+      expect(
+        tester.getSemantics(find.byType(KButton)),
+        isSemantics(label: 'Save', isButton: true, isEnabled: true, hasEnabledState: true, isFocusable: true, hasTapAction: true, hasFocusAction: true),
+      );
+      semantics.dispose();
+    });
+  });
+
+  testWidgets('an icon button is named by its tooltip, which shows on hover', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpK(tester, KIconButton(icon: KIcons.plus, tooltip: 'New note', onPressed: () {}));
+    expect(find.bySemanticsLabel('New note'), findsOneWidget);
+
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: tester.getCenter(find.byType(KIconButton)));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(find.text('New note'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('a touch target is 48px on a phone, whatever it draws', (tester) async {
+    await pumpK(tester, KCheckbox(value: false, onChanged: (_) {}), density: KDensity.comfortable);
+    expect(tester.getSize(find.byType(KPressable)), const Size(48, 48));
+  });
+
+  group('toggles', () {
+    testWidgets('a checkbox and a switch flip, and say so', (tester) async {
+      final semantics = tester.ensureSemantics();
+      var checked = false;
+      var on = false;
+      await pumpK(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              KCheckbox(value: checked, label: 'Bold', onChanged: (v) => setState(() => checked = v)),
+              KSwitch(value: on, semanticLabel: 'Wrap', onChanged: (v) => setState(() => on = v)),
+            ],
+          ),
+        ),
+      );
+      await tester.tap(find.text('Bold'));
+      await tester.tap(find.byType(KSwitch));
+      await tester.pumpAndSettle();
+      expect((checked, on), (true, true));
+      expect(tester.getSemantics(find.byType(KCheckbox)), isSemantics(label: 'Bold', hasCheckedState: true, isChecked: true, isEnabled: true, hasEnabledState: true, isFocusable: true, hasTapAction: true, hasFocusAction: true));
+      expect(tester.getSemantics(find.byType(KSwitch)), isSemantics(label: 'Wrap', hasToggledState: true, isToggled: true, isEnabled: true, hasEnabledState: true, isFocusable: true, hasTapAction: true, hasFocusAction: true));
+      semantics.dispose();
+    });
+
+    testWidgets('a segmented control chooses one', (tester) async {
+      var size = 'm';
+      await pumpK(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) => KSegmented<String>(
+            segments: const [KSegment(value: 's', label: 'Small'), KSegment(value: 'm', label: 'Medium'), KSegment(value: 'l', label: 'Large')],
+            selected: size,
+            onChanged: (v) => setState(() => size = v),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Large'));
+      expect(size, 'l');
+    });
+
+    testWidgets('a swatch picker chooses a colour, named for a screen reader', (tester) async {
+      final semantics = tester.ensureSemantics();
+      KSwatchName? chosen;
+      await pumpK(
+        tester,
+        KSwatchPicker<KSwatchName>(
+          values: KSwatchName.values,
+          selected: KSwatchName.butter,
+          onSelected: (v) => chosen = v,
+          colorOf: (v) => KSwatches.light[v].paper,
+          labelOf: (v) => v.name,
+        ),
+      );
+      await tester.tap(find.bySemanticsLabel('sky'));
+      expect(chosen, KSwatchName.sky);
+      expect(tester.getSemantics(find.bySemanticsLabel('butter')), isSemantics(label: 'butter', isSelected: true, isButton: true, isEnabled: true, hasEnabledState: true, isFocusable: true, hasTapAction: true, hasFocusAction: true, hasSelectedState: true));
+      semantics.dispose();
+    });
+  });
+
+  group('KPageTitle', () {
+    for (final density in [KDensity.compact, KDensity.comfortable]) {
+      testWidgets('one header line: the actions centred on the title, the last icon on the gutter, $density', (tester) async {
+        await tester.pumpWidget(KlakuApp(
+          themeMode: KThemeMode.light,
+          density: density,
+          home: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 360,
+              child: KPageTitle(title: 'notes', meta: '12', actions: [
+                KIconButton(icon: KIcons.search, tooltip: 'Search', onPressed: () {}),
+                KIconButton(icon: KIcons.x, tooltip: 'Close', onPressed: () {}),
+              ]),
+            ),
+          ),
+        ));
+        final title = tester.getRect(find.text('notes'));
+        expect(title.left, density.gutter);
+        expect(tester.getRect(find.byType(KIconButton).first).top, moreOrLessEquals(density == KDensity.compact ? 8 : 4, epsilon: 1), reason: 'a header band padded as tightly as Primer\'s dialog header');
+        for (final icon in find.byType(Icon).evaluate().map((e) => tester.getRect(find.byElementPredicate((x) => x == e)))) {
+          expect(icon.center.dy, moreOrLessEquals(title.center.dy, epsilon: 0.5));
+        }
+        final last = tester.getRect(find.byType(Icon).last);
+        // The glyph, centred in the box Icon is given.
+        expect(last.center.dx + density.iconSize / 2, moreOrLessEquals(360 - density.gutter, epsilon: 0.5));
+      });
+    }
+  });
+
+  group('KListRow', () {
+    testWidgets('a click opens and a right click asks for a menu where it was', (tester) async {
+      var opened = 0;
+      Offset? menuAt;
+      await pumpK(
+        tester,
+        SizedBox(
+          width: 320,
+          child: KListRow(
+            title: const Text('Groceries'),
+            subtitle: const Text('Oat milk, lemons'),
+            meta: const Text('09:12'),
+            onPressed: () => opened++,
+            onContextMenu: (at) => menuAt = at,
+          ),
+        ),
+      );
+      await tester.tap(find.text('Groceries'));
+      expect(opened, 1);
+      final at = tester.getCenter(find.text('Oat milk, lemons'));
+      await tester.tapAt(at, buttons: kSecondaryButton);
+      expect(menuAt, at);
+    });
+  });
+
+  group('KTextField', () {
+    testWidgets('types, submits, and shows its placeholder only while empty', (tester) async {
+      String? submitted;
+      final controller = TextEditingController();
+      await pumpK(tester, SizedBox(width: 240, child: KTextField(controller: controller, placeholder: 'Search', onSubmitted: (v) => submitted = v)));
+      expect(find.text('Search'), findsOneWidget);
+      await tester.enterText(find.byType(KTextField), 'groc');
+      await tester.pump();
+      expect(find.text('Search'), findsNothing);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      expect(submitted, 'groc');
+    });
+
+    testWidgets('a right click offers cut, copy and paste', (tester) async {
+      final controller = TextEditingController(text: 'oat milk');
+      await pumpK(tester, SizedBox(width: 240, child: KTextField(controller: controller)));
+      await tester.tap(find.byType(KTextField));
+      await tester.pump();
+      controller.selection = const TextSelection(baseOffset: 0, extentOffset: 3);
+      await tester.pump();
+      await tester.tapAt(tester.getCenter(find.byType(EditableText)), buttons: kSecondaryButton, kind: PointerDeviceKind.mouse);
+      await tester.pumpAndSettle();
+      expect(find.byType(KTextContextMenu), findsOneWidget);
+      expect(find.text('Copy'), findsOneWidget);
+      expect(find.text('Cut'), findsOneWidget);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+
+    testWidgets('shows an error under it', (tester) async {
+      await pumpK(tester, const SizedBox(width: 240, child: KTextField(errorText: 'Choose a folder.')));
+      expect(find.text('Choose a folder.'), findsOneWidget);
+    });
+  });
+
+  group('KMenuAnchor', () {
+    Widget menu({required void Function(String) did}) => KMenuAnchor(
+          alignEnd: true,
+          items: [
+            KMenuItem(label: 'Notes list', onPressed: () => did('list')),
+            const KMenuDivider(),
+            KMenuItem(label: 'Delete note', danger: true, onPressed: () => did('delete')),
+          ],
+          builder: (context, controller, _) => KIconButton(
+            icon: KIcons.ellipsis,
+            tooltip: 'Menu',
+            onPressed: () => controller.isOpen ? controller.close() : controller.open(),
+          ),
+        );
+
+    testWidgets('an item closes the menu and does its thing', (tester) async {
+      final done = <String>[];
+      await pumpK(tester, menu(did: done.add));
+      await tester.tap(find.byType(KIconButton));
+      await tester.pumpAndSettle();
+      expect(find.text('Notes list'), findsOneWidget);
+      await tester.tap(find.text('Delete note'));
+      await tester.pumpAndSettle();
+      expect(done, ['delete']);
+      expect(find.text('Notes list'), findsNothing);
+    });
+
+    testWidgets('opened by the keyboard, it takes focus, and Escape gives it back', (tester) async {
+      final done = <String>[];
+      await pumpK(tester, menu(did: done.add));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(done, ['delete'], reason: 'the first item had focus; down went to the next');
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.text('Notes list'), findsNothing);
+      expect(ringShown(tester, find.byType(KIconButton)), isTrue, reason: 'focus went back to the button');
+    }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+
+    testWidgets('a context menu opens where it is asked to', (tester) async {
+      final controller = KMenuController();
+      await pumpK(
+        tester,
+        KMenuAnchor(controller: controller, items: [KMenuItem(label: 'Open', onPressed: () {})], child: const SizedBox(width: 300, height: 300)),
+      );
+      controller.openAt(const Offset(100, 120));
+      await tester.pumpAndSettle();
+      final panel = tester.getRect(find.ancestor(of: find.text('Open'), matching: find.byType(IntrinsicWidth)).first);
+      expect(panel.topLeft, const Offset(100, 120));
+    });
+  });
+
+  group('dialogs', () {
+    testWidgets('a confirmation answers yes, no, or no on Escape', (tester) async {
+      final answers = <bool>[];
+      await pumpK(
+        tester,
+        Builder(
+          builder: (context) => KButton(
+            label: 'Delete',
+            onPressed: () async => answers.add(await showKConfirm(context, title: 'Delete this note?', confirmLabel: 'Delete', cancelLabel: 'Keep', danger: true)),
+          ),
+        ),
+      );
+      Future<void> ask() async {
+        await tester.tap(find.text('Delete').first);
+        await tester.pumpAndSettle();
+        expect(find.text('Delete this note?'), findsOneWidget);
+      }
+
+      await ask();
+      await tester.tap(find.text('Delete').last);
+      await tester.pumpAndSettle();
+      await ask();
+      await tester.tap(find.text('Keep'));
+      await tester.pumpAndSettle();
+      await ask();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(answers, [true, false, false]);
+    });
+  });
+}
