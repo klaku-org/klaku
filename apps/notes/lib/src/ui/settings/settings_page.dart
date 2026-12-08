@@ -30,7 +30,7 @@ class SettingsPage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         WindowTitle(title: 'settings', onDragStart: onBeginMove, onClose: onClose),
-        KDivider(indent: KlakuTheme.of(context).density.gutter),
+        const KDivider(),
         Expanded(
           child: ListenableBuilder(
             listenable: viewModel,

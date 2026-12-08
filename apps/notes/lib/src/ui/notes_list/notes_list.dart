@@ -144,7 +144,8 @@ class _NotesListState extends State<NotesList> {
               ),
             ),
           ),
-        KDivider(indent: gutter),
+        // Across the window: it ends the header, as a dialog's rule does.
+        const KDivider(),
         Expanded(
           child: ListenableBuilder(
             listenable: _viewModel,
@@ -209,10 +210,10 @@ class _NoteRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final preview = previewOf(note.text);
     final modified = formatModified(note.modified, DateTime.now());
-    // The colour is a strip on the window's edge and the date leads the
-    // second line, so the words keep the gutter's edge and the full width.
+    // Each row is its note's colour, as the note is; the date leads the
+    // second line, so the words have the full width.
     return KListRow(
-      accent: note.color.swatchIn(context).mark,
+      swatch: note.color.swatchIn(context),
       title: Text(note.title),
       subtitle: Text(preview.isEmpty ? modified : '$modified · $preview'),
       onPressed: onOpen,

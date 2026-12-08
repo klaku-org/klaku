@@ -9,8 +9,7 @@ import 'package:klaku_ui/klaku_ui.dart';
 ///
 /// Measured as the list's header is, so every window has the same top: a
 /// band padded 8px about its buttons, the first and last icons on the
-/// gutter the words below start and end on, and a hairline between the
-/// gutters under it.
+/// gutter the words below start and end on, and a hairline across under it.
 class WindowBar extends StatelessWidget {
   const WindowBar({required this.children, this.rule, this.visible = true, this.onDragStart, super.key});
 
@@ -61,7 +60,8 @@ class WindowBar extends StatelessWidget {
                   if (event.buttons == kPrimaryButton) onDragStart?.call();
                 },
               ),
-              if (rule != null) Positioned(left: gutter, right: gutter, bottom: 0, height: 1, child: ColoredBox(color: rule)),
+              // Across the window, ending the bar, as the list's header rule does.
+              if (rule != null) Positioned(left: 0, right: 0, bottom: 0, height: 1, child: ColoredBox(color: rule)),
               // A window manager maps a window at a sliver before giving it
               // its size; until then the bar is cut off, not squeezed.
               LayoutBuilder(
