@@ -159,7 +159,7 @@ void main() {
     final (app, store) = await start();
     app.newNote();
     final id = app.notes.single.viewModel.id;
-    store.setText(id, 'last words');
+    store.setText(id, '# last words');
 
     app.closeList();
     await pumpEventQueue();
@@ -168,7 +168,7 @@ void main() {
     await quit.future.timeout(const Duration(seconds: 5));
 
     expect(store.hasPendingWrites, isFalse);
-    expect(await File('${files.folder}/last words.md').readAsString(), 'last words');
+    expect(await File('${files.folder}/last words.md').readAsString(), '# last words');
   });
 
   test('a note remembers where its window was moved and resized to', () async {
@@ -260,10 +260,10 @@ void main() {
 
   group('opening a note by its file', () {
     test('opens the note in that file', () async {
-      await seed(open: [], closed: ['Groceries\nmilk']);
+      await seed(open: [], closed: ['# Groceries\nmilk']);
       final (app, _) = await start();
       await app.handle('open ${files.folder}/Groceries.md');
-      expect([for (final w in app.notes) w.viewModel.note!.text], ['Groceries\nmilk']);
+      expect([for (final w in app.notes) w.viewModel.note!.text], ['# Groceries\nmilk']);
     });
 
     test('reads a file made since the app last looked', () async {
@@ -283,12 +283,12 @@ void main() {
     });
 
     test('launched with files, the app opens them without the list', () async {
-      await seed(open: [], closed: ['One', 'Two']);
+      await seed(open: [], closed: ['# One', '# Two']);
       final store = await NoteStore.open(files);
       final app = NotesAppViewModel(store: store, platform: platform, quit: () async => quit.complete())
         ..start(['open ${files.folder}/One.md', 'open ${files.folder}/Two.md']);
       await pumpEventQueue();
-      expect([for (final w in app.notes) w.viewModel.note!.text], ['One', 'Two']);
+      expect([for (final w in app.notes) w.viewModel.note!.text], ['# One', '# Two']);
       expect(app.list, isNull);
     });
   });

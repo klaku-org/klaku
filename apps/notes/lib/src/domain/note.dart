@@ -45,9 +45,13 @@ class Note {
 
   bool get isEmpty => text.trim().isEmpty;
 
-  /// The first line with something on it, without its markdown, which names
-  /// the window and the note in the list.
-  String get title => markdownTitle(text) ?? 'Sticky note';
+  /// The title the note was given, a `# ` heading as its first line, or null
+  /// for a note without one.
+  String? get heading => markdownHeading(text);
+
+  /// What names the window and the note in the list: its title, or, for a
+  /// note without one, its first line with something on it.
+  String get title => heading ?? markdownTitle(text) ?? 'Untitled';
 
   /// This note with some of it replaced. A null [position] keeps the old one;
   /// a note's place is forgotten only by building it afresh.

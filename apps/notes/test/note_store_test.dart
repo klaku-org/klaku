@@ -8,6 +8,9 @@ import 'package:klaku_notes/src/data/services/note_files.dart';
 import 'package:klaku_notes/src/domain/note.dart';
 import 'package:klaku_notes/src/domain/note_color.dart';
 
+/// What a note without a title is first named: `Untitled 2026-12-08 14.32.md`.
+final untitledFile = RegExp(r'^Untitled \d{4}-\d{2}-\d{2} \d{2}\.\d{2}\.md$');
+
 void main() {
   late Directory root;
   late Directory notesDir;
@@ -51,7 +54,7 @@ void main() {
 
   test('two notes of one title are told apart by a number', () async {
     final store = await open();
-    for (final text in ['Groceries\nmilk', 'Groceries\neggs', 'Groceries 2024\nbudget']) {
+    for (final text in ['# Groceries\nmilk', '# Groceries\neggs', '# Groceries 2024\nbudget']) {
       store.setText(store.create().id, text);
     }
     await store.flush();
@@ -61,18 +64,48 @@ void main() {
   test('a changed title renames the file, once it has settled', () async {
     final store = await open();
     final id = store.create().id;
-    store.setText(id, 'G');
+    store.setText(id, '# G');
     await store.flush();
     expect(files(), ['G.md']);
 
     store
-      ..setText(id, 'Gr')
-      ..setText(id, 'Groceries\nmilk');
+      ..setText(id, '# Gr')
+      ..setText(id, '# Groceries\nmilk');
     await Future<void>.delayed(const Duration(milliseconds: 800));
     expect(files(), ['G.md'], reason: 'the title may still be changing');
     await store.flush();
     expect(files(), ['Groceries.md']);
     expect(store.pathOf(id), '${notesDir.path}/Groceries.md');
+  });
+
+  test('a note without a title is named for when it was written, whatever its words', () async {
+    final store = await open();
+    final id = store.create().id;
+    store.setText(id, 'Jane');
+    await store.flush();
+    final first = files().single;
+    expect(first, matches(untitledFile));
+
+    store.setText(id, 'Jane 07700 900123, call back Tues');
+    await store.flush();
+    expect(files(), [first], reason: 'its first line is its words, not a name');
+    expect(store[id]!.title, 'Jane 07700 900123, call back Tues', reason: 'the list still names it by them');
+  });
+
+  test('given a title, an untitled note is renamed for it, and follows it', () async {
+    final store = await open();
+    final id = store.create().id;
+    store.setText(id, 'Jane 07700 900123');
+    await store.flush();
+    store.setText(id, '# Jane\n07700 900123');
+    await store.flush();
+    expect(files(), ['Jane.md']);
+    store.setText(id, '# Jane Doe\n07700 900123');
+    await store.flush();
+    expect(files(), ['Jane Doe.md']);
+    store.setText(id, 'Jane Doe\n07700 900123');
+    await store.flush();
+    expect(files(), ['Jane Doe.md'], reason: 'losing its title, it keeps the name it has');
   });
 
   test('a file named some other way keeps its name', () async {
@@ -87,32 +120,32 @@ void main() {
 
   test('notes named by time are renamed for their titles, layout and all', () async {
     await notesDir.create(recursive: true);
-    await File('${notesDir.path}/20261204-120000-0a1b2.txt').writeAsString('Old note\nbody');
+    await File('${notesDir.path}/20261204-120000-0a1b2.txt').writeAsString('# Old note\nbody');
     await File('${notesDir.path}/notes.txt').writeAsString('Not ours to rename');
     await layoutFile.parent.create(recursive: true);
     await layoutFile.writeAsString('{"notes": {"20261204-120000-0a1b2": {"color": "pink", "open": true}}}');
 
     final store = await open();
     expect(files(), ['Old note.md', 'notes.txt']);
-    final note = withText(store, 'Old note\nbody');
+    final note = withText(store, '# Old note\nbody');
     expect(note.color, NoteColor.pink);
     expect(note.open, isTrue);
-    expect(withText(await open(), 'Old note\nbody').color, NoteColor.pink, reason: 'the layout moved with it');
+    expect(withText(await open(), '# Old note\nbody').color, NoteColor.pink, reason: 'the layout moved with it');
   });
 
   test('a title a file name cannot hold is made into one', () async {
     final store = await open();
-    store.setText(store.create().id, 'a/b: c? [[d]] #e');
-    store.setText(store.create().id, '...');
+    store.setText(store.create().id, '# a/b: c? [[d]] #e');
+    store.setText(store.create().id, '# ...');
     await store.flush();
-    expect(files(), ['Untitled.md', 'ab c d e.md']);
+    expect(files(), [matches(untitledFile), 'ab c d e.md'], reason: 'a title with nothing a name can hold is no title');
   });
 
   test('an empty note leaves nothing on disk, and emptying one removes it', () async {
     final store = await open();
     store.create();
     final written = store.create().id;
-    store.setText(written, 'something');
+    store.setText(written, '# something');
     await store.flush();
     expect(files(), ['something.md']);
 
@@ -181,38 +214,38 @@ void main() {
     test('a note renamed elsewhere stays the same note', () async {
       final store = await watching();
       final id = store.create().id;
-      store.setText(id, 'Groceries');
+      store.setText(id, '# Groceries');
       await store.flush();
       await File('${notesDir.path}/Groceries.md').rename('${notesDir.path}/Shopping.md');
       await eventually(() => store.pathOf(id) == '${notesDir.path}/Shopping.md');
-      expect(store[id]!.text, 'Groceries');
+      expect(store[id]!.text, '# Groceries');
     });
 
     test('typing not yet written wins over the disk, and is written over it', () async {
       final store = await watching();
       final id = store.create().id;
-      store.setText(id, 'typed');
+      store.setText(id, '# typed');
       await store.flush();
 
-      store.setText(id, 'typed\nmore');
+      store.setText(id, '# typed\nmore');
       await File('${notesDir.path}/typed.md').writeAsString('changed elsewhere');
       await Future<void>.delayed(const Duration(milliseconds: 800));
-      expect(store[id]!.text, 'typed\nmore');
-      await eventually(() => File('${notesDir.path}/typed.md').readAsStringSync() == 'typed\nmore');
+      expect(store[id]!.text, '# typed\nmore');
+      await eventually(() => File('${notesDir.path}/typed.md').readAsStringSync() == '# typed\nmore');
     });
 
     test('its own writes and renames change nothing', () async {
       final store = await watching();
       final id = store.create().id;
-      store.setText(id, 'mine');
+      store.setText(id, '# mine');
       await store.flush();
-      store.setText(id, 'still mine');
+      store.setText(id, '# still mine');
       var changes = 0;
       store.addListener(() => changes++);
       await store.flush();
       await Future<void>.delayed(const Duration(milliseconds: 800));
       expect(changes, 0);
-      expect(store.notes.single.text, 'still mine');
+      expect(store.notes.single.text, '# still mine');
       expect(files(), ['still mine.md']);
     });
   });

@@ -12,7 +12,8 @@ import 'note_book.dart';
 /// Every desktop note, kept in [NoteFiles].
 ///
 /// The words are the note, in a file named for its title as Obsidian names
-/// them: `Groceries.md`. Its colour, size, position and whether it was open
+/// them: `Groceries.md`; a note without a title for when it was first
+/// written, `Untitled 2026-12-08 14.32.md`, until it is given one. Its colour, size, position and whether it was open
 /// are layout, kept apart and keyed by file name; that file is a cache:
 /// missing, unreadable or stale, it costs notes their colour and place, and
 /// nothing more.
@@ -91,7 +92,7 @@ class NoteStore extends NoteBook {
     final id = newNoteId();
     _notes[id] = Note(id: id, text: onDisk.text, modified: onDisk.modified);
     _names[id] = name;
-    if (isNamedForTitle(name, onDisk.text)) _following.add(id);
+    if (followsTitle(name, onDisk.text)) _following.add(id);
     notifyListeners();
     return id;
   }
@@ -122,7 +123,7 @@ class NoteStore extends NoteBook {
       if (legacyName.hasMatch(name)) {
         // Named by time before notes were named for their titles: renamed
         // once, the layout going with it.
-        final target = uniqueName(nameFor(text), '.md', (n) => _isTaken(n));
+        final target = uniqueName(firstNameFor(text, modified), '.md', (n) => _isTaken(n));
         try {
           await _files.renameNote(name, target);
           name = target;
@@ -135,7 +136,7 @@ class NoteStore extends NoteBook {
       final note = Note(id: id, text: text, modified: modified);
       _notes[id] = layout is Map<String, Object?> ? _withLayout(note, layout) : note;
       _names[id] = name;
-      if (isNamedForTitle(name, text)) _following.add(id);
+      if (followsTitle(name, text)) _following.add(id);
     }
     if (migrated) await _writeLayout();
   }
@@ -160,7 +161,7 @@ class NoteStore extends NoteBook {
       // Renamed outside the app: the same note, under its new name.
       _names[id] = to;
       final note = _notes[id];
-      if (note != null && isNamedForTitle(to, note.text)) {
+      if (note != null && followsTitle(to, note.text)) {
         _following.add(id);
       } else {
         _following.remove(id);
@@ -199,12 +200,12 @@ class NoteStore extends NoteBook {
       final id = newNoteId();
       _notes[id] = Note(id: id, text: onDisk.text, modified: onDisk.modified);
       _names[id] = name;
-      if (isNamedForTitle(name, onDisk.text)) _following.add(id);
+      if (followsTitle(name, onDisk.text)) _following.add(id);
     } else if (note.text != onDisk.text) {
       _notes[note.id] = note.copyWith(text: onDisk.text, modified: onDisk.modified);
       // Edited elsewhere: the file keeps following only if its name still
       // fits; this app does not rename what another program just wrote.
-      if (!isNamedForTitle(name, onDisk.text)) _following.remove(note.id);
+      if (!followsTitle(name, onDisk.text)) _following.remove(note.id);
     } else {
       return;
     }
@@ -320,7 +321,7 @@ class NoteStore extends NoteBook {
         return _files.deleteNote(name);
       }
       if (name == null) {
-        _names[id] = uniqueName(nameFor(note.text), '.md', (n) => _isTaken(n, except: id));
+        _names[id] = uniqueName(firstNameFor(note.text, DateTime.now()), '.md', (n) => _isTaken(n, except: id));
         _scheduleLayout();
       }
       await _files.writeNote(_names[id]!, note.text);
@@ -334,8 +335,8 @@ class NoteStore extends NoteBook {
       final note = _notes[id];
       final name = _names[id];
       if (note == null || name == null || note.isEmpty || !_following.contains(id)) return;
-      if (isNamedForTitle(name, note.text)) return;
-      final target = uniqueName(nameFor(note.text), extensionOf(name), (n) => _isTaken(n, except: id));
+      if (hasNameFor(name, note.text)) return;
+      final target = uniqueName(nameFor(note.text)!, extensionOf(name), (n) => _isTaken(n, except: id));
       try {
         await _files.renameNote(name, target);
         _names[id] = target;

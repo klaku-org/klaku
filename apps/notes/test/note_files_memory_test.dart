@@ -14,11 +14,11 @@ void main() {
     final store = await NoteStore.open(files)..watchFolder();
     addTearDown(store.dispose);
     final id = store.create().id;
-    store.setText(id, 'Groceries\nmilk');
+    store.setText(id, '# Groceries\nmilk');
     await store.flush();
     expect(store.pathOf(id), '/Notes/Groceries.md');
 
-    store.setText(id, 'Shopping\nmilk');
+    store.setText(id, '# Shopping\nmilk');
     await store.flush();
     expect(store.pathOf(id), '/Notes/Shopping.md');
     expect([for (final n in await files.readNotes()) n.name], ['Shopping.md']);

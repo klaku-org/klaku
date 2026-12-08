@@ -57,3 +57,18 @@ String? markdownTitle(String source) {
 
   return fromBlocks(parseMarkdown(source));
 }
+
+/// The title [source] was given, if any: a `# ` heading as its first block,
+/// as it reads without its markdown. A note that starts any other way has
+/// no title, however its first line reads: that line is the start of its
+/// text, not a name for it.
+String? markdownHeading(String source) {
+  for (final block in parseMarkdown(source)) {
+    if (block case Heading(level: 1, :final content)) {
+      final title = plainText(source, content).trim();
+      return title.isEmpty ? null : title;
+    }
+    return null;
+  }
+  return null;
+}
