@@ -46,9 +46,9 @@ class _Specimen extends StatelessWidget {
                 KIconButton(icon: KIcons.ellipsis, tooltip: 'Menu', onPressed: _none),
                 KIconButton(icon: KIcons.x, tooltip: 'Close', onPressed: _none),
               ]),
-              KDivider(indent: theme.density.gutter),
+              const KDivider(),
               KListRow(
-                accent: theme.swatches[KSwatchName.butter].mark,
+                swatch: theme.swatches[KSwatchName.butter],
                 title: const Text('Groceries'),
                 subtitle: const Text('09:12 · Oat milk, lemons, sourdough, coffee beans'),
                 onPressed: () {},

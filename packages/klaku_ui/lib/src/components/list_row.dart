@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
+import '../foundation/swatches.dart';
 import '../interaction/pressable.dart';
 import '../theme/theme.dart';
 import 'button.dart';
@@ -10,9 +11,9 @@ import 'button.dart';
 ///
 /// The title is strong and the subtitle muted, each on one line. Words start
 /// at the density's gutter, on the same edge as a [KPageTitle] above, and
-/// the hairlines between rows run gutter to gutter, so the rows read as one
-/// column under the title. [accent] marks the row with a colour, as a strip
-/// along the window's edge outside that column, so it takes no indent.
+/// the hairlines between rows run the full width. [accent] marks the row with
+/// a colour, as a strip along the window's edge outside the words, so it
+/// takes no indent.
 /// Hover washes the row; keyboard focus
 /// rings it inside its edge; [selected] tints it with the accent.
 ///
@@ -28,6 +29,7 @@ class KListRow extends StatelessWidget {
     this.onPressed,
     this.onContextMenu,
     this.accent,
+    this.swatch,
     this.selected = false,
     this.divider = true,
     this.focusNode,
@@ -48,6 +50,10 @@ class KListRow extends StatelessWidget {
   /// A colour the row is marked with, such as a swatch's [KSwatch.mark].
   final Color? accent;
 
+  /// A swatch the row is filled with, for an item a person has coloured, such
+  /// as a note: its paper behind, its inks for the words, its rule below.
+  final KSwatch? swatch;
+
   final bool selected;
 
   /// Whether a hairline closes the row.
@@ -65,11 +71,20 @@ class KListRow extends StatelessWidget {
     final typography = theme.typography;
     final density = theme.density;
 
+    final swatch = this.swatch;
+    final ink = swatch?.ink ?? colors.ink;
+    final inkMuted = swatch?.inkMuted ?? colors.inkMuted;
+
     Widget content(Set<WidgetState> states) {
-      final background = Color.alphaBlend(
-        colors.stateLayer(states, on: colors.ink),
-        states.isSelected ? colors.accentSubtle : const Color(0x00000000),
-      );
+      // On a swatch, selection is a wash of its own ink: the accent's tint
+      // would hide the colour that is the point.
+      final fill = swatch?.paper ?? const Color(0x00000000);
+      final selection = !states.isSelected
+          ? fill
+          : swatch != null
+              ? Color.alphaBlend(ink.withValues(alpha: 0.1), fill)
+              : colors.accentSubtle;
+      final background = Color.alphaBlend(colors.stateLayer(states, on: ink), selection);
       return KFocusRing(
         visible: states.isFocused,
         inset: true,
@@ -79,8 +94,7 @@ class KListRow extends StatelessWidget {
           decoration: _RowDecoration(
             color: background,
             accent: accent,
-            rule: divider ? colors.rule : null,
-            inset: density.gutter,
+            rule: divider ? (swatch?.rule ?? colors.rule) : null,
           ),
           constraints: BoxConstraints(minHeight: density.minHitSize),
           padding: EdgeInsets.symmetric(horizontal: density.gutter, vertical: density.rowPadding),
@@ -102,7 +116,7 @@ class KListRow extends StatelessWidget {
                       children: [
                         Expanded(
                           child: DefaultTextStyle(
-                            style: typography.strong.copyWith(color: colors.ink),
+                            style: typography.strong.copyWith(color: ink),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             child: title,
@@ -110,14 +124,14 @@ class KListRow extends StatelessWidget {
                         ),
                         if (meta case final meta?) ...[
                           const SizedBox(width: KSpace.s12),
-                          DefaultTextStyle(style: typography.caption.copyWith(color: colors.inkMuted), maxLines: 1, child: meta),
+                          DefaultTextStyle(style: typography.caption.copyWith(color: inkMuted), maxLines: 1, child: meta),
                         ],
                       ],
                     ),
                     if (subtitle case final subtitle?) ...[
                       const SizedBox(height: 1),
                       DefaultTextStyle(
-                        style: typography.bodySmall.copyWith(color: colors.inkMuted),
+                        style: typography.bodySmall.copyWith(color: inkMuted),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         child: subtitle,
@@ -274,14 +288,13 @@ class KDivider extends StatelessWidget {
 }
 
 /// A row's fill, with its [accent] strip along the left edge and its [rule]
-/// along the foot, set in by [inset] at each end.
+/// across the foot.
 class _RowDecoration extends Decoration {
-  const _RowDecoration({required this.color, required this.accent, required this.rule, required this.inset});
+  const _RowDecoration({required this.color, required this.accent, required this.rule});
 
   final Color color;
   final Color? accent;
   final Color? rule;
-  final double inset;
 
   static const _strip = 4.0;
 
@@ -290,10 +303,10 @@ class _RowDecoration extends Decoration {
 
   @override
   bool operator ==(Object other) =>
-      other is _RowDecoration && other.color == color && other.accent == accent && other.rule == rule && other.inset == inset;
+      other is _RowDecoration && other.color == color && other.accent == accent && other.rule == rule;
 
   @override
-  int get hashCode => Object.hash(color, accent, rule, inset);
+  int get hashCode => Object.hash(color, accent, rule);
 
   @override
   _RowDecoration lerpTo(Decoration? b, double t) => b is _RowDecoration
@@ -301,7 +314,6 @@ class _RowDecoration extends Decoration {
           color: Color.lerp(color, b.color, t)!,
           accent: Color.lerp(accent, b.accent, t),
           rule: Color.lerp(rule, b.rule, t),
-          inset: b.inset,
         )
       : this;
 }
@@ -319,7 +331,7 @@ class _RowPainter extends BoxPainter {
       canvas.drawRect(Rect.fromLTWH(rect.left, rect.top, _RowDecoration._strip, rect.height), Paint()..color = accent);
     }
     if (decoration.rule case final rule?) {
-      canvas.drawRect(Rect.fromLTRB(rect.left + decoration.inset, rect.bottom - 1, rect.right - decoration.inset, rect.bottom), Paint()..color = rule);
+      canvas.drawRect(Rect.fromLTRB(rect.left, rect.bottom - 1, rect.right, rect.bottom), Paint()..color = rule);
     }
   }
 }

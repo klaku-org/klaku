@@ -30,8 +30,9 @@ After Metro, with what has been learned since.
   colour themselves.
 - **Dense where there is a mouse.** Compact on the desktop, comfortable on a
   phone, where nothing to touch is under 48px.
-- **One left edge.** A screen's title, its rows' words and the rules between
-  rows all start at the density's gutter. Colour that marks a row is a strip
+- **One left edge.** A screen's title and its rows' words start at the
+  density's gutter; the rules between rows, and under a header, run the full
+  width. Colour that marks a row is a strip
   on the window's edge (`KListRow.accent`), outside that column, never an
   indent; a row's date leads its second line rather than taking a column.
 - **A header is one line.** A screen, a window or a dialog is headed by one

@@ -417,7 +417,7 @@ class _ListsState extends State<_Lists> {
           children: [
             const SizedBox(height: KSpace.s12),
             const KPageTitle(title: 'notes', meta: '3'),
-            KDivider(indent: KlakuTheme.of(context).density.gutter),
+            const KDivider(),
             for (final (i, (title, subtitle, meta, swatch)) in rows.indexed)
               KListRow(
                 accent: swatches[swatch].mark,
