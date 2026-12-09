@@ -10,7 +10,7 @@ import 'package:klaku_notes/src/data/services/note_files.dart';
 import 'package:klaku_notes/src/data/services/settings_file.dart';
 import 'package:klaku_notes/src/data/services/window_platform.dart';
 import 'package:klaku_notes/src/domain/note_color.dart';
-import 'package:klaku_notes/src/domain/note_edge.dart';
+import 'package:klaku_window/klaku_window.dart';
 import 'package:klaku_notes/src/domain/settings.dart';
 import 'package:klaku_notes/src/ui/app/app_view_model.dart';
 
@@ -39,7 +39,7 @@ class _Window extends ChangeNotifier implements PlatformWindow {
   @override
   void beginMove() {}
   @override
-  void beginResize(NoteEdge edge) {}
+  void beginResize(WindowEdge edge) {}
 
   /// Alt+F4, or the dock's close.
   void closeFromWindowManager() => onCloseRequested();

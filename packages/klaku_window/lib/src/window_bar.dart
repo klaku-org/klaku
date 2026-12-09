@@ -4,8 +4,9 @@ import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-/// The strip across the top of a note: its commands, and the handle the
-/// window moves by, in the note's colour.
+/// The strip across the top of a window onto one piece of work, such as a
+/// note: its commands, and the handle the window moves by, in the work's
+/// colour.
 ///
 /// Measured as the list's header is, so every window has the same top: a
 /// band padded 8px about its buttons, the first and last icons on the

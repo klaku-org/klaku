@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../data/services/window_platform.dart';
-import '../../domain/note_edge.dart';
+import 'package:klaku_window/klaku_window.dart';
 import '../core/note_host.dart';
 
 /// A note shown in a window of its own.
@@ -21,7 +21,7 @@ class WindowNoteHost implements NoteHost {
   void beginMove(BuildContext context) => window.beginMove();
 
   @override
-  void beginResize(BuildContext context, NoteEdge edge) => window.beginResize(edge);
+  void beginResize(BuildContext context, WindowEdge edge) => window.beginResize(edge);
 
   @override
   void setTitle(String title) => window.setTitle(title);

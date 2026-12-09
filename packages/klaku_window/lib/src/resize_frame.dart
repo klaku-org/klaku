@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/widgets.dart';
 
-import '../../domain/note_edge.dart';
+import 'window_edge.dart';
 
 /// Thin margins along every edge and corner that start a resize, standing in
 /// for the frame the window does not have, and a hairline around it, so that
@@ -10,7 +10,7 @@ class ResizeFrame extends StatelessWidget {
   const ResizeFrame({required this.enabled, required this.onResize, required this.child, super.key});
 
   final bool enabled;
-  final ValueChanged<NoteEdge> onResize;
+  final ValueChanged<WindowEdge> onResize;
   final Widget child;
 
   static const _edge = 5.0;
@@ -23,7 +23,7 @@ class ResizeFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!enabled) return child;
-    Widget grip(NoteEdge edge, MouseCursor cursor) => Listener(
+    Widget grip(WindowEdge edge, MouseCursor cursor) => Listener(
           behavior: HitTestBehavior.opaque,
           onPointerDown: (event) {
             if (event.buttons == kPrimaryButton) onResize(edge);
@@ -39,21 +39,21 @@ class ResizeFrame extends StatelessWidget {
           ),
         ),
         Positioned(left: _corner, right: _corner, top: 0, height: _edge,
-            child: grip(NoteEdge.north, SystemMouseCursors.resizeUp)),
+            child: grip(WindowEdge.north, SystemMouseCursors.resizeUp)),
         Positioned(left: _corner, right: _corner, bottom: 0, height: _edge,
-            child: grip(NoteEdge.south, SystemMouseCursors.resizeDown)),
+            child: grip(WindowEdge.south, SystemMouseCursors.resizeDown)),
         Positioned(top: _corner, bottom: _corner, left: 0, width: _edge,
-            child: grip(NoteEdge.west, SystemMouseCursors.resizeLeft)),
+            child: grip(WindowEdge.west, SystemMouseCursors.resizeLeft)),
         Positioned(top: _corner, bottom: _corner, right: 0, width: _edge,
-            child: grip(NoteEdge.east, SystemMouseCursors.resizeRight)),
+            child: grip(WindowEdge.east, SystemMouseCursors.resizeRight)),
         Positioned(left: 0, top: 0, width: _corner, height: _edge,
-            child: grip(NoteEdge.northWest, SystemMouseCursors.resizeUpLeft)),
+            child: grip(WindowEdge.northWest, SystemMouseCursors.resizeUpLeft)),
         Positioned(right: 0, top: 0, width: _corner, height: _edge,
-            child: grip(NoteEdge.northEast, SystemMouseCursors.resizeUpRight)),
+            child: grip(WindowEdge.northEast, SystemMouseCursors.resizeUpRight)),
         Positioned(left: 0, bottom: 0, width: _corner, height: _corner,
-            child: grip(NoteEdge.southWest, SystemMouseCursors.resizeDownLeft)),
+            child: grip(WindowEdge.southWest, SystemMouseCursors.resizeDownLeft)),
         Positioned(right: 0, bottom: 0, width: _corner, height: _corner,
-            child: grip(NoteEdge.southEast, SystemMouseCursors.resizeDownRight)),
+            child: grip(WindowEdge.southEast, SystemMouseCursors.resizeDownRight)),
       ],
     );
   }

@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/desk/desk_platform.dart';
-import 'package:klaku_notes/src/domain/note_edge.dart';
+import 'package:klaku_window/klaku_window.dart';
 
 void main() {
   late DeskPlatform desk;
@@ -46,7 +46,7 @@ void main() {
 
   test('resizing keeps a window its smallest size', () {
     final w = open(WindowRole.document)..moveTo(const Offset(100, 100));
-    w.beginResize(NoteEdge.southEast);
+    w.beginResize(WindowEdge.southEast);
     desk
       ..pointerDown(const Offset(400, 400))
       ..pointerMoved(const Offset(0, 0));

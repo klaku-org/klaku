@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter/widgets.dart';
 
 import '../data/services/window_platform.dart';
-import '../domain/note_edge.dart';
+import 'package:klaku_window/klaku_window.dart';
 import 'desk.dart';
 
 export '../data/services/window_platform.dart';
@@ -93,7 +93,7 @@ class DeskPlatform extends ChangeNotifier implements WindowPlatform {
     notifyListeners();
   }
 
-  void _begin(DeskWindow window, NoteEdge? edge) => _gesture = _Gesture(window, edge);
+  void _begin(DeskWindow window, WindowEdge? edge) => _gesture = _Gesture(window, edge);
 
   /// Where the pointer went down, for the move or resize just begun.
   void pointerDown(Offset position) {
@@ -120,18 +120,18 @@ class DeskPlatform extends ChangeNotifier implements WindowPlatform {
 
   void pointerUp() => _gesture = null;
 
-  static Rect _resized(Rect r, NoteEdge edge, Offset d) {
+  static Rect _resized(Rect r, WindowEdge edge, Offset d) {
     var (left, top, right, bottom) = (r.left, r.top, r.right, r.bottom);
-    if (edge case NoteEdge.west || NoteEdge.northWest || NoteEdge.southWest) {
+    if (edge case WindowEdge.west || WindowEdge.northWest || WindowEdge.southWest) {
       left = min(left + d.dx, right - minSize.width);
     }
-    if (edge case NoteEdge.east || NoteEdge.northEast || NoteEdge.southEast) {
+    if (edge case WindowEdge.east || WindowEdge.northEast || WindowEdge.southEast) {
       right = max(right + d.dx, left + minSize.width);
     }
-    if (edge case NoteEdge.north || NoteEdge.northWest || NoteEdge.northEast) {
+    if (edge case WindowEdge.north || WindowEdge.northWest || WindowEdge.northEast) {
       top = min(top + d.dy, bottom - minSize.height);
     }
-    if (edge case NoteEdge.south || NoteEdge.southWest || NoteEdge.southEast) {
+    if (edge case WindowEdge.south || WindowEdge.southWest || WindowEdge.southEast) {
       bottom = max(bottom + d.dy, top + minSize.height);
     }
     return Rect.fromLTRB(left, top, right, bottom);
@@ -152,7 +152,7 @@ class _Gesture {
   _Gesture(this.window, this.edge);
 
   final DeskWindow window;
-  final NoteEdge? edge;
+  final WindowEdge? edge;
   Offset? anchor;
   Rect? start;
 }
@@ -193,7 +193,7 @@ class DeskWindow extends ChangeNotifier implements PlatformWindow {
   void beginMove() => _desk._begin(this, null);
 
   @override
-  void beginResize(NoteEdge edge) => _desk._begin(this, edge);
+  void beginResize(WindowEdge edge) => _desk._begin(this, edge);
 
   @override
   void destroy() => _desk._destroy(this);

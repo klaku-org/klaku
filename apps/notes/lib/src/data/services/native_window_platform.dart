@@ -9,8 +9,8 @@ import 'package:flutter/src/widgets/_window.dart';
 import 'package:flutter/src/widgets/_window_linux.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../domain/note_edge.dart';
-import 'gtk.dart';
+import 'package:klaku_window/klaku_window.dart';
+import 'package:klaku_window/gtk.dart';
 import 'window_platform.dart';
 
 export 'window_platform.dart';
@@ -116,7 +116,7 @@ class _NativeWindow implements PlatformWindow {
   void beginMove() {}
 
   @override
-  void beginResize(NoteEdge edge) {}
+  void beginResize(WindowEdge edge) {}
 
   @override
   void destroy() => controller.destroy();
@@ -147,7 +147,7 @@ class _GtkWindow extends _NativeWindow {
   void beginMove() => Gtk.beginMove(_handle);
 
   @override
-  void beginResize(NoteEdge edge) => Gtk.beginResize(_handle, edge);
+  void beginResize(WindowEdge edge) => Gtk.beginResize(_handle, edge);
 }
 
 /// Routes the window manager's close (Alt+F4, the dock) through the same path

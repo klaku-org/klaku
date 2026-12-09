@@ -4,7 +4,7 @@ import 'dart:ui';
 
 import 'package:ffi/ffi.dart';
 
-import '../../domain/note_edge.dart';
+import 'window_edge.dart';
 
 /// The GTK calls the windowing API does not make for us, on a `GtkWindow*`
 /// from `WindowControllerLinux.windowHandle`.
@@ -40,7 +40,7 @@ abstract final class Gtk {
   static void beginMove(ffi.Pointer<ffi.Void> window) => _beginMoveDrag(window, _primaryButton, 0, 0, 0);
 
   /// The same, from one of the window's edges or corners.
-  static void beginResize(ffi.Pointer<ffi.Void> window, NoteEdge edge) =>
+  static void beginResize(ffi.Pointer<ffi.Void> window, WindowEdge edge) =>
       _beginResizeDrag(window, edge.index, _primaryButton, 0, 0, 0);
 
   static void move(ffi.Pointer<ffi.Void> window, Offset position) =>

@@ -3,12 +3,10 @@ import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/note.dart';
-import '../../domain/note_edge.dart';
+import 'package:klaku_window/klaku_window.dart';
 import '../core/at_least.dart';
 import '../core/confirm_delete.dart';
 import '../core/notes_theme.dart';
-import '../core/resize_frame.dart';
-import '../core/window_bar.dart';
 import 'notes_list_view_model.dart';
 
 /// Every note, open or not, newest first.
@@ -44,7 +42,7 @@ class NotesList extends StatefulWidget {
   /// out when null.
   final VoidCallback? onClose;
   final VoidCallback? onBeginMove;
-  final ValueChanged<NoteEdge>? onBeginResize;
+  final ValueChanged<WindowEdge>? onBeginResize;
 
   @override
   State<NotesList> createState() => _NotesListState();

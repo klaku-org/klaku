@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/data/repositories/note_book.dart';
 import 'package:klaku_notes/src/domain/note.dart';
 import 'package:klaku_notes/src/domain/note_color.dart';
-import 'package:klaku_notes/src/domain/note_edge.dart';
+import 'package:klaku_window/klaku_window.dart';
 import 'package:klaku_notes/src/ui/core/note_host.dart';
 import 'package:klaku_notes/src/ui/note/note_page.dart';
 import 'package:klaku_notes/src/ui/note/note_view_model.dart';
@@ -37,7 +37,7 @@ class _Host extends ChangeNotifier implements NoteHost {
   @override
   void beginMove(BuildContext context) => moves.add('move');
   @override
-  void beginResize(BuildContext context, NoteEdge edge) => moves.add(edge.name);
+  void beginResize(BuildContext context, WindowEdge edge) => moves.add(edge.name);
   @override
   void setTitle(String title) {}
 }

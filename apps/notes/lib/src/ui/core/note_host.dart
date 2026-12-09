@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import '../../domain/note_edge.dart';
+import 'package:klaku_window/klaku_window.dart';
 
 /// Where a note page is shown: a desktop window.
 ///
@@ -17,7 +17,7 @@ abstract class NoteHost implements Listenable {
   void beginMove(BuildContext context);
 
   /// Starts resizing the note from [edge] with the pointer that just went down.
-  void beginResize(BuildContext context, NoteEdge edge);
+  void beginResize(BuildContext context, WindowEdge edge);
 
   /// Names the note where its host can show a name: a window title.
   void setTitle(String title);

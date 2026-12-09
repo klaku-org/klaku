@@ -1,12 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-import '../../domain/note_edge.dart';
+import 'package:klaku_window/klaku_window.dart';
 import '../../domain/settings.dart';
 import '../core/at_least.dart';
 import '../core/notes_theme.dart';
-import '../core/resize_frame.dart';
-import '../core/window_bar.dart';
 import 'notes_folder_dialog.dart';
 import 'settings_view_model.dart';
 
@@ -22,7 +20,7 @@ class SettingsPage extends StatelessWidget {
   /// list; each is left out when null.
   final VoidCallback? onClose;
   final VoidCallback? onBeginMove;
-  final ValueChanged<NoteEdge>? onBeginResize;
+  final ValueChanged<WindowEdge>? onBeginResize;
 
   @override
   Widget build(BuildContext context) {

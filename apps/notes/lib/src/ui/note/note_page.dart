@@ -6,8 +6,7 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import '../core/confirm_delete.dart';
 import '../core/notes_theme.dart';
-import '../core/resize_frame.dart';
-import '../core/window_bar.dart';
+import 'package:klaku_window/klaku_window.dart';
 import 'markdown_controller.dart';
 import 'markdown_editing.dart';
 import 'note_view_model.dart';

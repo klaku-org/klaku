@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import '../../domain/note_edge.dart';
+import 'package:klaku_window/klaku_window.dart';
 
 /// Where the app's windows come from: real windows on the desktop
 /// ([nativeWindowPlatform]), or windows drawn on a desk in a web page.
@@ -60,7 +60,7 @@ abstract interface class PlatformWindow implements Listenable {
   void beginMove();
 
   /// Hands the window to the window manager to be resized from [edge].
-  void beginResize(NoteEdge edge);
+  void beginResize(WindowEdge edge);
 
   void destroy();
 }

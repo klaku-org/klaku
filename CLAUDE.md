@@ -20,6 +20,11 @@ Flutter (the flake's). Apps live in `apps/`, what they share in `packages/`.
   Flutter's widgets layer; nothing imports Material or Cupertino, and tests
   hold that. Its README is the guide; `example/` is the catalog. After a
   change in look, `flutter test --update-goldens` there, and look at the diff.
+- `packages/klaku_window`: the frame a **frameless window** draws for itself,
+  for every app: `WindowTitle` (a header the window moves by, its close
+  last), `WindowBar`, `ResizeFrame` and `WindowEdge`, in
+  `klaku_window.dart`, which runs anywhere; and `gtk.dart`, the GTK calls
+  behind them over `dart:ffi`, for the desktop alone.
 - `site`: **klaku.org**, built with 11ty (Node comes with the flake). Pages
   are markdown in `site/src`, the layout `src/_includes/base.njk`. From
   `site`: `npm install` once, `npm start` to serve with reload, `npm run
@@ -34,14 +39,15 @@ Paths below are in `apps/notes`.
 
 ### Layout
 
-- `lib/src/domain`: the immutable `Note`, `NoteColor`, `NoteEdge`, and the
+- `lib/src/domain`: the immutable `Note`, `NoteColor`, and the
   markdown parser (`markdown/`), whose nodes know their source offsets.
 - `lib/src/data/services`: I/O with no rules. Files go through
   `package:file`'s `FileSystem`: `NoteFiles` (the notes folder, layout, and
   its watch) and `SettingsFile` are written once against it, on
   `LocalFiles.fs` on the desktop and the phone and a `MemoryFileSystem` in
   the web demo and tests. Other platform services are interfaces:
-  `WindowPlatform` (`nativeWindowPlatform`, `Gtk`; the desk on the web) and
+  `WindowPlatform` (`nativeWindowPlatform`, over `klaku_window`'s `Gtk`; the
+  desk on the web) and
   `Autostart` (`DesktopEntryAutostart`, the login entry). Only these and
   `main.dart` may import `dart:io`, `dart:ffi`, `package:file/local.dart` or
   Flutter's internal windowing API; `test/layering_test.dart` holds the line,

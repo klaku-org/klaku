@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import '../../domain/note_edge.dart';
+import 'package:klaku_window/klaku_window.dart';
 import '../core/note_host.dart';
 
 /// A note shown as a page of its own, filling a phone's screen.
@@ -21,7 +21,7 @@ class PageNoteHost implements NoteHost {
   void beginMove(BuildContext context) {}
 
   @override
-  void beginResize(BuildContext context, NoteEdge edge) {}
+  void beginResize(BuildContext context, WindowEdge edge) {}
 
   @override
   void setTitle(String title) {}
