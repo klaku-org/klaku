@@ -62,3 +62,6 @@ site/src/calculator/demo/
 
 # What a failed golden test leaves beside its goldens, to look at, not keep.
 **/test/failures/
+
+# The browser tool's working folder (snapshots, screenshots, logs).
+.playwright-mcp/
