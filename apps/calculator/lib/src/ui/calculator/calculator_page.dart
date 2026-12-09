@@ -7,8 +7,9 @@ import 'package:klaku_window/klaku_window.dart';
 import '../../domain/number_format.dart';
 import 'calculator_view_model.dart';
 
-/// The calculator's one screen: the tape of sums done, the sum being
-/// written with its answer under it, and the keypad.
+/// The calculator's one screen: a display over the keypad, as Apple's
+/// calculators have it, everything in it set to the right: the tape of sums
+/// done rising faintly above, the sum being written, and its answer, large.
 ///
 /// The sum's field keeps the focus, so typing always goes to it; the keypad
 /// and the tape put into it without taking the focus away, and give it back
@@ -52,9 +53,9 @@ class _CalculatorPageState extends State<CalculatorPage> {
     if (_vm.copyText case final text?) Clipboard.setData(ClipboardData(text: text));
   }
 
+
   @override
   Widget build(BuildContext context) {
-    final theme = KlakuTheme.of(context);
     final window = widget.window;
     final frameless = window.frameless;
     return ResizeFrame(
@@ -76,14 +77,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
                 ],
               ),
               const KDivider(),
-              Expanded(
-                child: _focusesSum(_Tape(entries: _vm.tape, onReuse: _vm.reuse)),
-              ),
-              const KDivider(),
-              Padding(
-                padding: EdgeInsets.fromLTRB(theme.density.gutter, KSpace.s12, theme.density.gutter, KSpace.s12),
-                child: _SumField(viewModel: _vm, focusNode: _field),
-              ),
+              Expanded(child: _focusesSum(_Display(viewModel: _vm, focusNode: _field))),
               _focusesSum(_Keypad(viewModel: _vm)),
             ],
           ),
@@ -93,90 +87,12 @@ class _CalculatorPageState extends State<CalculatorPage> {
   }
 }
 
-/// The sums done, the latest at the foot, by the sum being written. A row
-/// pressed puts its answer in the sum.
-class _Tape extends StatelessWidget {
-  const _Tape({required this.entries, required this.onReuse});
-
-  final List<TapeEntry> entries;
-  final ValueChanged<TapeEntry> onReuse;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView.builder(
-      reverse: true,
-      itemCount: entries.length,
-      itemBuilder: (context, index) {
-        final entry = entries[entries.length - 1 - index];
-        return _TapeRow(entry: entry, divider: index > 0, onPressed: () => onReuse(entry));
-      },
-    );
-  }
-}
-
-class _TapeRow extends StatelessWidget {
-  const _TapeRow({required this.entry, required this.divider, required this.onPressed});
-
-  final TapeEntry entry;
-
-  /// Whether a hairline closes the row; not the last, which sits on the
-  /// rule above the sum.
-  final bool divider;
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = KlakuTheme.of(context);
-    final colors = theme.colors;
-    final density = theme.density;
-    final answer = formatNumber(entry.value);
-    return KPressable(
-      onPressed: onPressed,
-      enlargeHitArea: false,
-      semanticLabel: '${entry.sum} = $answer',
-      builder: (context, states) => KFocusRing(
-        visible: states.isFocused,
-        inset: true,
-        radius: Radius.zero,
-        child: AnimatedContainer(
-          duration: KMotion.of(context).fast,
-          constraints: BoxConstraints(minHeight: density.minHitSize),
-          padding: EdgeInsets.symmetric(horizontal: density.gutter, vertical: density.rowPadding),
-          decoration: BoxDecoration(
-            color: colors.stateLayer(states, on: colors.ink),
-            border: divider ? Border(bottom: BorderSide(color: colors.rule)) : null,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Expanded(
-                child: Text(
-                  entry.sum,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.typography.body.copyWith(color: colors.inkMuted, fontFeatures: _figures),
-                ),
-              ),
-              const SizedBox(width: KSpace.s12),
-              Text(
-                answer,
-                style: theme.typography.strong.copyWith(color: colors.ink, fontFeatures: _figures),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The sum, typed or put in by the keypad, and its answer under it: muted
-/// while it is being written, in the ink once done, in danger when it has
-/// none.
-class _SumField extends StatelessWidget {
-  const _SumField({required this.viewModel, required this.focusNode});
+/// Everything above the keys, as one display set to the right: the tape,
+/// faint, rising from the sum; the sum as it is written; and its answer,
+/// large: muted while the sum is being written, in the ink once done, in
+/// danger when it has none. No rules part them, and the sum has no box.
+class _Display extends StatelessWidget {
+  const _Display({required this.viewModel, required this.focusNode});
 
   final CalculatorViewModel viewModel;
   final FocusNode focusNode;
@@ -186,6 +102,7 @@ class _SumField extends StatelessWidget {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
     final typography = theme.typography;
+    final gutter = theme.density.gutter;
     final phone = switch (defaultTargetPlatform) {
       TargetPlatform.android || TargetPlatform.iOS => true,
       _ => false,
@@ -200,7 +117,7 @@ class _SumField extends StatelessWidget {
         value == null ? '0' : formatNumber(value),
         maxLines: 1,
         style: typography.display.copyWith(
-          color: value == null ? colors.inkFaint : (viewModel.settled ? colors.ink : colors.inkMuted),
+          color: value == null || viewModel.settled ? colors.ink : colors.inkMuted,
           fontFeatures: _figures,
         ),
       );
@@ -211,35 +128,34 @@ class _SumField extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: KTextField(
-                  controller: viewModel.input,
-                  focusNode: focusNode,
-                  variant: KTextFieldVariant.bare,
-                  autofocus: !kIsWeb,
-                  placeholder: 'Type a sum',
-                  semanticLabel: 'Sum',
-                  style: typography.title.copyWith(fontFeatures: _figures),
-                  inputFormatters: [viewModel.formatter],
-                  // The keypad is the keyboard on a phone.
-                  keyboardType: phone ? TextInputType.none : TextInputType.text,
-                  onSubmitted: (_) => viewModel.equals(),
-                  // Enter works the sum out and leaves the field focused.
-                  onEditingComplete: () {},
-                  // The keypad and the tape put into the field; pressing
-                  // them must leave it focused.
-                  onTapOutside: (_) {},
-                ),
-              ),
-              KIconButton(icon: KIcons.delete, tooltip: 'Backspace', onPressed: viewModel.input.text.isEmpty ? null : viewModel.backspace),
-            ],
+          Expanded(child: _Tape(entries: viewModel.tape, onReuse: viewModel.reuse)),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: gutter),
+            child: KTextField(
+              controller: viewModel.input,
+              focusNode: focusNode,
+              variant: KTextFieldVariant.bare,
+              autofocus: !kIsWeb,
+              textAlign: TextAlign.end,
+              semanticLabel: 'Sum',
+              style: typography.title.copyWith(color: colors.inkMuted, fontFeatures: _figures),
+              inputFormatters: [viewModel.formatter],
+              // The keypad is the keyboard on a phone.
+              keyboardType: phone ? TextInputType.none : TextInputType.text,
+              onSubmitted: (_) => viewModel.equals(),
+              // Enter works the sum out and leaves the field focused.
+              onEditingComplete: () {},
+              // The keypad and the tape put into the field; pressing
+              // them must leave it focused.
+              onTapOutside: (_) {},
+            ),
           ),
-          const SizedBox(height: KSpace.s4),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: FittedBox(fit: BoxFit.scaleDown, child: answer),
+          Padding(
+            padding: EdgeInsets.fromLTRB(gutter, 0, gutter, KSpace.s12),
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: FittedBox(fit: BoxFit.scaleDown, child: answer),
+            ),
           ),
         ],
       ),
@@ -247,6 +163,69 @@ class _SumField extends StatelessWidget {
   }
 }
 
+/// The sums done, faint, the latest nearest the sum being written. A line
+/// pressed puts its answer in the sum.
+class _Tape extends StatelessWidget {
+  const _Tape({required this.entries, required this.onReuse});
+
+  final List<TapeEntry> entries;
+  final ValueChanged<TapeEntry> onReuse;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      reverse: true,
+      padding: const EdgeInsets.only(top: KSpace.s8),
+      itemCount: entries.length,
+      itemBuilder: (context, index) {
+        final entry = entries[entries.length - 1 - index];
+        return _TapeLine(entry: entry, onPressed: () => onReuse(entry));
+      },
+    );
+  }
+}
+
+class _TapeLine extends StatelessWidget {
+  const _TapeLine({required this.entry, required this.onPressed});
+
+  final TapeEntry entry;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    final colors = theme.colors;
+    final density = theme.density;
+    final answer = formatNumber(entry.value);
+    final style = theme.typography.body.copyWith(color: colors.inkMuted, fontFeatures: _figures);
+    return KPressable(
+      onPressed: onPressed,
+      enlargeHitArea: false,
+      semanticLabel: '${entry.sum} = $answer',
+      builder: (context, states) => KFocusRing(
+        visible: states.isFocused,
+        inset: true,
+        radius: Radius.zero,
+        child: AnimatedContainer(
+          duration: KMotion.of(context).fast,
+          constraints: BoxConstraints(minHeight: density.minHitSize),
+          alignment: AlignmentDirectional.centerEnd,
+          padding: EdgeInsets.symmetric(horizontal: density.gutter),
+          color: colors.stateLayer(states, on: colors.ink),
+          child: Text.rich(
+            TextSpan(children: [
+              TextSpan(text: '${entry.sum} = '),
+              TextSpan(text: answer, style: TextStyle(color: colors.ink)),
+            ]),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+      ),
+    );
+  }
+}
 /// The keys, after a phone's: digits on the background, operations on the
 /// sunken surface, equals in the accent, ruled apart. They never take the
 /// focus; the sum's field keeps it.
@@ -282,6 +261,20 @@ class _KeypadState extends State<_Keypad> {
     Widget key(String label, VoidCallback onPressed, {_KeyKind kind = _KeyKind.operation, String? name}) => Expanded(
       child: _Key(label: label, name: name ?? label, kind: kind, focusNode: _focusFor(label), onPressed: onPressed),
     );
+    // Backspace while a sum is being written, and held, clears it; clear
+    // once it is empty, for the answer left up. As iOS 18's calculator has it.
+    final clearKey = vm.input.text.isEmpty
+        ? key('C', vm.clear, name: 'Clear')
+        : Expanded(
+            child: _Key(
+              icon: KIcons.delete,
+              name: 'Backspace',
+              kind: _KeyKind.operation,
+              focusNode: _focusFor('C'),
+              onPressed: vm.backspace,
+              onLongPress: vm.clear,
+            ),
+          );
     Widget digit(String d) => key(d, () => vm.insert(d), kind: _KeyKind.digit);
     Widget op(String o, String name) => key(o, () => vm.insert(o), name: name);
     Widget row(List<Widget> keys) => Expanded(
@@ -297,7 +290,7 @@ class _KeypadState extends State<_Keypad> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 1,
         children: [
-          row([key('C', vm.clear, name: 'Clear'), key('( )', vm.bracket, name: 'Bracket'), op('%', 'Percent'), op('÷', 'Divide')]),
+          row([clearKey, key('( )', vm.bracket, name: 'Bracket'), op('%', 'Percent'), op('÷', 'Divide')]),
           row([digit('7'), digit('8'), digit('9'), op('×', 'Times')]),
           row([digit('4'), digit('5'), digit('6'), op(minus, 'Minus')]),
           row([digit('1'), digit('2'), digit('3'), op('+', 'Plus')]),
@@ -314,9 +307,11 @@ class _KeypadState extends State<_Keypad> {
 }
 
 class _Key extends StatelessWidget {
-  const _Key({required this.label, required this.name, required this.kind, required this.focusNode, required this.onPressed});
+  const _Key({this.label, this.icon, required this.name, required this.kind, required this.focusNode, required this.onPressed, this.onLongPress});
 
-  final String label;
+  /// What it shows: words, or else [icon].
+  final String? label;
+  final IconData? icon;
 
   /// What a screen reader says for it.
   final String name;
@@ -324,6 +319,7 @@ class _Key extends StatelessWidget {
   final _KeyKind kind;
   final FocusNode focusNode;
   final VoidCallback onPressed;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -336,6 +332,7 @@ class _Key extends StatelessWidget {
     };
     return KPressable(
       onPressed: onPressed,
+      onLongPress: onLongPress,
       focusNode: focusNode,
       enlargeHitArea: false,
       semanticLabel: name,
@@ -343,10 +340,10 @@ class _Key extends StatelessWidget {
         duration: KMotion.of(context).fast,
         alignment: Alignment.center,
         color: Color.alphaBlend(colors.stateLayer(states, on: ink), fill),
-        child: Text(
-          label,
-          style: theme.typography.title.copyWith(color: ink, fontFeatures: _figures),
-        ),
+        child: switch (label) {
+          final label? => Text(label, style: theme.typography.title.copyWith(color: ink, fontFeatures: _figures)),
+          null => Icon(icon, color: ink),
+        },
       ),
     );
   }

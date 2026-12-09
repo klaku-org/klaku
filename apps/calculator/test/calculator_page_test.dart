@@ -29,9 +29,9 @@ void main() {
     for (final key in ['1', '2', '×', '4', '=']) {
       await tapKey(tester, key);
     }
-    expect(find.text('12 × 4'), findsOneWidget);
-    // On the tape and as the answer.
-    expect(find.text('48'), findsNWidgets(2));
+    expect(find.text('12 × 4 = 48'), findsOneWidget);
+    // And left up as the answer.
+    expect(find.text('48'), findsOneWidget);
   });
 
   testWidgets('the keypad leaves the focus in the sum', (tester) async {
@@ -57,9 +57,23 @@ void main() {
     expect(find.text('42'), findsOneWidget);
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
-    expect(find.text('6 × 7'), findsOneWidget);
+    expect(find.text('6 × 7 = 42'), findsOneWidget);
     expect(vm.tape, hasLength(1));
     expect(tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus, isTrue);
+  });
+
+  testWidgets('the top-left key takes back a character while a sum is written', (tester) async {
+    await pumpPage(tester);
+    expect(find.bySemanticsLabel('Clear'), findsOneWidget);
+    await tapKey(tester, '1');
+    await tapKey(tester, '2');
+    await tester.tap(find.bySemanticsLabel('Backspace'));
+    await tester.pump();
+    expect(vm.input.text, '1');
+    await tester.longPress(find.bySemanticsLabel('Backspace'));
+    await tester.pump();
+    expect(vm.input.text, '');
+    expect(find.bySemanticsLabel('Clear'), findsOneWidget);
   });
 
   testWidgets('Escape clears the sum', (tester) async {
@@ -83,7 +97,7 @@ void main() {
     for (final key in ['2', '+', '2', '=']) {
       await tapKey(tester, key);
     }
-    await tester.tap(find.text('2 + 2'));
+    await tester.tap(find.text('2 + 2 = 4'));
     await tester.pump();
     expect(vm.input.text, '4');
   });
