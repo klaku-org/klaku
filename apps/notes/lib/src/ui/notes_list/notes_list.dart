@@ -218,13 +218,12 @@ class _NoteRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final preview = previewOf(note.text);
-    final modified = formatModified(note.modified, DateTime.now());
     // Each row is its note's colour, as the note is; the date leads the
     // second line, so the words have the full width.
     return KListRow(
       swatch: note.color.swatchIn(context),
       title: Text(note.title),
-      subtitle: Text(preview.isEmpty ? modified : '$modified · $preview'),
+      subtitle: KTimeAgo(note.modified, builder: (context, ago) => Text(preview.isEmpty ? ago : '$ago · $preview')),
       onPressed: onOpen,
       onContextMenu: onContextMenu,
     );
@@ -242,14 +241,3 @@ String previewOf(String text) {
       .join(' · ');
 }
 
-const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-/// A time today, a date this year, and a full date otherwise.
-String formatModified(DateTime modified, DateTime now) {
-  final local = modified.toLocal();
-  if (local.year == now.year && local.month == now.month && local.day == now.day) {
-    return '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
-  }
-  final date = '${local.day} ${_months[local.month - 1]}';
-  return local.year == now.year ? date : '$date ${local.year}';
-}

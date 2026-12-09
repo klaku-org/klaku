@@ -50,7 +50,7 @@ void main() {
     double top(String title) => tester.getTopLeft(find.text(title)).dy;
     expect(top('Three'), lessThan(top('Two')));
     expect(top('Two'), lessThan(top('One')));
-    expect(find.textContaining(RegExp(r'^\d\d:\d\d · milk · bread$')), findsNWidgets(3), reason: 'when, then the body, its marks taken out');
+    expect(find.text('Just now · milk · bread'), findsNWidgets(3), reason: 'when, then the body, its marks taken out');
     expect(find.text('3'), findsOneWidget, reason: 'the count beside the title');
 
     await tester.tap(find.text('Two'));
