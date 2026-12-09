@@ -1,17 +1,8 @@
 ---
 layout: base.njk
 title: Klaku Calculator
-description: Sums worked out exactly, and kept on a tape.
+description: A calculator.
 ---
-
-Sums worked out exactly, and kept on a tape.
-
-- Type a sum or tap it in, and see the answer as you go
-- Exact: 0.1 + 0.2 is 0.3
-- Percentages as on a till: 200 + 15% is 230
-- Any answer on the tape, back in with a tap
-
-## Try it
 
 <figure class="demo demo-single">
   <div class="desktop">
