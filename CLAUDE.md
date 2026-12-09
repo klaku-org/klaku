@@ -13,8 +13,9 @@ Flutter (the flake's). Apps live in `apps/`, what they share in `packages/`.
   shown as it is written, worked out exactly (fractions of `BigInt`s, so
   0.1 + 0.2 is 0.3), and kept on a tape. `lib/src/domain` has the numbers
   (`Exact`, `formatNumber`) and the sums (`evaluate`, `tidy`);
-  `lib/src/ui/calculator` the page and its view model. No platform code:
-  it runs the same everywhere, and `test/layering_test.dart` holds that.
+  `lib/src/ui/calculator` the page and its view model. No platform code of
+  its own (`test/layering_test.dart` holds that): its window is
+  `klaku_window`'s `AppWindow`, frameless on Linux.
   Run with `klaku-calculator-run`; open work in `apps/calculator/todo.md`.
 - `packages/klaku_ui`: the **design system** every app draws with, on
   Flutter's widgets layer; nothing imports Material or Cupertino, and tests
@@ -22,9 +23,11 @@ Flutter (the flake's). Apps live in `apps/`, what they share in `packages/`.
   change in look, `flutter test --update-goldens` there, and look at the diff.
 - `packages/klaku_window`: the frame a **frameless window** draws for itself,
   for every app: `WindowTitle` (a header the window moves by, its close
-  last), `WindowBar`, `ResizeFrame` and `WindowEdge`, in
-  `klaku_window.dart`, which runs anywhere; and `gtk.dart`, the GTK calls
-  behind them over `dart:ffi`, for the desktop alone.
+  last), `WindowBar`, `ResizeFrame` and `WindowEdge`, and `AppWindow`, the
+  one window of an app that has one (frameless on Linux, where its runner
+  opens it undecorated), in `klaku_window.dart`, which runs anywhere; and
+  `gtk.dart`, the GTK calls behind them over `dart:ffi`, for the desktop
+  alone.
 - `site`: **klaku.org**, built with 11ty (Node comes with the flake). Pages
   are markdown in `site/src`, the layout `src/_includes/base.njk`. From
   `site`: `npm install` once, `npm start` to serve with reload, `npm run

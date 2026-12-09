@@ -7,10 +7,10 @@ import 'package:klaku_window/klaku_window.dart';
 
 void main() {
   // The widgets run on the web too, which compiles `dart:ffi` only to fail;
-  // the GTK calls stay behind `gtk.dart`.
+  // the GTK calls stay behind `gtk.dart` and `app_window_native.dart`.
   test('the widgets import no platform', () {
     final offenders = [
-      for (final file in Directory('lib/src').listSync().whereType<File>().where((f) => !f.path.endsWith('gtk.dart')))
+      for (final file in Directory('lib/src').listSync().whereType<File>().where((f) => !f.path.endsWith('gtk.dart') && !f.path.endsWith('_native.dart')))
         for (final line in file.readAsLinesSync())
           if (line.startsWith('import ') && ["'dart:io'", "'dart:ffi'", 'package:ffi/'].any(line.contains)) '${file.path}: $line',
     ];

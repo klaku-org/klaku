@@ -6,8 +6,9 @@ import 'package:ffi/ffi.dart';
 
 import 'window_edge.dart';
 
-/// The GTK calls the windowing API does not make for us, on a `GtkWindow*`
-/// from `WindowControllerLinux.windowHandle`.
+/// The GTK calls Flutter does not make for us, on a `GtkWindow*`: from
+/// `WindowControllerLinux.windowHandle`, or the runner's, from
+/// [applicationWindow].
 ///
 /// GTK is already loaded into the process by the runner, so the symbols are
 /// looked up there rather than in a library of our own.
@@ -29,6 +30,15 @@ abstract final class Gtk {
       ffi.Void Function(ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Int>, ffi.Pointer<ffi.Int>),
       void Function(ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Int>, ffi.Pointer<ffi.Int>)>('gtk_window_get_position');
 
+  static final _close = _lib.lookupFunction<ffi.Void Function(ffi.Pointer<ffi.Void>),
+      void Function(ffi.Pointer<ffi.Void>)>('gtk_window_close');
+
+  static final _defaultApplication =
+      _lib.lookupFunction<ffi.Pointer<ffi.Void> Function(), ffi.Pointer<ffi.Void> Function()>('g_application_get_default');
+
+  static final _applicationWindows = _lib.lookupFunction<ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>),
+      ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>)>('gtk_application_get_windows');
+
   // On Wayland GTK finds the serial of the press that started this itself,
   // and under X11 a zero timestamp means "now", so neither the pointer
   // position nor a time has to be passed through from Flutter.
@@ -42,6 +52,21 @@ abstract final class Gtk {
   /// The same, from one of the window's edges or corners.
   static void beginResize(ffi.Pointer<ffi.Void> window, WindowEdge edge) =>
       _beginResizeDrag(window, edge.index, _primaryButton, 0, 0, 0);
+
+  /// Closes the window as the window manager's close does, through its
+  /// `delete-event`.
+  static void close(ffi.Pointer<ffi.Void> window) => _close(window);
+
+  /// The window the runner's `GtkApplication` opened, for an app that has
+  /// one window: the first in the application's list, a `GList` whose first
+  /// field is the window. Null if it has none.
+  static ffi.Pointer<ffi.Void>? applicationWindow() {
+    final application = _defaultApplication();
+    if (application == ffi.nullptr) return null;
+    final windows = _applicationWindows(application);
+    if (windows == ffi.nullptr) return null;
+    return windows.cast<ffi.Pointer<ffi.Void>>().value;
+  }
 
   static void move(ffi.Pointer<ffi.Void> window, Offset position) =>
       _move(window, position.dx.round(), position.dy.round());

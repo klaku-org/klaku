@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
+import 'package:klaku_window/klaku_window.dart';
 
 import '../../domain/number_format.dart';
 import 'calculator_view_model.dart';
@@ -13,9 +14,13 @@ import 'calculator_view_model.dart';
 /// and the tape put into it without taking the focus away. On a phone the
 /// keypad is the keyboard, and the system's does not come up.
 class CalculatorPage extends StatefulWidget {
-  const CalculatorPage({required this.viewModel, super.key});
+  const CalculatorPage({required this.viewModel, this.window = const FramedWindow(), super.key});
 
   final CalculatorViewModel viewModel;
+
+  /// The window the page fills. Frameless, the page draws its frame: the
+  /// header moves and closes it, and its edges resize it.
+  final AppWindow window;
 
   @override
   State<CalculatorPage> createState() => _CalculatorPageState();
@@ -39,28 +44,38 @@ class _CalculatorPageState extends State<CalculatorPage> {
   @override
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
-    return KPage(
-      child: ListenableBuilder(
-        listenable: _vm,
-        builder: (context, _) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            KPageTitle(
-              title: 'calculator',
-              actions: [
-                KIconButton(icon: KIcons.copy, tooltip: 'Copy answer', onPressed: _vm.copyText == null ? null : _copy),
-                KIconButton(icon: KIcons.trash, tooltip: 'Clear tape', onPressed: _vm.tape.isEmpty ? null : _vm.clearTape),
-              ],
-            ),
-            const KDivider(),
-            Expanded(child: _Tape(entries: _vm.tape, onReuse: _vm.reuse)),
-            const KDivider(),
-            Padding(
-              padding: EdgeInsets.fromLTRB(theme.density.gutter, KSpace.s12, theme.density.gutter, KSpace.s12),
-              child: _SumField(viewModel: _vm, focusNode: _field),
-            ),
-            _Keypad(viewModel: _vm),
-          ],
+    final window = widget.window;
+    final frameless = window.frameless;
+    return ResizeFrame(
+      enabled: frameless,
+      onResize: window.beginResize,
+      child: KPage(
+        child: ListenableBuilder(
+          listenable: _vm,
+          builder: (context, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              WindowTitle(
+                title: 'calculator',
+                onDragStart: frameless ? window.beginMove : null,
+                onClose: frameless ? window.close : null,
+                actions: [
+                  KIconButton(icon: KIcons.copy, tooltip: 'Copy answer', onPressed: _vm.copyText == null ? null : _copy),
+                  KIconButton(icon: KIcons.trash, tooltip: 'Clear tape', onPressed: _vm.tape.isEmpty ? null : _vm.clearTape),
+                ],
+              ),
+              const KDivider(),
+              Expanded(
+                child: _Tape(entries: _vm.tape, onReuse: _vm.reuse),
+              ),
+              const KDivider(),
+              Padding(
+                padding: EdgeInsets.fromLTRB(theme.density.gutter, KSpace.s12, theme.density.gutter, KSpace.s12),
+                child: _SumField(viewModel: _vm, focusNode: _field),
+              ),
+              _Keypad(viewModel: _vm),
+            ],
+          ),
         ),
       ),
     );
@@ -134,7 +149,10 @@ class _TapeRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: KSpace.s12),
-              Text(answer, style: theme.typography.strong.copyWith(color: colors.ink, fontFeatures: _figures)),
+              Text(
+                answer,
+                style: theme.typography.strong.copyWith(color: colors.ink, fontFeatures: _figures),
+              ),
             ],
           ),
         ),
@@ -178,10 +196,7 @@ class _SumField extends StatelessWidget {
     }
 
     return CallbackShortcuts(
-      bindings: {
-        const CharacterActivator('='): viewModel.equals,
-        const SingleActivator(LogicalKeyboardKey.escape): viewModel.clear,
-      },
+      bindings: {const CharacterActivator('='): viewModel.equals, const SingleActivator(LogicalKeyboardKey.escape): viewModel.clear},
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -207,11 +222,7 @@ class _SumField extends StatelessWidget {
                   onTapOutside: (_) {},
                 ),
               ),
-              KIconButton(
-                icon: KIcons.delete,
-                tooltip: 'Backspace',
-                onPressed: viewModel.input.text.isEmpty ? null : viewModel.backspace,
-              ),
+              KIconButton(icon: KIcons.delete, tooltip: 'Backspace', onPressed: viewModel.input.text.isEmpty ? null : viewModel.backspace),
             ],
           ),
           const SizedBox(height: KSpace.s4),
@@ -258,11 +269,13 @@ class _KeypadState extends State<_Keypad> {
     final vm = widget.viewModel;
     final colors = KlakuTheme.of(context).colors;
     Widget key(String label, VoidCallback onPressed, {_KeyKind kind = _KeyKind.operation, String? name}) => Expanded(
-          child: _Key(label: label, name: name ?? label, kind: kind, focusNode: _focusFor(label), onPressed: onPressed),
-        );
+      child: _Key(label: label, name: name ?? label, kind: kind, focusNode: _focusFor(label), onPressed: onPressed),
+    );
     Widget digit(String d) => key(d, () => vm.insert(d), kind: _KeyKind.digit);
     Widget op(String o, String name) => key(o, () => vm.insert(o), name: name);
-    Widget row(List<Widget> keys) => Expanded(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 1, children: keys));
+    Widget row(List<Widget> keys) => Expanded(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 1, children: keys),
+    );
 
     final density = KlakuTheme.of(context).density;
     return Container(
@@ -319,7 +332,10 @@ class _Key extends StatelessWidget {
         duration: KMotion.of(context).fast,
         alignment: Alignment.center,
         color: Color.alphaBlend(colors.stateLayer(states, on: ink), fill),
-        child: Text(label, style: theme.typography.title.copyWith(color: ink, fontFeatures: _figures)),
+        child: Text(
+          label,
+          style: theme.typography.title.copyWith(color: ink, fontFeatures: _figures),
+        ),
       ),
     );
   }

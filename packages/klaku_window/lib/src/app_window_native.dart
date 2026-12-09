@@ -1,0 +1,32 @@
+import 'dart:io';
+
+import 'app_window.dart';
+import 'gtk.dart';
+import 'window_edge.dart';
+
+/// Frameless on Linux; macOS and Windows keep the system's frame, and a
+/// phone has none.
+AppWindow appWindow() => Platform.isLinux ? const _GtkAppWindow() : const FramedWindow();
+
+/// The window the runner's GtkApplication opened, through GTK.
+class _GtkAppWindow implements AppWindow {
+  const _GtkAppWindow();
+
+  @override
+  bool get frameless => true;
+
+  @override
+  void beginMove() {
+    if (Gtk.applicationWindow() case final window?) Gtk.beginMove(window);
+  }
+
+  @override
+  void beginResize(WindowEdge edge) {
+    if (Gtk.applicationWindow() case final window?) Gtk.beginResize(window, edge);
+  }
+
+  @override
+  void close() {
+    if (Gtk.applicationWindow() case final window?) Gtk.close(window);
+  }
+}

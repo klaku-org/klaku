@@ -20,3 +20,10 @@
 - **Scientific:** powers, roots, trig, logs, π and e. Irrational results
   need a precision rule; `Exact` holds only rationals.
 - **Locales:** a comma for the decimal point, other groupings.
+
+## Window
+
+- **KDE and COSMIC** answer `set_decorated(false)` with a title bar of their
+  own, as Notes' `todo.md` says. The runner makes the window, so it can put
+  in an empty GTK title bar before the window is realized, which Notes
+  cannot; try it there, and on GNOME check it draws nothing.

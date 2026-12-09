@@ -5,6 +5,7 @@
 /// manager is in `gtk.dart`, for the desktop.
 library;
 
+export 'src/app_window.dart';
 export 'src/resize_frame.dart';
 export 'src/window_bar.dart';
 export 'src/window_edge.dart';

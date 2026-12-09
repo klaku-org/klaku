@@ -4,17 +4,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_calculator/src/ui/calculator/calculator_page.dart';
 import 'package:klaku_calculator/src/ui/calculator/calculator_view_model.dart';
 import 'package:klaku_ui/klaku_ui.dart';
+import 'package:klaku_window/klaku_window.dart';
 
 void main() {
   late CalculatorViewModel vm;
 
-  Future<void> pumpPage(WidgetTester tester) async {
+  Future<void> pumpPage(WidgetTester tester, {AppWindow window = const FramedWindow()}) async {
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     vm = CalculatorViewModel();
     addTearDown(vm.dispose);
-    await tester.pumpWidget(KlakuApp(home: CalculatorPage(viewModel: vm)));
+    await tester.pumpWidget(KlakuApp(home: CalculatorPage(viewModel: vm, window: window)));
   }
 
   Future<void> tapKey(WidgetTester tester, String label) async {
@@ -77,4 +78,33 @@ void main() {
     await tester.pump();
     expect(vm.input.text, '4');
   });
+
+  testWidgets('a frameless window is moved and closed from the header', (tester) async {
+    final window = _FakeWindow();
+    await pumpPage(tester, window: window);
+    await tester.tap(find.text('calculator'));
+    await tester.tap(find.bySemanticsLabel('Close'));
+    expect(window.calls, ['move', 'close']);
+  });
+
+  testWidgets('a framed window has no close of its own', (tester) async {
+    await pumpPage(tester);
+    expect(find.bySemanticsLabel('Close'), findsNothing);
+  });
+}
+
+class _FakeWindow implements AppWindow {
+  final calls = <String>[];
+
+  @override
+  bool get frameless => true;
+
+  @override
+  void beginMove() => calls.add('move');
+
+  @override
+  void beginResize(WindowEdge edge) => calls.add('resize ${edge.name}');
+
+  @override
+  void close() => calls.add('close');
 }
