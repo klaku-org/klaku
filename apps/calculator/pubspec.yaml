@@ -1,0 +1,23 @@
+name: klaku_calculator
+description: "Klaku Calculator: sums typed or tapped, worked out exactly, kept on a tape."
+publish_to: 'none'
+
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.3
+
+# One of the apps in the Klaku workspace; see the root pubspec.
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  klaku_ui: any
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0

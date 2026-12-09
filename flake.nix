@@ -52,12 +52,13 @@
           # nixGLIntel is the Mesa wrapper (Intel, AMD, nouveau).
           nixGLIntel = nixgl.packages.${system}.nixGLIntel;
 
-          notesRun = pkgs.writeShellApplication {
-            name = "klaku-notes-run";
+          # `klaku-<app>-run`: the app in apps/<app>, run on the desktop.
+          appRun = app: pkgs.writeShellApplication {
+            name = "klaku-${app}-run";
             runtimeInputs = [ pkgs.gitMinimal nixGLIntel ];
             text = ''
               root="$(git rev-parse --show-toplevel)"
-              cd "$root/apps/notes"
+              cd "$root/apps/${app}"
               # NixOS provides the host driver itself; nixGL there brings a
               # second Mesa that fails in EGL.
               if [ -d /run/opengl-driver ]; then
@@ -71,7 +72,7 @@
           default = pkgs.mkShell ({
             # Node is for the website in site/ (11ty).
             nativeBuildInputs = [ flutter pkgs.nodejs ]
-              ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ nixGLIntel notesRun ]
+              ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ nixGLIntel (appRun "notes") (appRun "calculator") ]
               ++ lib.optionals withAndroid [ android.platform-tools pkgs.jdk21 ];
 
             # Plain `dart` finds the Flutter SDK only through this.

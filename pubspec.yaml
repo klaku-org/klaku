@@ -8,6 +8,7 @@ environment:
   sdk: ^3.13.3
 
 workspace:
+  - apps/calculator
   - apps/notes
   - packages/klaku_ui
   - packages/klaku_ui/example

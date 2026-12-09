@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Klaku Calculator
+Comment=Work out sums, and keep them on a tape
+Exec=klaku-calculator
+Icon=org.klaku.Calculator
+Terminal=false
+Categories=Utility;Calculator;
+Keywords=calculator;arithmetic;sum;
+StartupWMClass=org.klaku.Calculator

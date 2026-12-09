@@ -9,6 +9,13 @@ Flutter (the flake's). Apps live in `apps/`, what they share in `packages/`.
   note, on Android a list with a note open over it.
   Open work is in `apps/notes/todo.md`. The Chrome extension that puts notes
   on web pages lives on the `extension` branch, from before the workspace.
+- `apps/calculator`: **Klaku Calculator**, a sum typed or tapped, its answer
+  shown as it is written, worked out exactly (fractions of `BigInt`s, so
+  0.1 + 0.2 is 0.3), and kept on a tape. `lib/src/domain` has the numbers
+  (`Exact`, `formatNumber`) and the sums (`evaluate`, `tidy`);
+  `lib/src/ui/calculator` the page and its view model. No platform code:
+  it runs the same everywhere, and `test/layering_test.dart` holds that.
+  Run with `klaku-calculator-run`; open work in `apps/calculator/todo.md`.
 - `packages/klaku_ui`: the **design system** every app draws with, on
   Flutter's widgets layer; nothing imports Material or Cupertino, and tests
   hold that. Its README is the guide; `example/` is the catalog. After a

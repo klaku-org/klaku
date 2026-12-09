@@ -1,0 +1,22 @@
+# Todo
+
+## First version
+
+- **Keep the tape.** It is lost on quit. Keep it as a file beside Notes'
+  settings (`klaku/calculator`), and say on the tape how long ago each sum
+  was (`KTimeAgo`).
+- **A tape row's menu.** Copy the answer, copy the sum, remove the row.
+- **Up and Down** in the field to step back through the tape's sums.
+- **Copy with nothing selected.** Ctrl C in the field copies the answer
+  when no text is selected.
+- **The operator keys** (`÷ × −`) look thin at the title weight; try them a
+  weight heavier.
+- **Dark and touch** not yet looked at on a device; add goldens once the
+  look settles.
+- **Packaging, the icon, a page on klaku.org.**
+
+## Later
+
+- **Scientific:** powers, roots, trig, logs, π and e. Irrational results
+  need a precision rule; `Exact` holds only rationals.
+- **Locales:** a comma for the decimal point, other groupings.
