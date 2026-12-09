@@ -404,12 +404,12 @@ class _ListsState extends State<_Lists> {
   Widget build(BuildContext context) {
     final swatches = KlakuTheme.of(context).swatches;
     final rows = [
-      ('Groceries', 'Oat milk, lemons, sourdough', '09:12', KSwatchName.butter),
-      ('Ideas for the site', 'A page per app, the demo above the fold', 'Thu', KSwatchName.lilac),
-      ('Books to read', 'The Dispossessed, Piranesi, Stoner', '12 Nov', KSwatchName.sage),
+      ('Groceries', 'Oat milk, lemons, sourdough', const Duration(minutes: 5), KSwatchName.butter),
+      ('Ideas for the site', 'A page per app, the demo above the fold', const Duration(days: 3), KSwatchName.lilac),
+      ('Books to read', 'The Dispossessed, Piranesi, Stoner', const Duration(days: 26), KSwatchName.sage),
     ];
     return _Specimen(
-      'KListRow, KPageTitle and KSectionLabel make a list',
+      'KListRow, KPageTitle, KSectionLabel and KTimeAgo make a list',
       DecoratedBox(
         decoration: BoxDecoration(border: Border.all(color: KlakuTheme.of(context).colors.rule)),
         child: Column(
@@ -418,11 +418,11 @@ class _ListsState extends State<_Lists> {
             const SizedBox(height: KSpace.s12),
             const KPageTitle(title: 'notes', meta: '3'),
             const KDivider(),
-            for (final (i, (title, subtitle, meta, swatch)) in rows.indexed)
+            for (final (i, (title, subtitle, age, swatch)) in rows.indexed)
               KListRow(
                 accent: swatches[swatch].mark,
                 title: Text(title),
-                subtitle: Text('$meta · $subtitle'),
+                subtitle: KTimeAgo(DateTime.now().subtract(age), builder: (_, ago) => Text('$ago · $subtitle')),
                 selected: i == _selected,
                 onPressed: () => setState(() => _selected = i),
               ),

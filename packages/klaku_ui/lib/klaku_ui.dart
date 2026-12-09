@@ -14,6 +14,7 @@ export 'src/components/menu.dart';
 export 'src/components/page.dart';
 export 'src/components/text_field.dart';
 export 'src/components/text_selection.dart';
+export 'src/components/time_ago.dart';
 export 'src/components/toggles.dart';
 export 'src/components/tooltip.dart';
 export 'src/foundation/colors.dart';

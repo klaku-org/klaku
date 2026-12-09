@@ -12,6 +12,8 @@ environment:
 resolution: workspace
 
 dependencies:
+  # The time, which flutter_test can move on: what KTimeAgo reads.
+  clock: ^1.1.0
   flutter:
     sdk: flutter
 

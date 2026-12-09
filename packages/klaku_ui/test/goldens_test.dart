@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_ui/klaku_ui.dart';
@@ -50,13 +51,13 @@ class _Specimen extends StatelessWidget {
               KListRow(
                 swatch: theme.swatches[KSwatchName.butter],
                 title: const Text('Groceries'),
-                subtitle: const Text('09:12 · Oat milk, lemons, sourdough, coffee beans'),
+                subtitle: KTimeAgo(clock.now().subtract(const Duration(minutes: 5)), builder: (_, ago) => Text('$ago · Oat milk, lemons, sourdough, coffee beans')),
                 onPressed: () {},
               ),
               KListRow(
                 accent: theme.swatches[KSwatchName.lilac].mark,
                 title: const Text('Ideas for the site'),
-                subtitle: const Text('Thu · A page per app, the demo above the fold'),
+                subtitle: KTimeAgo(clock.now().subtract(const Duration(days: 3)), builder: (_, ago) => Text('$ago · A page per app, the demo above the fold')),
                 selected: true,
                 onPressed: () {},
               ),

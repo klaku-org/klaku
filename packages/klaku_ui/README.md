@@ -73,7 +73,11 @@ Lucide, as `KIcons`.
 `KTextField`, `KListRow`, `KPageTitle`, `KSectionLabel`, `KDivider`,
 `KMenuAnchor` (with `KMenuItem`, `KMenuDivider`, `KMenuSection`,
 `KMenuController`), `KTooltip`, `KDialog` with `showKDialog` and
-`showKConfirm`, `KPage`.
+`showKConfirm`, `KPage`, `KTimeAgo`.
+
+**Words:** `timeAgo` says how long ago a time was ("Just now", "5 minutes
+ago", "Yesterday", "3 weeks ago"), for every app to say it the same way;
+`KTimeAgo` draws it and keeps it current, on one timer for all of them.
 
 ## Tokens
 
