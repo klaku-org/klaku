@@ -67,16 +67,19 @@ class _CalculatorPageState extends State<CalculatorPage> {
           builder: (context, _) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              WindowTitle(
-                title: 'calculator',
+              // No title: the window has one name, the app's, and the system
+              // shows it. The band holds the actions and moves the window, as
+              // a note's does.
+              WindowBar(
+                rule: KlakuTheme.of(context).colors.rule,
                 onDragStart: frameless ? window.beginMove : null,
-                onClose: frameless ? window.close : null,
-                actions: [
+                children: [
+                  const Spacer(),
                   KIconButton(icon: KIcons.copy, tooltip: 'Copy answer', onPressed: _vm.copyText == null ? null : _copy),
                   KIconButton(icon: KIcons.trash, tooltip: 'Clear tape', onPressed: _vm.tape.isEmpty ? null : _vm.clearTape),
+                  if (frameless) KIconButton(icon: KIcons.x, tooltip: 'Close', onPressed: window.close),
                 ],
               ),
-              const KDivider(),
               Expanded(child: _focusesSum(_Display(viewModel: _vm, focusNode: _field))),
               _focusesSum(_Keypad(viewModel: _vm)),
             ],

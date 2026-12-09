@@ -105,7 +105,9 @@ void main() {
   testWidgets('a frameless window is moved and closed from the header', (tester) async {
     final window = _FakeWindow();
     await pumpPage(tester, window: window);
-    await tester.tap(find.text('calculator'));
+    // The band's empty left end: no title there, but it moves the window.
+    await tester.tapAt(tester.getTopLeft(find.byType(WindowBar)) + const Offset(40, 12));
+    expect(find.text('calculator'), findsNothing);
     await tester.tap(find.bySemanticsLabel('Close'));
     expect(window.calls, ['move', 'close']);
   });
