@@ -15,3 +15,4 @@ Klaku is a small design studio making apps that stay yours.
 ## Apps
 
 - [Klaku Notes](/notes/): sticky notes, as plain files.
+- [Klaku Calculator](/calculator/): sums worked out exactly, and kept on a tape.

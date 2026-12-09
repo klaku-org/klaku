@@ -206,3 +206,35 @@ main { flex: 1; padding: 1.25rem 0 3rem; }
   .demo-frame iframe { display: none; }
   .demo-frame img { display: block; }
 }
+
+/* A demo of one window, Calculator's: the window on the desktop as it opens
+   there, at its own size. It is made for a finger as much as a mouse, so on
+   a phone it is the app alone, live, at the column's width. */
+.demo-single .demo-frame {
+  display: grid;
+  place-items: center;
+}
+
+.demo-single .demo-frame iframe.demo-window {
+  display: block;
+  width: 340px;
+  height: calc(100% - 48px);
+  max-height: 520px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.18), 0 16px 40px -8px rgb(0 0 0 / 0.35);
+}
+
+@media (max-width: 720px), (pointer: coarse) {
+  .demo-single { width: auto; }
+  .demo-single .desktop { padding: 0; background: none; box-shadow: none; }
+  .demo-single .desktop-panel { display: none; }
+  .demo-single .demo-frame { aspect-ratio: auto; background: none; border-radius: 0; }
+  .demo-single .demo-frame iframe.demo-window {
+    width: 100%;
+    max-width: 24rem;
+    height: 36rem;
+    max-height: none;
+    border: 1px solid var(--rule);
+    box-shadow: none;
+  }
+}

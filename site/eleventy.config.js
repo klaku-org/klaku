@@ -2,9 +2,12 @@
 export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("src/css");
   eleventyConfig.addPassthroughCopy("src/fonts");
-  // The web demo is a Flutter build, copied as it is; `npm run demo` makes it.
-  eleventyConfig.addPassthroughCopy("src/notes/demo");
-  eleventyConfig.ignores.add("src/notes/demo/**");
+  // The web demos are Flutter builds, copied as they are; `npm run demo`
+  // makes them.
+  for (const app of ["notes", "calculator"]) {
+    eleventyConfig.addPassthroughCopy(`src/${app}/demo`);
+    eleventyConfig.ignores.add(`src/${app}/demo/**`);
+  }
   // Copied for --serve too: the dev server will not serve what git ignores.
   eleventyConfig.setServerPassthroughCopyBehavior("copy");
   eleventyConfig.addPassthroughCopy("src/**/*.png");

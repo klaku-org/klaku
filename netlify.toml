@@ -1,12 +1,12 @@
 # klaku.org, from site/. Paths below are relative to the base.
 [build]
   base = "site"
-  # The Notes web demo first: a Flutter build, into src/notes/demo/.
+  # The web demos first: Flutter builds, into src/<app>/demo/.
   command = "npm run demo && npm run build"
   publish = "_site"
-  # Skip the build when a push leaves the site, and the app its demo is
+  # Skip the build when a push leaves the site, and the apps its demos are
   # built from, alone.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../apps/notes ../packages ../pubspec.yaml ../pubspec.lock ../netlify.toml"
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../apps/notes ../apps/calculator ../packages ../pubspec.yaml ../pubspec.lock ../netlify.toml"
 
 [build.environment]
   # The flake's Node.

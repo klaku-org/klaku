@@ -56,8 +56,9 @@ pubspec_overrides.yaml
 # The website (site/)
 node_modules/
 site/_site/
-# The web demo, built by `npm run demo` (a Flutter build, not kept).
+# The web demos, built by `npm run demo` (Flutter builds, not kept).
 site/src/notes/demo/
+site/src/calculator/demo/
 
 # What a failed golden test leaves beside its goldens, to look at, not keep.
 **/test/failures/
