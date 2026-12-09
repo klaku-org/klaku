@@ -58,3 +58,6 @@ node_modules/
 site/_site/
 # The web demo, built by `npm run demo` (a Flutter build, not kept).
 site/src/notes/demo/
+
+# What a failed golden test leaves beside its goldens, to look at, not keep.
+**/test/failures/
