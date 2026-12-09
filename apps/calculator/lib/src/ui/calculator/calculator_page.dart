@@ -11,8 +11,11 @@ import 'calculator_view_model.dart';
 /// written with its answer under it, and the keypad.
 ///
 /// The sum's field keeps the focus, so typing always goes to it; the keypad
-/// and the tape put into it without taking the focus away. On a phone the
-/// keypad is the keyboard, and the system's does not come up.
+/// and the tape put into it without taking the focus away, and give it back
+/// to the field if it has gone. On a phone the keypad is the keyboard, and
+/// the system's does not come up. On the web the field waits to be pressed,
+/// or a key: a page that took the focus as it loaded would pull the page
+/// it is in to it.
 class CalculatorPage extends StatefulWidget {
   const CalculatorPage({required this.viewModel, this.window = const FramedWindow(), super.key});
 
@@ -36,6 +39,14 @@ class _CalculatorPageState extends State<CalculatorPage> {
     _field.dispose();
     super.dispose();
   }
+
+  /// [child], a press on which focuses the sum, so typing goes there next.
+  Widget _focusesSum(Widget child) => Listener(
+        onPointerDown: (_) {
+          if (!_field.hasFocus) _field.requestFocus();
+        },
+        child: child,
+      );
 
   void _copy() {
     if (_vm.copyText case final text?) Clipboard.setData(ClipboardData(text: text));
@@ -66,14 +77,14 @@ class _CalculatorPageState extends State<CalculatorPage> {
               ),
               const KDivider(),
               Expanded(
-                child: _Tape(entries: _vm.tape, onReuse: _vm.reuse),
+                child: _focusesSum(_Tape(entries: _vm.tape, onReuse: _vm.reuse)),
               ),
               const KDivider(),
               Padding(
                 padding: EdgeInsets.fromLTRB(theme.density.gutter, KSpace.s12, theme.density.gutter, KSpace.s12),
                 child: _SumField(viewModel: _vm, focusNode: _field),
               ),
-              _Keypad(viewModel: _vm),
+              _focusesSum(_Keypad(viewModel: _vm)),
             ],
           ),
         ),
@@ -207,7 +218,7 @@ class _SumField extends StatelessWidget {
                   controller: viewModel.input,
                   focusNode: focusNode,
                   variant: KTextFieldVariant.bare,
-                  autofocus: true,
+                  autofocus: !kIsWeb,
                   placeholder: 'Type a sum',
                   semanticLabel: 'Sum',
                   style: typography.title.copyWith(fontFeatures: _figures),

@@ -41,6 +41,15 @@ void main() {
     expect(field.focusNode.hasFocus, isTrue);
   });
 
+  testWidgets('a key gives the focus back to the sum', (tester) async {
+    await pumpPage(tester);
+    final field = tester.widget<EditableText>(find.byType(EditableText)).focusNode;
+    field.unfocus();
+    await tester.pump();
+    await tapKey(tester, '7');
+    expect(field.hasFocus, isTrue);
+  });
+
   testWidgets('typing and Enter work a sum out', (tester) async {
     await pumpPage(tester);
     await tester.enterText(find.byType(EditableText), '6*7');
