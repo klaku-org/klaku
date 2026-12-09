@@ -11,7 +11,6 @@ description: A calculator.
       <iframe class="demo-window" src="/calculator/demo/" title="Klaku Calculator demo" loading="lazy"></iframe>
     </div>
   </div>
-  <figcaption>The app, running in this page. Your sums stay here, and are gone when you leave it.</figcaption>
 </figure>
 
 <script>

@@ -1,16 +1,11 @@
 ---
 layout: base.njk
-description: Klaku is a small design studio making apps that stay yours.
+description: Klaku is a family of apps for every device you own. They look and work as one, and your work stays yours.
 ---
 
-Klaku is a small design studio making apps that stay yours.
+A family of apps for every device you own.
 
-- Well designed
-- Linux first, then everywhere
-- Open source
-- Private
-- Local-first
-- No venture capital
+No accounts. Works offline. Open source.
 
 ## Apps
 
