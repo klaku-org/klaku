@@ -86,10 +86,10 @@ Lucide, as `KIcons`.
 **Components:** `KSurface`, `KButton`, `KIconButton`, `KCaptionButton`, `KCommandBar` and
 `KCommandButton`, `KCheckbox`, `KSwitch`, `KSegmented`, `KSwatchPicker`,
 `KTextField`, `KListRow`, `KPageTitle`, `KSectionLabel`, `KDivider`,
-`KGrid`, `KGridCell`, `KGridOverlay`, `KTile`, `KAppTile`,
+`KGrid`, `KGridCell`, `KSpan`, `KGridOverlay`, `KTile`, `KAppTile`,
 `KMenuAnchor` (with `KMenuItem`, `KMenuDivider`, `KMenuSection`,
 `KMenuController`), `KTooltip`, `KDialog` with `showKDialog` and
-`showKConfirm`, `KPage`, `KTimeAgo`.
+`showKConfirm`, `KPage`, `KNarrowest`, `KTimeAgo`.
 
 **Words:** `timeAgo` says how long ago a time was ("Just now", "5 minutes
 ago", "Yesterday", "3 weeks ago"), for every app to say it the same way;
@@ -126,8 +126,12 @@ are no component tokens; a component reads roles. Read them with
   (16px under a finger, 20px under a mouse), and the 4px `baseline`.
   `KLayoutGrid.tight`, 4px, is the gutter between the parts of one
   instrument, such as a keypad's keys. `KGrid` takes the columns and
-  gutter by default; its rows are square, fill the height, or are an
-  extent. `KGridOverlay` draws the grid over a screen, to check it.
+  gutter by default; its rows are square, fill the height, are an extent,
+  or size to their content; an item that does not say its span takes as
+  many columns as its `itemWidth` needs. `KSpan` makes anything a number of
+  columns wide, `KNarrowest` keeps a screen from being squeezed below
+  `KLayoutGrid.narrowest`, and `KGridOverlay` draws the grid over a screen,
+  to check it.
 - **Density** (`KDensity.compact`, `.comfortable`) sets control heights,
   icon size, row padding and the least hit size. `KlakuApp`
   picks it by platform.

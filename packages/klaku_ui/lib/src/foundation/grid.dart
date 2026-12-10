@@ -58,6 +58,10 @@ class KLayoutGrid {
   static double menuMinWidth(KDensity density) => density == KDensity.compact ? 200 : 240;
   static const menuMaxWidth = 320.0;
 
+  /// The grid for content [width] wide, set inside the margins: the
+  /// breakpoints are the window's, margins and all.
+  factory KLayoutGrid.forContent(double width, KDensity density) => KLayoutGrid.forWidth(width + 2 * marginFor(density), density);
+
   /// The grid for the window [context] is in.
   static KLayoutGrid of(BuildContext context) =>
       KLayoutGrid.forWidth(MediaQuery.sizeOf(context).width, KlakuTheme.of(context).density);

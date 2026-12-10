@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../foundation/grid.dart';
 import '../theme/theme.dart';
 
 /// A whole screen, in place of `Scaffold`: filled with [background], kept
@@ -30,4 +31,30 @@ class KPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Lays [child] out at least [KLayoutGrid.narrowest] wide, cut off where
+/// the room is less, rather than squeezed until its words overflow.
+///
+/// A window manager maps a window at a sliver before giving it its size;
+/// until then the window is cut off, not squeezed.
+class KNarrowest extends StatelessWidget {
+  const KNarrowest({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth >= KLayoutGrid.narrowest) return child;
+          return ClipRect(
+            child: OverflowBox(
+              alignment: AlignmentDirectional.topStart,
+              minWidth: KLayoutGrid.narrowest,
+              maxWidth: KLayoutGrid.narrowest,
+              child: child,
+            ),
+          );
+        },
+      );
 }

@@ -3,7 +3,6 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import 'package:klaku_window/klaku_window.dart';
 import '../../domain/settings.dart';
-import '../core/at_least.dart';
 import '../core/notes_theme.dart';
 import 'notes_folder_dialog.dart';
 import 'settings_view_model.dart';
@@ -84,7 +83,7 @@ class SettingsPage extends StatelessWidget {
         ),
       ],
     );
-    page = AtLeastWide(width: 240, child: page);
+    page = KNarrowest(child: page);
     if (onBeginResize case final resize?) page = ResizeFrame(enabled: true, onResize: resize, child: page);
     return page;
   }

@@ -4,7 +4,6 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/note.dart';
 import 'package:klaku_window/klaku_window.dart';
-import '../core/at_least.dart';
 import '../core/confirm_delete.dart';
 import '../core/notes_theme.dart';
 import 'notes_list_view_model.dart';
@@ -200,7 +199,7 @@ class _NotesListState extends State<NotesList> {
         const SizedBox(height: KSpace.s16),
       ],
     );
-    list = AtLeastWide(width: 240, child: list);
+    list = KNarrowest(child: list);
     if (widget.onBeginResize case final resize?) list = ResizeFrame(enabled: true, onResize: resize, child: list);
     return list;
   }

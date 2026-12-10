@@ -92,7 +92,7 @@ class _ShellState extends State<_Shell> {
                 : Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      SizedBox(width: 200, child: index),
+                      SizedBox(width: KLayoutGrid.narrowest, child: index),
                       const KDivider(vertical: true),
                       Expanded(child: Padding(padding: const EdgeInsets.only(top: KSpace.s16), child: page)),
                     ],
@@ -227,9 +227,7 @@ class _Colours extends StatelessWidget {
       'focus': c.focus,
       'inverse': c.inverse,
     };
-    Widget chip(String name, Color fill, {Color? ink}) => SizedBox(
-          width: 132,
-          child: Column(
+    Widget chip(String name, Color fill, {Color? ink}) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
@@ -246,17 +244,16 @@ class _Colours extends StatelessWidget {
               const SizedBox(height: KSpace.s4),
               Text(name, style: theme.typography.caption.copyWith(color: c.inkMuted)),
             ],
-          ),
         );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _Specimen('Roles', Wrap(spacing: KSpace.s12, runSpacing: KSpace.s12, children: [for (final e in roles.entries) chip(e.key, e.value)])),
+        _Specimen('Roles', KGrid(rows: KGridRows.content, itemWidth: 120, children: [for (final e in roles.entries) chip(e.key, e.value)])),
         _Specimen(
           'Swatches',
-          Wrap(
-            spacing: KSpace.s12,
-            runSpacing: KSpace.s12,
+          KGrid(
+            rows: KGridRows.content,
+            itemWidth: 120,
             children: [for (final s in theme.swatches.all) chip(s.name.name, s.paper, ink: s.ink)],
           ),
         ),
@@ -329,20 +326,17 @@ class _Icons extends StatelessWidget {
     final theme = KlakuTheme.of(context);
     return _Specimen(
       'Lucide, as KIcons.name; every Lucide icon is there',
-      Wrap(
-        spacing: KSpace.s16,
-        runSpacing: KSpace.s16,
+      KGrid(
+        rows: KGridRows.content,
+        itemWidth: 88,
         children: [
           for (final MapEntry(key: name, value: icon) in _some.entries)
-            SizedBox(
-              width: 88,
-              child: Column(
-                children: [
-                  Icon(icon, size: 24),
-                  const SizedBox(height: KSpace.s4),
-                  Text(name, style: theme.typography.caption.copyWith(color: theme.colors.inkMuted)),
-                ],
-              ),
+            Column(
+              children: [
+                Icon(icon, size: 24),
+                const SizedBox(height: KSpace.s4),
+                Text(name, style: theme.typography.caption.copyWith(color: theme.colors.inkMuted)),
+              ],
             ),
         ],
       ),
@@ -436,9 +430,9 @@ class _Fields extends StatelessWidget {
   const _Fields();
 
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 360),
-        child: const Column(
+  Widget build(BuildContext context) => const KSpan(
+        columns: 4,
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _Specimen('Boxed', KTextField(placeholder: 'Search', leading: Icon(KIcons.search))),
@@ -526,8 +520,8 @@ class _TilesState extends State<_Tiles> {
       children: [
         _Specimen(
           'KGrid packs KAppTiles, small, medium and wide',
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 360),
+          KSpan(
+            columns: 4,
             child: KGrid(
               children: [
                 KAppTile(

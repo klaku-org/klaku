@@ -506,5 +506,50 @@ void main() {
       expect(tester.getTopLeft(find.text('one')) - tester.getTopLeft(find.byType(KGrid)), const Offset(156, 0));
       expect(tester.getSize(find.text('block')), const Size(204, 84));
     });
+
+    testWidgets('rows that size to their content are as tall as their tallest item', (tester) async {
+      await pumpK(
+        tester,
+        SizedBox(
+          width: 204,
+          child: KGrid(
+            columns: 4,
+            gap: KLayoutGrid.tight,
+            rows: KGridRows.content,
+            children: [
+              const KGridCell(columns: 2, child: SizedBox(height: 30, child: Text('short'))),
+              const KGridCell(columns: 2, child: SizedBox(height: 60, child: Text('tall'))),
+              KGridCell(columns: 3, child: Container(key: const Key('next'))),
+            ],
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(KGrid)).height, 60 + 4 + 0);
+      expect(tester.getSize(find.ancestor(of: find.text('short'), matching: find.byType(KGridCell))), const Size(100, 60));
+      expect(tester.getTopLeft(find.byKey(const Key('next'))) - tester.getTopLeft(find.byType(KGrid)), const Offset(0, 64));
+    });
+
+    testWidgets('items with a least width span the columns it takes', (tester) async {
+      await pumpK(
+        tester,
+        density: KDensity.comfortable,
+        SizedBox(
+          width: 348,
+          child: KGrid(rows: KGridRows.content, itemWidth: 120, children: [for (final n in ['a', 'b', 'c']) SizedBox(height: 20, child: Text(n))]),
+        ),
+      );
+      // Columns of 81: 120 takes two, so two to a row.
+      expect(tester.getSize(find.text('a')).width, 170);
+      expect(tester.getTopLeft(find.text('c')) - tester.getTopLeft(find.byType(KGrid)), const Offset(0, 28));
+    });
+
+    testWidgets('a span is as wide as its columns; the narrowest keeps a screen from squeezing', (tester) async {
+      await pumpK(tester, density: KDensity.comfortable, const SizedBox(width: 568, child: KSpan(columns: 4, child: SizedBox(height: 10, child: Text('four')))));
+      // 568 inside 16px margins is 600 wide: eight columns of (568 - 7 × 16) / 8 = 57.
+      expect(tester.getSize(find.text('four')).width, 57 * 4 + 16 * 3);
+
+      await pumpK(tester, const SizedBox(width: 120, height: 40, child: KNarrowest(child: SizedBox.expand(child: Text('wide')))));
+      expect(tester.getSize(find.text('wide')).width, KLayoutGrid.narrowest);
+    });
   });
 }

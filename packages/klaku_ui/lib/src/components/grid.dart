@@ -43,6 +43,10 @@ sealed class KGridRows {
   /// Sharing the height the grid is given. A keypad under a display.
   static const fill = _Fill();
 
+  /// As tall as the tallest thing in the row: sections that size themselves,
+  /// set side by side on the columns. Each item spans one row.
+  static const content = _Content();
+
   /// Each [extent] tall.
   const factory KGridRows.extent(double extent) = _Extent;
 
@@ -66,6 +70,14 @@ class _Fill extends KGridRows {
   }
 }
 
+class _Content extends KGridRows {
+  const _Content();
+
+  @override
+  double _height({required double column, required double available, required int rows, required double gap}) =>
+      throw StateError('Rows that size to their content have no one height.');
+}
+
 class _Extent extends KGridRows {
   const _Extent(this.extent);
 
@@ -86,7 +98,7 @@ class _Extent extends KGridRows {
 /// takes one cell. Children keep the order they are given for the keyboard
 /// and a screen reader.
 class KGrid extends StatelessWidget {
-  const KGrid({required this.children, this.columns, this.gap, this.rows = KGridRows.square, super.key});
+  const KGrid({required this.children, this.columns, this.gap, this.rows = KGridRows.square, this.itemWidth, super.key});
 
   final List<Widget> children;
 
@@ -97,6 +109,11 @@ class KGrid extends StatelessWidget {
   final double? gap;
 
   final KGridRows rows;
+
+  /// The least width of a child that does not say its span: it spans as
+  /// many columns as it takes to be that wide, so a list of swatches or
+  /// icons fills a phone with few to a row and a wide window with more.
+  final double? itemWidth;
 
   /// Where each of [spans] (columns, rows) goes, as the (column, row) of its
   /// top-left cell, on a grid [columns] wide.
@@ -133,26 +150,31 @@ class KGrid extends StatelessWidget {
     return null;
   }
 
-  static (int, int) _spanOf(Widget child) => child is KGridItem ? (child.columnSpan, child.rowSpan) : (1, 1);
+  (int, int) _spanOf(Widget child, {required double column, required double gap, required int columns}) {
+    if (child is KGridItem) return (child.columnSpan, child.rowSpan);
+    final width = itemWidth;
+    if (width == null) return (1, 1);
+    return (((width + gap) / (column + gap)).ceil().clamp(1, columns), 1);
+  }
 
   @override
   Widget build(BuildContext context) {
     final density = KlakuTheme.of(context).density;
     return LayoutBuilder(
       builder: (context, constraints) {
-        // The breakpoints are the window's: content set inside its margins.
-        final layout = KLayoutGrid.forWidth(constraints.maxWidth + 2 * KLayoutGrid.marginFor(density), density);
+        final layout = KLayoutGrid.forContent(constraints.maxWidth, density);
         final columns = this.columns ?? layout.columns;
         final gap = this.gap ?? layout.gutter;
-        final spans = [for (final child in children) _spanOf(child)];
+        final column = (constraints.maxWidth - gap * (columns - 1)) / columns;
+        final spans = [for (final child in children) _spanOf(child, column: column, gap: gap, columns: columns)];
         final places = place(spans, columns: columns);
         var rowCount = 0;
         for (final (i, (_, row)) in places.indexed) {
           rowCount = math.max(rowCount, row + spans[i].$2);
         }
-        final column = (constraints.maxWidth - gap * (columns - 1)) / columns;
-        final rowHeight = rows._height(column: column, available: constraints.maxHeight, rows: rowCount, gap: gap);
         double across(int cells) => cells * column + (cells - 1) * gap;
+        if (rows is _Content) return _byContent(places, spans, columns: columns, gap: gap, rowCount: rowCount, across: across);
+        final rowHeight = rows._height(column: column, available: constraints.maxHeight, rows: rowCount, gap: gap);
         double down(int cells) => cells * rowHeight + (cells - 1) * gap;
         return SizedBox(
           width: constraints.maxWidth,
@@ -171,6 +193,40 @@ class KGrid extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  /// Each row as tall as its tallest item, the others stretched to it, the
+  /// rows a [gap] apart.
+  Widget _byContent(
+    List<(int, int)> places,
+    List<(int, int)> spans, {
+    required int columns,
+    required double gap,
+    required int rowCount,
+    required double Function(int cells) across,
+  }) {
+    assert(spans.every((s) => s.$2 == 1), 'In rows that size to their content, each item spans one row.');
+    final rows = <Widget>[];
+    for (var y = 0; y < rowCount; y++) {
+      final inRow = [for (final (i, (x, row)) in places.indexed) if (row == y) (x, i)]..sort((a, b) => a.$1.compareTo(b.$1));
+      final cells = <Widget>[];
+      var at = 0;
+      for (final (x, i) in inRow) {
+        // An empty cell before it keeps its place, as the gaps do.
+        if (x > at) cells.add(SizedBox(width: across(x - at) + gap));
+        final width = math.min(spans[i].$1, columns);
+        cells.add(SizedBox(width: across(width), child: children[i]));
+        at = x + width;
+        if (at < columns) cells.add(SizedBox(width: gap));
+      }
+      rows.add(IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: cells)));
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      spacing: gap,
+      children: rows,
     );
   }
 }
@@ -221,4 +277,30 @@ class _GridPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GridPainter old) => old.density != density || old.column != column || old.line != line;
+}
+
+/// [child] as wide as [columns] of the layout grid, and the gutters between
+/// them, at the start of the room it is given: a form's fields four columns
+/// wide, a phone-width specimen on a wide page. Where the grid has fewer
+/// columns, as on a phone, all of them.
+class KSpan extends StatelessWidget {
+  const KSpan({required this.columns, required this.child, super.key});
+
+  final int columns;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final density = KlakuTheme.of(context).density;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final grid = KLayoutGrid.forContent(constraints.maxWidth, density);
+        return Align(
+          alignment: AlignmentDirectional.topStart,
+          widthFactor: 1,
+          child: SizedBox(width: grid.span(math.min(columns, grid.columns), constraints.maxWidth), child: child),
+        );
+      },
+    );
+  }
 }
