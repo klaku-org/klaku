@@ -80,8 +80,9 @@ void main() {
     ));
     final icons = find.byType(Icon);
     // Each glyph is 16px, centred in the box an Icon is given.
-    expect(tester.getCenter(icons.first).dx - 8, 20);
-    expect(tester.getCenter(icons.last).dx + 8, 280 - 20);
+    final margin = KLayoutGrid.forWidth(280).margin;
+    expect(tester.getCenter(icons.first).dx - 8, margin);
+    expect(tester.getCenter(icons.last).dx + 8, 280 - margin);
   });
 
   testWidgets('each edge and corner resizes from that edge', (tester) async {

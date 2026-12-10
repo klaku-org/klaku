@@ -127,7 +127,7 @@ class _NotesListState extends State<NotesList> {
         ),
         if (_searching)
           Padding(
-            padding: EdgeInsets.fromLTRB(gutter, 0, gutter, KSpace.s12),
+            padding: EdgeInsets.symmetric(horizontal: gutter),
             child: CallbackShortcuts(
               bindings: {const SingleActivator(LogicalKeyboardKey.escape): _closeSearch},
               child: KTextField(
@@ -141,62 +141,48 @@ class _NotesListState extends State<NotesList> {
               ),
             ),
           ),
-        // Across the window: it ends the header, as a dialog's rule does.
-        const KDivider(),
         Expanded(
-          // The canvas, so the room below the last note reads as the ground the
-          // notes lie on, not as a page left blank.
-          child: ColoredBox(
-            color: theme.colors.canvas,
-            child: ListenableBuilder(
-              listenable: _viewModel,
-              builder: (context, _) {
-                final notes = _viewModel.notes.reversed.toList();
-                if (notes.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(gutter),
-                      child: Text(
-                        !_viewModel.isSearching ? 'No notes yet. Press + to start one.' : 'No notes match.',
-                        textAlign: TextAlign.center,
-                        style: theme.typography.bodySmall.copyWith(color: theme.colors.inkMuted),
-                      ),
-                    ),
-                  );
-                }
-                final menuFor = _menuFor;
-                return KMenuAnchor(
-                  controller: _menu,
-                  items: [
-                    if (menuFor != null) ...[
-                      KMenuItem(icon: KIcons.externalLink, label: 'Open note', onPressed: () => widget.onOpen(menuFor)),
-                      KMenuItem(
-                        icon: KIcons.trash2,
-                        label: 'Delete note',
-                        danger: true,
-                        onPressed: () async {
-                          if (await confirmDelete(context)) widget.onDelete(menuFor);
-                        },
-                      ),
-                    ],
-                  ],
-                  child: ListView.builder(
-                    itemCount: notes.length,
-                    itemBuilder: (context, i) => _NoteRow(
-                      note: notes[i],
-                      onOpen: () => widget.onOpen(notes[i].id),
-                      onContextMenu: (at) => _openMenu(notes[i].id, at),
+          child: ListenableBuilder(
+            listenable: _viewModel,
+            builder: (context, _) {
+              final notes = _viewModel.notes.reversed.toList();
+              if (notes.isEmpty) {
+                return Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(gutter),
+                    child: Text(
+                      !_viewModel.isSearching ? 'No notes yet. Press + to start one.' : 'No notes match.',
+                      textAlign: TextAlign.center,
+                      style: theme.typography.bodySmall.copyWith(color: theme.colors.inkMuted),
                     ),
                   ),
                 );
-              },
-            ),
+              }
+              final menuFor = _menuFor;
+              return KMenuAnchor(
+                controller: _menu,
+                items: [
+                  if (menuFor != null) ...[
+                    KMenuItem(icon: KIcons.externalLink, label: 'Open note', onPressed: () => widget.onOpen(menuFor)),
+                    KMenuItem(
+                      icon: KIcons.trash2,
+                      label: 'Delete note',
+                      danger: true,
+                      onPressed: () async {
+                        if (await confirmDelete(context)) widget.onDelete(menuFor);
+                      },
+                    ),
+                  ],
+                ],
+                child: KList(
+                  itemCount: notes.length,
+                  itemBuilder: (context, i) =>
+                      _noteRow(context, notes[i], onOpen: () => widget.onOpen(notes[i].id), onContextMenu: (at) => _openMenu(notes[i].id, at)),
+                ),
+              );
+            },
           ),
         ),
-        // A band of the window's own colour closes it at the foot, as the
-        // header does at the top, so the canvas is framed.
-        const KDivider(),
-        const SizedBox(height: KSpace.s16),
       ],
     );
     list = KNarrowest(child: list);
@@ -205,26 +191,17 @@ class _NotesListState extends State<NotesList> {
   }
 }
 
-class _NoteRow extends StatelessWidget {
-  const _NoteRow({required this.note, required this.onOpen, required this.onContextMenu});
-
-  final Note note;
-  final VoidCallback onOpen;
-  final ValueChanged<Offset> onContextMenu;
-
-  @override
-  Widget build(BuildContext context) {
-    final preview = previewOf(note.text);
-    // Each row is its note's colour, as the note is; the date leads the
-    // second line, so the words have the full width.
-    return KListRow(
-      swatch: note.color.swatchIn(context),
-      title: Text(note.title),
-      subtitle: KTimeAgo(note.modified, builder: (context, ago) => Text(preview.isEmpty ? ago : '$ago · $preview')),
-      onPressed: onOpen,
-      onContextMenu: onContextMenu,
-    );
-  }
+/// A note as a row of the list: its colour, as the note is; the date leads
+/// the second line, so the words have the full width.
+KListRow _noteRow(BuildContext context, Note note, {required VoidCallback onOpen, required ValueChanged<Offset> onContextMenu}) {
+  final preview = previewOf(note.text);
+  return KListRow(
+    swatch: note.color.swatchIn(context),
+    title: Text(note.title),
+    subtitle: KTimeAgo(note.modified, builder: (context, ago) => Text(preview.isEmpty ? ago : '$ago · $preview')),
+    onPressed: onOpen,
+    onContextMenu: onContextMenu,
+  );
 }
 
 /// The first words after a note's title, its markdown marks taken out: what
@@ -232,9 +209,10 @@ class _NoteRow extends StatelessWidget {
 String previewOf(String text) {
   final lines = text.trim().split('\n').skip(1).map((line) => line.trim()).where((line) => line.isNotEmpty);
   return lines
-      .map((line) => line
-          .replaceFirst(RegExp(r'^(#+|>|[-*+]( \[[ xX]\])?|\d+[.)])\s+'), '')
-          .replaceAll(RegExp(r'\*\*|__|~~|`|(?<!\w)[*_](?!\s)|(?<!\s)[*_](?!\w)'), ''))
+      .map(
+        (line) => line
+            .replaceFirst(RegExp(r'^(#+|>|[-*+]( \[[ xX]\])?|\d+[.)])\s+'), '')
+            .replaceAll(RegExp(r'\*\*|__|~~|`|(?<!\w)[*_](?!\s)|(?<!\s)[*_](?!\w)'), ''),
+      )
       .join(' · ');
 }
-
