@@ -119,7 +119,8 @@ are no component tokens; a component reads roles. Read them with
   `bodySmall` 13/400/20, `label` 14/500/20, `caption` 12/400/16 with tabular
   figures, `micro` 11/500/16. Every line is a whole number of the baseline.
   Styles carry no colour.
-- **Space** is a 4px grid named by size: `KSpace.s4` … `KSpace.s48`.
+- **Space** is a 4px grid named by size: `KSpace.s4` … `KSpace.s48`. Lines
+  are `KStroke`: a 1px hairline, a 1.5px control edge, a 2px focus ring.
 - **The layout grid** (`KLayoutGrid.of(context)`): `columns`, the `gutter`
   between them (8px on a phone, 16px wider), the `margin` from the edge
   (16px under a finger, 20px under a mouse), and the 4px `baseline`.
@@ -136,12 +137,15 @@ are no component tokens; a component reads roles. Read them with
 1. Build anything pressed that is a patch of colour on `KSurface`: a fill
    and an ink, washed when hovered or pressed, tinted when selected, ringed
    for the keyboard, faded when disabled. `KButton`, `KIconButton`,
-   `KCommandButton`, `KListRow` and `KTile` are each one, with only what is
+   `KCommandButton`, `KListRow`, `KTile`, the toggles, `KCaptionButton` and
+   `KMenuItem` are each one, with only what is
    their own added. Under it is `KPressable`, the behaviour alone: hover,
    press, Tab focus, Enter and Space, a right click or long press for a
-   menu, semantics, and the 48px hit area under a finger. Build on that
-   directly only for a control whose look is not a patch, such as a
-   checkbox's box or a switch's track, and draw from its `states`.
+   menu, semantics, and the 48px hit area under a finger. Where a control
+   is pressed over more than its patch, as a checkbox is over its label,
+   wrap it in `KPressable` and draw the patch with `KSurface.part`, from
+   its `states`. `fillFor` and `inkFor` give colours that are more than a
+   wash, and `focusAsHighlight` lights items the arrow keys move through.
 2. Take every colour from the theme's roles, every size from `KSpace`,
    `KRadius` and `KDensity`, and every duration from `KMotion.of(context)`.
    A literal colour or size in a component is a token missing.

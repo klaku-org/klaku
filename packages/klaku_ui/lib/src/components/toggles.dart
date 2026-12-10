@@ -4,6 +4,7 @@ import '../foundation/icons.g.dart';
 import '../foundation/metrics.dart';
 import '../interaction/pressable.dart';
 import '../theme/theme.dart';
+import 'surface.dart';
 
 /// A box to tick: square, its edge the control edge, filled with the accent
 /// and ticked when [value]. With a [label], the words press it too.
@@ -26,7 +27,7 @@ class KCheckbox extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
-    final side = theme.density == KDensity.compact ? 16.0 : 20.0;
+    final side = theme.density.iconSize;
     final onChanged = this.onChanged;
     return KPressable(
       onPressed: onChanged == null ? null : () => onChanged(!value),
@@ -34,35 +35,30 @@ class KCheckbox extends StatelessWidget {
       semanticsButton: false,
       semanticsChecked: value,
       semanticLabel: label ?? semanticLabel,
-      builder: (context, states) {
-        final box = AnimatedContainer(
-          duration: KMotion.of(context).fast,
-          width: side,
-          height: side,
-          decoration: BoxDecoration(
-            color: value ? colors.accent : Color.alphaBlend(colors.stateLayer(states, on: colors.ink), colors.background),
-            borderRadius: const BorderRadius.all(KRadius.control),
-            border: value ? null : Border.all(color: colors.ruleStrong, width: 1.5),
-          ),
-          child: value ? Icon(KIcons.check, size: side - 4, color: colors.onAccent) : null,
-        );
-        return Opacity(
-          opacity: states.isDisabled ? 0.4 : 1,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              KFocusRing(visible: states.isFocused, child: box),
-              if (label case final label?) ...[
-                const SizedBox(width: KSpace.s8),
-                Text(
-                  label,
-                  style: theme.typography.label.copyWith(fontWeight: FontWeight.w400, color: colors.ink),
-                ),
-              ],
+      builder: (context, states) => Opacity(
+        opacity: states.isDisabled ? 0.4 : 1,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            KSurface.part(
+              states: states,
+              color: value ? colors.accent : colors.background,
+              ink: value ? colors.onAccent : colors.ink,
+              // Ticked, it is the accent, and no wash shows on it.
+              fillFor: value ? (_) => colors.accent : null,
+              border: value ? null : Border.all(color: colors.ruleStrong, width: KStroke.control),
+              width: side,
+              height: side,
+              fadeWhenDisabled: false,
+              child: value ? Icon(KIcons.check, size: side - KSpace.s4) : const SizedBox.shrink(),
+            ),
+            if (label case final label?) ...[
+              const SizedBox(width: KSpace.s8),
+              Text(label, style: theme.typography.label.copyWith(fontWeight: FontWeight.w400, color: colors.ink)),
             ],
-          ),
-        );
-      },
+          ],
+        ),
+      ),
     );
   }
 }
@@ -85,48 +81,38 @@ class KSwitch extends StatelessWidget {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
     final compact = theme.density == KDensity.compact;
-    final width = compact ? 36.0 : 44.0;
-    final height = compact ? 18.0 : 22.0;
-    final thumb = height - 8;
+    // The track is a control's height less its padding, and twice as wide
+    // less a little; the thumb sits a baseline in from its ends.
+    final height = compact ? KSpace.s20 : KSpace.s24;
+    final width = height * 2 - KSpace.s4;
+    const inset = KSpace.s4;
+    final thumb = height - inset * 2;
     final onChanged = this.onChanged;
     final motion = KMotion.of(context);
-    return KPressable(
+    return KSurface(
       onPressed: onChanged == null ? null : () => onChanged(!value),
       focusNode: focusNode,
       semanticsButton: false,
       semanticsToggled: value,
       semanticLabel: semanticLabel,
-      builder: (context, states) => Opacity(
-        opacity: states.isDisabled ? 0.4 : 1,
-        child: KFocusRing(
-          visible: states.isFocused,
-          child: AnimatedContainer(
-            duration: motion.standard,
-            curve: KMotion.enter,
-            width: width,
-            height: height,
+      color: value ? colors.accent : null,
+      ink: value ? colors.onAccent : colors.ink,
+      border: value ? null : Border.all(color: colors.ruleStrong, width: KStroke.control),
+      width: width,
+      height: height,
+      child: AnimatedAlign(
+        duration: motion.standard,
+        curve: KMotion.enter,
+        alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+        child: Padding(
+          // Off, the edge takes some of the inset.
+          padding: EdgeInsets.all(value ? inset : inset - KStroke.control),
+          child: Container(
+            width: thumb,
+            height: thumb,
             decoration: BoxDecoration(
-              color: value
-                  ? Color.alphaBlend(colors.stateLayer(states, on: colors.onAccent), colors.accent)
-                  : colors.stateLayer(states, on: colors.ink),
+              color: value ? colors.onAccent : colors.inkMuted,
               borderRadius: const BorderRadius.all(KRadius.control),
-              border: value ? null : Border.all(color: colors.ruleStrong, width: 1.5),
-            ),
-            child: AnimatedAlign(
-              duration: motion.standard,
-              curve: KMotion.enter,
-              alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-              child: Padding(
-                padding: EdgeInsets.all(value ? 4 : 2.5),
-                child: Container(
-                  width: thumb,
-                  height: thumb,
-                  decoration: BoxDecoration(
-                    color: value ? colors.onAccent : colors.inkMuted,
-                    borderRadius: const BorderRadius.all(Radius.circular(1)),
-                  ),
-                ),
-              ),
             ),
           ),
         ),
@@ -169,48 +155,30 @@ class KSegmented<T> extends StatelessWidget {
           borderRadius: const BorderRadius.all(KRadius.control),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(1),
+          padding: const EdgeInsets.all(KStroke.hairline),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               // Each gives way where they do not all fit, its label cut short.
               for (final segment in segments)
                 Flexible(
-                  child: KPressable(
+                  child: KSurface(
                     onPressed: onChanged == null ? null : () => onChanged(segment.value),
                     selected: segment.value == selected,
                     // The control is a control's height already; a taller hit area
                     // would push its segments out of its edge.
                     enlargeHitArea: false,
-                    builder: (context, states) {
-                      final on = states.isSelected;
-                      final ink = on ? colors.onAccent : colors.ink;
-                      return KFocusRing(
-                        visible: states.isFocused,
-                        child: AnimatedContainer(
-                          duration: KMotion.of(context).fast,
-                          height: theme.density.controlHeight - 2,
-                          padding: const EdgeInsets.symmetric(horizontal: KSpace.s12),
-                          decoration: BoxDecoration(
-                            color: Color.alphaBlend(colors.stateLayer(states, on: ink), on ? colors.accent : const Color(0x00000000)),
-                            borderRadius: const BorderRadius.all(Radius.circular(1)),
-                          ),
-                          // As wide as its label, not the room it is given.
-                          child: Center(
-                            widthFactor: 1,
-                            child: Opacity(
-                              opacity: states.isDisabled ? 0.4 : 1,
-                              child: Text(
-                                segment.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.typography.label.copyWith(color: ink),
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
+                    selectedColor: colors.accent,
+                    inkFor: (states) => states.isSelected ? colors.onAccent : colors.ink,
+                    // Inside the outline, its corner is the outline's less its width.
+                    borderRadius: BorderRadius.all(Radius.circular(KRadius.control.x - KStroke.hairline)),
+                    height: theme.density.controlHeight - KStroke.hairline * 2,
+                    padding: const EdgeInsets.symmetric(horizontal: KSpace.s12),
+                    // As wide as its label, not the room it is given.
+                    child: Center(
+                      widthFactor: 1,
+                      child: Text(segment.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.typography.label),
+                    ),
                   ),
                 ),
             ],
@@ -247,40 +215,35 @@ class KSwatchPicker<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
-    final side = theme.density == KDensity.compact ? 22.0 : 32.0;
+    final side = theme.density == KDensity.compact ? KSpace.s24 : KSpace.s32;
     return Wrap(
       spacing: KSpace.s8,
       runSpacing: KSpace.s8,
       children: [
         for (final value in values)
-          KPressable(
+          KSurface(
             onPressed: () => onSelected(value),
             selected: value == selected,
             semanticLabel: labelOf(value),
-            builder: (context, states) => KFocusRing(
-              visible: states.isFocused,
-              child: Container(
-                width: side,
-                height: side,
-                decoration: BoxDecoration(
-                  color: colorOf(value),
-                  borderRadius: const BorderRadius.all(KRadius.control),
-                  border: Border.all(color: colors.ink.withValues(alpha: 0.12)),
-                  boxShadow: [
-                    // A ring of ink, then a gap of background over it.
-                    if (states.isSelected) ...[
-                      BoxShadow(color: colors.ink, spreadRadius: 3.5),
-                      BoxShadow(color: colors.background, spreadRadius: 2),
-                    ],
-                  ],
-                ),
-                foregroundDecoration: BoxDecoration(
-                  color: colors.stateLayer(states, on: colors.ink),
-                  borderRadius: const BorderRadius.all(KRadius.control),
-                ),
-                child: states.isSelected ? Icon(KIcons.check, size: side * 0.6, color: checkColorOf?.call(value) ?? colors.ink) : null,
-              ),
+            color: colorOf(value),
+            ink: checkColorOf?.call(value) ?? colors.ink,
+            // Chosen, it keeps its colour: the ring and tick say so.
+            selectedColor: colorOf(value),
+            width: side,
+            height: side,
+            decoration: (fill, states) => BoxDecoration(
+              color: fill,
+              borderRadius: const BorderRadius.all(KRadius.control),
+              border: Border.all(color: colors.ink.withValues(alpha: 0.12)),
+              boxShadow: [
+                // A ring of ink, then a gap of background inside it.
+                if (states.isSelected) ...[
+                  BoxShadow(color: colors.ink, spreadRadius: KSpace.s2 + KStroke.control),
+                  BoxShadow(color: colors.background, spreadRadius: KSpace.s2),
+                ],
+              ],
             ),
+            child: value == selected ? Icon(KIcons.check, size: side * 0.6) : const SizedBox.shrink(),
           ),
       ],
     );

@@ -90,7 +90,7 @@ class KListRow extends StatelessWidget {
       // On a swatch, selection is a wash of its own ink: the accent's tint
       // would hide the colour that is the point.
       selectedColor: swatch == null ? colors.accentSubtle : null,
-      decoration: (fill) => _RowDecoration(color: fill, accent: accent, rule: divider ? (swatch?.rule ?? colors.rule) : null),
+      decoration: (fill, _) => _RowDecoration(color: fill, accent: accent, rule: divider ? (swatch?.rule ?? colors.rule) : null),
       focusInset: true,
       fadeWhenDisabled: false,
       constraints: BoxConstraints(minHeight: density.minHitSize),

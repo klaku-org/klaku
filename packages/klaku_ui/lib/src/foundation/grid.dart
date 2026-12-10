@@ -48,6 +48,16 @@ class KLayoutGrid {
   /// The margin at [density]: wider under a mouse, where a window has room.
   static double marginFor(KDensity density) => density == KDensity.compact ? KSpace.s20 : KSpace.s16;
 
+  /// The narrowest a screen is laid out for, 240px: narrower, it keeps this
+  /// width and scrolls, rather than squeeze its words.
+  static const narrowest = 240.0;
+
+  /// A menu's least width at [density], so short items still make a
+  /// column to read down; and its most, [menuMaxWidth], so a long one wraps
+  /// to a measure.
+  static double menuMinWidth(KDensity density) => density == KDensity.compact ? 200 : 240;
+  static const menuMaxWidth = 320.0;
+
   /// The grid for the window [context] is in.
   static KLayoutGrid of(BuildContext context) =>
       KLayoutGrid.forWidth(MediaQuery.sizeOf(context).width, KlakuTheme.of(context).density);

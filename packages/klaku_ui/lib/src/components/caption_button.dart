@@ -1,9 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundation/icons.g.dart';
-import '../foundation/metrics.dart';
-import '../interaction/pressable.dart';
 import '../theme/theme.dart';
+import 'surface.dart';
 import 'tooltip.dart';
 
 /// What a [KCaptionButton] does to its window.
@@ -30,7 +29,7 @@ class KCaptionButton extends StatelessWidget {
   const KCaptionButton({
     required this.caption,
     required this.onPressed,
-    this.height = 32,
+    this.height = titleBarHeight,
     this.corner = Radius.zero,
     this.color,
     super.key,
@@ -39,43 +38,44 @@ class KCaptionButton extends StatelessWidget {
   final KCaption caption;
   final VoidCallback? onPressed;
 
-  /// The strip it fills the height of: 32px, Windows' title bar, by default.
+  /// The strip it fills the height of: [titleBarHeight] by default.
   final double height;
 
   final Radius corner;
   final Color? color;
 
+  /// Windows' caption button: 46px wide, in a title bar 32px tall, its glyph
+  /// 16px.
   static const width = 46.0;
+  static const titleBarHeight = 32.0;
+  static const glyphSize = 16.0;
 
   @override
   Widget build(BuildContext context) {
     final colors = KlakuTheme.of(context).colors;
     final ink = color ?? colors.ink;
     final close = caption == KCaption.close;
+    bool lit(Set<WidgetState> states) => close && (states.contains(WidgetState.hovered) || states.contains(WidgetState.pressed));
     return KTooltip(
       message: caption.label,
-      child: KPressable(
+      child: KSurface(
         onPressed: onPressed,
         semanticLabel: caption.label,
         enlargeHitArea: false,
-        builder: (context, states) {
-          final lit = states.contains(WidgetState.hovered) || states.contains(WidgetState.pressed);
-          final Color fill = close && lit
-              ? (states.contains(WidgetState.pressed) ? Color.alphaBlend(colors.onDanger.withValues(alpha: 0.15), colors.danger) : colors.danger)
-              : colors.stateLayer(states, on: ink);
-          return KFocusRing(
-            visible: states.isFocused,
-            inset: true,
-            radius: Radius.zero,
-            child: AnimatedContainer(
-              duration: KMotion.of(context).fast,
-              width: width,
-              height: height,
-              decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.only(topRight: corner)),
-              child: Icon(caption.icon, size: 16, color: close && lit ? colors.onDanger : ink),
-            ),
-          );
-        },
+        fadeWhenDisabled: false,
+        focusInset: true,
+        // The close goes red under the pointer, as Windows' does; the others
+        // are washed.
+        fillFor: (states) => !lit(states)
+            ? colors.stateLayer(states, on: ink)
+            : states.contains(WidgetState.pressed)
+                ? Color.alphaBlend(colors.onDanger.withValues(alpha: 0.15), colors.danger)
+                : colors.danger,
+        inkFor: (states) => lit(states) ? colors.onDanger : ink,
+        borderRadius: BorderRadius.only(topRight: corner),
+        width: width,
+        height: height,
+        child: Icon(caption.icon, size: glyphSize),
       ),
     );
   }

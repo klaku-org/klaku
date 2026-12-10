@@ -14,6 +14,15 @@ abstract final class KSpace {
   static const s48 = 48.0;
 }
 
+/// Line widths: a [hairline] between things, a [control]'s edge a little
+/// heavier so an empty box or track reads as a thing to press, and the
+/// [focus] ring heavier still.
+abstract final class KStroke {
+  static const hairline = 1.0;
+  static const control = 1.5;
+  static const focus = 2.0;
+}
+
 /// Corners: nearly square. A control's corner only softens its edge; a
 /// floating surface's is a little rounder, a window's more so.
 abstract final class KRadius {

@@ -2,9 +2,10 @@ import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 
+import '../foundation/grid.dart';
 import '../foundation/metrics.dart';
-import '../interaction/pressable.dart';
 import '../theme/theme.dart';
+import 'surface.dart';
 
 /// A [MenuController] that can also open its menu where a pointer is, for a
 /// context menu.
@@ -182,7 +183,7 @@ class _MenuPanelState extends State<_MenuPanel> {
                 duration: motion.fast,
                 builder: (context, t, child) => Opacity(opacity: t, child: child),
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: theme.density == KDensity.compact ? 200 : 240, maxWidth: 320),
+                  constraints: BoxConstraints(minWidth: KLayoutGrid.menuMinWidth(theme.density), maxWidth: KLayoutGrid.menuMaxWidth),
                   child: IntrinsicWidth(
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: KSpace.s4),
@@ -273,44 +274,39 @@ class KMenuItem extends StatelessWidget {
     final density = theme.density;
     final ink = danger ? colors.dangerInk : colors.ink;
     final onPressed = this.onPressed;
-    return KPressable(
-      onPressed: onPressed == null
-          ? null
-          : () {
-              MenuController.maybeOf(context)?.close();
-              onPressed();
-            },
-      enlargeHitArea: false,
-      builder: (context, states) {
-        final lit = states.contains(WidgetState.hovered) || states.isFocused;
-        return Opacity(
-          opacity: states.isDisabled ? 0.4 : 1,
-          child: Container(
-            height: density.menuItemHeight,
-            margin: const EdgeInsets.symmetric(horizontal: KSpace.s4),
-            padding: const EdgeInsets.symmetric(horizontal: KSpace.s8),
-            decoration: BoxDecoration(
-              color: colors.stateLayer({if (lit) WidgetState.hovered, ...states.where((s) => s == WidgetState.pressed)}, on: colors.ink),
-              borderRadius: const BorderRadius.all(KRadius.control),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: KSpace.s4),
+      child: KSurface(
+        onPressed: onPressed == null
+            ? null
+            : () {
+                MenuController.maybeOf(context)?.close();
+                onPressed();
+              },
+        enlargeHitArea: false,
+        // The arrow keys move a light through the items; there is no ring.
+        focusAsHighlight: true,
+        // The wash is the ink's, even on a danger item.
+        fillFor: (states) => colors.stateLayer(states, on: colors.ink),
+        ink: ink,
+        height: density.menuItemHeight,
+        padding: const EdgeInsets.symmetric(horizontal: KSpace.s8),
+        child: Row(
+          children: [
+            if (icon case final icon?) ...[
+              Icon(icon, size: density.iconSize, color: danger ? ink : colors.inkMuted),
+              const SizedBox(width: KSpace.s12),
+            ],
+            Expanded(
+              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.typography.label.copyWith(fontWeight: FontWeight.w400, color: ink)),
             ),
-            child: Row(
-              children: [
-                if (icon case final icon?) ...[
-                  Icon(icon, size: density.iconSize, color: danger ? ink : colors.inkMuted),
-                  const SizedBox(width: KSpace.s12),
-                ],
-                Expanded(
-                  child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.typography.label.copyWith(fontWeight: FontWeight.w400, color: ink)),
-                ),
-                if (shortcut case final shortcut?) ...[
-                  const SizedBox(width: KSpace.s24),
-                  Text(shortcut, style: theme.typography.caption.copyWith(color: colors.inkMuted)),
-                ],
-              ],
-            ),
-          ),
-        );
-      },
+            if (shortcut case final shortcut?) ...[
+              const SizedBox(width: KSpace.s24),
+              Text(shortcut, style: theme.typography.caption.copyWith(color: colors.inkMuted)),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

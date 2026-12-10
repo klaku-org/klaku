@@ -204,10 +204,10 @@ class KFocusRing extends StatelessWidget {
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.all(inset ? radius : radius + const Radius.circular(2)),
+        borderRadius: BorderRadius.all(inset ? radius : radius + const Radius.circular(KStroke.focus)),
         border: Border.all(
           color: KlakuTheme.of(context).colors.focus,
-          width: 2,
+          width: KStroke.focus,
           strokeAlign: inset ? BorderSide.strokeAlignInside : BorderSide.strokeAlignOutside,
         ),
       ),

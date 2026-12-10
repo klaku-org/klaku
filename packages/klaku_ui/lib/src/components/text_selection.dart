@@ -1,9 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../foundation/grid.dart';
 import '../foundation/metrics.dart';
-import '../interaction/pressable.dart';
 import '../theme/theme.dart';
+import 'surface.dart';
 
 /// Selection handles for a touch screen: small accent squares hanging from
 /// the ends of the selection, the caret's on a short stem.
@@ -29,7 +30,7 @@ class KTextSelectionControls extends TextSelectionControls with TextSelectionHan
       TextSelectionHandleType.left => Align(alignment: Alignment.topLeft, child: block),
       TextSelectionHandleType.right => Align(alignment: Alignment.topLeft, child: block),
       TextSelectionHandleType.collapsed => Column(
-          children: [Container(width: 2, height: 4, color: color), block],
+          children: [Container(width: KStroke.focus, height: KSpace.s4, color: color), block],
         ),
     };
     return GestureDetector(
@@ -123,19 +124,17 @@ class _Item extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
-    return KPressable(
-      onPressed: item.onPressed,
-      enlargeHitArea: false,
-      builder: (context, states) => Container(
+    return Padding(
+      padding: horizontal ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: KSpace.s4),
+      child: KSurface(
+        onPressed: item.onPressed,
+        enlargeHitArea: false,
+        focusAsHighlight: true,
+        fadeWhenDisabled: false,
         height: theme.density.menuItemHeight,
-        constraints: BoxConstraints(minWidth: horizontal ? 0 : 160),
-        margin: horizontal ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: KSpace.s4),
+        constraints: BoxConstraints(minWidth: horizontal ? 0 : KLayoutGrid.menuMinWidth(theme.density) - KSpace.s8),
         padding: const EdgeInsets.symmetric(horizontal: KSpace.s12),
         alignment: horizontal ? Alignment.center : Alignment.centerLeft,
-        decoration: BoxDecoration(
-          color: colors.stateLayer({...states, if (states.isFocused) WidgetState.hovered}, on: colors.ink),
-          borderRadius: const BorderRadius.all(KRadius.control),
-        ),
         child: Text(KTextContextMenu.labelOf(context, item), style: theme.typography.label.copyWith(fontWeight: FontWeight.w400, color: colors.ink)),
       ),
     );
