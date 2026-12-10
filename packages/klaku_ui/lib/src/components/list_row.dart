@@ -81,12 +81,21 @@ class KListRow extends StatelessWidget {
     final swatch = this.swatch;
     final ink = swatch?.ink ?? colors.ink;
     final inkMuted = swatch?.inkMuted ?? colors.inkMuted;
+    // One line, the name is the whole row: large and light, as Metro set a
+    // list. Two lines, a strong title over a muted subtitle: weight carries
+    // the order where the type is small.
+    final oneLine = subtitle == null;
+    final vertical = oneLine ? KSpace.s8 : density.rowPadding;
 
     final content = Row(
       crossAxisAlignment: subtitle == null ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       children: [
         if (leading case final leading?) ...[
-          Padding(padding: EdgeInsets.only(top: subtitle == null ? 0 : 3), child: leading),
+          Padding(
+            padding: EdgeInsets.only(top: oneLine ? 0 : 3),
+            // An icon grows with a large name, so the two keep in proportion.
+            child: IconTheme.merge(data: IconThemeData(size: density.iconSize + (oneLine ? KSpace.s4 : 0)), child: leading),
+          ),
           const SizedBox(width: KSpace.s12),
         ],
         Expanded(
@@ -100,7 +109,7 @@ class KListRow extends StatelessWidget {
                 children: [
                   Expanded(
                     child: DefaultTextStyle(
-                      style: typography.strong.copyWith(color: ink),
+                      style: (oneLine ? typography.title : typography.strong).copyWith(color: ink),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       child: title,
@@ -159,7 +168,7 @@ class KListRow extends StatelessWidget {
     if (swatch != null) {
       return surface(
         color: swatch.paper,
-        padding: EdgeInsets.symmetric(horizontal: grid.margin, vertical: density.rowPadding),
+        padding: EdgeInsets.symmetric(horizontal: grid.margin, vertical: vertical),
         decoration: (fill, _) => _RowDecoration(color: fill, accent: accent, rule: null, radius: KRadius.control),
       );
     }
@@ -176,9 +185,9 @@ class KListRow extends StatelessWidget {
           selectedColor: colors.accentSubtle,
           padding: EdgeInsetsDirectional.fromSTEB(
             grid.margin - inset,
-            density.rowPadding,
+            vertical,
             grid.margin - inset,
-            density.rowPadding - (divider ? KStroke.hairline : 0),
+            vertical - (divider ? KStroke.hairline : 0),
           ),
         ),
       ),

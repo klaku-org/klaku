@@ -46,7 +46,10 @@ After Metro, with what has been learned since.
   colour is a tile: set on the grid a gutter apart, with a control's
   corners, as keys, app tiles and a coloured note's row are. Hairlines are
   for plain rows of words, and what is pressed among them is a patch inset
-  from the edges, as a menu's items are. `KList` sets rows either way: tiles
+  from the edges, as a menu's items are. A row of one line, a name alone,
+  sets it large and light, as Metro set a list; a row of two keeps a strong
+  title over a muted subtitle, the weight carrying the order. `KList` sets
+  rows either way: tiles
   a gutter apart inside a margin all round, plain rows ruled from the
   header down. No screen spaces its own rows.
 - **A header is one line.** A screen, a window or a dialog is headed by one

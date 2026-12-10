@@ -257,9 +257,10 @@ class KAppIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final density = KlakuTheme.of(context).density;
-    // A control's height, so it sits in a row as a button would.
-    final side = density.controlHeight;
-    final glyph = density.iconSize;
+    // Twice its glyph, which a row sets: a control's height beside a name
+    // in a row of two lines, larger beside a large one.
+    final glyph = IconTheme.of(context).size ?? density.iconSize;
+    final side = glyph * 2;
     final Widget mark;
     if (image case final image?) {
       final picture = Image(image: image, width: glyph, height: glyph, fit: BoxFit.contain, excludeFromSemantics: true);
