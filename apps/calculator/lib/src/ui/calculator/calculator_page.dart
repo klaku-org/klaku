@@ -229,9 +229,9 @@ class _TapeLine extends StatelessWidget {
     );
   }
 }
-/// The keys, after a phone's: digits on the background, operations on the
-/// sunken surface, equals in the accent, ruled apart. They never take the
-/// focus; the sum's field keeps it.
+/// The keys, as tiles set close: digits on the sunken surface, the other
+/// functions on the canvas, operations tinted with the accent and equals
+/// filled with it. They never take the focus; the sum's field keeps it.
 class _Keypad extends StatefulWidget {
   const _Keypad({required this.viewModel});
 
@@ -241,7 +241,7 @@ class _Keypad extends StatefulWidget {
   State<_Keypad> createState() => _KeypadState();
 }
 
-enum _KeyKind { digit, operation, equals }
+enum _KeyKind { digit, function, operation, equals }
 
 class _KeypadState extends State<_Keypad> {
   final _focusNodes = <String, FocusNode>{};
@@ -260,93 +260,55 @@ class _KeypadState extends State<_Keypad> {
   @override
   Widget build(BuildContext context) {
     final vm = widget.viewModel;
-    final colors = KlakuTheme.of(context).colors;
-    Widget key(String label, VoidCallback onPressed, {_KeyKind kind = _KeyKind.operation, String? name}) => Expanded(
-      child: _Key(label: label, name: name ?? label, kind: kind, focusNode: _focusFor(label), onPressed: onPressed),
-    );
+    final theme = KlakuTheme.of(context);
+    final colors = theme.colors;
+
+    KTile key(String label, VoidCallback onPressed, {_KeyKind kind = _KeyKind.function, String? name, IconData? icon, VoidCallback? onLongPress}) {
+      final (Color fill, Color ink) = switch (kind) {
+        _KeyKind.digit => (colors.surfaceSunken, colors.ink),
+        _KeyKind.function => (colors.canvas, colors.ink),
+        _KeyKind.operation => (colors.accentSubtle, colors.accentInk),
+        _KeyKind.equals => (colors.accent, colors.onAccent),
+      };
+      return KTile(
+        size: KTileSize.small,
+        color: fill,
+        ink: ink,
+        label: name ?? label,
+        focusNode: _focusFor(label),
+        onPressed: onPressed,
+        onLongPress: onLongPress,
+        child: Center(
+          child: icon != null ? Icon(icon) : Text(label, style: theme.typography.title.copyWith(color: ink, fontFeatures: _figures)),
+        ),
+      );
+    }
+
     // Backspace while a sum is being written, and held, clears it; clear
     // once it is empty, for the answer left up. As iOS 18's calculator has it.
     final clearKey = vm.input.text.isEmpty
         ? key('C', vm.clear, name: 'Clear')
-        : Expanded(
-            child: _Key(
-              icon: KIcons.delete,
-              name: 'Backspace',
-              kind: _KeyKind.operation,
-              focusNode: _focusFor('C'),
-              onPressed: vm.backspace,
-              onLongPress: vm.clear,
-            ),
-          );
-    Widget digit(String d) => key(d, () => vm.insert(d), kind: _KeyKind.digit);
-    Widget op(String o, String name) => key(o, () => vm.insert(o), name: name);
-    Widget row(List<Widget> keys) => Expanded(
-      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 1, children: keys),
-    );
+        : key('C', vm.backspace, name: 'Backspace', icon: KIcons.delete, onLongPress: vm.clear);
+    KTile digit(String d) => key(d, () => vm.insert(d), kind: _KeyKind.digit);
+    KTile op(String o, String name) => key(o, () => vm.insert(o), kind: _KeyKind.operation, name: name);
 
-    final density = KlakuTheme.of(context).density;
-    return Container(
-      color: colors.rule,
-      padding: const EdgeInsets.only(top: 1),
-      height: (density == KDensity.compact ? KSpace.s48 : KSpace.s48 + KSpace.s16) * 5 + 5,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 1,
-        children: [
-          row([clearKey, key('( )', vm.bracket, name: 'Bracket'), op('%', 'Percent'), op('÷', 'Divide')]),
-          row([digit('7'), digit('8'), digit('9'), op('×', 'Times')]),
-          row([digit('4'), digit('5'), digit('6'), op(minus, 'Minus')]),
-          row([digit('1'), digit('2'), digit('3'), op('+', 'Plus')]),
-          row([
-            key('±', vm.toggleSign, name: 'Change sign'),
-            digit('0'),
-            key('.', () => vm.insert('.'), kind: _KeyKind.digit, name: 'Point'),
+    final keyHeight = theme.density == KDensity.compact ? KSpace.s48 : KSpace.s48 + KSpace.s16;
+    return Padding(
+      padding: const EdgeInsets.all(KTileGap.keys),
+      child: SizedBox(
+        height: keyHeight * 5 + KTileGap.keys * 4,
+        child: KTileGrid(
+          fill: true,
+          gap: KTileGap.keys,
+          tiles: [
+            clearKey, key('( )', vm.bracket, name: 'Bracket'), key('%', () => vm.insert('%'), name: 'Percent'), op('÷', 'Divide'),
+            digit('7'), digit('8'), digit('9'), op('×', 'Times'),
+            digit('4'), digit('5'), digit('6'), op(minus, 'Minus'),
+            digit('1'), digit('2'), digit('3'), op('+', 'Plus'),
+            key('±', vm.toggleSign, name: 'Change sign'), digit('0'), key('.', () => vm.insert('.'), kind: _KeyKind.digit, name: 'Point'),
             key('=', vm.equals, kind: _KeyKind.equals, name: 'Equals'),
-          ]),
-        ],
-      ),
-    );
-  }
-}
-
-class _Key extends StatelessWidget {
-  const _Key({this.label, this.icon, required this.name, required this.kind, required this.focusNode, required this.onPressed, this.onLongPress});
-
-  /// What it shows: words, or else [icon].
-  final String? label;
-  final IconData? icon;
-
-  /// What a screen reader says for it.
-  final String name;
-
-  final _KeyKind kind;
-  final FocusNode focusNode;
-  final VoidCallback onPressed;
-  final VoidCallback? onLongPress;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = KlakuTheme.of(context);
-    final colors = theme.colors;
-    final (Color fill, Color ink) = switch (kind) {
-      _KeyKind.digit => (colors.background, colors.ink),
-      _KeyKind.operation => (colors.surfaceSunken, colors.ink),
-      _KeyKind.equals => (colors.accent, colors.onAccent),
-    };
-    return KPressable(
-      onPressed: onPressed,
-      onLongPress: onLongPress,
-      focusNode: focusNode,
-      enlargeHitArea: false,
-      semanticLabel: name,
-      builder: (context, states) => AnimatedContainer(
-        duration: KMotion.of(context).fast,
-        alignment: Alignment.center,
-        color: Color.alphaBlend(colors.stateLayer(states, on: ink), fill),
-        child: switch (label) {
-          final label? => Text(label, style: theme.typography.title.copyWith(color: ink, fontFeatures: _figures)),
-          null => Icon(icon, color: ink),
-        },
+          ],
+        ),
       ),
     );
   }
