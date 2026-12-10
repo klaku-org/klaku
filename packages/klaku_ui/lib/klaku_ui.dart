@@ -14,6 +14,7 @@ export 'src/components/list.dart';
 export 'src/components/list_row.dart';
 export 'src/components/menu.dart';
 export 'src/components/page.dart';
+export 'src/components/pivot.dart';
 export 'src/components/surface.dart';
 export 'src/components/text_field.dart';
 export 'src/components/text_selection.dart';

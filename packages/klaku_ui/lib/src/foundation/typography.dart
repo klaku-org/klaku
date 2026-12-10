@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 @immutable
 class KTypography {
   const KTypography({
+    required this.hero,
     required this.display,
     required this.title,
     required this.headline,
@@ -34,6 +35,7 @@ class KTypography {
   );
 
   static final standard = KTypography(
+    hero: _base.copyWith(fontSize: 112, fontWeight: FontWeight.w300, letterSpacing: -5.6, height: 112 / 112),
     display: _base.copyWith(fontSize: 40, fontWeight: FontWeight.w300, letterSpacing: -1.4, height: 44 / 40),
     title: _base.copyWith(fontSize: 24, fontWeight: FontWeight.w300, letterSpacing: -0.5, height: 28 / 24),
     headline: _base.copyWith(fontSize: 20, fontWeight: FontWeight.w600, letterSpacing: -0.2, height: 28 / 20),
@@ -49,6 +51,11 @@ class KTypography {
     ),
     micro: _base.copyWith(fontSize: 11, fontWeight: FontWeight.w500, letterSpacing: 0.2, height: 16 / 11),
   );
+
+  /// The largest, one word or figure that is the whole of a screen's top:
+  /// the time on a start screen. Light and set solid, as Metro set its
+  /// clock.
+  final TextStyle hero;
 
   /// A page's title: the large, light word at the top of a list or a screen.
   final TextStyle display;
@@ -83,6 +90,7 @@ class KTypography {
   static KTypography lerp(KTypography a, KTypography b, double t) {
     TextStyle s(TextStyle x, TextStyle y) => TextStyle.lerp(x, y, t)!;
     return KTypography(
+      hero: s(a.hero, b.hero),
       display: s(a.display, b.display),
       title: s(a.title, b.title),
       headline: s(a.headline, b.headline),

@@ -1,4 +1,6 @@
 import 'package:flutter/services.dart';
+import 'dart:ui' show SemanticsRole;
+
 import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
@@ -31,6 +33,7 @@ class KPressable extends StatefulWidget {
     this.semanticsButton = true,
     this.semanticsChecked,
     this.semanticsToggled,
+    this.semanticsRole,
     this.mouseCursor,
     this.enlargeHitArea = true,
     super.key,
@@ -56,6 +59,10 @@ class KPressable extends StatefulWidget {
   final bool semanticsButton;
   final bool? semanticsChecked;
   final bool? semanticsToggled;
+
+  /// What a screen reader calls it, where a button is not it: a tab. A tab
+  /// says whether it is [selected] either way.
+  final SemanticsRole? semanticsRole;
 
   /// The pointer over it; a click pointer when enabled, by default.
   final MouseCursor? mouseCursor;
@@ -140,7 +147,8 @@ class _KPressableState extends State<KPressable> {
       container: true,
       button: widget.semanticsButton,
       enabled: _enabled,
-      selected: widget.selected ? true : null,
+      role: widget.semanticsRole,
+      selected: widget.semanticsRole == SemanticsRole.tab ? widget.selected : (widget.selected ? true : null),
       checked: widget.semanticsChecked,
       toggled: widget.semanticsToggled,
       label: widget.semanticLabel,

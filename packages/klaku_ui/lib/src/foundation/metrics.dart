@@ -23,12 +23,13 @@ abstract final class KStroke {
   static const focus = 2.0;
 }
 
-/// Corners: nearly square. A control's corner only softens its edge; a
-/// floating surface's is a little rounder, a window's more so.
+/// Corners: softened, as Metro's were not. What is pressed, a control or a
+/// tile, has the tightest; what floats, a menu or a dialog, a little
+/// rounder; a window rounder still.
 abstract final class KRadius {
-  static const control = Radius.circular(2);
-  static const overlay = Radius.circular(4);
-  static const window = Radius.circular(8);
+  static const control = Radius.circular(6);
+  static const overlay = Radius.circular(8);
+  static const window = Radius.circular(10);
 }
 
 /// Durations and curves. Motion is quick and plain: it shows where something

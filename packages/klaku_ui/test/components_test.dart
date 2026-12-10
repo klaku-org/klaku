@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -403,7 +405,7 @@ void main() {
       expect(menuAt, at);
     });
 
-    testWidgets('a medium tile shows its label; a small one shows its icon and is named by a tooltip', (tester) async {
+    testWidgets('every tile shows its name at its foot; a small one its icon at its top corner', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpK(
         tester,
@@ -419,8 +421,11 @@ void main() {
         ),
       );
       expect(find.text('Calendar'), findsOneWidget);
-      expect(find.text('Messages'), findsNothing);
-      expect(find.byType(KTooltip), findsOneWidget);
+      expect(find.text('Messages'), findsOneWidget);
+      final tile = tester.getRect(find.widgetWithText(KTile, 'Messages'));
+      final icon = tester.getRect(find.byIcon(KIcons.messageSquare));
+      expect(icon.topLeft - tile.topLeft, const Offset(KSpace.s8, KSpace.s8));
+      expect(tester.getRect(find.text('Messages')).bottom, tile.bottom - KSpace.s8);
       expect(find.bySemanticsLabel('Messages, 2 new'), findsOneWidget);
       expect(find.bySemanticsLabel('Calendar'), findsOneWidget);
       semantics.dispose();
@@ -579,5 +584,60 @@ void main() {
       ));
       expect(find.byType(KDivider), findsOneWidget);
     });
+  });
+
+  group('KPivot', () {
+    Future<void> pumpPivot(WidgetTester tester, {ValueChanged<int>? onChanged}) => tester.pumpWidget(KlakuApp(
+          themeMode: KThemeMode.light,
+          home: KPivot(
+            onChanged: onChanged,
+            items: [
+              KPivotItem(label: 'start', builder: (_) => const Center(child: Text('start view'))),
+              KPivotItem(label: 'apps', builder: (_) => const Center(child: Text('apps view'))),
+              KPivotItem(label: 'people', builder: (_) => const Center(child: Text('people view'))),
+            ],
+          ),
+        ));
+
+    testWidgets('a header pressed shows its view; a swipe moves on, and a screen reader hears tabs', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final shown = <int>[];
+      await pumpPivot(tester, onChanged: shown.add);
+      expect(find.text('start view'), findsOneWidget);
+      expect(tester.getSemantics(find.bySemanticsLabel('start')), isSemantics(label: 'start', isSelected: true, isButton: true, hasTapAction: true, isEnabled: true, hasEnabledState: true, isFocusable: true, hasFocusAction: true));
+      expect(tester.getSemantics(find.bySemanticsLabel('apps')).flagsCollection.isSelected, Tristate.isFalse);
+
+      await tester.tap(find.text('people'));
+      await tester.pumpAndSettle();
+      expect(find.text('people view'), findsOneWidget);
+
+      await tester.fling(find.text('people view'), const Offset(300, 0), 1000);
+      await tester.pumpAndSettle();
+      expect(find.text('apps view'), findsOneWidget);
+      expect(shown, [2, 1]);
+      semantics.dispose();
+    });
+  });
+
+  testWidgets('an app tile shows a picture icon in its ink, or as it ships', (tester) async {
+    // A one-pixel PNG.
+    final pixel = MemoryImage(Uint8List.fromList(const [
+      137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 31, 21, 196, 137, 0, 0, 0, 13, 73, 68, 65, 84, 120, 156, 99, 248, 15, 4, 0, 9, 251, 3, 253, 227, 85, 242, 156, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130,
+    ]));
+    final sky = KSwatches.light[KSwatchName.sky];
+    await pumpK(tester, SizedBox.square(dimension: 160, child: KAppTile(label: 'Maps', swatch: sky, image: pixel, onPressed: () {})));
+    expect(tester.widget<ColorFiltered>(find.byType(ColorFiltered)).colorFilter, ColorFilter.mode(sky.ink, BlendMode.srcIn));
+    await pumpK(tester, SizedBox.square(dimension: 160, child: KAppTile(label: 'Bank', swatch: sky, image: pixel, tintImage: false, onPressed: () {})));
+    expect(find.byType(ColorFiltered), findsNothing);
+    expect(find.byType(Image), findsOneWidget);
+  });
+
+  testWidgets('a reach scroll sets few children at its foot, and scrolls many', (tester) async {
+    await pumpK(tester, const SizedBox(width: 200, height: 300, child: KReachScroll(children: [SizedBox(height: 50, child: Text('low'))])));
+    expect(tester.getBottomLeft(find.text('low')).dy, tester.getBottomLeft(find.byType(KReachScroll)).dy);
+
+    await pumpK(tester, SizedBox(width: 200, height: 300, child: KReachScroll(children: [for (var i = 0; i < 10; i++) SizedBox(height: 50, child: Text('$i'))])));
+    expect(tester.getTopLeft(find.text('0')).dy, tester.getTopLeft(find.byType(KReachScroll)).dy);
+    expect(find.byType(Scrollable), findsOneWidget);
   });
 }

@@ -112,7 +112,9 @@ class KSwitch extends StatelessWidget {
             height: thumb,
             decoration: BoxDecoration(
               color: value ? colors.onAccent : colors.inkMuted,
-              borderRadius: const BorderRadius.all(KRadius.control),
+              // Inside the track, its corner is the track's less the inset, so
+              // the two curves keep one distance apart.
+              borderRadius: BorderRadius.all(Radius.circular(KRadius.control.x - inset)),
             ),
           ),
         ),

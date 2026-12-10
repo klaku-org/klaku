@@ -74,6 +74,7 @@ void main() {
   test('every line height and control height falls on the baseline', () {
     final type = KTypography.standard;
     for (final (name, style) in [
+      ('hero', type.hero),
       ('display', type.display),
       ('title', type.title),
       ('headline', type.headline),

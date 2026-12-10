@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsRole;
+
 import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
@@ -66,6 +68,7 @@ class KSurface extends StatelessWidget {
     this.semanticLabel,
     this.semanticsButton = true,
     this.semanticsToggled,
+    this.semanticsRole,
     this.enlargeHitArea = true,
     super.key,
   });
@@ -103,6 +106,7 @@ class KSurface extends StatelessWidget {
         semanticLabel = null,
         semanticsButton = false,
         semanticsToggled = null,
+        semanticsRole = null,
         enlargeHitArea = false;
 
   final Widget child;
@@ -169,6 +173,7 @@ class KSurface extends StatelessWidget {
   final String? semanticLabel;
   final bool semanticsButton;
   final bool? semanticsToggled;
+  final SemanticsRole? semanticsRole;
 
   /// Whether to grow to the density's least hit size; see [KPressable].
   final bool enlargeHitArea;
@@ -189,6 +194,7 @@ class KSurface extends StatelessWidget {
       semanticLabel: semanticLabel,
       semanticsButton: semanticsButton,
       semanticsToggled: semanticsToggled,
+      semanticsRole: semanticsRole,
       enlargeHitArea: enlargeHitArea,
       builder: _face,
     );

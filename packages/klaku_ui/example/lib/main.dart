@@ -42,6 +42,7 @@ final List<_Section> _sections = [
   (name: 'Fields', build: (_) => const _Fields()),
   (name: 'Lists', build: (_) => const _Lists()),
   (name: 'Tiles', build: (_) => const _Tiles()),
+  (name: 'Pivots', build: (_) => const _Pivots()),
   (name: 'Menus', build: (_) => const _Menus()),
   (name: 'Dialogs', build: (_) => const _Dialogs()),
 ];
@@ -284,6 +285,7 @@ class _Type extends StatelessWidget {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          row('hero', t.hero, '07:52'),
           row('display', t.display, 'notes'),
           row('title', t.title, 'Groceries'),
           row('headline', t.headline, 'Delete this note?'),
@@ -580,6 +582,37 @@ class _TilesState extends State<_Tiles> {
           ),
         ),
       ],
+    );
+  }
+}
+
+
+class _Pivots extends StatelessWidget {
+  const _Pivots();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    Widget view(String words) => Padding(
+          padding: EdgeInsets.all(KLayoutGrid.of(context).margin),
+          child: Text(words, style: theme.typography.body.copyWith(color: theme.colors.inkMuted)),
+        );
+    return _Specimen(
+      'KPivot: views under headers that run off the edge; swipe, press a header, or use the arrow keys',
+      DecoratedBox(
+        decoration: BoxDecoration(border: Border.all(color: theme.colors.rule)),
+        child: SizedBox(
+          height: KSpace.s48 * 7,
+          child: KPivot(
+            items: [
+              KPivotItem(label: 'start', builder: (_) => view('Pinned tiles.')),
+              KPivotItem(label: 'apps', builder: (_) => view('Every app, A to Z.')),
+              KPivotItem(label: 'people', builder: (_) => view('The people you talk to most.')),
+              KPivotItem(label: 'recent', builder: (_) => view('What you had open.')),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

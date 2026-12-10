@@ -58,3 +58,32 @@ class KNarrowest extends StatelessWidget {
         },
       );
 }
+
+/// A scroll view whose [children] sit at its foot, within a thumb's reach,
+/// until there are enough of them to fill it; then it scrolls as any list
+/// does. For a phone's start screen, where what is pressed most is set low
+/// and what is read sits above it: Metro's start began at the top, out of
+/// reach.
+class KReachScroll extends StatelessWidget {
+  const KReachScroll({required this.children, this.padding = EdgeInsets.zero, super.key});
+
+  final List<Widget> children;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        // At least as tall as the room, and the children at its foot; taller,
+        // it scrolls. No intrinsic sizes asked of them, which a grid laid
+        // out by its width cannot give.
+        builder: (context, room) => SingleChildScrollView(
+          padding: padding,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: room.maxHeight - padding.vertical),
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+            ),
+          ),
+        ),
+      );
+}

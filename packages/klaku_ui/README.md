@@ -27,9 +27,10 @@ After Metro, with what has been learned since.
   by side lines up, as Metro's did. `KGrid` places things on the columns;
   tiles are what it places most. Grids, tiles and type are the foundation;
   the rest is built on them.
-- **Flat, ruled, nearly square.** Hairline rules divide; shadows are for what
-  floats (a window, a dialog, a menu) and nothing else. Corners are 2px on a
-  control, 4px on what floats, 8px on a window.
+- **Flat, ruled, softly cornered.** Hairline rules divide; shadows are for
+  what floats (a window, a dialog, a menu) and nothing else. Corners are 6px
+  on a control or a tile, 8px on what floats, 10px on a window: Metro's
+  flat blocks with the edge taken off.
 - **Warm neutrals, one accent.** Off-white and near-black, not white and
   black. The accent (a blue) marks what is selected, focused or primary;
   danger is its only other colour. Seven muted swatches are for what people
@@ -70,6 +71,11 @@ After Metro, with what has been learned since.
   A tile shows something live only where the app has it to show, and
   changes in place: tiles that flipped and slid drew the eye to all of them
   at once.
+- **Pivots for views of one thing.** `KPivot` sets views side by side under
+  large, light, lower-case headers that run off the window's edge, the
+  shown one in the ink and underlined, as Metro's pivot did; a swipe, a
+  header pressed or the arrow keys move between them, and a screen reader
+  hears tabs.
 - **Window controls:** `KCaptionButton`, Windows' 46×32 caption buttons, is
   for a title bar that draws window controls in the Windows way; a window
   headed by a `KPageTitle` closes from its header instead.
@@ -93,10 +99,11 @@ Lucide, as `KIcons`.
 **Components:** `KSurface`, `KButton`, `KIconButton`, `KCaptionButton`, `KCommandBar` and
 `KCommandButton`, `KCheckbox`, `KSwitch`, `KSegmented`, `KSwatchPicker`,
 `KTextField`, `KListRow`, `KPageTitle`, `KSectionLabel`, `KDivider`,
-`KGrid`, `KGridCell`, `KSpan`, `KGridOverlay`, `KTile`, `KAppTile`,
+`KGrid`, `KGridCell`, `KSpan`, `KGridOverlay`, `KTile`, `KAppTile` and `KAppIcon` (an icon, or a
+picture tinted or as it ships), `KPivot`,
 `KMenuAnchor` (with `KMenuItem`, `KMenuDivider`, `KMenuSection`,
 `KMenuController`), `KTooltip`, `KDialog` with `showKDialog` and
-`showKConfirm`, `KPage`, `KNarrowest`, `KList`, `KTimeAgo`.
+`showKConfirm`, `KPage`, `KNarrowest`, `KReachScroll`, `KList`, `KTimeAgo`.
 
 **Words:** `timeAgo` says how long ago a time was ("Just now", "5 minutes
 ago", "Yesterday", "3 weeks ago"), for every app to say it the same way;
@@ -121,7 +128,7 @@ are no component tokens; a component reads roles. Read them with
   graphite) each give `paper` and `ink`, with `inkMuted` and `rule` from
   them, and `mark`, the colour stronger, for a strip or a dot. They turn
   dark with the theme.
-- **Type** (`KTypography`), size/weight/line: `display` 40/300/44, `title`
+- **Type** (`KTypography`), size/weight/line: `hero` 112/300/112, `display` 40/300/44, `title`
   24/300/28, `headline` 20/600/28, `strong` 15/600/20, `body` 15/400/24,
   `bodySmall` 13/400/20, `label` 14/500/20, `caption` 12/400/16 with tabular
   figures, `micro` 11/500/16. Every line is a whole number of the baseline.

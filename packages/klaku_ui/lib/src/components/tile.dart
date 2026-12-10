@@ -5,7 +5,6 @@ import '../foundation/swatches.dart';
 import '../theme/theme.dart';
 import 'grid.dart';
 import 'surface.dart';
-import 'tooltip.dart';
 
 /// How much of a [KGrid] a tile spans, in its cells: Metro's four
 /// sizes. A medium tile is two cells square, and four small ones fill the
@@ -114,9 +113,11 @@ class KTile extends StatelessWidget implements KGridItem {
 /// An app, a place, a note to open, as a [KTile]: Metro's tile, with what
 /// has been learned since.
 ///
-/// [label] sits at its foot, on the left, as Metro set it. A small tile has
-/// no room for the label, so shows only [icon], and is named by a tooltip,
-/// as an icon button is.
+/// [label] sits at its foot, on the left, as Metro set it, on every size: a
+/// small tile's [icon] moves to its top corner to leave the room, where
+/// Metro's small tiles had no name and left it to be guessed.
+///
+/// [icon], or [image] for another app's, sits in the middle of the tile.
 ///
 /// [child] is what the tile shows live, in place of the icon: the next thing
 /// on a calendar, a note's first lines, what is playing. It is updated in
@@ -129,6 +130,8 @@ class KAppTile extends StatelessWidget implements KGridItem {
     required this.swatch,
     this.size = KTileSize.medium,
     this.icon,
+    this.image,
+    this.tintImage = true,
     this.count,
     this.child,
     this.onPressed,
@@ -150,6 +153,12 @@ class KAppTile extends StatelessWidget implements KGridItem {
   int get rowSpan => size.rows;
 
   final IconData? icon;
+
+  /// An icon as a picture, in place of [icon]: another app's. Where it is
+  /// one colour, as an app's themed icon is, [tintImage] writes it in the
+  /// tile's ink, so it joins the family; off, it is shown as it ships.
+  final ImageProvider? image;
+  final bool tintImage;
 
   /// A number of new things, such as unread messages; none when null or zero.
   final int? count;
@@ -180,7 +189,12 @@ class KAppTile extends StatelessWidget implements KGridItem {
     final small = size == KTileSize.small;
     final count = (this.count ?? 0) > 0 ? this.count : null;
     final live = small ? null : child;
-    final foot = small ? 0.0 : (typography.label.fontSize ?? 14) * (typography.label.height ?? 1.25) + KSpace.s8;
+    final foot = (typography.label.fontSize ?? 14) * (typography.label.height ?? 1.25) + KSpace.s8;
+    // A small tile's mark sits at its top start, over its name; a bigger
+    // one's in the room above the name.
+    Widget place(Widget mark) => small
+        ? PositionedDirectional(top: 0, start: 0, child: mark)
+        : Positioned.fill(bottom: foot, child: Center(child: mark));
 
     final tile = KTile(
       swatch: swatch,
@@ -197,26 +211,68 @@ class KAppTile extends StatelessWidget implements KGridItem {
           children: [
             if (live != null)
               Positioned.fill(bottom: foot, child: ClipRect(child: live))
+            else if (image case final image?)
+              place(_picture(image))
             else if (icon case final icon?)
-              Positioned.fill(bottom: foot, child: Center(child: Icon(icon))),
+              place(Icon(icon)),
             if (count != null)
               PositionedDirectional(
                 top: 0,
                 end: 0,
                 child: Text('$count', style: (small ? typography.headline : typography.title).copyWith(color: swatch.ink, height: 1)),
               ),
-            if (!small)
-              PositionedDirectional(
-                start: 0,
-                end: 0,
-                bottom: 0,
-                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.label.copyWith(color: swatch.ink)),
-              ),
+            PositionedDirectional(
+              start: 0,
+              end: 0,
+              bottom: 0,
+              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.label.copyWith(color: swatch.ink)),
+            ),
           ],
         ),
       ),
     );
-    return small ? KTooltip(message: label, child: tile) : tile;
+    return tile;
+  }
+
+  Widget _picture(ImageProvider image) {
+    final side = iconSizeFor(size);
+    final picture = Image(image: image, width: side, height: side, fit: BoxFit.contain, excludeFromSemantics: true);
+    return tintImage ? ColorFiltered(colorFilter: ColorFilter.mode(swatch.ink, BlendMode.srcIn), child: picture) : picture;
   }
 }
 
+
+/// An app's icon on its swatch, small and square, for where the app is a
+/// row rather than a tile: a list of apps, a search result. The glyph or
+/// picture is drawn as [KAppTile] draws it.
+class KAppIcon extends StatelessWidget {
+  const KAppIcon({required this.swatch, this.icon, this.image, this.tintImage = true, super.key})
+      : assert(icon != null || image != null, 'An app icon needs an icon or a picture.');
+
+  final KSwatch swatch;
+  final IconData? icon;
+  final ImageProvider? image;
+  final bool tintImage;
+
+  @override
+  Widget build(BuildContext context) {
+    final density = KlakuTheme.of(context).density;
+    // A control's height, so it sits in a row as a button would.
+    final side = density.controlHeight;
+    final glyph = density.iconSize;
+    final Widget mark;
+    if (image case final image?) {
+      final picture = Image(image: image, width: glyph, height: glyph, fit: BoxFit.contain, excludeFromSemantics: true);
+      mark = tintImage ? ColorFiltered(colorFilter: ColorFilter.mode(swatch.ink, BlendMode.srcIn), child: picture) : picture;
+    } else {
+      mark = Icon(icon, size: glyph, color: swatch.ink);
+    }
+    return Container(
+      width: side,
+      height: side,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: swatch.paper, borderRadius: const BorderRadius.all(KRadius.control)),
+      child: mark,
+    );
+  }
+}
