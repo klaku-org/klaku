@@ -1,5 +1,21 @@
 # Todo
 
+## Onto the design system
+
+What is still drawn here rather than by `klaku_ui`:
+
+- **Settings rows** (`settings_page.dart`, `_Setting`): a hand-made row with
+  a control under its title. `KListRow` wants a slot for that, or a setting
+  row of its own, and `KList` to set them.
+- **A task's box** in a note (`markdown_spans.dart`, `MarkerSpan.checkbox`):
+  its own border, corners and tap. A checkbox sized to the text it sits in,
+  from the design system.
+- **The web demo's desk** (`desk.dart`): its wallpaper colour and window
+  shadow are its own; `KShadows.window` and a colour role.
+- **A note's controls show only on hover** (`WindowBar(visible: …)`), against
+  the design system's "nothing in a header hides until hovered". Decide:
+  always shown, or an exception the rule names for sticky notes.
+
 ## Placement
 
 - **GNOME Wayland positions.** A client cannot read or set its position, so
