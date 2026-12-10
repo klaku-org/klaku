@@ -72,7 +72,7 @@
           default = pkgs.mkShell ({
             # Node is for the website in site/ (11ty).
             nativeBuildInputs = [ flutter pkgs.nodejs ]
-              ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ nixGLIntel (appRun "notes") (appRun "calculator") ]
+              ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ nixGLIntel (appRun "notes") (appRun "calculator") (appRun "launcher") ]
               ++ lib.optionals withAndroid [ android.platform-tools pkgs.jdk21 ];
 
             # Plain `dart` finds the Flutter SDK only through this.

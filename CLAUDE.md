@@ -17,6 +17,16 @@ Flutter (the flake's). Apps live in `apps/`, what they share in `packages/`.
   its own (`test/layering_test.dart` holds that): its window is
   `klaku_window`'s `AppWindow`, frameless on Linux.
   Run with `klaku-calculator-run`; open work in `apps/calculator/todo.md`.
+- `apps/launcher`: **Klaku Launcher**, an Android home screen after Metro:
+  start, the time large and the pinned apps as tiles low on the screen within
+  reach, with a search at its foot; and a swipe across, apps, every app by
+  name with a search. `lib/src/data/services` has where apps come
+  from: `AndroidAppSource`, over a channel to `MainActivity` (Android's
+  `LauncherApps`, icons drawn to PNGs, the one-colour layer where there is
+  one), and `SampleAppSource` everywhere else. On a phone: `flutter run`
+  from `apps/launcher`, then choose it as the home app. On the desktop,
+  `klaku-launcher-run` shows the sample apps. Open work in
+  `apps/launcher/todo.md`.
 - `packages/klaku_ui`: the **design system** every app draws with, on
   Flutter's widgets layer; nothing imports Material or Cupertino, and tests
   hold that. Its README is the guide; `example/` is the catalog. After a
