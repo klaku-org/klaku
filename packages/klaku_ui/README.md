@@ -52,8 +52,9 @@ After Metro, with what has been learned since.
   paper (or a fill from the theme) to press, with no layout of its own: a
   key, a folder, anything tiled. `KAppTile` is Metro's tile on it, for what
   opens: its name at its foot on the left, an icon or something live, a
-  count. `KTileGrid` packs either on a grid of square cells in Metro's four
-  sizes. A tile shows something live only where the app has it to show, and
+  count. `KTileGrid` packs either on a grid in Metro's four sizes, of square
+  cells for a start screen or of rows that fill its height for a keypad.
+  A tile shows something live only where the app has it to show, and
   changes in place: tiles that flipped and slid drew the eye to all of them
   at once.
 - **Window controls:** `KCaptionButton`, Windows' 46×32 caption buttons, is
@@ -70,7 +71,7 @@ Lucide, as `KIcons`.
 
 | | | |
 |---|---|---|
-| `foundation/` | Tokens, no widgets | `KColors`, `KSwatches`, `KTypography`, `KSpace`, `KRadius`, `KMotion`, `KDensity`, `KShadows`, `KIcons` |
+| `foundation/` | Tokens, no widgets | `KColors`, `KSwatches`, `KTypography`, `KSpace`, `KTileGap`, `KRadius`, `KMotion`, `KDensity`, `KShadows`, `KIcons` |
 | `theme/` | Tokens handed down | `KlakuThemeData`, `KlakuTheme`, `AnimatedKlakuTheme` |
 | `app/` | The root | `KlakuApp`, `KlakuDefaults`, `KPageRoute`, `KRoutePage`, `KScrollBehavior` |
 | `interaction/` | Behaviour, no look | `KPressable`, `KFocusRing` |
@@ -111,7 +112,9 @@ are no component tokens; a component reads roles. Read them with
   20/600, `strong` 15/600, `body` 15/400, `bodySmall` 13/400, `label`
   14/500, `caption` 12/400 with tabular figures, `micro` 11/500. Styles
   carry no colour.
-- **Space** is a 4px grid named by size: `KSpace.s4` … `KSpace.s48`.
+- **Space** is a 4px grid named by size: `KSpace.s4` … `KSpace.s48`. Between
+  tiles it is named by use: `KTileGap.open` (a start screen), `KTileGap.keys`
+  (a keypad).
 - **Density** (`KDensity.compact`, `.comfortable`) sets control heights,
   icon size, row padding, the gutter and the least hit size. `KlakuApp`
   picks it by platform.

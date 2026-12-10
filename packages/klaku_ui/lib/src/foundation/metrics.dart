@@ -14,6 +14,14 @@ abstract final class KSpace {
   static const s48 = 48.0;
 }
 
+/// Between tiles on a grid: [open] where each tile is a thing of its own, as
+/// apps on a start screen are; [keys] where the tiles are one instrument, as
+/// a keypad's keys are, set close so they read as a block.
+abstract final class KTileGap {
+  static const open = KSpace.s8;
+  static const keys = KSpace.s4;
+}
+
 /// Corners: nearly square. A control's corner only softens its edge; a
 /// floating surface's is a little rounder, a window's more so.
 abstract final class KRadius {

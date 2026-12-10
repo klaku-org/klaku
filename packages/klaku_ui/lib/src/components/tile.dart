@@ -50,6 +50,7 @@ class KTile extends StatelessWidget implements KGridTile {
     this.size = KTileSize.medium,
     this.padding = EdgeInsets.zero,
     this.onPressed,
+    this.onLongPress,
     this.onContextMenu,
     this.selected = false,
     this.focusNode,
@@ -76,6 +77,11 @@ class KTile extends StatelessWidget implements KGridTile {
   final EdgeInsetsGeometry padding;
   final VoidCallback? onPressed;
 
+  /// A long press or a long click: something the tile does when held, such
+  /// as a key that clears when held. Takes the place of [onContextMenu]'s
+  /// long press under a finger.
+  final VoidCallback? onLongPress;
+
   /// A right click or long press; where, in global coordinates.
   final ValueChanged<Offset>? onContextMenu;
 
@@ -91,6 +97,7 @@ class KTile extends StatelessWidget implements KGridTile {
 
     return KPressable(
       onPressed: onPressed,
+      onLongPress: onLongPress,
       onContextMenu: onContextMenu,
       selected: selected,
       focusNode: focusNode,
@@ -231,17 +238,23 @@ class KAppTile extends StatelessWidget implements KGridTile {
 /// packed them: each tile goes in the first place it fits, reading across
 /// and then down, so four small tiles fill the gap beside a medium one.
 ///
-/// The cells are as wide as the grid allows, and the grid as tall as its
-/// tiles need. Tiles keep the order they are given for the keyboard and a
+/// The cells are as wide as the grid allows. They are square, and the grid
+/// as tall as its tiles need, as a start screen that scrolls wants; or, when
+/// [fill], the rows share the height the grid is given, as a keypad under a
+/// display wants. Tiles keep the order they are given for the keyboard and a
 /// screen reader.
 class KTileGrid extends StatelessWidget {
-  const KTileGrid({required this.tiles, this.columns = 4, this.gap = KSpace.s8, super.key});
+  const KTileGrid({required this.tiles, this.columns = 4, this.gap = KTileGap.open, this.fill = false, super.key});
 
   final List<KGridTile> tiles;
   final int columns;
 
-  /// Between cells, across and down.
+  /// Between cells, across and down: a [KTileGap].
   final double gap;
+
+  /// Whether the rows share the height the grid is given, rather than each
+  /// being as tall as a cell is wide. The grid must then be given a height.
+  final bool fill;
 
   /// Where each of [sizes] goes, as (column, row) of its top-left cell, on a
   /// grid [columns] wide.
@@ -288,18 +301,21 @@ class KTileGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final cell = (constraints.maxWidth - gap * (columns - 1)) / columns;
-        double span(int cells) => cells * cell + (cells - 1) * gap;
+        assert(!fill || constraints.hasBoundedHeight, 'A KTileGrid that fills must be given a height.');
+        final rowHeight = fill && rows > 0 ? (constraints.maxHeight - gap * (rows - 1)) / rows : cell;
+        double across(int cells) => cells * cell + (cells - 1) * gap;
+        double down(int cells) => cells * rowHeight + (cells - 1) * gap;
         return SizedBox(
           width: constraints.maxWidth,
-          height: rows == 0 ? 0 : span(rows),
+          height: rows == 0 ? 0 : down(rows),
           child: Stack(
             children: [
               for (final (i, (column, row)) in places.indexed)
                 PositionedDirectional(
                   start: column * (cell + gap),
-                  top: row * (cell + gap),
-                  width: span(math.min(tiles[i].size.columns, columns)),
-                  height: span(tiles[i].size.rows),
+                  top: row * (rowHeight + gap),
+                  width: across(math.min(tiles[i].size.columns, columns)),
+                  height: down(tiles[i].size.rows),
                   child: tiles[i],
                 ),
             ],

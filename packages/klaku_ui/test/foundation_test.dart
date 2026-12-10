@@ -52,6 +52,7 @@ void main() {
         expect(contrast(colors.onDanger, colors.danger), greaterThanOrEqualTo(4.5));
         expect(contrast(colors.onInverse, colors.inverse), greaterThanOrEqualTo(4.5));
         expect(contrast(colors.ink, colors.accentSubtle), greaterThanOrEqualTo(4.5));
+        expect(contrast(colors.accentInk, colors.accentSubtle), greaterThanOrEqualTo(4.5));
       });
 
       test('the fills show on the background', () {

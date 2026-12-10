@@ -337,6 +337,39 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('a tile held does what it does when held, not what a tap does', (tester) async {
+      final done = <String>[];
+      await pumpK(
+        tester,
+        SizedBox.square(
+          dimension: 64,
+          child: KTile(onPressed: () => done.add('tap'), onLongPress: () => done.add('held'), child: const Center(child: Text('⌫'))),
+        ),
+      );
+      await tester.longPress(find.text('⌫'));
+      await tester.tap(find.text('⌫'));
+      expect(done, ['held', 'tap']);
+    });
+
+    testWidgets('a grid that fills shares its height among its rows', (tester) async {
+      await pumpK(
+        tester,
+        SizedBox(
+          width: 204,
+          height: 152,
+          child: KTileGrid(
+            fill: true,
+            gap: KTileGap.keys,
+            tiles: [for (final key in ['7', '8', '9', '÷', '4', '5', '6', '×']) KTile(size: KTileSize.small, child: Text(key))],
+          ),
+        ),
+      );
+      // Four columns of (204 - 3 × 4) / 4 = 48, two rows of (152 - 4) / 2 = 74.
+      expect(tester.getSize(find.byType(KTileGrid)), const Size(204, 152));
+      expect(tester.getSize(find.widgetWithText(KTile, '7')), const Size(48, 74));
+      expect(tester.getTopLeft(find.widgetWithText(KTile, '×')) - tester.getTopLeft(find.byType(KTileGrid)), const Offset(156, 78));
+    });
+
     testWidgets('a tap and Enter open it; a right click asks for a menu where it was', (tester) async {
       var opened = 0;
       Offset? menuAt;
