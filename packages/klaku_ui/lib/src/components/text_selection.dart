@@ -9,8 +9,8 @@ import 'surface.dart';
 /// Selection handles for a touch screen: small accent squares hanging from
 /// the ends of the selection, the caret's on a short stem.
 class KTextSelectionControls extends TextSelectionControls with TextSelectionHandleControls {
-  static const _side = 24.0;
-  static const _block = 12.0;
+  static const _side = KSpace.s24;
+  static const _block = KSpace.s12;
 
   @override
   Size getHandleSize(double textLineHeight) => const Size(_side, _side);
@@ -150,7 +150,7 @@ class _AtAnchor extends SingleChildLayoutDelegate {
   final Offset below;
   final bool toolbar;
 
-  static const _margin = 8.0;
+  static const _margin = KSpace.s8;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>

@@ -62,14 +62,13 @@ class KCommandButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
-    final compact = theme.density == KDensity.compact;
     final button = KSurface(
       onPressed: onPressed,
       selected: selected,
       focusNode: focusNode,
       semanticLabel: tooltip,
-      constraints: BoxConstraints(minWidth: compact ? 56 : 64),
-      height: compact ? 44 : 52,
+      constraints: BoxConstraints(minWidth: theme.density.commandMinWidth),
+      height: theme.density.commandHeight,
       padding: const EdgeInsets.symmetric(horizontal: KSpace.s8),
       child: Column(
         mainAxisSize: MainAxisSize.min,

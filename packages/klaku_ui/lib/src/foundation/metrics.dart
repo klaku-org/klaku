@@ -75,6 +75,8 @@ class KDensity {
     required this.iconSize,
     required this.rowPadding,
     required this.menuItemHeight,
+    required this.commandHeight,
+    required this.commandMinWidth,
     required this.minHitSize,
   });
 
@@ -85,6 +87,8 @@ class KDensity {
     iconSize: 16,
     rowPadding: 12,
     menuItemHeight: 32,
+    commandHeight: 44,
+    commandMinWidth: 56,
     minHitSize: 0,
   );
 
@@ -95,6 +99,8 @@ class KDensity {
     iconSize: 20,
     rowPadding: 16,
     menuItemHeight: 44,
+    commandHeight: 52,
+    commandMinWidth: 64,
     minHitSize: 48,
   );
 
@@ -119,6 +125,11 @@ class KDensity {
   final double rowPadding;
 
   final double menuItemHeight;
+
+  /// A command bar's button: its icon over its label, and the least width
+  /// that keeps a row of them even.
+  final double commandHeight;
+  final double commandMinWidth;
 
   /// The least a control answers a tap over, whatever it draws. Zero where
   /// the pointer is precise.
