@@ -201,30 +201,23 @@ class _TapeLine extends StatelessWidget {
     final density = theme.density;
     final answer = formatNumber(entry.value);
     final style = theme.typography.body.copyWith(color: colors.inkMuted, fontFeatures: _figures);
-    return KPressable(
+    return KSurface(
       onPressed: onPressed,
       enlargeHitArea: false,
       semanticLabel: '${entry.sum} = $answer',
-      builder: (context, states) => KFocusRing(
-        visible: states.isFocused,
-        inset: true,
-        radius: Radius.zero,
-        child: AnimatedContainer(
-          duration: KMotion.of(context).fast,
-          constraints: BoxConstraints(minHeight: density.minHitSize),
-          alignment: AlignmentDirectional.centerEnd,
-          padding: EdgeInsets.symmetric(horizontal: KLayoutGrid.of(context).margin),
-          color: colors.stateLayer(states, on: colors.ink),
-          child: Text.rich(
-            TextSpan(children: [
-              TextSpan(text: '${entry.sum} = '),
-              TextSpan(text: answer, style: TextStyle(color: colors.ink)),
-            ]),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: style,
-          ),
-        ),
+      focusInset: true,
+      borderRadius: BorderRadius.zero,
+      constraints: BoxConstraints(minHeight: density.minHitSize),
+      alignment: AlignmentDirectional.centerEnd,
+      padding: EdgeInsets.symmetric(horizontal: KLayoutGrid.of(context).margin),
+      child: Text.rich(
+        TextSpan(children: [
+          TextSpan(text: '${entry.sum} = '),
+          TextSpan(text: answer, style: TextStyle(color: colors.ink)),
+        ]),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: style,
       ),
     );
   }
