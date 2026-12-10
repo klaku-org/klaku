@@ -2,15 +2,18 @@
 
 ## First version
 
-- **Keep start.** The pinned tiles, their sizes and colours are lost when
-  the launcher is closed; keep them as a file, as Notes keeps its settings
-  (`klaku/launcher`).
-- **Measure on a phone.** `adb logcat -s KlakuLauncher` says how long the
-  first frame took after the activity was made, and how many apps have a
-  one-colour icon. Draw from a kept list of apps first if the start is slow.
+- **Draw start at once.** Measured on an LG G7 (Android 10, 2018), release
+  build, 2026-12-09: a cold start shows in about 1.05 s (first frame 921 ms
+  after the activity was made), and the 62 apps are ready some 2 s after
+  that, every icon drawn to a PNG first; start shows no tiles till then.
+  Keep the apps and their icons in a file, draw from it at once, and read
+  them again behind it. Judge the warm start (Home pressed, the launcher
+  already running) by hand; it is the usual one.
+- **One-colour icons** come only from Android 13; the G7 has none (0 of 62),
+  so every icon shows as it ships. Look at a tinted start on a newer phone.
+- **The status bar and edge to edge** on a phone: the bar's icons on a dark
+  theme, and drawing under the bars.
 - **Tiles in order.** Move a tile by dragging it, as Metro's start did.
-- **Apps installed and removed** while home is showing (`LauncherApps`'
-  callback), not only on coming back to it.
 - **Work profile**: `LauncherApps` gives a work profile's apps too; a
   "work" pivot.
 - **An icon** of its own, and a page on klaku.org.

@@ -1,34 +1,49 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-import '../../data/services/app_source.dart';
+import '../../data/repositories/app_catalog.dart';
+import '../../data/repositories/start_store.dart';
+import '../../data/services/home_button.dart';
 import '../../domain/app.dart';
 import '../../domain/start.dart';
 
-/// The launcher's state: every app, the tiles pinned to start, and what the
-/// apps list is filtered by.
+/// What the home screen shows: every app, the tiles pinned to start, and
+/// what the apps list is filtered by; and when to go back to start.
 class HomeViewModel extends ChangeNotifier {
-  HomeViewModel({required this._source});
+  HomeViewModel({required this._catalog, required this._start, HomeButton home = const NoHomeButton()}) {
+    _catalog.addListener(notifyListeners);
+    _start.addListener(notifyListeners);
+    _home = home.presses.listen((_) {
+      search('');
+      _toStart.add(null);
+    });
+  }
 
-  final AppSource _source;
+  final AppCatalog _catalog;
+  final StartStore _start;
+  late final StreamSubscription<void> _home;
+  final _toStart = StreamController<void>.broadcast();
 
-  List<LaunchableApp> _apps = const [];
-  List<StartTile> _tiles = const [];
   String _query = '';
-  bool _loaded = false;
 
-  bool get loaded => _loaded;
+  /// An event each time home should show start again: the Home button
+  /// pressed while home is showing.
+  Stream<void> get toStart => _toStart.stream;
+
+  bool get loaded => _catalog.loaded;
 
   /// Every app, by name.
-  List<LaunchableApp> get apps => _apps;
+  List<LaunchableApp> get apps => _catalog.apps;
 
   /// The apps with a word in their name that starts with the query, by
   /// name: "ca" finds Calculator and Camera, not Podcasts.
   List<LaunchableApp> get found {
     final query = _query.trim().toLowerCase();
-    if (query.isEmpty) return _apps;
+    if (query.isEmpty) return apps;
     return [
-      for (final app in _apps)
+      for (final app in apps)
         if (app.label.toLowerCase().split(RegExp(r'\s+')).any((word) => word.startsWith(query))) app,
     ];
   }
@@ -36,24 +51,21 @@ class HomeViewModel extends ChangeNotifier {
   String get query => _query;
 
   /// The start screen's tiles, each with its app, in order; a tile whose
-  /// app has gone is left out.
+  /// app is not there now is left out.
   List<(StartTile, LaunchableApp)> get tiles {
-    final byId = {for (final app in _apps) app.id: app};
+    final byId = {for (final app in apps) app.id: app};
     return [
-      for (final tile in _tiles)
+      for (final tile in _start.tiles)
         if (byId[tile.appId] case final app?) (tile, app),
     ];
   }
 
-  bool isPinned(LaunchableApp app) => _tiles.any((t) => t.appId == app.id);
+  bool isPinned(LaunchableApp app) => _start.isPinned(app.id);
 
+  /// Reads the apps, then the tiles kept, or a first start from the apps.
   Future<void> load() async {
-    final apps = await _source.apps();
-    apps.sort((a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()));
-    _apps = List.unmodifiable(apps);
-    if (!_loaded) _tiles = firstTiles(_apps);
-    _loaded = true;
-    notifyListeners();
+    await _catalog.load();
+    await _start.load(_catalog.apps);
   }
 
   void search(String query) {
@@ -61,25 +73,19 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> launch(LaunchableApp app) => _source.launch(app);
+  Future<void> launch(LaunchableApp app) => _catalog.launch(app);
 
-  void pin(LaunchableApp app) {
-    if (isPinned(app)) return;
-    _tiles = [..._tiles, StartTile(appId: app.id, size: KTileSize.small, swatch: swatchFor(app.id))];
-    notifyListeners();
-  }
+  Future<void> pin(LaunchableApp app) => _start.pin(app);
+  Future<void> unpin(String appId) => _start.unpin(appId);
+  Future<void> resize(String appId, KTileSize size) => _start.resize(appId, size);
+  Future<void> recolour(String appId, KSwatchName swatch) => _start.recolour(appId, swatch);
 
-  void unpin(String appId) {
-    _tiles = [for (final t in _tiles) if (t.appId != appId) t];
-    notifyListeners();
-  }
-
-  void resize(String appId, KTileSize size) => _change(appId, (t) => t.copyWith(size: size));
-
-  void recolour(String appId, KSwatchName swatch) => _change(appId, (t) => t.copyWith(swatch: swatch));
-
-  void _change(String appId, StartTile Function(StartTile) change) {
-    _tiles = [for (final t in _tiles) t.appId == appId ? change(t) : t];
-    notifyListeners();
+  @override
+  void dispose() {
+    _catalog.removeListener(notifyListeners);
+    _start.removeListener(notifyListeners);
+    _home.cancel();
+    _toStart.close();
+    super.dispose();
   }
 }

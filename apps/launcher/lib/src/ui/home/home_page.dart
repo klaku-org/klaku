@@ -25,9 +25,21 @@ class _HomePageState extends State<HomePage> {
   final _pages = PageController();
   final _search = FocusNode(debugLabel: 'search apps');
   int _page = 0;
+  late final StreamSubscription<void> _toStart;
+
+  @override
+  void initState() {
+    super.initState();
+    // Home pressed while home is showing: back to start, as a home screen does.
+    _toStart = widget.viewModel.toStart.listen((_) {
+      _search.unfocus();
+      if (_page != 0) _go(0);
+    });
+  }
 
   @override
   void dispose() {
+    _toStart.cancel();
     _pages.dispose();
     _search.dispose();
     super.dispose();
@@ -284,9 +296,18 @@ class _AppsState extends State<_Apps> {
   final _search = TextEditingController();
   final _menu = KMenuController();
   LaunchableApp? _menuFor;
+  late final StreamSubscription<void> _toStart;
+
+  @override
+  void initState() {
+    super.initState();
+    // Back at start, the search is put away with what was typed in it.
+    _toStart = widget.viewModel.toStart.listen((_) => _search.clear());
+  }
 
   @override
   void dispose() {
+    _toStart.cancel();
     _search.dispose();
     super.dispose();
   }

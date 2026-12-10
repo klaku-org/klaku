@@ -15,6 +15,19 @@ class StartTile {
   StartTile copyWith({KTileSize? size, KSwatchName? swatch}) =>
       StartTile(appId: appId, size: size ?? this.size, swatch: swatch ?? this.swatch);
 
+  Map<String, Object> toJson() => {'app': appId, 'size': size.name, 'swatch': swatch.name};
+
+  /// A tile as [toJson] wrote it, or null where it cannot be read: a size
+  /// or a colour this version does not know.
+  static StartTile? fromJson(Object? json) {
+    if (json case {'app': final String app, 'size': final String size, 'swatch': final String swatch}) {
+      final s = KTileSize.values.where((v) => v.name == size).firstOrNull;
+      final c = KSwatchName.values.where((v) => v.name == swatch).firstOrNull;
+      if (s != null && c != null) return StartTile(appId: app, size: s, swatch: c);
+    }
+    return null;
+  }
+
   @override
   bool operator ==(Object other) => other is StartTile && other.appId == appId && other.size == size && other.swatch == swatch;
 

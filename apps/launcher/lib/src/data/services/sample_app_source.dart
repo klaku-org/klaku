@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/app.dart';
@@ -34,7 +36,22 @@ class SampleAppSource implements AppSource {
   @override
   Future<List<LaunchableApp>> apps() async => [
         for (final (label, glyph) in _apps) LaunchableApp(id: 'sample/${label.toLowerCase()}', label: label, icon: GlyphIcon(glyph)),
+        ..._extra,
       ];
+
+  /// Apps that come and go: [changes] tells of each change made here.
+  final _changes = StreamController<void>.broadcast();
+
+  /// Adds [app], as if installed.
+  void install(LaunchableApp app) {
+    _extra.add(app);
+    _changes.add(null);
+  }
+
+  final _extra = <LaunchableApp>[];
+
+  @override
+  Stream<void> get changes => _changes.stream;
 
   @override
   Future<void> launch(LaunchableApp app) async => opened.add(app);

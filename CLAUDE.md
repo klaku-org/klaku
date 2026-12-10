@@ -20,10 +20,15 @@ Flutter (the flake's). Apps live in `apps/`, what they share in `packages/`.
 - `apps/launcher`: **Klaku Launcher**, an Android home screen after Metro:
   start, the time large and the pinned apps as tiles low on the screen within
   reach, with a search at its foot; and a swipe across, apps, every app by
-  name with a search. `lib/src/data/services` has where apps come
-  from: `AndroidAppSource`, over a channel to `MainActivity` (Android's
+  name with a search. `lib/src/data/services` is the platform: where apps
+  come from (`AndroidAppSource`, over channels to `MainActivity`: Android's
   `LauncherApps`, icons drawn to PNGs, the one-colour layer where there is
-  one), and `SampleAppSource` everywhere else. On a phone: `flutter run`
+  one, and word when apps change; `SampleAppSource` elsewhere), the Home
+  button, and `StartFile`, the tiles as JSON (`start.json` in the app's
+  files on Android, `~/.config/klaku/launcher` on the desktop).
+  `lib/src/data/repositories` holds the rules: `AppCatalog` keeps the apps
+  and reads them again only when they change, `StartStore` the tiles, kept
+  at each change. `test/layering_test.dart` keeps the platform below them. On a phone: `flutter run`
   from `apps/launcher`, then choose it as the home app. On the desktop,
   `klaku-launcher-run` shows the sample apps. Open work in
   `apps/launcher/todo.md`.

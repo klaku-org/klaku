@@ -6,9 +6,15 @@ import 'app_source.dart';
 /// The phone's apps, over a channel to `MainActivity`, which asks Android's
 /// `LauncherApps` for them, their icons drawn to pictures there.
 class AndroidAppSource implements AppSource {
-  AndroidAppSource({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('org.klaku.launcher/apps');
+  AndroidAppSource() : this._(const MethodChannel('org.klaku.launcher/apps'), const EventChannel('org.klaku.launcher/changes'));
+
+  AndroidAppSource._(this._channel, this._changes);
 
   final MethodChannel _channel;
+  final EventChannel _changes;
+
+  @override
+  Stream<void> get changes => _changes.receiveBroadcastStream();
 
   @override
   Future<List<LaunchableApp>> apps() async {
