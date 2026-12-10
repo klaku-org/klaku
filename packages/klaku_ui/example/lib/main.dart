@@ -167,7 +167,7 @@ class _Grid extends StatelessWidget {
         );
     return LayoutBuilder(
       builder: (context, constraints) {
-        final grid = KLayoutGrid.forWidth(constraints.maxWidth + 2 * KLayoutGrid.marginFor(theme.density), theme.density);
+        final grid = KLayoutGrid.forContent(constraints.maxWidth);
         final n = grid.columns;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -466,7 +466,7 @@ class _ListsState extends State<_Lists> {
       ('Books to read', 'The Dispossessed, Piranesi, Stoner', const Duration(days: 26), KSwatchName.sage),
     ];
     return _Specimen(
-      'KListRow, KPageTitle, KSectionLabel and KTimeAgo make a list',
+      'KList sets KListRows: coloured ones as tiles, plain ones ruled',
       DecoratedBox(
         decoration: BoxDecoration(border: Border.all(color: KlakuTheme.of(context).colors.rule)),
         child: Column(
@@ -474,15 +474,16 @@ class _ListsState extends State<_Lists> {
           children: [
             const SizedBox(height: KSpace.s12),
             const KPageTitle(title: 'notes', meta: '3'),
-            const KDivider(),
-            for (final (i, (title, subtitle, age, swatch)) in rows.indexed)
-              KListRow(
-                accent: swatches[swatch].mark,
-                title: Text(title),
-                subtitle: KTimeAgo(DateTime.now().subtract(age), builder: (_, ago) => Text('$ago · $subtitle')),
-                selected: i == _selected,
-                onPressed: () => setState(() => _selected = i),
-              ),
+            KList.of(shrinkWrap: true, [
+              for (final (i, (title, subtitle, age, swatch)) in rows.indexed)
+                KListRow(
+                  swatch: swatches[swatch],
+                  title: Text(title),
+                  subtitle: KTimeAgo(DateTime.now().subtract(age), builder: (_, ago) => Text('$ago · $subtitle')),
+                  selected: i == _selected,
+                  onPressed: () => setState(() => _selected = i),
+                ),
+            ]),
             const KSectionLabel('Startup'),
             KListRow(
               title: const Text('Start at login'),

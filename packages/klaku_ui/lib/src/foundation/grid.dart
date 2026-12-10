@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import '../theme/theme.dart';
 import 'metrics.dart';
 
 /// The layout grid every screen is set on: [columns] across, [gutter]
@@ -10,9 +9,11 @@ import 'metrics.dart';
 /// Metro.
 ///
 /// The columns follow the width: 4 on a phone or a narrow window, 8 on a
-/// tablet or a half screen, 12 wider. The margin follows the density.
-/// Tiles are set on the same grid: their gap is the gutter, so a start
-/// screen's tiles stand on the page's columns.
+/// tablet or a half screen, 12 wider. The gutter is 8px on a phone or a
+/// narrow window and 16px wider, and the margin is always two gutters: one
+/// spacing, doubled at the window's edge, so a screen's frame and the gaps
+/// inside it read as one measure. Tiles are set on the same grid: their gap
+/// is the gutter, and the frame around a list of them the margin.
 @immutable
 class KLayoutGrid {
   const KLayoutGrid({required this.columns, required this.gutter, required this.margin});
@@ -38,15 +39,11 @@ class KLayoutGrid {
   /// words start.
   final double margin;
 
-  /// The grid for a window [width] wide, at [density].
-  factory KLayoutGrid.forWidth(double width, KDensity density) => KLayoutGrid(
-        columns: width < medium ? 4 : (width < expanded ? 8 : 12),
-        gutter: width < medium ? KSpace.s8 : KSpace.s16,
-        margin: marginFor(density),
-      );
-
-  /// The margin at [density]: wider under a mouse, where a window has room.
-  static double marginFor(KDensity density) => density == KDensity.compact ? KSpace.s20 : KSpace.s16;
+  /// The grid for a window [width] wide.
+  factory KLayoutGrid.forWidth(double width) {
+    final gutter = width < medium ? KSpace.s8 : KSpace.s16;
+    return KLayoutGrid(columns: width < medium ? 4 : (width < expanded ? 8 : 12), gutter: gutter, margin: gutter * 2);
+  }
 
   /// The narrowest a screen is laid out for, 240px: narrower, it keeps this
   /// width and scrolls, rather than squeeze its words.
@@ -60,11 +57,13 @@ class KLayoutGrid {
 
   /// The grid for content [width] wide, set inside the margins: the
   /// breakpoints are the window's, margins and all.
-  factory KLayoutGrid.forContent(double width, KDensity density) => KLayoutGrid.forWidth(width + 2 * marginFor(density), density);
+  factory KLayoutGrid.forContent(double width) {
+    final narrow = KLayoutGrid.forWidth(0);
+    return width + 2 * narrow.margin < medium ? narrow : KLayoutGrid.forWidth(width + 2 * KLayoutGrid.forWidth(medium).margin);
+  }
 
   /// The grid for the window [context] is in.
-  static KLayoutGrid of(BuildContext context) =>
-      KLayoutGrid.forWidth(MediaQuery.sizeOf(context).width, KlakuTheme.of(context).density);
+  static KLayoutGrid of(BuildContext context) => KLayoutGrid.forWidth(MediaQuery.sizeOf(context).width);
 
   /// How wide one column is, in content [width] wide inside the margins.
   double columnWidth(double width) => (width - gutter * (columns - 1)) / columns;

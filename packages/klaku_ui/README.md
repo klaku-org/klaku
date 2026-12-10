@@ -36,11 +36,18 @@ After Metro, with what has been learned since.
   colour themselves.
 - **Dense where there is a mouse.** Compact on the desktop, comfortable on a
   phone, where nothing to touch is under 48px.
-- **One left edge.** A screen's title and its rows' words start at the
-  layout grid's margin; the rules between rows, and under a header, run the full
-  width. Colour that marks a row is a strip
-  on the window's edge (`KListRow.accent`), outside that column, never an
-  indent; a row's date leads its second line rather than taking a column.
+- **One left edge.** A screen's title, its plain rows' words and its tiles'
+  edges start at the layout grid's margin; the rules between plain rows,
+  and under a header, run the full width. Colour that marks a row is a
+  strip on the window's edge (`KListRow.accent`), outside that column, never
+  an indent; a row's date leads its second line rather than taking a column.
+- **Filled with colour, a tile; plain, ruled.** Whatever is filled with
+  colour is a tile: set on the grid a gutter apart, with a control's
+  corners, as keys, app tiles and a coloured note's row are. Hairlines are
+  for plain rows of words, and what is pressed among them is a patch inset
+  from the edges, as a menu's items are. `KList` sets rows either way: tiles
+  a gutter apart inside a margin all round, plain rows ruled from the
+  header down. No screen spaces its own rows.
 - **A header is one line.** A screen, a window or a dialog is headed by one
   band: the title, with its count, and then its actions as icon buttons,
   close last, all on the title's line, as dialog and page headers are in
@@ -89,7 +96,7 @@ Lucide, as `KIcons`.
 `KGrid`, `KGridCell`, `KSpan`, `KGridOverlay`, `KTile`, `KAppTile`,
 `KMenuAnchor` (with `KMenuItem`, `KMenuDivider`, `KMenuSection`,
 `KMenuController`), `KTooltip`, `KDialog` with `showKDialog` and
-`showKConfirm`, `KPage`, `KNarrowest`, `KTimeAgo`.
+`showKConfirm`, `KPage`, `KNarrowest`, `KList`, `KTimeAgo`.
 
 **Words:** `timeAgo` says how long ago a time was ("Just now", "5 minutes
 ago", "Yesterday", "3 weeks ago"), for every app to say it the same way;
@@ -122,8 +129,9 @@ are no component tokens; a component reads roles. Read them with
 - **Space** is a 4px grid named by size: `KSpace.s4` … `KSpace.s48`. Lines
   are `KStroke`: a 1px hairline, a 1.5px control edge, a 2px focus ring.
 - **The layout grid** (`KLayoutGrid.of(context)`): `columns`, the `gutter`
-  between them (8px on a phone, 16px wider), the `margin` from the edge
-  (16px under a finger, 20px under a mouse), and the 4px `baseline`.
+  between them (8px on a phone or a narrow window, 16px wider), the `margin`
+  from the edge, always two gutters, and the 4px `baseline`. Density sets
+  hit sizes and control heights, not the page's spacing.
   `KLayoutGrid.tight`, 4px, is the gutter between the parts of one
   instrument, such as a keypad's keys. `KGrid` takes the columns and
   gutter by default; its rows are square, fill the height, are an extent,

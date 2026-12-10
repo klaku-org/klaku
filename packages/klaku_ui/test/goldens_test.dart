@@ -47,7 +47,7 @@ class _Specimen extends StatelessWidget {
                 KIconButton(icon: KIcons.ellipsis, tooltip: 'Menu', onPressed: _none),
                 KIconButton(icon: KIcons.x, tooltip: 'Close', onPressed: _none),
               ]),
-              const KDivider(),
+              KList.of(shrinkWrap: true, [
               KListRow(
                 swatch: theme.swatches[KSwatchName.butter],
                 title: const Text('Groceries'),
@@ -62,6 +62,7 @@ class _Specimen extends StatelessWidget {
                 onPressed: () {},
               ),
               KListRow(title: const Text('Start at login'), subtitle: const Text('Reopens what was open'), trailing: KSwitch(value: true, onChanged: (_) {}), onPressed: () {}),
+              ]),
               const KSectionLabel('Appearance'),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: KLayoutGrid.of(context).margin),

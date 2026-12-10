@@ -152,14 +152,15 @@ void main() {
           ),
         ));
         final title = tester.getRect(find.text('notes'));
-        expect(title.left, KLayoutGrid.marginFor(density));
+        final margin = KLayoutGrid.of(tester.element(find.text('notes'))).margin;
+        expect(title.left, margin);
         expect(tester.getRect(find.byType(KIconButton).first).top, moreOrLessEquals(density == KDensity.compact ? 8 : 4, epsilon: 1), reason: 'a header band padded as tightly as Primer\'s dialog header');
         for (final icon in find.byType(Icon).evaluate().map((e) => tester.getRect(find.byElementPredicate((x) => x == e)))) {
           expect(icon.center.dy, moreOrLessEquals(title.center.dy, epsilon: 0.5));
         }
         final last = tester.getRect(find.byType(Icon).last);
         // The glyph, centred in the box Icon is given.
-        expect(last.center.dx + density.iconSize / 2, moreOrLessEquals(360 - KLayoutGrid.marginFor(density), epsilon: 0.5));
+        expect(last.center.dx + density.iconSize / 2, moreOrLessEquals(360 - margin, epsilon: 0.5));
       });
     }
   });
@@ -427,10 +428,10 @@ void main() {
   });
 
   group('KGrid', () {
-    test('the layout grid steps up its columns with the window, and its margin with the density', () {
-      expect(KLayoutGrid.forWidth(360, KDensity.comfortable), const KLayoutGrid(columns: 4, gutter: 8, margin: 16));
-      expect(KLayoutGrid.forWidth(800, KDensity.compact), const KLayoutGrid(columns: 8, gutter: 16, margin: 20));
-      expect(KLayoutGrid.forWidth(1440, KDensity.compact), const KLayoutGrid(columns: 12, gutter: 16, margin: 20));
+    test('the layout grid steps up its columns with the window; its margin is two gutters', () {
+      expect(KLayoutGrid.forWidth(360), const KLayoutGrid(columns: 4, gutter: 8, margin: 16));
+      expect(KLayoutGrid.forWidth(800), const KLayoutGrid(columns: 8, gutter: 16, margin: 32));
+      expect(KLayoutGrid.forWidth(1440), const KLayoutGrid(columns: 12, gutter: 16, margin: 32));
       const grid = KLayoutGrid(columns: 4, gutter: 8, margin: 16);
       expect(grid.columnWidth(328), 76);
       expect(grid.span(2, 328), 160);
@@ -550,6 +551,33 @@ void main() {
 
       await pumpK(tester, const SizedBox(width: 120, height: 40, child: KNarrowest(child: SizedBox.expand(child: Text('wide')))));
       expect(tester.getSize(find.text('wide')).width, KLayoutGrid.narrowest);
+    });
+  });
+
+  group('KList', () {
+    testWidgets('tiles a gutter apart inside a margin all round; plain rows ruled from the header down', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final butter = KSwatches.light[KSwatchName.butter];
+      await tester.pumpWidget(KlakuApp(
+        themeMode: KThemeMode.light,
+        density: KDensity.comfortable,
+        home: KList.of([KListRow(swatch: butter, title: const Text('one')), KListRow(swatch: butter, title: const Text('two'))]),
+      ));
+      // A phone: a gutter of 8, a margin of 16.
+      final one = tester.getRect(find.widgetWithText(KSurface, 'one'));
+      final two = tester.getRect(find.widgetWithText(KSurface, 'two'));
+      expect(one.left, 16);
+      expect(one.right, 360 - 16);
+      expect(one.top, 16);
+      expect(two.top - one.bottom, 8);
+
+      await tester.pumpWidget(KlakuApp(
+        themeMode: KThemeMode.light,
+        home: KList.of([KListRow(title: const Text('plain'))]),
+      ));
+      expect(find.byType(KDivider), findsOneWidget);
     });
   });
 }

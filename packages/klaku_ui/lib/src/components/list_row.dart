@@ -7,16 +7,22 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'surface.dart';
 
-/// A row in a list, full width: [leading], then [title] over [subtitle],
-/// then [meta] (a date, a count) and [trailing] (a control).
+/// A row in a list: [leading], then [title] over [subtitle], then [meta] (a
+/// date, a count) and [trailing] (a control). The title is strong and the
+/// subtitle muted, each on one line.
 ///
-/// The title is strong and the subtitle muted, each on one line. Words start
-/// at the density's gutter, on the same edge as a [KPageTitle] above, and
-/// the hairlines between rows run the full width. [accent] marks the row with
-/// a colour, as a strip along the window's edge outside the words, so it
-/// takes no indent.
-/// Hover washes the row; keyboard focus
-/// rings it inside its edge; [selected] tints it with the accent.
+/// Plain, a row is words on the background: they start on the layout grid's
+/// margin, on the same edge as a [KPageTitle] above, and the hairlines
+/// between rows run the full width. What is hovered, pressed or [selected]
+/// is a patch inset from the edges with a control's corners, as a menu's
+/// items are, the words still on the margin; selected, it is the accent's
+/// tint. [accent] marks the row with a colour, as a strip along the window's
+/// edge outside the words, so it takes no indent.
+///
+/// Filled with a [swatch], a row is a tile, as everything filled with
+/// colour is: inset to the margin, a gutter from the row above, with a
+/// tile's corners, its words padded inside it; selected, it is tinted with
+/// its own ink. Keyboard focus rings a row inside its edge.
 ///
 /// With [onPressed] the whole row is the control; a [trailing] switch or
 /// checkbox should do the same thing, so either can be pressed.
@@ -76,71 +82,105 @@ class KListRow extends StatelessWidget {
     final ink = swatch?.ink ?? colors.ink;
     final inkMuted = swatch?.inkMuted ?? colors.inkMuted;
 
-    return KSurface(
-      pressable: onPressed != null || onContextMenu != null,
-      onPressed: onPressed,
-      onContextMenu: onContextMenu,
-      selected: selected,
-      focusNode: focusNode,
-      enlargeHitArea: false,
-      semanticsButton: semanticsToggled == null,
-      semanticsToggled: semanticsToggled,
-      color: swatch?.paper,
-      ink: ink,
-      // On a swatch, selection is a wash of its own ink: the accent's tint
-      // would hide the colour that is the point.
-      selectedColor: swatch == null ? colors.accentSubtle : null,
-      decoration: (fill, _) => _RowDecoration(color: fill, accent: accent, rule: divider ? (swatch?.rule ?? colors.rule) : null),
-      focusInset: true,
-      fadeWhenDisabled: false,
-      constraints: BoxConstraints(minHeight: density.minHitSize),
-      padding: EdgeInsets.symmetric(horizontal: KLayoutGrid.of(context).margin, vertical: density.rowPadding),
-      child: Row(
-        crossAxisAlignment: subtitle == null ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-        children: [
-          if (leading case final leading?) ...[
-            Padding(padding: EdgeInsets.only(top: subtitle == null ? 0 : 3), child: leading),
-            const SizedBox(width: KSpace.s12),
-          ],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Expanded(
-                      child: DefaultTextStyle(
-                        style: typography.strong.copyWith(color: ink),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        child: title,
-                      ),
-                    ),
-                    if (meta case final meta?) ...[
-                      const SizedBox(width: KSpace.s12),
-                      DefaultTextStyle(style: typography.caption.copyWith(color: inkMuted), maxLines: 1, child: meta),
-                    ],
-                  ],
-                ),
-                if (subtitle case final subtitle?) ...[
-                  DefaultTextStyle(
-                    style: typography.bodySmall.copyWith(color: inkMuted),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    child: subtitle,
-                  ),
-                ],
-              ],
-            ),
-          ),
-          if (trailing case final trailing?) ...[
-            const SizedBox(width: KSpace.s12),
-            trailing,
-          ],
+    final content = Row(
+      crossAxisAlignment: subtitle == null ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      children: [
+        if (leading case final leading?) ...[
+          Padding(padding: EdgeInsets.only(top: subtitle == null ? 0 : 3), child: leading),
+          const SizedBox(width: KSpace.s12),
         ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Expanded(
+                    child: DefaultTextStyle(
+                      style: typography.strong.copyWith(color: ink),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      child: title,
+                    ),
+                  ),
+                  if (meta case final meta?) ...[
+                    const SizedBox(width: KSpace.s12),
+                    DefaultTextStyle(style: typography.caption.copyWith(color: inkMuted), maxLines: 1, child: meta),
+                  ],
+                ],
+              ),
+              if (subtitle case final subtitle?) ...[
+                DefaultTextStyle(
+                  style: typography.bodySmall.copyWith(color: inkMuted),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  child: subtitle,
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (trailing case final trailing?) ...[
+          const SizedBox(width: KSpace.s12),
+          trailing,
+        ],
+      ],
+    );
+
+    final grid = KLayoutGrid.of(context);
+    final pressable = onPressed != null || onContextMenu != null;
+    Widget surface({required EdgeInsetsGeometry padding, Color? color, Color? selectedColor, KSurfaceDecoration? decoration}) => KSurface(
+          pressable: pressable,
+          onPressed: onPressed,
+          onContextMenu: onContextMenu,
+          selected: selected,
+          focusNode: focusNode,
+          enlargeHitArea: false,
+          semanticsButton: semanticsToggled == null,
+          semanticsToggled: semanticsToggled,
+          color: color,
+          ink: ink,
+          selectedColor: selectedColor,
+          decoration: decoration,
+          focusInset: true,
+          fadeWhenDisabled: false,
+          constraints: BoxConstraints(minHeight: density.minHitSize),
+          padding: padding,
+          child: content,
+        );
+
+    // Filled with colour, a row is a tile, its corners a tile's and its words
+    // a margin in from its edges, as a window's are; a KList sets it on the
+    // grid. Selection is a wash of its own ink: the accent's tint would hide
+    // the colour that is the point.
+    if (swatch != null) {
+      return surface(
+        color: swatch.paper,
+        padding: EdgeInsets.symmetric(horizontal: grid.margin, vertical: density.rowPadding),
+        decoration: (fill, _) => _RowDecoration(color: fill, accent: accent, rule: null, radius: KRadius.control),
+      );
+    }
+
+    // Plain, it is words on the background, ruled the full width; what is
+    // pressed or chosen is a patch inset from the edges, as a menu's items
+    // are, with the words still on the margin.
+    const inset = KLayoutGrid.tight;
+    return DecoratedBox(
+      decoration: _RowDecoration(color: const Color(0x00000000), accent: accent, rule: divider ? colors.rule : null),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(inset, 0, inset, divider ? KStroke.hairline : 0),
+        child: surface(
+          selectedColor: colors.accentSubtle,
+          padding: EdgeInsetsDirectional.fromSTEB(
+            grid.margin - inset,
+            density.rowPadding,
+            grid.margin - inset,
+            density.rowPadding - (divider ? KStroke.hairline : 0),
+          ),
+        ),
       ),
     );
   }
@@ -267,14 +307,15 @@ class KDivider extends StatelessWidget {
   }
 }
 
-/// A row's fill, with its [accent] strip along the left edge and its [rule]
-/// across the foot.
+/// A row's fill, rounded to [radius], with its [accent] strip along the
+/// left edge and its [rule] across the foot.
 class _RowDecoration extends Decoration {
-  const _RowDecoration({required this.color, required this.accent, required this.rule});
+  const _RowDecoration({required this.color, required this.accent, required this.rule, this.radius = Radius.zero});
 
   final Color color;
   final Color? accent;
   final Color? rule;
+  final Radius radius;
 
   static const _strip = 4.0;
 
@@ -283,10 +324,10 @@ class _RowDecoration extends Decoration {
 
   @override
   bool operator ==(Object other) =>
-      other is _RowDecoration && other.color == color && other.accent == accent && other.rule == rule;
+      other is _RowDecoration && other.color == color && other.accent == accent && other.rule == rule && other.radius == radius;
 
   @override
-  int get hashCode => Object.hash(color, accent, rule);
+  int get hashCode => Object.hash(color, accent, rule, radius);
 
   @override
   _RowDecoration lerpTo(Decoration? b, double t) => b is _RowDecoration
@@ -294,6 +335,7 @@ class _RowDecoration extends Decoration {
           color: Color.lerp(color, b.color, t)!,
           accent: Color.lerp(accent, b.accent, t),
           rule: Color.lerp(rule, b.rule, t),
+          radius: Radius.lerp(radius, b.radius, t)!,
         )
       : this;
 }
@@ -306,12 +348,16 @@ class _RowPainter extends BoxPainter {
   @override
   void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
     final rect = offset & configuration.size!;
-    canvas.drawRect(rect, Paint()..color = decoration.color);
+    canvas
+      ..save()
+      ..clipRRect(RRect.fromRectAndRadius(rect, decoration.radius))
+      ..drawRect(rect, Paint()..color = decoration.color);
     if (decoration.accent case final accent?) {
       canvas.drawRect(Rect.fromLTWH(rect.left, rect.top, _RowDecoration._strip, rect.height), Paint()..color = accent);
     }
+    canvas.restore();
     if (decoration.rule case final rule?) {
-      canvas.drawRect(Rect.fromLTRB(rect.left, rect.bottom - 1, rect.right, rect.bottom), Paint()..color = rule);
+      canvas.drawRect(Rect.fromLTRB(rect.left, rect.bottom - KStroke.hairline, rect.right, rect.bottom), Paint()..color = rule);
     }
   }
 }

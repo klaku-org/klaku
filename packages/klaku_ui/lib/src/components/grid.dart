@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../foundation/grid.dart';
-import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 
 /// Something a [KGrid] places: a widget that says how many columns and rows
@@ -159,10 +158,9 @@ class KGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final density = KlakuTheme.of(context).density;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final layout = KLayoutGrid.forContent(constraints.maxWidth, density);
+        final layout = KLayoutGrid.forContent(constraints.maxWidth);
         final columns = this.columns ?? layout.columns;
         final gap = this.gap ?? layout.gutter;
         final column = (constraints.maxWidth - gap * (columns - 1)) / columns;
@@ -245,22 +243,21 @@ class KGridOverlay extends StatelessWidget {
     if (!visible) return child;
     final theme = KlakuTheme.of(context);
     return CustomPaint(
-      foregroundPainter: _GridPainter(density: theme.density, column: theme.colors.accent, line: theme.colors.focus),
+      foregroundPainter: _GridPainter(column: theme.colors.accent, line: theme.colors.focus),
       child: child,
     );
   }
 }
 
 class _GridPainter extends CustomPainter {
-  _GridPainter({required this.density, required this.column, required this.line});
+  _GridPainter({required this.column, required this.line});
 
-  final KDensity density;
   final Color column;
   final Color line;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final grid = KLayoutGrid.forWidth(size.width, density);
+    final grid = KLayoutGrid.forWidth(size.width);
     final inner = size.width - grid.margin * 2;
     final band = Paint()..color = column.withValues(alpha: 0.08);
     final width = grid.columnWidth(inner);
@@ -276,7 +273,7 @@ class _GridPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GridPainter old) => old.density != density || old.column != column || old.line != line;
+  bool shouldRepaint(_GridPainter old) => old.column != column || old.line != line;
 }
 
 /// [child] as wide as [columns] of the layout grid, and the gutters between
@@ -291,10 +288,9 @@ class KSpan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final density = KlakuTheme.of(context).density;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final grid = KLayoutGrid.forContent(constraints.maxWidth, density);
+        final grid = KLayoutGrid.forContent(constraints.maxWidth);
         return Align(
           alignment: AlignmentDirectional.topStart,
           widthFactor: 1,
