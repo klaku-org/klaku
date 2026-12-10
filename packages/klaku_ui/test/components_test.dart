@@ -152,14 +152,14 @@ void main() {
           ),
         ));
         final title = tester.getRect(find.text('notes'));
-        expect(title.left, density.gutter);
+        expect(title.left, KLayoutGrid.marginFor(density));
         expect(tester.getRect(find.byType(KIconButton).first).top, moreOrLessEquals(density == KDensity.compact ? 8 : 4, epsilon: 1), reason: 'a header band padded as tightly as Primer\'s dialog header');
         for (final icon in find.byType(Icon).evaluate().map((e) => tester.getRect(find.byElementPredicate((x) => x == e)))) {
           expect(icon.center.dy, moreOrLessEquals(title.center.dy, epsilon: 0.5));
         }
         final last = tester.getRect(find.byType(Icon).last);
         // The glyph, centred in the box Icon is given.
-        expect(last.center.dx + density.iconSize / 2, moreOrLessEquals(360 - density.gutter, epsilon: 0.5));
+        expect(last.center.dx + density.iconSize / 2, moreOrLessEquals(360 - KLayoutGrid.marginFor(density), epsilon: 0.5));
       });
     }
   });
@@ -314,6 +314,28 @@ void main() {
     });
   });
 
+  group('KSurface', () {
+    testWidgets('disabled, it fades; only read, it draws its selection and takes no presses', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpK(
+        tester,
+        const Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            KSurface(onPressed: null, child: Text('Off')),
+            KSurface(onPressed: null, pressable: false, selected: true, child: Text('Read')),
+          ],
+        ),
+      );
+      double opacityOf(String text) =>
+          tester.widget<Opacity>(find.ancestor(of: find.text(text), matching: find.byType(Opacity)).first).opacity;
+      expect(opacityOf('Off'), 0.4);
+      expect(find.ancestor(of: find.text('Read'), matching: find.byType(KPressable)), findsNothing);
+      expect(tester.getSemantics(find.text('Read')), isSemantics(label: 'Read', isSelected: true));
+      semantics.dispose();
+    });
+  });
+
   group('tiles', () {
     testWidgets('a bare tile is a button named by what it holds, written in its ink', (tester) async {
       final semantics = tester.ensureSemantics();
@@ -349,25 +371,6 @@ void main() {
       await tester.longPress(find.text('⌫'));
       await tester.tap(find.text('⌫'));
       expect(done, ['held', 'tap']);
-    });
-
-    testWidgets('a grid that fills shares its height among its rows', (tester) async {
-      await pumpK(
-        tester,
-        SizedBox(
-          width: 204,
-          height: 152,
-          child: KTileGrid(
-            fill: true,
-            gap: KTileGap.keys,
-            tiles: [for (final key in ['7', '8', '9', '÷', '4', '5', '6', '×']) KTile(size: KTileSize.small, child: Text(key))],
-          ),
-        ),
-      );
-      // Four columns of (204 - 3 × 4) / 4 = 48, two rows of (152 - 4) / 2 = 74.
-      expect(tester.getSize(find.byType(KTileGrid)), const Size(204, 152));
-      expect(tester.getSize(find.widgetWithText(KTile, '7')), const Size(48, 74));
-      expect(tester.getTopLeft(find.widgetWithText(KTile, '×')) - tester.getTopLeft(find.byType(KTileGrid)), const Offset(156, 78));
     });
 
     testWidgets('a tap and Enter open it; a right click asks for a menu where it was', (tester) async {
@@ -421,27 +424,40 @@ void main() {
       expect(find.bySemanticsLabel('Calendar'), findsOneWidget);
       semantics.dispose();
     });
+  });
 
-    test('a grid packs each tile in the first place it fits', () {
+  group('KGrid', () {
+    test('the layout grid steps up its columns with the window, and its margin with the density', () {
+      expect(KLayoutGrid.forWidth(360, KDensity.comfortable), const KLayoutGrid(columns: 4, gutter: 8, margin: 16));
+      expect(KLayoutGrid.forWidth(800, KDensity.compact), const KLayoutGrid(columns: 8, gutter: 16, margin: 20));
+      expect(KLayoutGrid.forWidth(1440, KDensity.compact), const KLayoutGrid(columns: 12, gutter: 16, margin: 20));
+      const grid = KLayoutGrid(columns: 4, gutter: 8, margin: 16);
+      expect(grid.columnWidth(328), 76);
+      expect(grid.span(2, 328), 160);
+    });
+
+    test('it packs each item in the first place it fits', () {
+      (int, int) span(KTileSize size) => (size.columns, size.rows);
       expect(
-        KTileGrid.place([KTileSize.medium, KTileSize.small, KTileSize.small, KTileSize.small, KTileSize.small, KTileSize.wide, KTileSize.small]),
+        KGrid.place([for (final s in [KTileSize.medium, KTileSize.small, KTileSize.small, KTileSize.small, KTileSize.small, KTileSize.wide, KTileSize.small]) span(s)], columns: 4),
         [(0, 0), (2, 0), (3, 0), (2, 1), (3, 1), (0, 2), (0, 4)],
       );
       // A medium tile with no room beside the one before goes under it, and
       // a small tile after it fills the gap it left.
       expect(
-        KTileGrid.place([KTileSize.small, KTileSize.medium, KTileSize.medium, KTileSize.small]),
+        KGrid.place([for (final s in [KTileSize.small, KTileSize.medium, KTileSize.medium, KTileSize.small]) span(s)], columns: 4),
         [(0, 0), (1, 0), (0, 2), (3, 0)],
       );
     });
 
-    testWidgets('a grid sizes its cells to its width and stands as tall as its tiles', (tester) async {
+    testWidgets('on a phone, square cells on the layout grid, as tall as the tiles need', (tester) async {
       await pumpK(
         tester,
+        density: KDensity.comfortable,
         SizedBox(
           width: 348,
-          child: KTileGrid(
-            tiles: [
+          child: KGrid(
+            children: [
               KAppTile(label: 'Calendar', swatch: KSwatches.light[KSwatchName.sage]),
               KAppTile(label: 'Phone', size: KTileSize.small, swatch: KSwatches.light[KSwatchName.stone]),
               KAppTile(label: 'Music', size: KTileSize.wide, swatch: KSwatches.light[KSwatchName.lilac]),
@@ -449,10 +465,46 @@ void main() {
           ),
         ),
       );
-      // Cells of (348 - 3 × 8) / 4 = 81.
-      expect(tester.getSize(find.byType(KTileGrid)), const Size(348, 81 * 4 + 8 * 3));
+      // Four columns, the layout grid's 8px gutter: cells of (348 - 3 × 8) / 4 = 81.
+      expect(tester.getSize(find.byType(KGrid)), const Size(348, 81 * 4 + 8 * 3));
       expect(tester.getSize(find.widgetWithText(KTile, 'Calendar')), const Size(170, 170));
-      expect(tester.getTopLeft(find.widgetWithText(KTile, 'Music')) - tester.getTopLeft(find.byType(KTileGrid)), const Offset(0, 178));
+      expect(tester.getTopLeft(find.widgetWithText(KTile, 'Music')) - tester.getTopLeft(find.byType(KGrid)), const Offset(0, 178));
+    });
+
+    testWidgets('rows that fill share the height; rows of an extent are that tall; a cell spans what it says', (tester) async {
+      await pumpK(
+        tester,
+        SizedBox(
+          width: 204,
+          height: 152,
+          child: KGrid(
+            columns: 4,
+            gap: KLayoutGrid.tight,
+            rows: KGridRows.fill,
+            children: [for (final key in ['7', '8', '9', '÷', '4', '5', '6', '×']) KTile(size: KTileSize.small, child: Text(key))],
+          ),
+        ),
+      );
+      // Four columns of (204 - 3 × 4) / 4 = 48, two rows of (152 - 4) / 2 = 74.
+      expect(tester.getSize(find.widgetWithText(KTile, '7')), const Size(48, 74));
+      expect(tester.getTopLeft(find.widgetWithText(KTile, '×')) - tester.getTopLeft(find.byType(KGrid)), const Offset(156, 78));
+
+      await pumpK(
+        tester,
+        const SizedBox(
+          width: 204,
+          child: KGrid(
+            columns: 4,
+            gap: KLayoutGrid.tight,
+            rows: KGridRows.extent(40),
+            children: [KGridCell(columns: 3, child: Text('wide')), Text('one'), KGridCell(columns: 4, rows: 2, child: Text('block'))],
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(KGrid)), const Size(204, 40 * 3 + 4 * 2));
+      expect(tester.getSize(find.text('wide')), const Size(48 * 3 + 4 * 2, 40));
+      expect(tester.getTopLeft(find.text('one')) - tester.getTopLeft(find.byType(KGrid)), const Offset(156, 0));
+      expect(tester.getSize(find.text('block')), const Size(204, 84));
     });
   });
 }

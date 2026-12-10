@@ -104,7 +104,7 @@ class _Setting extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: theme.colors.rule))),
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: density.gutter, vertical: density.rowPadding),
+        padding: EdgeInsets.symmetric(horizontal: KLayoutGrid.of(context).margin, vertical: density.rowPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

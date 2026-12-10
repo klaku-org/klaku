@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
-import '../interaction/pressable.dart';
 import '../theme/theme.dart';
+import 'surface.dart';
 import 'tooltip.dart';
 
 /// A strip of commands along the foot of a window or screen, after Metro's
@@ -63,38 +63,22 @@ class KCommandButton extends StatelessWidget {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
     final compact = theme.density == KDensity.compact;
-    final button = KPressable(
+    final button = KSurface(
       onPressed: onPressed,
       selected: selected,
       focusNode: focusNode,
       semanticLabel: tooltip,
-      builder: (context, states) => KFocusRing(
-        visible: states.isFocused,
-        child: Opacity(
-          opacity: states.isDisabled ? 0.4 : 1,
-          child: AnimatedContainer(
-            duration: KMotion.of(context).fast,
-            constraints: BoxConstraints(minWidth: compact ? 56 : 64),
-            height: compact ? 42 : 52,
-            padding: const EdgeInsets.symmetric(horizontal: KSpace.s8),
-            decoration: BoxDecoration(
-              color: Color.alphaBlend(
-                colors.stateLayer(states, on: colors.ink),
-                states.isSelected ? colors.ink.withValues(alpha: 0.1) : const Color(0x00000000),
-              ),
-              borderRadius: const BorderRadius.all(KRadius.control),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, size: compact ? 17 : 20, color: colors.ink),
-                const SizedBox(height: 3),
-                Text(label, maxLines: 1, style: theme.typography.micro.copyWith(color: colors.ink)),
-              ],
-            ),
-          ),
-        ),
+      constraints: BoxConstraints(minWidth: compact ? 56 : 64),
+      height: compact ? 44 : 52,
+      padding: const EdgeInsets.symmetric(horizontal: KSpace.s8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: theme.density.iconSize, color: colors.ink),
+          const SizedBox(height: KSpace.s4),
+          Text(label, maxLines: 1, style: theme.typography.micro.copyWith(color: colors.ink)),
+        ],
       ),
     );
     return tooltip == null ? button : KTooltip(message: tooltip!, shortcut: shortcut, child: button);

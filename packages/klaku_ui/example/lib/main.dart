@@ -33,6 +33,7 @@ class _CatalogState extends State<Catalog> {
 typedef _Section = ({String name, WidgetBuilder build});
 
 final List<_Section> _sections = [
+  (name: 'Grid', build: (_) => const _Grid()),
   (name: 'Colour', build: (_) => const _Colours()),
   (name: 'Type', build: (_) => const _Type()),
   (name: 'Icons', build: (_) => const _Icons()),
@@ -59,6 +60,7 @@ class _Shell extends StatefulWidget {
 
 class _ShellState extends State<_Shell> {
   int _shown = 0;
+  bool _grid = false;
 
   @override
   Widget build(BuildContext context) {
@@ -70,9 +72,12 @@ class _ShellState extends State<_Shell> {
           KListRow(title: Text(section.name), selected: i == _shown, divider: false, onPressed: () => setState(() => _shown = i)),
       ],
     );
-    final page = ListView(
-      padding: EdgeInsets.fromLTRB(theme.density.gutter, 0, theme.density.gutter, KSpace.s32),
-      children: [_sections[_shown].build(context)],
+    final page = KGridOverlay(
+      visible: _grid,
+      child: ListView(
+        padding: EdgeInsets.fromLTRB(KLayoutGrid.of(context).margin, 0, KLayoutGrid.of(context).margin, KSpace.s32),
+        children: [_sections[_shown].build(context)],
+      ),
     );
     return KPage(
       child: Column(
@@ -95,6 +100,13 @@ class _ShellState extends State<_Shell> {
           ),
           KCommandBar(
             children: [
+              KCommandButton(
+                icon: KIcons.grid3x3,
+                label: 'grid',
+                tooltip: 'Show the layout grid',
+                selected: _grid,
+                onPressed: () => setState(() => _grid = !_grid),
+              ),
               if (narrow)
                 KMenuAnchor(
                   items: [
@@ -140,6 +152,56 @@ class _Specimen extends StatelessWidget {
 }
 
 const _gap = SizedBox(width: KSpace.s12, height: KSpace.s12);
+
+class _Grid extends StatelessWidget {
+  const _Grid();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    final colors = theme.colors;
+    final typography = theme.typography;
+    Widget cell(int columns) => KGridCell(
+          columns: columns,
+          child: KTile(color: colors.accentSubtle, ink: colors.accentInk, child: Center(child: Text('$columns', style: typography.label))),
+        );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final grid = KLayoutGrid.forWidth(constraints.maxWidth + 2 * KLayoutGrid.marginFor(theme.density), theme.density);
+        final n = grid.columns;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _Specimen(
+              'KLayoutGrid: ${grid.columns} columns, a ${grid.gutter.round()}px gutter, a ${grid.margin.round()}px margin at this width',
+              KGrid(
+                rows: const KGridRows.extent(KSpace.s40),
+                children: [cell(n), for (var i = 0; i < 2; i++) cell(n ~/ 2), for (var i = 0; i < 4; i++) cell(n ~/ 4), for (var i = 0; i < n; i++) cell(1)],
+              ),
+            ),
+            _Specimen(
+              'Every line height on the 4px baseline; "grid" shows it',
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final (name, style) in [
+                    ('display', typography.display),
+                    ('title', typography.title),
+                    ('headline', typography.headline),
+                    ('body', typography.body),
+                    ('bodySmall', typography.bodySmall),
+                    ('caption', typography.caption),
+                  ])
+                    Text('$name, ${(style.fontSize! * style.height!).round()}px lines', style: style),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
 
 class _Colours extends StatelessWidget {
   const _Colours();
@@ -463,11 +525,11 @@ class _TilesState extends State<_Tiles> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _Specimen(
-          'KTileGrid packs KAppTiles, small, medium and wide',
+          'KGrid packs KAppTiles, small, medium and wide',
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 360),
-            child: KTileGrid(
-              tiles: [
+            child: KGrid(
+              children: [
                 KAppTile(
                   label: 'Calendar',
                   swatch: swatches[KSwatchName.sage],

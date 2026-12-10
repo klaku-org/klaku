@@ -90,7 +90,7 @@ class _NotesListState extends State<NotesList> {
   @override
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
-    final gutter = theme.density.gutter;
+    final gutter = KLayoutGrid.of(context).margin;
     Widget list = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

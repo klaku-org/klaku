@@ -14,14 +14,6 @@ abstract final class KSpace {
   static const s48 = 48.0;
 }
 
-/// Between tiles on a grid: [open] where each tile is a thing of its own, as
-/// apps on a start screen are; [keys] where the tiles are one instrument, as
-/// a keypad's keys are, set close so they read as a block.
-abstract final class KTileGap {
-  static const open = KSpace.s8;
-  static const keys = KSpace.s4;
-}
-
 /// Corners: nearly square. A control's corner only softens its edge; a
 /// floating surface's is a little rounder, a window's more so.
 abstract final class KRadius {
@@ -74,7 +66,6 @@ class KDensity {
     required this.iconSize,
     required this.rowPadding,
     required this.menuItemHeight,
-    required this.gutter,
     required this.minHitSize,
   });
 
@@ -83,9 +74,8 @@ class KDensity {
     controlHeight: 28,
     iconButtonSize: 28,
     iconSize: 16,
-    rowPadding: 10,
-    menuItemHeight: 30,
-    gutter: 20,
+    rowPadding: 12,
+    menuItemHeight: 32,
     minHitSize: 0,
   );
 
@@ -94,9 +84,8 @@ class KDensity {
     controlHeight: 40,
     iconButtonSize: 40,
     iconSize: 20,
-    rowPadding: 14,
+    rowPadding: 16,
     menuItemHeight: 44,
-    gutter: 16,
     minHitSize: 48,
   );
 
@@ -121,9 +110,6 @@ class KDensity {
   final double rowPadding;
 
   final double menuItemHeight;
-
-  /// The margin from a window's or screen's edge to its content.
-  final double gutter;
 
   /// The least a control answers a tap over, whatever it draws. Zero where
   /// the pointer is precise.

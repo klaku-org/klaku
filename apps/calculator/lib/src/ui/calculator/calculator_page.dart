@@ -105,7 +105,7 @@ class _Display extends StatelessWidget {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
     final typography = theme.typography;
-    final gutter = theme.density.gutter;
+    final gutter = KLayoutGrid.of(context).margin;
     final phone = switch (defaultTargetPlatform) {
       TargetPlatform.android || TargetPlatform.iOS => true,
       _ => false,
@@ -213,7 +213,7 @@ class _TapeLine extends StatelessWidget {
           duration: KMotion.of(context).fast,
           constraints: BoxConstraints(minHeight: density.minHitSize),
           alignment: AlignmentDirectional.centerEnd,
-          padding: EdgeInsets.symmetric(horizontal: density.gutter),
+          padding: EdgeInsets.symmetric(horizontal: KLayoutGrid.of(context).margin),
           color: colors.stateLayer(states, on: colors.ink),
           child: Text.rich(
             TextSpan(children: [
@@ -294,21 +294,19 @@ class _KeypadState extends State<_Keypad> {
 
     final keyHeight = theme.density == KDensity.compact ? KSpace.s48 : KSpace.s48 + KSpace.s16;
     return Padding(
-      padding: const EdgeInsets.all(KTileGap.keys),
-      child: SizedBox(
-        height: keyHeight * 5 + KTileGap.keys * 4,
-        child: KTileGrid(
-          fill: true,
-          gap: KTileGap.keys,
-          tiles: [
-            clearKey, key('( )', vm.bracket, name: 'Bracket'), key('%', () => vm.insert('%'), name: 'Percent'), op('÷', 'Divide'),
-            digit('7'), digit('8'), digit('9'), op('×', 'Times'),
-            digit('4'), digit('5'), digit('6'), op(minus, 'Minus'),
-            digit('1'), digit('2'), digit('3'), op('+', 'Plus'),
-            key('±', vm.toggleSign, name: 'Change sign'), digit('0'), key('.', () => vm.insert('.'), kind: _KeyKind.digit, name: 'Point'),
-            key('=', vm.equals, kind: _KeyKind.equals, name: 'Equals'),
-          ],
-        ),
+      padding: const EdgeInsets.all(KLayoutGrid.tight),
+      child: KGrid(
+        columns: 4,
+        gap: KLayoutGrid.tight,
+        rows: KGridRows.extent(keyHeight),
+        children: [
+          clearKey, key('( )', vm.bracket, name: 'Bracket'), key('%', () => vm.insert('%'), name: 'Percent'), op('÷', 'Divide'),
+          digit('7'), digit('8'), digit('9'), op('×', 'Times'),
+          digit('4'), digit('5'), digit('6'), op(minus, 'Minus'),
+          digit('1'), digit('2'), digit('3'), op('+', 'Plus'),
+          key('±', vm.toggleSign, name: 'Change sign'), digit('0'), key('.', () => vm.insert('.'), kind: _KeyKind.digit, name: 'Point'),
+          key('=', vm.equals, kind: _KeyKind.equals, name: 'Equals'),
+        ],
       ),
     );
   }

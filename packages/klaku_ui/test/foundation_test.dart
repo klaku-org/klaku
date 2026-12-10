@@ -71,6 +71,29 @@ void main() {
     });
   }
 
+  test('every line height and control height falls on the baseline', () {
+    final type = KTypography.standard;
+    for (final (name, style) in [
+      ('display', type.display),
+      ('title', type.title),
+      ('headline', type.headline),
+      ('strong', type.strong),
+      ('body', type.body),
+      ('bodySmall', type.bodySmall),
+      ('label', type.label),
+      ('caption', type.caption),
+      ('micro', type.micro),
+    ]) {
+      final line = style.fontSize! * style.height!;
+      expect(line % KLayoutGrid.baseline, moreOrLessEquals(0, epsilon: 1e-9), reason: '$name is $line');
+    }
+    for (final density in [KDensity.compact, KDensity.comfortable]) {
+      for (final size in [density.controlHeight, density.iconButtonSize, density.rowPadding, density.menuItemHeight, density.minHitSize]) {
+        expect(size % KLayoutGrid.baseline, 0, reason: '$density');
+      }
+    }
+  });
+
   test('density follows the platform', () {
     expect(KDensity.forPlatform(TargetPlatform.linux), KDensity.compact);
     expect(KDensity.forPlatform(TargetPlatform.android), KDensity.comfortable);

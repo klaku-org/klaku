@@ -151,9 +151,9 @@ class _NotePageState extends State<NotePage> {
                     child: Padding(
                       // On the gutter, as the bar's icons are and the list's words.
                       padding: EdgeInsets.fromLTRB(
-                        KlakuTheme.of(context).density.gutter,
+                        KLayoutGrid.of(context).margin,
                         KSpace.s12,
-                        KlakuTheme.of(context).density.gutter,
+                        KLayoutGrid.of(context).margin,
                         KSpace.s16,
                       ),
                       child: CallbackShortcuts(

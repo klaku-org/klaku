@@ -64,7 +64,7 @@ class _Specimen extends StatelessWidget {
               KListRow(title: const Text('Start at login'), subtitle: const Text('Reopens what was open'), trailing: KSwitch(value: true, onChanged: (_) {}), onPressed: () {}),
               const KSectionLabel('Appearance'),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: theme.density.gutter),
+                padding: EdgeInsets.symmetric(horizontal: KLayoutGrid.of(context).margin),
                 child: KSwatchPicker<KSwatch>(
                   values: theme.swatches.all,
                   selected: theme.swatches[KSwatchName.sage],
@@ -156,8 +156,8 @@ class _Specimen extends StatelessWidget {
                 gap,
                 SizedBox(
                   width: 320,
-                  child: KTileGrid(
-                    tiles: [
+                  child: KGrid(
+                    children: [
                       KAppTile(
                         label: 'Calendar',
                         swatch: theme.swatches[KSwatchName.sage],

@@ -21,6 +21,12 @@ After Metro, with what has been learned since.
   (`KPageTitle`, "notes") rather than a toolbar; a note's title is set large
   and light too. Chrome's own words are lower case (`new`, `search`); what a
   person wrote never is.
+- **Everything on the grid.** Screens are set on columns (`KLayoutGrid`: 4
+  on a phone, 8 on a tablet, 12 wider) inside a margin, and every line
+  height, row and control height falls on a 4px baseline, so what sits side
+  by side lines up, as Metro's did. `KGrid` places things on the columns;
+  tiles are what it places most. Grids, tiles and type are the foundation;
+  the rest is built on them.
 - **Flat, ruled, nearly square.** Hairline rules divide; shadows are for what
   floats (a window, a dialog, a menu) and nothing else. Corners are 2px on a
   control, 4px on what floats, 8px on a window.
@@ -31,7 +37,7 @@ After Metro, with what has been learned since.
 - **Dense where there is a mouse.** Compact on the desktop, comfortable on a
   phone, where nothing to touch is under 48px.
 - **One left edge.** A screen's title and its rows' words start at the
-  density's gutter; the rules between rows, and under a header, run the full
+  layout grid's margin; the rules between rows, and under a header, run the full
   width. Colour that marks a row is a strip
   on the window's edge (`KListRow.accent`), outside that column, never an
   indent; a row's date leads its second line rather than taking a column.
@@ -42,7 +48,7 @@ After Metro, with what has been learned since.
   [Fluent](https://fluent2.microsoft.design/components/web/react/dialog/usage)
   and [Carbon](https://carbondesignsystem.com/components/modal/usage).
   `KPageTitle(actions:)` gives as much room above as at the sides and hangs
-  the buttons so the last icon ends on the gutter. Nothing in a header hides
+  the buttons so the last icon ends on the margin. Nothing in a header hides
   until hovered, and no bar above the title holds only a close.
 - **One kind of command per place.** A header's actions are icon buttons
   named by tooltips. `KCommandBar`, labelled commands along the foot after
@@ -52,8 +58,8 @@ After Metro, with what has been learned since.
   paper (or a fill from the theme) to press, with no layout of its own: a
   key, a folder, anything tiled. `KAppTile` is Metro's tile on it, for what
   opens: its name at its foot on the left, an icon or something live, a
-  count. `KTileGrid` packs either on a grid in Metro's four sizes, of square
-  cells for a start screen or of rows that fill its height for a keypad.
+  count. Both are set on `KGrid`, in Metro's four sizes, in square
+  cells for a start screen, in rows of a set height for a keypad.
   A tile shows something live only where the app has it to show, and
   changes in place: tiles that flipped and slid drew the eye to all of them
   at once.
@@ -71,16 +77,16 @@ Lucide, as `KIcons`.
 
 | | | |
 |---|---|---|
-| `foundation/` | Tokens, no widgets | `KColors`, `KSwatches`, `KTypography`, `KSpace`, `KTileGap`, `KRadius`, `KMotion`, `KDensity`, `KShadows`, `KIcons` |
+| `foundation/` | Tokens, no widgets | `KColors`, `KSwatches`, `KTypography`, `KSpace`, `KLayoutGrid`, `KRadius`, `KMotion`, `KDensity`, `KShadows`, `KIcons` |
 | `theme/` | Tokens handed down | `KlakuThemeData`, `KlakuTheme`, `AnimatedKlakuTheme` |
 | `app/` | The root | `KlakuApp`, `KlakuDefaults`, `KPageRoute`, `KRoutePage`, `KScrollBehavior` |
 | `interaction/` | Behaviour, no look | `KPressable`, `KFocusRing` |
 | `components/` | What apps use | below |
 
-**Components:** `KButton`, `KIconButton`, `KCaptionButton`, `KCommandBar` and
+**Components:** `KSurface`, `KButton`, `KIconButton`, `KCaptionButton`, `KCommandBar` and
 `KCommandButton`, `KCheckbox`, `KSwitch`, `KSegmented`, `KSwatchPicker`,
 `KTextField`, `KListRow`, `KPageTitle`, `KSectionLabel`, `KDivider`,
-`KTile`, `KAppTile` and `KTileGrid`,
+`KGrid`, `KGridCell`, `KGridOverlay`, `KTile`, `KAppTile`,
 `KMenuAnchor` (with `KMenuItem`, `KMenuDivider`, `KMenuSection`,
 `KMenuController`), `KTooltip`, `KDialog` with `showKDialog` and
 `showKConfirm`, `KPage`, `KTimeAgo`.
@@ -108,26 +114,39 @@ are no component tokens; a component reads roles. Read them with
   graphite) each give `paper` and `ink`, with `inkMuted` and `rule` from
   them, and `mark`, the colour stronger, for a strip or a dot. They turn
   dark with the theme.
-- **Type** (`KTypography`): `display` 40/300, `title` 30/300, `headline`
-  20/600, `strong` 15/600, `body` 15/400, `bodySmall` 13/400, `label`
-  14/500, `caption` 12/400 with tabular figures, `micro` 11/500. Styles
-  carry no colour.
-- **Space** is a 4px grid named by size: `KSpace.s4` … `KSpace.s48`. Between
-  tiles it is named by use: `KTileGap.open` (a start screen), `KTileGap.keys`
-  (a keypad).
+- **Type** (`KTypography`), size/weight/line: `display` 40/300/44, `title`
+  24/300/28, `headline` 20/600/28, `strong` 15/600/20, `body` 15/400/24,
+  `bodySmall` 13/400/20, `label` 14/500/20, `caption` 12/400/16 with tabular
+  figures, `micro` 11/500/16. Every line is a whole number of the baseline.
+  Styles carry no colour.
+- **Space** is a 4px grid named by size: `KSpace.s4` … `KSpace.s48`.
+- **The layout grid** (`KLayoutGrid.of(context)`): `columns`, the `gutter`
+  between them (8px on a phone, 16px wider), the `margin` from the edge
+  (16px under a finger, 20px under a mouse), and the 4px `baseline`.
+  `KLayoutGrid.tight`, 4px, is the gutter between the parts of one
+  instrument, such as a keypad's keys. `KGrid` takes the columns and
+  gutter by default; its rows are square, fill the height, or are an
+  extent. `KGridOverlay` draws the grid over a screen, to check it.
 - **Density** (`KDensity.compact`, `.comfortable`) sets control heights,
-  icon size, row padding, the gutter and the least hit size. `KlakuApp`
+  icon size, row padding and the least hit size. `KlakuApp`
   picks it by platform.
 
 ## Writing a component
 
-1. Build on `KPressable` for anything pressed: it gives hover, press, Tab
-   focus, Enter and Space, a right click or long press for a menu, semantics,
-   and the 48px hit area under a finger. Draw from its `states`.
+1. Build anything pressed that is a patch of colour on `KSurface`: a fill
+   and an ink, washed when hovered or pressed, tinted when selected, ringed
+   for the keyboard, faded when disabled. `KButton`, `KIconButton`,
+   `KCommandButton`, `KListRow` and `KTile` are each one, with only what is
+   their own added. Under it is `KPressable`, the behaviour alone: hover,
+   press, Tab focus, Enter and Space, a right click or long press for a
+   menu, semantics, and the 48px hit area under a finger. Build on that
+   directly only for a control whose look is not a patch, such as a
+   checkbox's box or a switch's track, and draw from its `states`.
 2. Take every colour from the theme's roles, every size from `KSpace`,
    `KRadius` and `KDensity`, and every duration from `KMotion.of(context)`.
    A literal colour or size in a component is a token missing.
-3. Show focus with `KFocusRing(visible: states.isFocused)`; disabled is
+3. On `KPressable` directly, show focus with
+   `KFocusRing(visible: states.isFocused)`; disabled is
    40% opacity.
 4. Add it to `test/goldens_test.dart`'s specimen and to the catalog, and
    give its behaviour a test in `test/components_test.dart`. Then

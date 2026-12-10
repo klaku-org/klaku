@@ -7,7 +7,9 @@ import 'package:flutter/widgets.dart';
 /// heavier and open, to hold up at the sizes a dense interface uses.
 ///
 /// Styles carry no colour; [DefaultTextStyle] and the components give it.
-/// Sizes are before the text scale, which Flutter applies.
+/// Sizes are before the text scale, which Flutter applies. Every line height
+/// is a whole number of [KLayoutGrid.baseline], 4px, so lines set side by
+/// side share their baselines.
 @immutable
 class KTypography {
   const KTypography({
@@ -32,20 +34,20 @@ class KTypography {
   );
 
   static final standard = KTypography(
-    display: _base.copyWith(fontSize: 40, fontWeight: FontWeight.w300, letterSpacing: -1.4, height: 1.05),
-    title: _base.copyWith(fontSize: 24, fontWeight: FontWeight.w300, letterSpacing: -0.5, height: 1.2),
-    headline: _base.copyWith(fontSize: 20, fontWeight: FontWeight.w600, letterSpacing: -0.2, height: 1.3),
-    strong: _base.copyWith(fontSize: 15, fontWeight: FontWeight.w600, height: 1.4),
-    body: _base.copyWith(fontSize: 15, fontWeight: FontWeight.w400, height: 1.55),
-    bodySmall: _base.copyWith(fontSize: 13, fontWeight: FontWeight.w400, height: 1.45),
-    label: _base.copyWith(fontSize: 14, fontWeight: FontWeight.w500, height: 1.25),
+    display: _base.copyWith(fontSize: 40, fontWeight: FontWeight.w300, letterSpacing: -1.4, height: 44 / 40),
+    title: _base.copyWith(fontSize: 24, fontWeight: FontWeight.w300, letterSpacing: -0.5, height: 28 / 24),
+    headline: _base.copyWith(fontSize: 20, fontWeight: FontWeight.w600, letterSpacing: -0.2, height: 28 / 20),
+    strong: _base.copyWith(fontSize: 15, fontWeight: FontWeight.w600, height: 20 / 15),
+    body: _base.copyWith(fontSize: 15, fontWeight: FontWeight.w400, height: 24 / 15),
+    bodySmall: _base.copyWith(fontSize: 13, fontWeight: FontWeight.w400, height: 20 / 13),
+    label: _base.copyWith(fontSize: 14, fontWeight: FontWeight.w500, height: 20 / 14),
     caption: _base.copyWith(
       fontSize: 12,
       fontWeight: FontWeight.w400,
-      height: 1.35,
+      height: 16 / 12,
       fontFeatures: const [FontFeature.tabularFigures()],
     ),
-    micro: _base.copyWith(fontSize: 11, fontWeight: FontWeight.w500, letterSpacing: 0.2, height: 1.2),
+    micro: _base.copyWith(fontSize: 11, fontWeight: FontWeight.w500, letterSpacing: 0.2, height: 16 / 11),
   );
 
   /// A page's title: the large, light word at the top of a list or a screen.

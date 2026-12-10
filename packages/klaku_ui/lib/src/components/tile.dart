@@ -1,14 +1,13 @@
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
 import '../foundation/swatches.dart';
-import '../interaction/pressable.dart';
 import '../theme/theme.dart';
+import 'grid.dart';
+import 'surface.dart';
 import 'tooltip.dart';
 
-/// How much of a [KTileGrid] a tile takes, in its cells: Metro's four
+/// How much of a [KGrid] a tile spans, in its cells: Metro's four
 /// sizes. A medium tile is two cells square, and four small ones fill the
 /// room of one.
 enum KTileSize {
@@ -23,12 +22,6 @@ enum KTileSize {
   final int rows;
 }
 
-/// A tile a [KTileGrid] can place: a widget that says how many cells it
-/// takes.
-abstract interface class KGridTile implements Widget {
-  KTileSize get size;
-}
-
 /// A flat block of colour to press: the shape everything tiled is made of.
 /// A key on a keypad, a folder, an app on a start screen ([KAppTile]).
 ///
@@ -40,7 +33,7 @@ abstract interface class KGridTile implements Widget {
 /// rings it; [selected] tints it with its ink. A right click or long press
 /// asks [onContextMenu] for a menu. A screen reader hears a button, named by
 /// [label] when given, or by what [child] says.
-class KTile extends StatelessWidget implements KGridTile {
+class KTile extends StatelessWidget implements KGridItem {
   const KTile({
     required this.child,
     this.swatch,
@@ -70,9 +63,14 @@ class KTile extends StatelessWidget implements KGridTile {
   /// What a screen reader says, in place of what [child] says.
   final String? label;
 
-  /// How much of a [KTileGrid] it takes; nothing outside one.
-  @override
+  /// How much of a [KGrid] it spans; nothing outside one.
   final KTileSize size;
+
+  @override
+  int get columnSpan => size.columns;
+
+  @override
+  int get rowSpan => size.rows;
 
   final EdgeInsetsGeometry padding;
   final VoidCallback? onPressed;
@@ -91,41 +89,24 @@ class KTile extends StatelessWidget implements KGridTile {
   @override
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
-    final motion = KMotion.of(context);
-    final paper = swatch?.paper ?? color ?? theme.colors.surfaceSunken;
     final ink = swatch?.ink ?? this.ink ?? theme.colors.ink;
-
-    return KPressable(
+    return KSurface(
+      color: swatch?.paper ?? color ?? theme.colors.surfaceSunken,
+      ink: ink,
       onPressed: onPressed,
       onLongPress: onLongPress,
       onContextMenu: onContextMenu,
+      pressable: onPressed != null || onLongPress != null || onContextMenu != null,
       selected: selected,
       focusNode: focusNode,
-      enlargeHitArea: false,
       semanticLabel: label,
-      builder: (context, states) {
-        final fill = Color.alphaBlend(
-          theme.colors.stateLayer(states, on: ink),
-          states.isSelected ? Color.alphaBlend(ink.withValues(alpha: 0.1), paper) : paper,
-        );
-        return AnimatedScale(
-          scale: states.contains(WidgetState.pressed) ? 0.97 : 1,
-          duration: motion.fast,
-          curve: KMotion.enter,
-          child: KFocusRing(
-            visible: states.isFocused,
-            child: AnimatedContainer(
-              duration: motion.fast,
-              decoration: BoxDecoration(color: fill, borderRadius: const BorderRadius.all(KRadius.control)),
-              padding: padding,
-              child: DefaultTextStyle(
-                style: theme.typography.body.copyWith(color: ink),
-                child: IconTheme(data: IconThemeData(color: ink, size: theme.density.iconSize), child: child),
-              ),
-            ),
-          ),
-        );
-      },
+      enlargeHitArea: false,
+      padding: padding,
+      pressScale: 0.97,
+      child: DefaultTextStyle(
+        style: theme.typography.body.copyWith(color: ink),
+        child: IconTheme.merge(data: IconThemeData(size: theme.density.iconSize), child: child),
+      ),
     );
   }
 }
@@ -142,7 +123,7 @@ class KTile extends StatelessWidget implements KGridTile {
 /// place; a tile never flips or slides to show something new, which in
 /// Metro drew the eye to every tile at once. [count] is a number of new
 /// things, set large and light at the top end, as Metro did.
-class KAppTile extends StatelessWidget implements KGridTile {
+class KAppTile extends StatelessWidget implements KGridItem {
   const KAppTile({
     required this.label,
     required this.swatch,
@@ -160,8 +141,13 @@ class KAppTile extends StatelessWidget implements KGridTile {
   final String label;
   final KSwatch swatch;
 
-  @override
   final KTileSize size;
+
+  @override
+  int get columnSpan => size.columns;
+
+  @override
+  int get rowSpan => size.rows;
 
   final IconData? icon;
 
@@ -234,94 +220,3 @@ class KAppTile extends StatelessWidget implements KGridTile {
   }
 }
 
-/// Tiles laid on a grid of square cells, [columns] across, packed as Metro
-/// packed them: each tile goes in the first place it fits, reading across
-/// and then down, so four small tiles fill the gap beside a medium one.
-///
-/// The cells are as wide as the grid allows. They are square, and the grid
-/// as tall as its tiles need, as a start screen that scrolls wants; or, when
-/// [fill], the rows share the height the grid is given, as a keypad under a
-/// display wants. Tiles keep the order they are given for the keyboard and a
-/// screen reader.
-class KTileGrid extends StatelessWidget {
-  const KTileGrid({required this.tiles, this.columns = 4, this.gap = KTileGap.open, this.fill = false, super.key});
-
-  final List<KGridTile> tiles;
-  final int columns;
-
-  /// Between cells, across and down: a [KTileGap].
-  final double gap;
-
-  /// Whether the rows share the height the grid is given, rather than each
-  /// being as tall as a cell is wide. The grid must then be given a height.
-  final bool fill;
-
-  /// Where each of [sizes] goes, as (column, row) of its top-left cell, on a
-  /// grid [columns] wide.
-  static List<(int, int)> place(List<KTileSize> sizes, {int columns = 4}) {
-    final taken = <(int, int)>{};
-    final places = <(int, int)>[];
-    for (final size in sizes) {
-      final width = math.min(size.columns, columns);
-      for (var row = 0;; row++) {
-        final column = _firstFree(taken, row, width, size.rows, columns);
-        if (column == null) continue;
-        for (var y = row; y < row + size.rows; y++) {
-          for (var x = column; x < column + width; x++) {
-            taken.add((x, y));
-          }
-        }
-        places.add((column, row));
-        break;
-      }
-    }
-    return places;
-  }
-
-  static int? _firstFree(Set<(int, int)> taken, int row, int width, int height, int columns) {
-    for (var column = 0; column + width <= columns; column++) {
-      var free = true;
-      for (var y = row; free && y < row + height; y++) {
-        for (var x = column; free && x < column + width; x++) {
-          if (taken.contains((x, y))) free = false;
-        }
-      }
-      if (free) return column;
-    }
-    return null;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final places = place([for (final tile in tiles) tile.size], columns: columns);
-    var rows = 0;
-    for (final (i, (_, row)) in places.indexed) {
-      rows = math.max(rows, row + tiles[i].size.rows);
-    }
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final cell = (constraints.maxWidth - gap * (columns - 1)) / columns;
-        assert(!fill || constraints.hasBoundedHeight, 'A KTileGrid that fills must be given a height.');
-        final rowHeight = fill && rows > 0 ? (constraints.maxHeight - gap * (rows - 1)) / rows : cell;
-        double across(int cells) => cells * cell + (cells - 1) * gap;
-        double down(int cells) => cells * rowHeight + (cells - 1) * gap;
-        return SizedBox(
-          width: constraints.maxWidth,
-          height: rows == 0 ? 0 : down(rows),
-          child: Stack(
-            children: [
-              for (final (i, (column, row)) in places.indexed)
-                PositionedDirectional(
-                  start: column * (cell + gap),
-                  top: row * (rowHeight + gap),
-                  width: across(math.min(tiles[i].size.columns, columns)),
-                  height: down(tiles[i].size.rows),
-                  child: tiles[i],
-                ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}

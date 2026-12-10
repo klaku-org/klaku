@@ -1,10 +1,11 @@
 import 'package:flutter/widgets.dart';
 
+import '../foundation/grid.dart';
 import '../foundation/metrics.dart';
 import '../foundation/swatches.dart';
-import '../interaction/pressable.dart';
 import '../theme/theme.dart';
 import 'button.dart';
+import 'surface.dart';
 
 /// A row in a list, full width: [leading], then [title] over [subtitle],
 /// then [meta] (a date, a count) and [trailing] (a control).
@@ -75,85 +76,8 @@ class KListRow extends StatelessWidget {
     final ink = swatch?.ink ?? colors.ink;
     final inkMuted = swatch?.inkMuted ?? colors.inkMuted;
 
-    Widget content(Set<WidgetState> states) {
-      // On a swatch, selection is a wash of its own ink: the accent's tint
-      // would hide the colour that is the point.
-      final fill = swatch?.paper ?? const Color(0x00000000);
-      final selection = !states.isSelected
-          ? fill
-          : swatch != null
-              ? Color.alphaBlend(ink.withValues(alpha: 0.1), fill)
-              : colors.accentSubtle;
-      final background = Color.alphaBlend(colors.stateLayer(states, on: ink), selection);
-      return KFocusRing(
-        visible: states.isFocused,
-        inset: true,
-        radius: Radius.zero,
-        child: AnimatedContainer(
-          duration: KMotion.of(context).fast,
-          decoration: _RowDecoration(
-            color: background,
-            accent: accent,
-            rule: divider ? (swatch?.rule ?? colors.rule) : null,
-          ),
-          constraints: BoxConstraints(minHeight: density.minHitSize),
-          padding: EdgeInsets.symmetric(horizontal: density.gutter, vertical: density.rowPadding),
-          child: Row(
-            crossAxisAlignment: subtitle == null ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-            children: [
-              if (leading case final leading?) ...[
-                Padding(padding: EdgeInsets.only(top: subtitle == null ? 0 : 3), child: leading),
-                const SizedBox(width: KSpace.s12),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        Expanded(
-                          child: DefaultTextStyle(
-                            style: typography.strong.copyWith(color: ink),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            child: title,
-                          ),
-                        ),
-                        if (meta case final meta?) ...[
-                          const SizedBox(width: KSpace.s12),
-                          DefaultTextStyle(style: typography.caption.copyWith(color: inkMuted), maxLines: 1, child: meta),
-                        ],
-                      ],
-                    ),
-                    if (subtitle case final subtitle?) ...[
-                      const SizedBox(height: 1),
-                      DefaultTextStyle(
-                        style: typography.bodySmall.copyWith(color: inkMuted),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        child: subtitle,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              if (trailing case final trailing?) ...[
-                const SizedBox(width: KSpace.s12),
-                trailing,
-              ],
-            ],
-          ),
-        ),
-      );
-    }
-
-    if (onPressed == null && onContextMenu == null) {
-      return Semantics(container: true, selected: selected ? true : null, child: content({if (selected) WidgetState.selected}));
-    }
-    return KPressable(
+    return KSurface(
+      pressable: onPressed != null || onContextMenu != null,
       onPressed: onPressed,
       onContextMenu: onContextMenu,
       selected: selected,
@@ -161,7 +85,63 @@ class KListRow extends StatelessWidget {
       enlargeHitArea: false,
       semanticsButton: semanticsToggled == null,
       semanticsToggled: semanticsToggled,
-      builder: (context, states) => content(states),
+      color: swatch?.paper,
+      ink: ink,
+      // On a swatch, selection is a wash of its own ink: the accent's tint
+      // would hide the colour that is the point.
+      selectedColor: swatch == null ? colors.accentSubtle : null,
+      decoration: (fill) => _RowDecoration(color: fill, accent: accent, rule: divider ? (swatch?.rule ?? colors.rule) : null),
+      focusInset: true,
+      fadeWhenDisabled: false,
+      constraints: BoxConstraints(minHeight: density.minHitSize),
+      padding: EdgeInsets.symmetric(horizontal: KLayoutGrid.of(context).margin, vertical: density.rowPadding),
+      child: Row(
+        crossAxisAlignment: subtitle == null ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+        children: [
+          if (leading case final leading?) ...[
+            Padding(padding: EdgeInsets.only(top: subtitle == null ? 0 : 3), child: leading),
+            const SizedBox(width: KSpace.s12),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Expanded(
+                      child: DefaultTextStyle(
+                        style: typography.strong.copyWith(color: ink),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        child: title,
+                      ),
+                    ),
+                    if (meta case final meta?) ...[
+                      const SizedBox(width: KSpace.s12),
+                      DefaultTextStyle(style: typography.caption.copyWith(color: inkMuted), maxLines: 1, child: meta),
+                    ],
+                  ],
+                ),
+                if (subtitle case final subtitle?) ...[
+                  DefaultTextStyle(
+                    style: typography.bodySmall.copyWith(color: inkMuted),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    child: subtitle,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (trailing case final trailing?) ...[
+            const SizedBox(width: KSpace.s12),
+            trailing,
+          ],
+        ],
+      ),
     );
   }
 }
@@ -198,7 +178,7 @@ class KPageTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
-    final gutter = theme.density.gutter;
+    final gutter = KLayoutGrid.of(context).margin;
     // An icon button's icon sits inside its own padding; the buttons hang
     // out past the gutter by that much, so the last icon is what lines up.
     final hang = actions.isEmpty ? 0.0 : KIconButton.opticalInset(context);
@@ -229,7 +209,7 @@ class KPageTitle extends StatelessWidget {
                 ),
                 if (meta case final meta?) ...[
                   SizedBox(width: actions.isEmpty ? KSpace.s12 : KSpace.s8),
-                  IgnorePointer(child: Text(meta, style: theme.typography.caption.copyWith(fontSize: actions.isEmpty ? 15 : 14, color: colors.inkMuted))),
+                  IgnorePointer(child: Text(meta, style: (actions.isEmpty ? theme.typography.body : theme.typography.label).copyWith(color: colors.inkMuted, fontWeight: FontWeight.w400, fontFeatures: const [FontFeature.tabularFigures()]))),
                 ],
               ],
             ),
@@ -257,7 +237,7 @@ class KSectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
     return Padding(
-      padding: padding ?? EdgeInsets.fromLTRB(theme.density.gutter, KSpace.s24, theme.density.gutter, KSpace.s8),
+      padding: padding ?? EdgeInsets.fromLTRB(KLayoutGrid.of(context).margin, KSpace.s24, KLayoutGrid.of(context).margin, KSpace.s8),
       child: Semantics(
         header: true,
         child: Text(

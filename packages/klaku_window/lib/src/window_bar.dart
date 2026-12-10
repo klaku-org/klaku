@@ -34,7 +34,7 @@ class WindowBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rule = this.rule;
-    final gutter = KlakuTheme.of(context).density.gutter;
+    final gutter = KLayoutGrid.of(context).margin;
     // The buttons hang out past the gutter by their icons' inset, so the
     // icons are what line up with the words.
     final side = gutter - KIconButton.opticalInset(context);

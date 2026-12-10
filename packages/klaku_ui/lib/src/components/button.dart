@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
-import '../interaction/pressable.dart';
 import '../theme/theme.dart';
+import 'surface.dart';
 import 'tooltip.dart';
 
 /// What a [KButton] is for, which sets how loud it is.
@@ -55,36 +55,25 @@ class KButton extends StatelessWidget {
       KButtonVariant.secondary => (const Color(0x00000000), colors.ink, colors.ruleStrong),
       KButtonVariant.ghost => (const Color(0x00000000), colors.ink, null),
     };
-    return KPressable(
+    return KSurface(
       onPressed: onPressed,
       focusNode: focusNode,
       autofocus: autofocus,
-      builder: (context, states) => KFocusRing(
-        visible: states.isFocused,
-        child: Opacity(
-          opacity: states.isDisabled ? 0.4 : 1,
-          child: AnimatedContainer(
-            duration: KMotion.of(context).fast,
-            height: density.controlHeight,
-            padding: EdgeInsets.symmetric(horizontal: density == KDensity.compact ? KSpace.s12 : KSpace.s16),
-            decoration: BoxDecoration(
-              color: Color.alphaBlend(colors.stateLayer(states, on: ink), fill),
-              borderRadius: const BorderRadius.all(KRadius.control),
-              border: edge == null ? null : Border.all(color: edge),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (icon case final icon?) ...[
-                  Icon(icon, color: ink, size: density.iconSize),
-                  const SizedBox(width: KSpace.s8),
-                ],
-                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.typography.label.copyWith(color: ink)),
-              ],
-            ),
-          ),
-        ),
+      color: fill,
+      ink: ink,
+      border: edge == null ? null : Border.all(color: edge),
+      height: density.controlHeight,
+      padding: EdgeInsets.symmetric(horizontal: density == KDensity.compact ? KSpace.s12 : KSpace.s16),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (icon case final icon?) ...[
+            Icon(icon, color: ink, size: density.iconSize),
+            const SizedBox(width: KSpace.s8),
+          ],
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.typography.label.copyWith(color: ink)),
+        ],
       ),
     );
   }
@@ -147,31 +136,16 @@ class KIconButton extends StatelessWidget {
     return KTooltip(
       message: tooltip,
       shortcut: shortcut,
-      child: KPressable(
+      child: KSurface(
         onPressed: onPressed,
         selected: selected,
         focusNode: focusNode,
         autofocus: autofocus,
         semanticLabel: tooltip,
-        builder: (context, states) {
-          final wash = states.isSelected ? ink.withValues(alpha: 0.1) : const Color(0x00000000);
-          return KFocusRing(
-            visible: states.isFocused,
-            child: Opacity(
-              opacity: states.isDisabled ? 0.4 : 1,
-              child: AnimatedContainer(
-                duration: KMotion.of(context).fast,
-                width: _width(density),
-                height: density.iconButtonSize,
-                decoration: BoxDecoration(
-                  color: Color.alphaBlend(colors.stateLayer(states, on: ink), wash),
-                  borderRadius: const BorderRadius.all(KRadius.control),
-                ),
-                child: Icon(icon, color: ink, size: density.iconSize),
-              ),
-            ),
-          );
-        },
+        ink: ink,
+        width: _width(density),
+        height: density.iconButtonSize,
+        child: Icon(icon, color: ink, size: density.iconSize),
       ),
     );
   }
