@@ -153,6 +153,27 @@ class _Specimen extends StatelessWidget {
                     actions: [KButton(label: 'Keep', onPressed: _none), KButton(label: 'Delete', variant: KButtonVariant.danger, onPressed: _none)],
                   ),
                 ),
+                gap,
+                SizedBox(
+                  width: 320,
+                  child: KTileGrid(
+                    tiles: [
+                      KAppTile(
+                        label: 'Calendar',
+                        swatch: theme.swatches[KSwatchName.sage],
+                        onPressed: _none,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [Text('10:30', style: theme.typography.label), Text('Dentist', style: theme.typography.headline)],
+                        ),
+                      ),
+                      KAppTile(label: 'Messages', icon: KIcons.messageSquare, count: 2, size: KTileSize.small, swatch: theme.swatches[KSwatchName.sky], onPressed: _none),
+                      KAppTile(label: 'Phone', icon: KIcons.phone, size: KTileSize.small, swatch: theme.swatches[KSwatchName.stone], onPressed: _none),
+                      KAppTile(label: 'Camera', icon: KIcons.camera, size: KTileSize.small, swatch: theme.swatches[KSwatchName.lilac], selected: true, onPressed: _none),
+                      KAppTile(label: 'Terminal', icon: KIcons.squareTerminal, size: KTileSize.small, swatch: theme.swatches[KSwatchName.graphite], onPressed: _none),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),

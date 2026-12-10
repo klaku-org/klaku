@@ -40,6 +40,7 @@ final List<_Section> _sections = [
   (name: 'Toggles', build: (_) => const _Toggles()),
   (name: 'Fields', build: (_) => const _Fields()),
   (name: 'Lists', build: (_) => const _Lists()),
+  (name: 'Tiles', build: (_) => const _Tiles()),
   (name: 'Menus', build: (_) => const _Menus()),
   (name: 'Dialogs', build: (_) => const _Dialogs()),
 ];
@@ -437,6 +438,91 @@ class _ListsState extends State<_Lists> {
           ],
         ),
       ),
+    );
+  }
+}
+
+
+class _Tiles extends StatefulWidget {
+  const _Tiles();
+
+  @override
+  State<_Tiles> createState() => _TilesState();
+}
+
+class _TilesState extends State<_Tiles> {
+  String? _opened;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    final swatches = theme.swatches;
+    final typography = theme.typography;
+    void open(String name) => setState(() => _opened = name);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Specimen(
+          'KTileGrid packs KAppTiles, small, medium and wide',
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: KTileGrid(
+              tiles: [
+                KAppTile(
+                  label: 'Calendar',
+                  swatch: swatches[KSwatchName.sage],
+                  onPressed: () => open('Calendar'),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('10:30', style: typography.label),
+                      Text('Dentist', style: typography.title),
+                      Text('then lunch with Mara', style: typography.bodySmall),
+                    ],
+                  ),
+                ),
+                KAppTile(
+                  label: 'Notes',
+                  swatch: swatches[KSwatchName.butter],
+                  onPressed: () => open('Notes'),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Groceries', style: typography.strong),
+                      Text('Oat milk, lemons, rice, something for Friday', style: typography.bodySmall),
+                    ],
+                  ),
+                ),
+                KAppTile(label: 'Photos', icon: KIcons.image, swatch: swatches[KSwatchName.rose], onPressed: () => open('Photos')),
+                KAppTile(label: 'Phone', icon: KIcons.phone, size: KTileSize.small, swatch: swatches[KSwatchName.stone], onPressed: () => open('Phone')),
+                KAppTile(label: 'Messages', icon: KIcons.messageSquare, count: 2, size: KTileSize.small, swatch: swatches[KSwatchName.sky], onPressed: () => open('Messages')),
+                KAppTile(label: 'Camera', icon: KIcons.camera, size: KTileSize.small, swatch: swatches[KSwatchName.lilac], onPressed: () => open('Camera')),
+                KAppTile(label: 'Terminal', icon: KIcons.squareTerminal, size: KTileSize.small, swatch: swatches[KSwatchName.graphite], onPressed: () => open('Terminal')),
+                KAppTile(
+                  label: 'Music',
+                  size: KTileSize.wide,
+                  swatch: swatches[KSwatchName.graphite],
+                  onPressed: () => open('Music'),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Low Tide', style: typography.title),
+                      Text('Marlow Rivers', style: typography.bodySmall),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: KSpace.s12),
+          child: Text(
+            _opened == null ? 'Press a tile.' : 'Opened $_opened.',
+            style: typography.bodySmall.copyWith(color: theme.colors.inkMuted),
+          ),
+        ),
+      ],
     );
   }
 }

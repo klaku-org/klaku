@@ -48,6 +48,14 @@ After Metro, with what has been learned since.
   named by tooltips. `KCommandBar`, labelled commands along the foot after
   Metro's app bar, is for a screen with more commands than a header holds;
   a screen uses one or the other, not both.
+- **Tiles: flat blocks of colour.** `KTile` is the block itself, a swatch's
+  paper (or a fill from the theme) to press, with no layout of its own: a
+  key, a folder, anything tiled. `KAppTile` is Metro's tile on it, for what
+  opens: its name at its foot on the left, an icon or something live, a
+  count. `KTileGrid` packs either on a grid of square cells in Metro's four
+  sizes. A tile shows something live only where the app has it to show, and
+  changes in place: tiles that flipped and slid drew the eye to all of them
+  at once.
 - **Window controls:** `KCaptionButton`, Windows' 46×32 caption buttons, is
   for a title bar that draws window controls in the Windows way; a window
   headed by a `KPageTitle` closes from its header instead.
@@ -71,6 +79,7 @@ Lucide, as `KIcons`.
 **Components:** `KButton`, `KIconButton`, `KCaptionButton`, `KCommandBar` and
 `KCommandButton`, `KCheckbox`, `KSwitch`, `KSegmented`, `KSwatchPicker`,
 `KTextField`, `KListRow`, `KPageTitle`, `KSectionLabel`, `KDivider`,
+`KTile`, `KAppTile` and `KTileGrid`,
 `KMenuAnchor` (with `KMenuItem`, `KMenuDivider`, `KMenuSection`,
 `KMenuController`), `KTooltip`, `KDialog` with `showKDialog` and
 `showKConfirm`, `KPage`, `KTimeAgo`.

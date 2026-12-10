@@ -313,4 +313,113 @@ void main() {
       expect(answers, [true, false, false]);
     });
   });
+
+  group('tiles', () {
+    testWidgets('a bare tile is a button named by what it holds, written in its ink', (tester) async {
+      final semantics = tester.ensureSemantics();
+      var pressed = 0;
+      await pumpK(
+        tester,
+        SizedBox.square(
+          dimension: 64,
+          child: KTile(
+            color: KColors.light.inverse,
+            ink: KColors.light.onInverse,
+            onPressed: () => pressed++,
+            child: const Center(child: Text('7')),
+          ),
+        ),
+      );
+      await tester.tap(find.text('7'));
+      expect(pressed, 1);
+      expect(tester.getSemantics(find.byType(KTile)), isSemantics(label: '7', isButton: true, hasTapAction: true, isEnabled: true, hasEnabledState: true, isFocusable: true, hasFocusAction: true));
+      expect(DefaultTextStyle.of(tester.element(find.text('7'))).style.color, KColors.light.onInverse);
+      semantics.dispose();
+    });
+
+    testWidgets('a tap and Enter open it; a right click asks for a menu where it was', (tester) async {
+      var opened = 0;
+      Offset? menuAt;
+      await pumpK(
+        tester,
+        SizedBox.square(
+          dimension: 160,
+          child: KAppTile(
+            label: 'Messages',
+            icon: KIcons.messageSquare,
+            swatch: KSwatches.light[KSwatchName.sky],
+            onPressed: () => opened++,
+            onContextMenu: (at) => menuAt = at,
+          ),
+        ),
+      );
+      await tester.tap(find.byType(KTile));
+      expect(opened, 1);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(ringShown(tester, find.byType(KTile)), isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      expect(opened, 2);
+
+      final at = tester.getCenter(find.byType(KTile)) + const Offset(10, 20);
+      await tester.tapAt(at, buttons: kSecondaryButton);
+      expect(menuAt, at);
+    });
+
+    testWidgets('a medium tile shows its label; a small one shows its icon and is named by a tooltip', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpK(
+        tester,
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox.square(dimension: 160, child: KAppTile(label: 'Calendar', icon: KIcons.calendar, swatch: KSwatches.light[KSwatchName.sage], onPressed: () {})),
+            SizedBox.square(
+              dimension: 76,
+              child: KAppTile(label: 'Messages', icon: KIcons.messageSquare, count: 2, size: KTileSize.small, swatch: KSwatches.light[KSwatchName.sky], onPressed: () {}),
+            ),
+          ],
+        ),
+      );
+      expect(find.text('Calendar'), findsOneWidget);
+      expect(find.text('Messages'), findsNothing);
+      expect(find.byType(KTooltip), findsOneWidget);
+      expect(find.bySemanticsLabel('Messages, 2 new'), findsOneWidget);
+      expect(find.bySemanticsLabel('Calendar'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    test('a grid packs each tile in the first place it fits', () {
+      expect(
+        KTileGrid.place([KTileSize.medium, KTileSize.small, KTileSize.small, KTileSize.small, KTileSize.small, KTileSize.wide, KTileSize.small]),
+        [(0, 0), (2, 0), (3, 0), (2, 1), (3, 1), (0, 2), (0, 4)],
+      );
+      // A medium tile with no room beside the one before goes under it, and
+      // a small tile after it fills the gap it left.
+      expect(
+        KTileGrid.place([KTileSize.small, KTileSize.medium, KTileSize.medium, KTileSize.small]),
+        [(0, 0), (1, 0), (0, 2), (3, 0)],
+      );
+    });
+
+    testWidgets('a grid sizes its cells to its width and stands as tall as its tiles', (tester) async {
+      await pumpK(
+        tester,
+        SizedBox(
+          width: 348,
+          child: KTileGrid(
+            tiles: [
+              KAppTile(label: 'Calendar', swatch: KSwatches.light[KSwatchName.sage]),
+              KAppTile(label: 'Phone', size: KTileSize.small, swatch: KSwatches.light[KSwatchName.stone]),
+              KAppTile(label: 'Music', size: KTileSize.wide, swatch: KSwatches.light[KSwatchName.lilac]),
+            ],
+          ),
+        ),
+      );
+      // Cells of (348 - 3 × 8) / 4 = 81.
+      expect(tester.getSize(find.byType(KTileGrid)), const Size(348, 81 * 4 + 8 * 3));
+      expect(tester.getSize(find.widgetWithText(KTile, 'Calendar')), const Size(170, 170));
+      expect(tester.getTopLeft(find.widgetWithText(KTile, 'Music')) - tester.getTopLeft(find.byType(KTileGrid)), const Offset(0, 178));
+    });
+  });
 }
