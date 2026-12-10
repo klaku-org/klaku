@@ -59,6 +59,7 @@ site/_site/
 # The web demos, built by `npm run demo` (Flutter builds, not kept).
 site/src/notes/demo/
 site/src/calculator/demo/
+site/src/launcher/demo/
 
 # What a failed golden test leaves beside its goldens, to look at, not keep.
 **/test/failures/

@@ -228,3 +228,31 @@ main { flex: 1; padding: 1.25rem 0 3rem; }
     box-shadow: none;
   }
 }
+
+/* A phone's app, the launcher's: the screen in a phone's bezel, upright, at
+   a phone's proportions. On a phone it is the app alone, as Calculator's
+   is, in a frame the height of a screen. */
+.demo-phone { width: auto; }
+
+.phone {
+  width: min(22rem, 100%);
+  margin: 0 auto;
+  padding: 12px;
+  border-radius: 28px;
+  background: #1c1c1e;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 18px 50px -12px rgb(0 0 0 / 0.35);
+}
+
+.phone iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 19;
+  border: 0;
+  border-radius: 18px;
+  background: var(--bg);
+}
+
+@media (max-width: 720px), (pointer: coarse) {
+  .phone { width: 100%; max-width: 24rem; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .phone iframe { aspect-ratio: auto; height: 40rem; border: 1px solid var(--rule); border-radius: 0; }
+}

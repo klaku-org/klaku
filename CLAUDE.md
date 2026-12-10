@@ -32,7 +32,8 @@ Flutter (the flake's). Apps live in `apps/`, what they share in `packages/`.
   drawn by `klaku_ui`'s `KTileBoard`), kept
   at each change. `test/layering_test.dart` keeps the platform below them. On a phone: `flutter run`
   from `apps/launcher`, then choose it as the home app. On the desktop,
-  `klaku-launcher-run` shows the sample apps. Open work in
+  `klaku-launcher-run` shows the sample apps; `lib/main_web.dart` is the
+  web demo on klaku.org, the same over a start kept in memory. Open work in
   `apps/launcher/todo.md`.
 - `packages/klaku_ui`: the **design system** every app draws with, on
   Flutter's widgets layer; nothing imports Material or Cupertino, and tests

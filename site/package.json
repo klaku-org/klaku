@@ -6,9 +6,10 @@
   "scripts": {
     "build": "eleventy",
     "start": "eleventy --serve",
-    "demo": "npm run demo:notes && npm run demo:calculator",
+    "demo": "npm run demo:notes && npm run demo:calculator && npm run demo:launcher",
     "demo:notes": "cd ../apps/notes && flutter build web --no-web-resources-cdn --pwa-strategy=none -t lib/main_web.dart --base-href /notes/demo/ -o ../../site/src/notes/demo",
-    "demo:calculator": "cd ../apps/calculator && flutter build web --no-web-resources-cdn --pwa-strategy=none --base-href /calculator/demo/ -o ../../site/src/calculator/demo"
+    "demo:calculator": "cd ../apps/calculator && flutter build web --no-web-resources-cdn --pwa-strategy=none --base-href /calculator/demo/ -o ../../site/src/calculator/demo",
+    "demo:launcher": "cd ../apps/launcher && flutter build web --no-web-resources-cdn --pwa-strategy=none -t lib/main_web.dart --base-href /launcher/demo/ -o ../../site/src/launcher/demo"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.1.8"

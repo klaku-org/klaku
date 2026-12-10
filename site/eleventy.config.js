@@ -4,7 +4,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("src/fonts");
   // The web demos are Flutter builds, copied as they are; `npm run demo`
   // makes them.
-  for (const app of ["notes", "calculator"]) {
+  for (const app of ["notes", "calculator", "launcher"]) {
     eleventyConfig.addPassthroughCopy(`src/${app}/demo`);
     eleventyConfig.ignores.add(`src/${app}/demo/**`);
   }
