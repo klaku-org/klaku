@@ -24,10 +24,12 @@ Flutter (the flake's). Apps live in `apps/`, what they share in `packages/`.
   come from (`AndroidAppSource`, over channels to `MainActivity`: Android's
   `LauncherApps`, icons drawn to PNGs, the one-colour layer where there is
   one, and word when apps change; `SampleAppSource` elsewhere), the Home
-  button, and `StartFile`, the tiles as JSON (`start.json` in the app's
+  button, and `StartFile`, start as JSON (`start.json` in the app's
   files on Android, `~/.config/klaku/launcher` on the desktop).
   `lib/src/data/repositories` holds the rules: `AppCatalog` keeps the apps
-  and reads them again only when they change, `StartStore` the tiles, kept
+  and reads them again only when they change, `StartStore` the tiles and
+  where they are (for each count of columns arranged on, holes and all,
+  drawn by `klaku_ui`'s `KTileBoard`), kept
   at each change. `test/layering_test.dart` keeps the platform below them. On a phone: `flutter run`
   from `apps/launcher`, then choose it as the home app. On the desktop,
   `klaku-launcher-run` shows the sample apps. Open work in

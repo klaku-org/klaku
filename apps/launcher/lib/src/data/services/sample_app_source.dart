@@ -48,6 +48,12 @@ class SampleAppSource implements AppSource {
     _changes.add(null);
   }
 
+  /// Takes [app] away again, as while it is updated.
+  void uninstall(LaunchableApp app) {
+    _extra.remove(app);
+    _changes.add(null);
+  }
+
   final _extra = <LaunchableApp>[];
 
   @override

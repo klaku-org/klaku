@@ -13,7 +13,7 @@ import '../../domain/start.dart';
 /// what the apps list is filtered by; and when to go back to start.
 class HomeViewModel extends ChangeNotifier {
   HomeViewModel({required this._catalog, required this._start, HomeButton home = const NoHomeButton()}) {
-    _catalog.addListener(notifyListeners);
+    _catalog.addListener(_appsChanged);
     _start.addListener(notifyListeners);
     _home = home.presses.listen((_) {
       search('');
@@ -60,7 +60,27 @@ class HomeViewModel extends ChangeNotifier {
     ];
   }
 
+  /// A tile on start, with its app; none where the app is not there now.
+  (StartTile, LaunchableApp)? tile(String appId) {
+    final tile = _start.tile(appId);
+    final app = apps.where((a) => a.id == appId).firstOrNull;
+    return tile == null || app == null ? null : (tile, app);
+  }
+
+  /// Where start's tiles are, on a start [columns] wide.
+  KTileLayout layoutFor(int columns) => _start.layoutFor(columns);
+
+  /// Keeps start as it has been arranged.
+  Future<void> arrange(KTileLayout layout) => _start.arrange(layout);
+
   bool isPinned(LaunchableApp app) => _start.isPinned(app.id);
+
+  // The apps changed: tiles of apps gone are put away, and those of apps
+  // back return to their places.
+  void _appsChanged() {
+    _start.present({for (final app in apps) app.id});
+    notifyListeners();
+  }
 
   /// Reads the apps, then the tiles kept, or a first start from the apps.
   Future<void> load() async {
@@ -82,7 +102,7 @@ class HomeViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    _catalog.removeListener(notifyListeners);
+    _catalog.removeListener(_appsChanged);
     _start.removeListener(notifyListeners);
     _home.cancel();
     _toStart.close();

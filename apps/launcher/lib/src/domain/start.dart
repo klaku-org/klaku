@@ -35,6 +35,50 @@ class StartTile {
   int get hashCode => Object.hash(appId, size, swatch);
 }
 
+/// Each tile's top-left cell, by app, on a start arranged at one width.
+typedef StartPlaces = Map<String, (int, int)>;
+
+/// The start screen as it is kept: the tiles, and, for each count of
+/// columns start has been arranged on, where each tile was put. A width
+/// start has not been arranged on has no places: they are worked out from
+/// the nearest one that has, or, with none, from the tiles' order.
+@immutable
+class Start {
+  const Start({required this.tiles, this.places = const {}});
+
+  final List<StartTile> tiles;
+  final Map<int, StartPlaces> places;
+
+  Map<String, Object> toJson() => {
+        'tiles': [for (final tile in tiles) tile.toJson()],
+        'places': {
+          for (final MapEntry(key: columns, value: places) in places.entries)
+            '$columns': {for (final MapEntry(key: app, value: (column, row)) in places.entries) app: [column, row]},
+        },
+      };
+
+  /// A start as [toJson] wrote it, or as the first version did, with no
+  /// places; null where there are no tiles to read. What cannot be read is
+  /// left out: a tile, a width, a place.
+  static Start? fromJson(Object? json) {
+    if (json case {'tiles': final List<Object?> tiles}) {
+      final places = <int, StartPlaces>{};
+      if (json case {'places': final Map<String, Object?> widths}) {
+        for (final MapEntry(key: columns, value: kept) in widths.entries) {
+          final count = int.tryParse(columns);
+          if (count == null || count < 1 || kept is! Map<String, Object?>) continue;
+          places[count] = {
+            for (final MapEntry(key: app, value: at) in kept.entries)
+              if (at case [final int column, final int row]) app: (column, row),
+          };
+        }
+      }
+      return Start(tiles: [for (final tile in tiles) ?StartTile.fromJson(tile)], places: places);
+    }
+    return null;
+  }
+}
+
 /// The colour an app is given until someone chooses one: the same every
 /// time for the same app, spread over the swatches.
 KSwatchName swatchFor(String appId) {

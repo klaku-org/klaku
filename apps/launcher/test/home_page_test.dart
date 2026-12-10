@@ -76,4 +76,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('all apps →'), findsOneWidget);
   });
+
+  testWidgets('a tile held arranges start, where a tap picks rather than opens; Back is done, and Home', (tester) async {
+    await pumpHome(tester);
+    await tester.longPress(find.widgetWithText(KAppTile, 'Phone'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Unpin'), findsOneWidget);
+    await tester.tap(find.widgetWithText(KAppTile, 'Camera'));
+    await tester.pumpAndSettle();
+    expect(f.source.opened, isEmpty);
+    expect(find.bySemanticsLabel('Unpin'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Unpin'), findsNothing);
+    expect(find.text('all apps →'), findsOneWidget);
+
+    await tester.longPress(find.widgetWithText(KAppTile, 'Phone'));
+    await tester.pumpAndSettle();
+    f.home.press();
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Unpin'), findsNothing);
+    await tester.tap(find.widgetWithText(KAppTile, 'Phone'));
+    expect(f.source.opened.single.label, 'Phone');
+  });
+
+  testWidgets('"Arrange start" in a tile\'s menu arranges it, for the keyboard', (tester) async {
+    await pumpHome(tester);
+    await tester.tap(find.widgetWithText(KAppTile, 'Camera'), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Arrange start'));
+    await tester.pumpAndSettle();
+    final before = vm.layoutFor(4).places['sample/camera']!;
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    expect(vm.layoutFor(4).places['sample/camera']!.row, before.row - 1);
+  });
 }

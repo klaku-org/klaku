@@ -10,8 +10,9 @@ import '../../domain/start.dart';
 import 'home_view_model.dart';
 
 /// The home screen: start, the day and the pinned tiles, and, a swipe
-/// across, apps, every app by name. Back from apps comes to start; back at
-/// start does nothing, as home is where back ends.
+/// across, apps, every app by name. Back while start is arranged is done
+/// arranging; back from apps comes to start; back at start does nothing,
+/// as home is where back ends.
 class HomePage extends StatefulWidget {
   const HomePage({required this.viewModel, super.key});
 
@@ -24,6 +25,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final _pages = PageController();
   final _search = FocusNode(debugLabel: 'search apps');
+  final _board = KTileBoardController();
   int _page = 0;
   late final StreamSubscription<void> _toStart;
 
@@ -33,6 +35,7 @@ class _HomePageState extends State<HomePage> {
     // Home pressed while home is showing: back to start, as a home screen does.
     _toStart = widget.viewModel.toStart.listen((_) {
       _search.unfocus();
+      _board.done();
       if (_page != 0) _go(0);
     });
   }
@@ -41,6 +44,7 @@ class _HomePageState extends State<HomePage> {
   void dispose() {
     _toStart.cancel();
     _pages.dispose();
+    _board.dispose();
     _search.dispose();
     super.dispose();
   }
@@ -60,20 +64,26 @@ class _HomePageState extends State<HomePage> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (_page != 0) _go(0);
+        if (_board.editing) {
+          _board.done();
+        } else if (_page != 0) {
+          _go(0);
+        }
       },
       child: KPage(
         child: ListenableBuilder(
-          listenable: vm,
+          listenable: Listenable.merge([vm, _board]),
           builder: (context, _) => PageView(
             controller: _pages,
             onPageChanged: (page) {
               setState(() => _page = page);
               if (page == 0) _search.unfocus();
+              _board.done();
             },
             children: [
               _Start(
                 viewModel: vm,
+                board: _board,
                 onSearch: () {
                   _go(1);
                   _search.requestFocus();
@@ -92,35 +102,38 @@ class _HomePageState extends State<HomePage> {
 /// The day and time, the pinned tiles low under them, and a bar at the foot
 /// to search or go to every app.
 class _Start extends StatefulWidget {
-  const _Start({required this.viewModel, required this.onSearch, required this.onAllApps});
+  const _Start({required this.viewModel, required this.board, required this.onSearch, required this.onAllApps});
 
   final HomeViewModel viewModel;
+  final KTileBoardController board;
   final VoidCallback onSearch;
   final VoidCallback onAllApps;
 
   @override
   State<_Start> createState() => _StartState();
 }
+
 class _StartState extends State<_Start> {
   final _menu = KMenuController();
-  StartTile? _menuFor;
+  String? _menuFor;
 
-  void _openMenu(StartTile tile, Offset at) {
-    setState(() => _menuFor = tile);
+  void _openMenu(String appId, Offset at) {
+    setState(() => _menuFor = appId);
     _menu.openAt(at);
   }
 
   @override
   Widget build(BuildContext context) {
     final vm = widget.viewModel;
+    final board = widget.board;
     final grid = KLayoutGrid.of(context);
     final swatches = KlakuTheme.of(context).swatches;
-    final menuFor = _menuFor;
+    final menuFor = _menuFor == null ? null : vm.tile(_menuFor!)?.$1;
     return KMenuAnchor(
       controller: _menu,
       items: [
         if (menuFor != null) ...[
-          for (final (size, label) in const [(KTileSize.small, 'Small'), (KTileSize.medium, 'Medium'), (KTileSize.wide, 'Wide')])
+          for (final (size, label) in _sizes)
             KMenuItem(
               label: label,
               icon: menuFor.size == size ? KIcons.check : null,
@@ -137,39 +150,56 @@ class _StartState extends State<_Start> {
             ),
           ),
           const KMenuDivider(),
+          if (!board.editing) KMenuItem(label: 'Arrange start', icon: KIcons.move, onPressed: () => board.edit(menuFor.appId)),
           KMenuItem(label: 'Unpin from start', icon: KIcons.pinOff, onPressed: () => vm.unpin(menuFor.appId)),
         ],
       ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // The day at the top, to read; the tiles at the foot, within reach,
-          // the room left over between them.
-          Padding(padding: EdgeInsets.fromLTRB(grid.margin, grid.margin, grid.margin, 0), child: const _Today()),
-          Expanded(
-            child: KReachScroll(
-              padding: EdgeInsets.fromLTRB(grid.margin, grid.margin, grid.margin, 0),
-              children: [
-                KGrid(
-                  children: [
-                    for (final (tile, app) in vm.tiles)
-                      _tileFor(
+      // While start is arranged, a tap anywhere the tiles are not is done.
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: board.editing ? board.done : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The day at the top, to read; the tiles at the foot, within reach,
+            // the room left over between them.
+            Padding(padding: EdgeInsets.fromLTRB(grid.margin, grid.margin, grid.margin, 0), child: const _Today()),
+            Expanded(
+              child: KReachScroll(
+                padding: EdgeInsets.fromLTRB(grid.margin, grid.margin, grid.margin, 0),
+                children: [
+                  KTileBoard(
+                    controller: board,
+                    layoutOf: vm.layoutFor,
+                    onArranged: vm.arrange,
+                    onResize: vm.resize,
+                    onRemove: vm.unpin,
+                    onMenu: _openMenu,
+                    sizes: [for (final (size, _) in _sizes) size],
+                    tileBuilder: (context, id) {
+                      final found = vm.tile(id);
+                      if (found == null) return const SizedBox.shrink();
+                      final (tile, app) = found;
+                      return _tileFor(
                         app,
                         tile,
                         swatches[tile.swatch],
                         onPressed: () => vm.launch(app),
-                        onContextMenu: (at) => _openMenu(tile, at),
-                      ),
-                  ],
-                ),
-              ],
+                        onContextMenu: (at) => _openMenu(id, at),
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
-          ),
-          _Foot(onSearch: widget.onSearch, onAllApps: widget.onAllApps),
-        ],
+            _Foot(onSearch: widget.onSearch, onAllApps: widget.onAllApps),
+          ],
+        ),
       ),
     );
   }
+
+  static const _sizes = [(KTileSize.small, 'Small'), (KTileSize.medium, 'Medium'), (KTileSize.wide, 'Wide')];
 }
 
 /// The foot of start: a search to press, and every app.

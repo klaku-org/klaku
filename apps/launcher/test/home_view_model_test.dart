@@ -84,4 +84,77 @@ void main() {
     expect(asked, 1);
     expect(f.viewModel.query, '');
   });
+
+  group('arranging start', () {
+    const camera = 'sample/camera';
+
+    test('a start kept before tiles had places is read as its tiles, packed in order', () async {
+      final f = Fixture();
+      await f.startFile.file.create(recursive: true);
+      await f.startFile.file.writeAsString(
+        '{"tiles": [{"app": "sample/phone", "size": "medium", "swatch": "sky"}, {"app": "$camera", "size": "small", "swatch": "rose"}]}',
+      );
+      await f.viewModel.load();
+      final layout = f.viewModel.layoutFor(4);
+      expect(layout.places['sample/phone'], const KTilePlace(KTileSize.medium, 0, 0));
+      expect(layout.places[camera], const KTilePlace(KTileSize.small, 2, 0));
+    });
+
+    test('an arrangement is kept for its width alone; another width is worked out from it until arranged', () async {
+      final f = Fixture();
+      final vm = f.viewModel;
+      await vm.load();
+      // Phone and Messages medium across the top, four small tiles under them.
+      await vm.arrange(vm.layoutFor(4).moved(camera, 3, 4));
+      expect(vm.layoutFor(4).places[camera], const KTilePlace(KTileSize.small, 3, 3));
+      expect(vm.layoutFor(8), vm.layoutFor(4).fitted(8));
+
+      await vm.arrange(vm.layoutFor(8).moved(camera, 7, 0));
+      expect(vm.layoutFor(8).places[camera], const KTilePlace(KTileSize.small, 7, 0));
+      expect(vm.layoutFor(4).places[camera], const KTilePlace(KTileSize.small, 3, 3));
+
+      final again = StartStore(f.startFile);
+      await again.load(vm.apps);
+      expect(again.layoutFor(4), vm.layoutFor(4));
+      expect(again.layoutFor(8), vm.layoutFor(8));
+    });
+
+    test('a pin goes in a row of its own at the foot; growing pushes; unpinning closes a row it empties', () async {
+      final f = Fixture();
+      final vm = f.viewModel;
+      await vm.load();
+      await vm.arrange(vm.layoutFor(4).moved(camera, 3, 4));
+      final terminal = vm.apps.firstWhere((a) => a.label == 'Terminal');
+      await vm.pin(terminal);
+      expect(vm.layoutFor(4).places[terminal.id], const KTilePlace(KTileSize.small, 0, 4));
+      await vm.resize(terminal.id, KTileSize.wide);
+      expect(vm.layoutFor(4).places[terminal.id], const KTilePlace(KTileSize.wide, 0, 4));
+      await vm.unpin(camera);
+      expect(vm.layoutFor(4).places[terminal.id], const KTilePlace(KTileSize.wide, 0, 3));
+      expect(vm.layoutFor(4).places.containsKey(camera), isFalse);
+    });
+
+    test('a tile whose app goes is put away, and comes back to its place, pushing down what moved in', () async {
+      final f = Fixture();
+      final vm = f.viewModel;
+      await vm.load();
+      await vm.arrange(vm.layoutFor(4));
+      final zither = app('Zither');
+      f.source.install(zither);
+      await pumpEventQueue();
+      await vm.pin(zither);
+      expect(vm.layoutFor(4).places[zither.id], const KTilePlace(KTileSize.small, 0, 3));
+
+      f.source.uninstall(zither);
+      await pumpEventQueue();
+      expect(vm.layoutFor(4).places.containsKey(zither.id), isFalse);
+      expect(vm.layoutFor(4).rows, 3);
+      await vm.arrange(vm.layoutFor(4).moved(camera, 0, 3));
+
+      f.source.install(zither);
+      await pumpEventQueue();
+      expect(vm.layoutFor(4).places[zither.id], const KTilePlace(KTileSize.small, 0, 3));
+      expect(vm.layoutFor(4).places[camera], const KTilePlace(KTileSize.small, 0, 4));
+    });
+  });
 }

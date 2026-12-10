@@ -13,7 +13,10 @@
   so every icon shows as it ships. Look at a tinted start on a newer phone.
 - **The status bar and edge to edge** on a phone: the bar's icons on a dark
   theme, and drawing under the bars.
-- **Tiles in order.** Move a tile by dragging it, as Metro's start did.
+- **Arranging on the phone.** Start is arranged as Metro's was (hold, drag,
+  holes kept); judge on the G7 by hand how long the hold is
+  (`KTileBoard.hold`, 400 ms), the rest before others make way (`settle`,
+  120 ms), the glide, and the scroll at the edges.
 - **Work profile**: `LauncherApps` gives a work profile's apps too; a
   "work" pivot.
 - **An icon** of its own, and a page on klaku.org.
