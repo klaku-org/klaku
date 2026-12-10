@@ -11,6 +11,9 @@
   when no text is selected.
 - **The operator keys** (`÷ × −`) look thin at the title weight; try them a
   weight heavier.
+- **The keypad in the dark**: digits and the other functions are nearly one
+  shade, the dark sunken surface and canvas being close; a design system
+  answer (a lighter dark `canvas`), not one here.
 - **Dark and touch** not yet looked at on a device; add goldens once the
   look settles.
 - **Packaging, the icon, a page on klaku.org.**

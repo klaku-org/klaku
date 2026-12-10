@@ -206,6 +206,11 @@ made finer in a font.
 
 - Components no app has needed yet: radio, slider, tabs, progress, a date
   picker, toasts. Add each when an app needs it, by the steps above.
+- In the dark, `canvas` and `surfaceSunken` are nearly one shade, so a
+  keypad's two kinds of key, on one each, barely differ. A lighter dark
+  `canvas`, checked against Notes' web desk.
+- `KPivot` has been used with one view; with several, try how the headers
+  scroll and where a swipe past the last one goes.
 - Right-to-left layouts and localisation beyond English are untested.
 - `KTextField`'s selection handles and toolbar on a phone are not yet
   tried on a device, and it has no magnifier.
