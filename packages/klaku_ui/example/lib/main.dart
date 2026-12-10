@@ -581,6 +581,7 @@ class _TilesState extends State<_Tiles> {
             style: typography.bodySmall.copyWith(color: theme.colors.inkMuted),
           ),
         ),
+        const _Specimen('KTileBoard: hold a tile to arrange; tap outside the tiles when done', KSpan(columns: 4, child: _Board())),
       ],
     );
   }
@@ -712,4 +713,90 @@ class _Dialogs extends StatelessWidget {
           ),
         ]),
       );
+}
+
+/// A start to arrange: tiles where they were put, with holes.
+class _Board extends StatefulWidget {
+  const _Board();
+
+  @override
+  State<_Board> createState() => _BoardState();
+}
+
+class _BoardState extends State<_Board> {
+  final _controller = KTileBoardController();
+  final _menu = KMenuController();
+  String? _said;
+
+  static const _apps = {
+    'Phone': (KIcons.phone, KSwatchName.stone),
+    'Messages': (KIcons.messageSquare, KSwatchName.sky),
+    'Camera': (KIcons.camera, KSwatchName.lilac),
+    'Photos': (KIcons.image, KSwatchName.rose),
+    'Music': (KIcons.music, KSwatchName.graphite),
+    'Notes': (KIcons.stickyNote, KSwatchName.butter),
+    'Maps': (KIcons.map, KSwatchName.sage),
+  };
+
+  var _layout = KTileLayout(4, {
+    'Phone': const KTilePlace(KTileSize.medium, 0, 0),
+    'Messages': const KTilePlace(KTileSize.small, 2, 0),
+    'Camera': const KTilePlace(KTileSize.small, 3, 1),
+    'Photos': const KTilePlace(KTileSize.small, 0, 2),
+    'Music': const KTilePlace(KTileSize.wide, 0, 3),
+    'Notes': const KTilePlace(KTileSize.small, 2, 2),
+    'Maps': const KTilePlace(KTileSize.small, 3, 5),
+  });
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    final said = _said;
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: _controller.done,
+      child: KMenuAnchor(
+        controller: _menu,
+        items: [KMenuItem(label: 'A tile\'s menu', onPressed: () {})],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            KTileBoard(
+              controller: _controller,
+              layoutOf: (columns) => _layout.columns == columns ? _layout : _layout.fitted(columns),
+              onArranged: (layout) => setState(() => _layout = layout),
+              onResize: (id, size) => setState(() => _layout = _layout.resized(id, size)),
+              onRemove: (id) => setState(() {
+                _layout = _layout.removed(id);
+                _said = 'Unpinned $id.';
+              }),
+              onMenu: (id, at) => _menu.openAt(at),
+              tileBuilder: (context, id) {
+                final (icon, swatch) = _apps[id]!;
+                return KAppTile(
+                  label: id,
+                  icon: icon,
+                  size: _layout.places[id]?.size ?? KTileSize.small,
+                  swatch: theme.swatches[swatch],
+                  onPressed: () => setState(() => _said = 'Opened $id.'),
+                  onContextMenu: (at) => _menu.openAt(at),
+                );
+              },
+            ),
+            if (said != null)
+              Padding(
+                padding: const EdgeInsets.only(top: KSpace.s12),
+                child: Text(said, style: theme.typography.bodySmall.copyWith(color: theme.colors.inkMuted)),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }

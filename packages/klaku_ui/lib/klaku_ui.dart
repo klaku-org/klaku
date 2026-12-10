@@ -20,6 +20,8 @@ export 'src/components/text_field.dart';
 export 'src/components/text_selection.dart';
 export 'src/components/time_ago.dart';
 export 'src/components/tile.dart';
+export 'src/components/tile_board.dart';
+export 'src/components/tile_layout.dart';
 export 'src/components/toggles.dart';
 export 'src/components/tooltip.dart';
 export 'src/foundation/colors.dart';

@@ -73,6 +73,10 @@ After Metro, with what has been learned since.
   opens: its name at its foot on the left, an icon or something live, a
   count. Both are set on `KGrid`, in Metro's four sizes, in square
   cells for a start screen, in rows of a set height for a keypad.
+  A start screen is a `KTileBoard`: tiles where they were put, holes and
+  all (`KTileLayout`, one per count of columns), arranged as Metro's was.
+  Held, a tile lifts; set down on others, it pushes them down; a row left
+  empty closes up, and nothing else moves to fill a hole.
   A tile shows something live only where the app has it to show, and
   changes in place: tiles that flipped and slid drew the eye to all of them
   at once.
@@ -105,7 +109,8 @@ Lucide, as `KIcons`.
 `KCommandButton`, `KCheckbox`, `KSwitch`, `KSegmented`, `KSwatchPicker`,
 `KTextField`, `KListRow`, `KPageTitle`, `KSectionLabel`, `KDivider`,
 `KGrid`, `KGridCell`, `KSpan`, `KGridOverlay`, `KTile`, `KAppTile` and `KAppIcon` (an icon, or a
-picture tinted or as it ships), `KPivot`,
+picture tinted or as it ships), `KTileBoard` (with `KTileBoardController`,
+over a `KTileLayout` of `KTilePlace`s), `KPivot`,
 `KMenuAnchor` (with `KMenuItem`, `KMenuDivider`, `KMenuSection`,
 `KMenuController`), `KTooltip`, `KDialog` with `showKDialog` and
 `showKConfirm`, `KPage`, `KNarrowest`, `KReachScroll`, `KList`, `KTimeAgo`.

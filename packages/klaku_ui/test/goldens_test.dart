@@ -22,6 +22,55 @@ void main() {
       await expectLater(find.byType(KlakuApp), matchesGoldenFile('goldens/specimen_$name.png'));
     });
   }
+
+  // A start at rest and being arranged, on a phone: the holes, the cells
+  // showing, the picked tile's corners, a tile held over another.
+  for (final (name, mode) in [('light', KThemeMode.light), ('dark', KThemeMode.dark)]) {
+    testWidgets('tile board, $name', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(3 * 380, 480));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final arranging = KTileBoardController()..edit('Phone');
+      final held = KTileBoardController();
+      Widget board(KTileBoardController controller) => Padding(
+            padding: const EdgeInsets.all(16),
+            child: SizedBox(width: 348, child: KTileBoard(controller: controller, layoutOf: (_) => _start, onArranged: (_) {}, onRemove: (_) {}, onResize: (_, _) {}, tileBuilder: _startTile)),
+          );
+      await tester.pumpWidget(KlakuApp(
+        themeMode: mode,
+        density: KDensity.comfortable,
+        home: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [board(KTileBoardController()), board(arranging), board(held)]),
+      ));
+      final gesture = await tester.startGesture(tester.getCenter(find.widgetWithText(KAppTile, 'Camera').last));
+      await tester.pump(KTileBoard.hold + const Duration(milliseconds: 50));
+      await gesture.moveBy(const Offset(-89 - 30, -60));
+      await tester.pump(KTileBoard.settle);
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(KlakuApp), matchesGoldenFile('goldens/tile_board_$name.png'));
+      await gesture.up();
+    });
+  }
+}
+
+final _start = KTileLayout(4, {
+  'Phone': const KTilePlace(KTileSize.medium, 0, 0),
+  'Messages': const KTilePlace(KTileSize.small, 2, 0),
+  'Camera': const KTilePlace(KTileSize.small, 3, 1),
+  'Photos': const KTilePlace(KTileSize.small, 0, 2),
+  'Notes': const KTilePlace(KTileSize.small, 2, 2),
+  'Music': const KTilePlace(KTileSize.wide, 0, 3),
+});
+
+Widget _startTile(BuildContext context, String id) {
+  final swatches = KlakuTheme.of(context).swatches;
+  final (icon, swatch) = switch (id) {
+    'Phone' => (KIcons.phone, KSwatchName.stone),
+    'Messages' => (KIcons.messageSquare, KSwatchName.sky),
+    'Camera' => (KIcons.camera, KSwatchName.lilac),
+    'Photos' => (KIcons.image, KSwatchName.rose),
+    'Notes' => (KIcons.stickyNote, KSwatchName.butter),
+    _ => (KIcons.music, KSwatchName.graphite),
+  };
+  return KAppTile(label: id, icon: icon, size: _start.places[id]!.size, swatch: swatches[swatch], onPressed: () {});
 }
 
 class _Specimen extends StatelessWidget {
