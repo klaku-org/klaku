@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 /// Space, on a 4px grid. Named for its size, so a value reads as itself.
@@ -23,13 +25,19 @@ abstract final class KStroke {
   static const focus = 2.0;
 }
 
-/// Corners: softened, as Metro's were not. What is pressed, a control or a
-/// tile, has the tightest; what floats, a menu or a dialog, a little
-/// rounder; a window rounder still.
+/// Corners: square, as Metro's were. Flat blocks on the grid meet the
+/// gutters with clean edges, and one rule holds for a key, a tile, a menu
+/// and a window. Named apart, so what floats or frames could differ.
 abstract final class KRadius {
-  static const control = Radius.circular(6);
-  static const overlay = Radius.circular(8);
-  static const window = Radius.circular(10);
+  static const control = Radius.circular(0);
+  static const overlay = Radius.circular(0);
+  static const window = Radius.circular(0);
+
+  /// The corner of a shape set [inset] inside one cornered [outer]: the
+  /// outer less the inset, so the two curves keep one distance apart, and
+  /// square where that would be less than nothing. A switch's thumb in its
+  /// track, a segment in its outline.
+  static Radius inside(Radius outer, double inset) => Radius.circular(math.max(0, outer.x - inset));
 }
 
 /// Durations and curves. Motion is quick and plain: it shows where something

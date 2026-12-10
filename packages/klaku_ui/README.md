@@ -27,10 +27,12 @@ After Metro, with what has been learned since.
   by side lines up, as Metro's did. `KGrid` places things on the columns;
   tiles are what it places most. Grids, tiles and type are the foundation;
   the rest is built on them.
-- **Flat, ruled, softly cornered.** Hairline rules divide; shadows are for
-  what floats (a window, a dialog, a menu) and nothing else. Corners are 6px
-  on a control or a tile, 8px on what floats, 10px on a window: Metro's
-  flat blocks with the edge taken off.
+- **Flat, ruled, square.** Hairline rules divide; shadows are for what
+  floats (a window, a dialog, a menu) and nothing else. Corners are square
+  everywhere, as Metro's were: flat blocks of muted colour on the grid,
+  their edges meeting the gutters cleanly. Where every other system now
+  rounds, square is what makes Klaku look like itself; the muted swatches
+  and warm ground keep it from Windows 8's harshness.
 - **Warm neutrals, one accent.** Off-white and near-black, not white and
   black. The accent (a blue) marks what is selected, focused or primary;
   danger is its only other colour. Seven muted swatches are for what people

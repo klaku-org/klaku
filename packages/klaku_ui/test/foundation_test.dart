@@ -95,6 +95,11 @@ void main() {
     }
   });
 
+  test('a corner inside another follows it, and is never less than square', () {
+    expect(KRadius.inside(const Radius.circular(6), 4), const Radius.circular(2));
+    expect(KRadius.inside(const Radius.circular(0), 4), Radius.zero);
+  });
+
   test('density follows the platform', () {
     expect(KDensity.forPlatform(TargetPlatform.linux), KDensity.compact);
     expect(KDensity.forPlatform(TargetPlatform.android), KDensity.comfortable);

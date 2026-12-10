@@ -112,9 +112,8 @@ class KSwitch extends StatelessWidget {
             height: thumb,
             decoration: BoxDecoration(
               color: value ? colors.onAccent : colors.inkMuted,
-              // Inside the track, its corner is the track's less the inset, so
-              // the two curves keep one distance apart.
-              borderRadius: BorderRadius.all(Radius.circular(KRadius.control.x - inset)),
+              // Inside the track, its corner follows the track's.
+              borderRadius: BorderRadius.all(KRadius.inside(KRadius.control, inset)),
             ),
           ),
         ),
@@ -172,8 +171,8 @@ class KSegmented<T> extends StatelessWidget {
                     enlargeHitArea: false,
                     selectedColor: colors.accent,
                     inkFor: (states) => states.isSelected ? colors.onAccent : colors.ink,
-                    // Inside the outline, its corner is the outline's less its width.
-                    borderRadius: BorderRadius.all(Radius.circular(KRadius.control.x - KStroke.hairline)),
+                    // Inside the outline, its corner follows the outline's.
+                    borderRadius: BorderRadius.all(KRadius.inside(KRadius.control, KStroke.hairline)),
                     height: theme.density.controlHeight - KStroke.hairline * 2,
                     padding: const EdgeInsets.symmetric(horizontal: KSpace.s12),
                     // As wide as its label, not the room it is given.
