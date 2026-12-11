@@ -4,6 +4,19 @@
   A setting in each app (off unless turned on), and the app showing while
   an agent is connected, in its header. Notes are private text, so the
   setting matters most there.
+- **Intents: what an app does, not where to press.** The tree is for
+  reading; acting by it breaks as the app is laid out again. `KlakuApp`
+  takes the app's intents too, each a name, a description, the JSON schema
+  of its arguments and a call into the view model: the Calculator's
+  `evaluate(sum)`, `tape()`, `clear()`; Notes' `create(text, color?)`,
+  `open(title)`, `list()`, `close(title)`; the Launcher's `launch(app)`,
+  `pin(app)`, `unpin(app)`. The socket answers `{"op": "intents"}` and
+  `{"op": "do", "intent": …, "args": {…}}`; `klaku intents | do`, and in
+  `klaku mcp` two tools, `klaku_intents` and `klaku_do`, not a tool an
+  intent: the apps running change, and most clients read the tools once.
+  Each app's `agent_test.dart` does each of its intents once. The palette
+  that searches inside apps reads the same list. Notes' wait for the
+  setting above.
 - **The MCP server for everyone.** `.mcp.json` runs `klaku mcp` from the
   flake's shell, for work here; packaging installs `klaku` beside the apps,
   for an agent anywhere on the desktop.
