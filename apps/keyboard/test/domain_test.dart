@@ -42,6 +42,11 @@ void main() {
       expect(wordBefore("I don'"), "don'");
       expect(wordBefore('Hello '), '');
       expect(wordBefore('(hi'), 'hi');
+      // A hyphen within a word is part of it; one standing alone is a dash.
+      expect(wordBefore('an e-bi'), 'e-bi');
+      expect(wordBefore('an e-'), 'e-');
+      expect(wordBefore('well-known'), 'well-known');
+      expect(wordBefore('this -'), '');
     });
   });
 

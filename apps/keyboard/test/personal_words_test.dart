@@ -66,6 +66,18 @@ void main() {
       expect((await f.wordsFile.read()).knows('klaku'), isTrue);
     });
 
+    testWidgets('a hyphenated word is learned whole, and suggested whole', (tester) async {
+      final f = Fixture(field: const Field());
+      await f.pump(tester);
+      await typeOut(tester, 'e-bike e-bike ');
+      expect(f.personal.words.learned, ['e-bike']);
+      await typeOut(tester, 'e-b');
+      expect(f.viewModel.suggestions, ['e-bike']);
+      await tester.tap(find.text('e-bike'));
+      await tester.pump();
+      expect(f.text, 'e-bike e-bike e-bike ');
+    });
+
     testWidgets('learns nothing in the list, in a password, or a field that asks for no suggestions', (tester) async {
       final f = Fixture(field: const Field(kind: FieldKind.password, suggests: false));
       await f.pump(tester);

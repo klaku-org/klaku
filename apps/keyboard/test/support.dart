@@ -53,6 +53,13 @@ Future<void> press(WidgetTester tester, String id) async {
 
 Future<void> typeOut(WidgetTester tester, String letters) async {
   for (final letter in letters.split('')) {
-    await press(tester, letter == ' ' ? 'key.space' : 'key.$letter');
+    if (letter == '-') {
+      // On the symbols, and back, as a finger would.
+      await press(tester, 'key.symbols');
+      await press(tester, 'key.-');
+      await press(tester, 'key.letters');
+    } else {
+      await press(tester, letter == ' ' ? 'key.space' : 'key.$letter');
+    }
   }
 }

@@ -128,7 +128,9 @@ class Words {
 }
 
 /// The word [before] the cursor ends in, being typed: its letters and
-/// apostrophes back to the last space or stop. Empty after a space.
+/// apostrophes back to the last space or stop, and hyphens joined to them
+/// ("e-bi", "e-"); a hyphen with a space before it is a dash. Empty after
+/// a space.
 String wordBefore(String before) => _word.firstMatch(before)?.group(0) ?? '';
 
-final _word = RegExp(r"[\p{L}']+$", unicode: true);
+final _word = RegExp(r"[\p{L}']+(?:-[\p{L}']*)*$", unicode: true);
