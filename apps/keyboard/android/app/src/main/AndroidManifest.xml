@@ -1,10 +1,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- No network: a keyboard sees all that is typed, and this one has no
-         way to send it anywhere. (Debug builds add it, for flutter run.) -->
+         way to send it anywhere. (Debug builds add it, for flutter run.) Nor
+         a backup: the words it learns stay on the phone. -->
     <application
         android:label="Klaku Keyboard"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/no_backup">
         <!-- Setting the keyboard up, and a field to try it in. -->
         <activity
             android:name=".MainActivity"

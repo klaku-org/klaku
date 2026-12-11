@@ -4,10 +4,12 @@ import 'package:characters/characters.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../data/repositories/personal_words_store.dart';
 import '../../data/services/text_input.dart';
 import '../../domain/emoji.dart';
 import '../../domain/field.dart';
 import '../../domain/layout.dart';
+import '../../domain/personal_words.dart';
 import '../../domain/words.dart';
 
 /// Shift: off, on for the next letter, or locked on.
@@ -20,10 +22,12 @@ enum ShiftState { off, once, locked }
 /// to know where a sentence starts, and takes the platform's word for it
 /// whenever the cursor moves.
 class KeyboardViewModel extends ChangeNotifier {
-  KeyboardViewModel({required this.input, Future<Words>? words, Future<List<EmojiGroup>>? emoji}) {
+  KeyboardViewModel({required this.input, Future<Words>? words, Future<List<EmojiGroup>>? emoji, this.personal}) {
     _events = input.events.listen(_heard);
+    personal?.addListener(_ownChanged);
     words?.then((words) {
       _words = words;
+      _wordsRead = true;
       _suggest();
       notifyListeners();
     });
@@ -37,6 +41,16 @@ class KeyboardViewModel extends ChangeNotifier {
   final TextInput input;
   late final StreamSubscription<InputEvent> _events;
   Words _words = Words.empty;
+
+  /// Whether the list is read: till then every word would look new.
+  bool _wordsRead = false;
+
+  /// The words learned from the person typing, if the keyboard keeps them.
+  final PersonalWordsStore? personal;
+
+  /// A word of one's own, held in the suggestions, asked whether to forget.
+  String? get forgetting => _forgetting;
+  String? _forgetting;
 
   Field get field => _field;
   Field _field = Field.prose;
@@ -88,7 +102,10 @@ class KeyboardViewModel extends ChangeNotifier {
   void _heard(InputEvent event) {
     switch (event) {
       case FieldStarted(:final field, :final before):
+        // Read again: the app may have added or deleted words since.
+        personal?.load();
         _field = field;
+        _forgetting = null;
         _page = field.numeric ? KeyPage.symbols : KeyPage.letters;
         _shift = ShiftState.off;
         _forget();
@@ -120,14 +137,37 @@ class KeyboardViewModel extends ChangeNotifier {
   }
 
   void _suggest() {
-    _suggestions = _field.suggests && _page == KeyPage.letters ? _words.suggest(wordBefore(_before)) : const [];
+    _suggestions = _field.suggests && _page == KeyPage.letters
+        ? _words.suggest(wordBefore(_before), own: personal?.words.frequencies ?? const {})
+        : const [];
   }
 
   void _write(String text, {int replacing = 0}) {
+    if (replacing == 0 && text.isNotEmpty && !_wordCharacter.hasMatch(text[0])) _finishWord();
+    _forgetting = null;
     unawaited(input.write(text, replacing: replacing));
     _forget();
     if (_shift == ShiftState.once) _shift = ShiftState.off;
     _moved(_before.substring(0, _before.length - replacing) + text);
+  }
+
+  static final _wordCharacter = RegExp(r"[\p{L}'-]", unicode: true);
+
+  /// The word before the cursor typed to its end: one not in the list is
+  /// counted toward learning it, but never in a password or a field that
+  /// asks for no suggestions.
+  void _finishWord() {
+    final personal = this.personal;
+    if (personal == null || !_wordsRead || !_field.suggests) return;
+    final word = wordBefore(_before);
+    if (!isLearnable(word) || _words.contains(word)) return;
+    final start = _before.substring(0, _before.length - word.length);
+    personal.typed(word, atStart: startsCapital(start, Caps.sentences));
+  }
+
+  void _ownChanged() {
+    _suggest();
+    notifyListeners();
   }
 
   /// A character key: a letter, in a capital while shifted, or a digit or
@@ -175,6 +215,7 @@ class KeyboardViewModel extends ChangeNotifier {
   void enter() {
     input.tap();
     if (_field.enter == Enter.newline) return _write('\n');
+    _finishWord();
     unawaited(input.enter());
   }
 
@@ -222,6 +263,23 @@ class KeyboardViewModel extends ChangeNotifier {
     _spaced = true;
   }
 
+  /// Whether [word] is one learned from the person typing, which they may
+  /// ask the keyboard to forget.
+  bool isOwn(String word) => personal?.words.knows(word) ?? false;
+
+  /// A word of one's own held in the suggestions: asks whether to forget it.
+  void askToForget(String word) {
+    _forgetting = word;
+    notifyListeners();
+  }
+
+  /// The word asked about forgotten, or kept.
+  void answerForget({required bool forget}) {
+    if (_forgetting case final word? when forget) personal?.forget(word);
+    _forgetting = null;
+    notifyListeners();
+  }
+
   void chooseKeyboard() => input.chooseKeyboard();
 
   double? _height;
@@ -236,6 +294,7 @@ class KeyboardViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    personal?.removeListener(_ownChanged);
     _events.cancel();
     super.dispose();
   }

@@ -21,7 +21,9 @@ shell sets `core.hooksPath`); `--no-verify` skips it.
   Run with `klaku-calculator-run`; open work in `apps/calculator/todo.md`.
 - `apps/keyboard`: **Klaku Keyboard**, an Android keyboard after Metro's:
   `klaku_ui`'s `KKeys`, words suggested from `assets/words/en.txt` (AOSP's
-  English list, Apache 2.0, made by `tool/words.dart`), no autocorrect;
+  English list, Apache 2.0, made by `tool/words.dart`) and from the
+  words it learns (`PersonalWords`: typed twice, kept in `words.json` in
+  the app's files, out of backups, listed in the app), no autocorrect;
   emoji from Unicode's list (`tool/emoji.dart`), only those the phone's
   Android draws, in a picker with their skin tones held.
   `KeyboardService` (Kotlin) is the input method: it starts a Flutter

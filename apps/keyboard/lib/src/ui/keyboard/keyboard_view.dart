@@ -149,7 +149,8 @@ class KeyboardView extends StatelessWidget {
 }
 
 /// The words suggested, in a row from the keys' left edge, as Metro's
-/// keyboard set them; pressed, one takes the place of the word typed.
+/// keyboard set them; pressed, one takes the place of the word typed. One
+/// learned from the person typing, held, asks whether to forget it.
 class _Suggestions extends StatefulWidget {
   const _Suggestions({required this.viewModel});
 
@@ -181,7 +182,21 @@ class _SuggestionsState extends State<_Suggestions> {
   @override
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
-    final words = widget.viewModel.suggestions;
+    final vm = widget.viewModel;
+    final words = vm.suggestions;
+    if (vm.forgetting case final word?) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: KSpace.s12),
+        child: Row(
+          children: [
+            Expanded(child: Text('Forget “$word”?', style: theme.typography.body.copyWith(color: theme.colors.ink), overflow: TextOverflow.ellipsis)),
+            KButton(label: 'keep', variant: KButtonVariant.ghost, focusNode: _focusFor(0), onPressed: () => vm.answerForget(forget: false)),
+            const SizedBox(width: KSpace.s8),
+            KButton(label: 'forget', variant: KButtonVariant.danger, focusNode: _focusFor(1), onPressed: () => vm.answerForget(forget: true)),
+          ],
+        ),
+      );
+    }
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: KLayoutGrid.tight),
@@ -189,7 +204,8 @@ class _SuggestionsState extends State<_Suggestions> {
         children: [
           for (final (i, word) in words.indexed)
             KSurface(
-              onPressed: () => widget.viewModel.choose(word),
+              onPressed: () => vm.choose(word),
+              onLongPress: vm.isOwn(word) ? () => vm.askToForget(word) : null,
               focusNode: _focusFor(i),
               semanticLabel: word,
               semanticIdentifier: 'suggestion.$i',

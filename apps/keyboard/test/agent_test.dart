@@ -28,15 +28,15 @@ void main() {
 
   testWidgets('setting it up, at each step', (tester) async {
     for (final step in SetupStep.values) {
-      await tester.pumpWidget(KlakuApp(id: 'test', density: KDensity.comfortable, home: SetupPage(key: ValueKey(step), viewModel: SetupViewModel(_FakeSetup(step)))));
+      await tester.pumpWidget(KlakuApp(id: 'test', density: KDensity.comfortable, home: SetupPage(key: ValueKey(step), viewModel: SetupViewModel(FakeSetup(step), Fixture().personal..add('Klaku')..add('Atlanta')))));
       await tester.pumpAndSettle();
       await expectAgentReady(tester);
     }
   });
 }
 
-class _FakeSetup implements KeyboardSetup {
-  _FakeSetup(this._step);
+class FakeSetup implements KeyboardSetup {
+  FakeSetup(this._step);
 
   final SetupStep _step;
 

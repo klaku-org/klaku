@@ -35,10 +35,16 @@ covers what it does with them.
 ## Klaku Keyboard
 
 A keyboard sees everything you type, so Android warns you before you turn
-one on. Klaku Keyboard keeps none of it: it suggests words from a list
-built into the app, and the emoji you used last are remembered only until
-the keyboard closes. The app does not ask to use the internet, so it has
-no way to send what you type anywhere.
+one on. Klaku Keyboard keeps only the words it learns from you: a word
+that is not in its built-in list, once you have typed it twice. It never
+learns from password fields, or from fields that ask for no suggestions.
+These words are kept in a file on your phone, in the app's own storage,
+left out of Android's backups and of moving to a new phone. You can see
+them all in the app, delete any of them, or add your own. The emoji you
+used last are remembered only until the keyboard closes.
+
+The app does not ask to use the internet, so it has no way to send what
+you type, or the words it learns, anywhere.
 
 ## Agents
 

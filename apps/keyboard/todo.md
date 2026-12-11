@@ -25,8 +25,7 @@
 
 ## Later
 
-- Learning the words typed (kept on the phone, and only there), and the
-  next word suggested.
+- The next word suggested.
 - Gesture typing.
 - More languages; the layouts are data (`domain/layout.dart`).
 - A keyboard for the Klaku desktop on a touch screen, from the same

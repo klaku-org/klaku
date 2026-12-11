@@ -49,7 +49,10 @@ class Words {
   /// one slip away (a letter missed, one too many, one wrong, two swapped),
   /// which rank below a word as common that it begins. Each in [typed]'s
   /// case: `Th` suggests `The`, `THE` stays in capitals.
-  List<String> suggest(String typed, {int count = 3}) {
+  ///
+  /// [own] are words of one's own, with how common each is, suggested as
+  /// the list's are.
+  List<String> suggest(String typed, {int count = 3, Map<String, int> own = const {}}) {
     if (typed.isEmpty) return const [];
     final lower = typed.toLowerCase();
     final scores = <String, int>{};
@@ -62,9 +65,18 @@ class Words {
     for (final word in _beginning(lower)) {
       consider(_spelling[word]!, _frequency[word]!);
     }
+    final ownByTyping = {for (final MapEntry(key: word, value: frequency) in own.entries) word.toLowerCase(): (word, frequency)};
+    for (final MapEntry(key: typing, value: (word, frequency)) in ownByTyping.entries) {
+      if (typing == lower) {
+        consider(word, 500 + frequency);
+      } else if (typing.startsWith(lower)) {
+        consider(word, frequency);
+      }
+    }
     if (lower.length > 1) {
       for (final slip in _slips(lower)) {
         if (_frequency[slip] case final frequency?) consider(_spelling[slip]!, frequency - _slipCost);
+        if (ownByTyping[slip] case (final word, final frequency)) consider(word, frequency - _slipCost);
       }
     }
 

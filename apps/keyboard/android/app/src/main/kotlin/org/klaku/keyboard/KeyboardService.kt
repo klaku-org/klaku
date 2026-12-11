@@ -40,6 +40,7 @@ class KeyboardService : InputMethodService() {
         engine.dartExecutor.executeDartEntrypoint(
             DartExecutor.DartEntrypoint(FlutterInjector.instance().flutterLoader().findAppBundlePath(), "keyboardMain"),
         )
+        MethodChannel(engine.dartExecutor.binaryMessenger, "org.klaku.keyboard/dir").setMethodCallHandler { _, result -> result.success(filesDir.path) }
         channel = MethodChannel(engine.dartExecutor.binaryMessenger, "org.klaku.keyboard/input")
         channel.setMethodCallHandler { call, result ->
             when (call.method) {

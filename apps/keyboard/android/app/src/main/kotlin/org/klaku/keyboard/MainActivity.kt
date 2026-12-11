@@ -15,6 +15,9 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Where the keyboard keeps the words it learns: the same folder as
+        // KeyboardService's.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "org.klaku.keyboard/dir").setMethodCallHandler { _, result -> result.success(filesDir.path) }
         setup = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "org.klaku.keyboard/setup").apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
