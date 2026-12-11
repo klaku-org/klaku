@@ -53,6 +53,13 @@ void main() {
       expect(words.suggest('klaku', own: {'Klaku': 140}).first, 'Klaku');
       expect(words.suggest('Klaky', own: {'Klaku': 140}), ['Klaku']);
     });
+
+    test('one\'s own come before the list\'s, but for the word typed itself', () {
+      final words = Words({'to': 215, 'go': 200, 'so': 210, 'zone': 150, 'he': 220});
+      expect(words.suggest('zo', own: {'zorb': 140}).first, 'zorb');
+      expect(words.suggest('zorv', own: {'zorb': 140}).first, 'zorb');
+      expect(words.suggest('he', own: {'hello-kitty': 140}), ['he', 'hello-kitty']);
+    });
   });
 
   group('the keyboard', () {

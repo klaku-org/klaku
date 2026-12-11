@@ -50,8 +50,10 @@ class Words {
   /// which rank below a word as common that it begins. Each in [typed]'s
   /// case: `Th` suggests `The`, `THE` stays in capitals.
   ///
-  /// [own] are words of one's own, with how common each is, suggested as
-  /// the list's are.
+  /// [own] are words of one's own, with how common each is: they come
+  /// before any of the list's, a word begun or one slip away, but for the
+  /// word typed itself, as what one types oneself is likelier than what
+  /// most people do.
   List<String> suggest(String typed, {int count = 3, Map<String, int> own = const {}}) {
     if (typed.isEmpty) return const [];
     final lower = typed.toLowerCase();
@@ -70,13 +72,13 @@ class Words {
       if (typing == lower) {
         consider(word, 500 + frequency);
       } else if (typing.startsWith(lower)) {
-        consider(word, frequency);
+        consider(word, _ownFirst + frequency);
       }
     }
     if (lower.length > 1) {
       for (final slip in _slips(lower)) {
         if (_frequency[slip] case final frequency?) consider(_spelling[slip]!, frequency - _slipCost);
-        if (ownByTyping[slip] case (final word, final frequency)) consider(word, frequency - _slipCost);
+        if (ownByTyping[slip] case (final word, final frequency)) consider(word, _ownFirst + frequency - _slipCost);
       }
     }
 
@@ -88,6 +90,10 @@ class Words {
 
   /// How much less likely a word one slip away is than one begun.
   static const _slipCost = 30;
+
+  /// What puts one's own words above the list's, whose frequencies run to
+  /// 255, and below the word typed, at 500 and over.
+  static const _ownFirst = 256;
 
   /// Every word longer than [prefix] that begins with it.
   Iterable<String> _beginning(String prefix) sync* {
