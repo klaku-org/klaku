@@ -181,7 +181,12 @@ are no component tokens; a component reads roles. Read them with
 3. On `KPressable` directly, show focus with
    `KFocusRing(visible: states.isFocused)`; disabled is
    40% opacity.
-4. Add it to `test/goldens_test.dart`'s specimen and to the catalog, and
+4. Pass on `semanticIdentifier`: a name for the control that holds from
+   frame to frame (`key.7`), which apps give what matters, for tests and
+   for agents (`klaku_agent`), which act through the semantics tree. A
+   screen reader must be able to do whatever a finger can: a field's tap
+   focuses it, as `KTextField`'s does.
+5. Add it to `test/goldens_test.dart`'s specimen and to the catalog, and
    give its behaviour a test in `test/components_test.dart`. Then
    `flutter test --update-goldens` and look at the three sheets in
    `test/goldens/`.

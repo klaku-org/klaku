@@ -51,6 +51,7 @@ class KTextField extends StatefulWidget {
     this.onEditingComplete,
     this.onTapOutside,
     this.semanticLabel,
+    this.semanticIdentifier,
     this.scrollPadding = const EdgeInsets.all(20),
     this.contextMenu = true,
     super.key,
@@ -99,6 +100,9 @@ class KTextField extends StatefulWidget {
 
   /// What a screen reader calls the field, where nothing beside it says.
   final String? semanticLabel;
+
+  /// See [KPressable.semanticIdentifier].
+  final String? semanticIdentifier;
 
   final EdgeInsets scrollPadding;
 
@@ -246,8 +250,13 @@ class _KTextFieldState extends State<KTextField> implements TextSelectionGesture
           ignoring: !widget.enabled,
           child: Semantics(
             label: widget.semanticLabel,
+            identifier: widget.semanticIdentifier,
             hint: widget.placeholder,
             enabled: widget.enabled,
+            // A screen reader's tap goes to the field, as a finger's does;
+            // the field takes its text and selection only once focused.
+            onTap: widget.enabled ? _focusNode.requestFocus : null,
+            onFocus: widget.enabled ? _focusNode.requestFocus : null,
             child: Opacity(opacity: widget.enabled ? 1 : 0.5, child: field),
           ),
         ),

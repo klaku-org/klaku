@@ -39,6 +39,7 @@ class KTile extends StatelessWidget implements KGridItem {
     this.color,
     this.ink,
     this.label,
+    this.semanticIdentifier,
     this.size = KTileSize.medium,
     this.padding = EdgeInsets.zero,
     this.onPressed,
@@ -61,6 +62,9 @@ class KTile extends StatelessWidget implements KGridItem {
 
   /// What a screen reader says, in place of what [child] says.
   final String? label;
+
+  /// See [KPressable.semanticIdentifier].
+  final String? semanticIdentifier;
 
   /// How much of a [KGrid] it spans; nothing outside one.
   final KTileSize size;
@@ -99,6 +103,7 @@ class KTile extends StatelessWidget implements KGridItem {
       selected: selected,
       focusNode: focusNode,
       semanticLabel: label,
+      semanticIdentifier: semanticIdentifier,
       enlargeHitArea: false,
       padding: padding,
       pressScale: 0.97,

@@ -95,6 +95,7 @@ class KIconButton extends StatelessWidget {
     this.color,
     this.focusNode,
     this.autofocus = false,
+    this.semanticIdentifier,
     super.key,
   });
 
@@ -109,6 +110,9 @@ class KIconButton extends StatelessWidget {
   final Color? color;
   final FocusNode? focusNode;
   final bool autofocus;
+
+  /// See [KPressable.semanticIdentifier].
+  final String? semanticIdentifier;
 
   /// How far an icon button's icon sits in from its edge, at the density of
   /// [context]: what to hang it out by so the icon lines up with an edge.
@@ -142,6 +146,7 @@ class KIconButton extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
         semanticLabel: tooltip,
+        semanticIdentifier: semanticIdentifier,
         ink: ink,
         width: _width(density),
         height: density.iconButtonSize,

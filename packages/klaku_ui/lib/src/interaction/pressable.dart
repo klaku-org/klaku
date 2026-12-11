@@ -30,6 +30,7 @@ class KPressable extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.semanticLabel,
+    this.semanticIdentifier,
     this.semanticsButton = true,
     this.semanticsChecked,
     this.semanticsToggled,
@@ -53,6 +54,10 @@ class KPressable extends StatefulWidget {
 
   /// What a screen reader says, when what is drawn does not say it: an icon.
   final String? semanticLabel;
+
+  /// A name for it that stays the same from frame to frame, for a test or
+  /// an agent to find it by: `key.7`. A screen reader does not say it.
+  final String? semanticIdentifier;
 
   /// Whether a screen reader calls it a button; false for a control that
   /// says what it is itself, such as a checkbox.
@@ -152,6 +157,7 @@ class _KPressableState extends State<KPressable> {
       checked: widget.semanticsChecked,
       toggled: widget.semanticsToggled,
       label: widget.semanticLabel,
+      identifier: widget.semanticIdentifier,
       onTap: widget.onPressed,
       onLongPress: widget.onLongPress,
       child: FocusableActionDetector(
