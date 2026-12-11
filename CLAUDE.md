@@ -46,6 +46,15 @@ Flutter (the flake's). Apps live in `apps/`, what they share in `packages/`.
   opens it undecorated), in `klaku_window.dart`, which runs anywhere; and
   `gtk.dart`, the GTK calls behind them over `dart:ffi`, for the desktop
   alone.
+- `packages/klaku_agent`: an app **open to agents**: `KlakuAgent.listen`
+  in its `main.dart` serves its semantics tree, what a screen reader reads,
+  over a socket in `$XDG_RUNTIME_DIR/klaku/agent`, when `KLAKU_AGENT=1`
+  is set; `SemanticsTree` reads it and does actions on it by a node's
+  `semanticIdentifier`, id or label. `klaku apps | tree <app> | act <app>
+  <node> <action> [text]` (`bin/klaku.dart`, plain Dart, in the flake's
+  shell) is the agent's side, and `klaku mcp` the same as an MCP server,
+  which `.mcp.json` declares. Only the Calculator listens yet; open work in
+  `packages/klaku_agent/todo.md`.
 - `site`: **klaku.org**, built with 11ty (Node comes with the flake). Pages
   are markdown in `site/src`, the layout `src/_includes/base.njk`. From
   `site`: `npm install` once, `npm start` to serve with reload, `npm run

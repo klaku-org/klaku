@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "klaku": {
+      "command": "klaku",
+      "args": ["mcp"]
+    }
+  }
+}

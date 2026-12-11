@@ -67,11 +67,23 @@
               exec nixGLIntel flutter run -d linux "$@"
             '';
           };
+
+          # `klaku`: the agent's side of an app open to agents; see
+          # packages/klaku_agent.
+          agentCli = pkgs.writeShellApplication {
+            name = "klaku";
+            runtimeInputs = [ pkgs.gitMinimal ];
+            text = ''
+              root="$(git rev-parse --show-toplevel)"
+              cd "$root/packages/klaku_agent"
+              exec dart run --verbosity=error klaku_agent:klaku "$@"
+            '';
+          };
         in
         {
           default = pkgs.mkShell ({
             # Node is for the website in site/ (11ty).
-            nativeBuildInputs = [ flutter pkgs.nodejs ]
+            nativeBuildInputs = [ flutter pkgs.nodejs agentCli ]
               ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ nixGLIntel (appRun "notes") (appRun "calculator") (appRun "launcher") ]
               ++ lib.optionals withAndroid [ android.platform-tools pkgs.jdk21 ];
 

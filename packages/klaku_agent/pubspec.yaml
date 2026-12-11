@@ -1,0 +1,24 @@
+name: klaku_agent
+description: "A Klaku app's semantics tree, for an agent to read and act on: the app's side, and the klaku command that asks."
+publish_to: none
+
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.3
+
+# One of the packages in the Klaku workspace; see the root pubspec.
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+
+executables:
+  klaku:

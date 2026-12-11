@@ -75,9 +75,9 @@ class _CalculatorPageState extends State<CalculatorPage> {
                 onDragStart: frameless ? window.beginMove : null,
                 children: [
                   const Spacer(),
-                  KIconButton(icon: KIcons.copy, tooltip: 'Copy answer', onPressed: _vm.copyText == null ? null : _copy),
-                  KIconButton(icon: KIcons.trash, tooltip: 'Clear tape', onPressed: _vm.tape.isEmpty ? null : _vm.clearTape),
-                  if (frameless) KIconButton(icon: KIcons.x, tooltip: 'Close', onPressed: window.close),
+                  KIconButton(icon: KIcons.copy, tooltip: 'Copy answer', semanticIdentifier: 'copy-answer', onPressed: _vm.copyText == null ? null : _copy),
+                  KIconButton(icon: KIcons.trash, tooltip: 'Clear tape', semanticIdentifier: 'clear-tape', onPressed: _vm.tape.isEmpty ? null : _vm.clearTape),
+                  if (frameless) KIconButton(icon: KIcons.x, tooltip: 'Close', semanticIdentifier: 'close', onPressed: window.close),
                 ],
               ),
               Expanded(child: _focusesSum(_Display(viewModel: _vm, focusNode: _field))),
@@ -141,6 +141,7 @@ class _Display extends StatelessWidget {
               autofocus: !kIsWeb,
               textAlign: TextAlign.end,
               semanticLabel: 'Sum',
+              semanticIdentifier: 'sum',
               style: typography.title.copyWith(color: colors.inkMuted, fontFeatures: _figures),
               inputFormatters: [viewModel.formatter],
               // The keypad is the keyboard on a phone.
@@ -157,7 +158,13 @@ class _Display extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(gutter, 0, gutter, KSpace.s12),
             child: Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: FittedBox(fit: BoxFit.scaleDown, child: answer),
+              // Said as it changes, and found by the name.
+              child: Semantics(
+                container: true,
+                liveRegion: true,
+                identifier: 'answer',
+                child: FittedBox(fit: BoxFit.scaleDown, child: answer),
+              ),
             ),
           ),
         ],
@@ -181,17 +188,21 @@ class _Tape extends StatelessWidget {
       padding: const EdgeInsets.only(top: KSpace.s8),
       itemCount: entries.length,
       itemBuilder: (context, index) {
-        final entry = entries[entries.length - 1 - index];
-        return _TapeLine(entry: entry, onPressed: () => onReuse(entry));
+        final number = entries.length - 1 - index;
+        final entry = entries[number];
+        return _TapeLine(entry: entry, number: number, onPressed: () => onReuse(entry));
       },
     );
   }
 }
 
 class _TapeLine extends StatelessWidget {
-  const _TapeLine({required this.entry, required this.onPressed});
+  const _TapeLine({required this.entry, required this.number, required this.onPressed});
 
   final TapeEntry entry;
+
+  /// Where it is on the tape, the first sum done 0: `tape.0`.
+  final int number;
   final VoidCallback onPressed;
 
   @override
@@ -205,6 +216,7 @@ class _TapeLine extends StatelessWidget {
       onPressed: onPressed,
       enlargeHitArea: false,
       semanticLabel: '${entry.sum} = $answer',
+      semanticIdentifier: 'tape.$number',
       focusInset: true,
       borderRadius: BorderRadius.zero,
       constraints: BoxConstraints(minHeight: density.minHitSize),
@@ -268,6 +280,7 @@ class _KeypadState extends State<_Keypad> {
         color: fill,
         ink: ink,
         label: name ?? label,
+        semanticIdentifier: 'key.${(name ?? label).toLowerCase().replaceAll(' ', '-')}',
         focusNode: _focusFor(label),
         onPressed: onPressed,
         onLongPress: onLongPress,
