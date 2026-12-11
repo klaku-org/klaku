@@ -432,6 +432,101 @@ void main() {
     });
   });
 
+  group('KKeys', () {
+    // Two rows on 4 columns: a b c d, then a half-key gap, e, f, and a
+    // wide backspace that repeats.
+    Future<List<String>> pumpKeys(WidgetTester tester, {VoidCallback? onHeld}) async {
+      final typed = <String>[];
+      KKey letter(String l) => KKey(label: l, semanticIdentifier: 'key.$l', span: 2, onPressed: () => typed.add(l), onHeld: l == 'a' ? onHeld : null, child: Text(l));
+      await pumpK(
+        tester,
+        SizedBox(
+          width: 8 * 40 + 7 * 4,
+          child: KKeys(
+            columns: 8,
+            rowHeight: 40,
+            rows: [
+              [letter('a'), letter('b'), letter('c'), letter('d')],
+              [const KKey.gap(), letter('e'), letter('f'), KKey(label: 'Backspace', span: 3, kind: KKeyKind.function, repeats: true, onPressed: () => typed.add('⌫'), child: const Text('⌫'))],
+            ],
+          ),
+        ),
+      );
+      return typed;
+    }
+
+    testWidgets('a key is pressed as the finger lifts; between keys, the nearest is', (tester) async {
+      final typed = await pumpKeys(tester);
+      final gesture = await tester.startGesture(tester.getCenter(find.text('b')));
+      expect(typed, isEmpty);
+      await gesture.up();
+      // The gap between b and c, nearer c; the half key before e.
+      await tester.tapAt(tester.getTopRight(find.byType(KSurface).at(1)) + const Offset(3, 0));
+      await tester.tapAt(tester.getTopLeft(find.byType(KSurface).at(4)) + const Offset(-10, 20));
+      expect(typed, ['b', 'c', 'e']);
+    });
+
+    testWidgets('a finger that slides to the next key presses that one', (tester) async {
+      final typed = await pumpKeys(tester);
+      final gesture = await tester.startGesture(tester.getCenter(find.text('b')));
+      await gesture.moveTo(tester.getCenter(find.text('c')));
+      await tester.pump();
+      final c = tester.widget<KSurface>(find.ancestor(of: find.text('c'), matching: find.byType(KSurface)));
+      expect(c.states, contains(WidgetState.pressed));
+      await gesture.up();
+      expect(typed, ['c']);
+    });
+
+    testWidgets('a pressed key is filled with the accent', (tester) async {
+      await pumpKeys(tester);
+      final gesture = await tester.startGesture(tester.getCenter(find.text('a')));
+      await tester.pumpAndSettle();
+      expect(DefaultTextStyle.of(tester.element(find.text('a'))).style.color, KColors.light.onAccent);
+      await gesture.up();
+    });
+
+    testWidgets('under a mouse, the key pointed at is washed, and a click presses it', (tester) async {
+      final typed = await pumpKeys(tester);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(find.text('c')));
+      await tester.pump();
+      KSurface surfaceOf(String text) => tester.widget<KSurface>(find.ancestor(of: find.text(text), matching: find.byType(KSurface)));
+      expect(surfaceOf('c').states, {WidgetState.hovered});
+      expect(surfaceOf('b').states, isEmpty);
+      await mouse.down(tester.getCenter(find.text('c')));
+      await mouse.up();
+      expect(typed, ['c']);
+    });
+
+    testWidgets('backspace held repeats; a key held does what it does held, not pressed', (tester) async {
+      var held = 0;
+      final typed = await pumpKeys(tester, onHeld: () => held++);
+      final backspace = await tester.startGesture(tester.getCenter(find.text('⌫')));
+      expect(typed, ['⌫']);
+      await tester.pump(KKeys.hold + KKeys.every * 3);
+      await backspace.up();
+      expect(typed, ['⌫', '⌫', '⌫', '⌫']);
+
+      final a = await tester.startGesture(tester.getCenter(find.text('a')));
+      await tester.pump(KKeys.hold);
+      await a.up();
+      expect(held, 1);
+      expect(typed, hasLength(4));
+    });
+
+    testWidgets('each key is a button to a screen reader, and never takes the focus', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final typed = await pumpKeys(tester);
+      expect(tester.getSemantics(find.text('⌫')), isSemantics(label: 'Backspace', isButton: true, hasTapAction: true));
+      tester.semantics.tap(find.semantics.byPredicate((node) => node.identifier == 'key.e'));
+      expect(typed, ['e']);
+      expect(find.descendant(of: find.byType(KKeys), matching: find.byType(Focus)), findsNothing);
+      semantics.dispose();
+    });
+  });
+
   group('KGrid', () {
     test('the layout grid steps up its columns with the window; its margin is two gutters', () {
       expect(KLayoutGrid.forWidth(360), const KLayoutGrid(columns: 4, gutter: 8, margin: 16));

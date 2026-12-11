@@ -583,6 +583,34 @@ class _TilesState extends State<_Tiles> {
           ),
         ),
         const _Specimen('KTileBoard: hold a tile to arrange; tap outside the tiles when done', KSpan(columns: 4, child: _Board())),
+        _Specimen(
+          'KKeys: keys touched as one surface; a key held repeats or does more',
+          KSpan(
+            columns: 4,
+            child: KKeys(
+              columns: 20,
+              rowHeight: KSpace.s48,
+              rows: [
+                for (final row in ['q w e r t y u i o p', 'a s d f g h j k l'])
+                  [
+                    if (row.length < 19) const KKey.gap(),
+                    for (final l in row.split(' ')) KKey(label: l, span: 2, onPressed: () => open(l), child: Text(l, style: typography.title)),
+                    if (row.length < 19) const KKey.gap(),
+                  ],
+                [
+                  KKey(label: 'Shift', span: 3, kind: KKeyKind.tinted, toggled: true, onPressed: () {}, child: const Icon(KIcons.arrowBigUp)),
+                  for (final l in 'z x c v b n m'.split(' ')) KKey(label: l, span: 2, onPressed: () => open(l), child: Text(l, style: typography.title)),
+                  KKey(label: 'Backspace', span: 3, kind: KKeyKind.function, repeats: true, onPressed: () {}, child: const Icon(KIcons.delete)),
+                ],
+                [
+                  KKey(label: 'Digits', span: 3, kind: KKeyKind.function, onPressed: () {}, child: Text('?123', style: typography.label)),
+                  KKey(label: 'Space', span: 14, onPressed: () => open('space'), child: Text('space', style: typography.label)),
+                  KKey(label: 'Search', span: 3, kind: KKeyKind.primary, onPressed: () {}, child: const Icon(KIcons.search)),
+                ],
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }

@@ -13,7 +13,7 @@ void main() {
     ('touch', KThemeMode.light, KDensity.comfortable),
   ]) {
     testWidgets('specimen, $name', (tester) async {
-      await tester.binding.setSurfaceSize(const Size(900, 1000));
+      await tester.binding.setSurfaceSize(const Size(900, 1100));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final menu = MenuController();
       await tester.pumpWidget(KlakuApp(id: 'test', themeMode: mode, density: density, home: _Specimen(menu: menu)));
@@ -221,6 +221,18 @@ class _Specimen extends StatelessWidget {
                       KAppTile(label: 'Phone', icon: KIcons.phone, size: KTileSize.small, swatch: theme.swatches[KSwatchName.stone], onPressed: _none),
                       KAppTile(label: 'Camera', icon: KIcons.camera, size: KTileSize.small, swatch: theme.swatches[KSwatchName.lilac], selected: true, onPressed: _none),
                       KAppTile(label: 'Terminal', icon: KIcons.squareTerminal, size: KTileSize.small, swatch: theme.swatches[KSwatchName.graphite], onPressed: _none),
+                    ],
+                  ),
+                ),
+                gap,
+                SizedBox(
+                  width: 320,
+                  child: KKeys(
+                    columns: 4,
+                    rowHeight: KSpace.s48,
+                    rows: [
+                      [for (final k in ['a', 'b']) KKey(label: k, onPressed: _none, child: Text(k, style: theme.typography.title)), KKey(label: 'Shift', kind: KKeyKind.tinted, onPressed: _none, child: const Icon(KIcons.arrowBigUp)), KKey(label: 'Enter', kind: KKeyKind.primary, onPressed: _none, child: const Icon(KIcons.cornerDownLeft))],
+                      [const KKey.gap(), KKey(label: 'Space', span: 2, onPressed: _none, child: Text('space', style: theme.typography.label)), KKey(label: 'Backspace', kind: KKeyKind.function, onPressed: _none, child: const Icon(KIcons.delete))],
                     ],
                   ),
                 ),

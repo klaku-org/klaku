@@ -80,6 +80,13 @@ After Metro, with what has been learned since.
   A tile shows something live only where the app has it to show, and
   changes in place: tiles that flipped and slid drew the eye to all of them
   at once.
+- **Keys: an instrument of tiles.** `KKeys` sets keys close on the grid,
+  `KLayoutGrid.tight` apart, as a keyboard or a keypad: letters on the
+  sunken surface, functions on the canvas, what finishes in the accent. It
+  is touched as one surface, as a phone's keyboard is: a finger between
+  keys presses the nearest, one sliding presses the next, a key is pressed
+  as it lifts, and a pressed key fills with the accent, as Metro's did.
+  Keys never take the focus from the field typed into.
 - **Pivots for views of one thing.** `KPivot` sets views side by side under
   large, light, lower-case headers that run off the window's edge, the
   shown one in the ink and underlined, as Metro's pivot did; a swipe, a
@@ -108,7 +115,7 @@ Lucide, as `KIcons`.
 **Components:** `KSurface`, `KButton`, `KIconButton`, `KCaptionButton`, `KCommandBar` and
 `KCommandButton`, `KCheckbox`, `KSwitch`, `KSegmented`, `KSwatchPicker`,
 `KTextField`, `KListRow`, `KPageTitle`, `KSectionLabel`, `KDivider`,
-`KGrid`, `KGridCell`, `KSpan`, `KGridOverlay`, `KTile`, `KAppTile` and `KAppIcon` (an icon, or a
+`KGrid`, `KGridCell`, `KSpan`, `KGridOverlay`, `KKeys` with `KKey`, `KTile`, `KAppTile` and `KAppIcon` (an icon, or a
 picture tinted or as it ships), `KTileBoard` (with `KTileBoardController`,
 over a `KTileLayout` of `KTilePlace`s), `KPivot`,
 `KMenuAnchor` (with `KMenuItem`, `KMenuDivider`, `KMenuSection`,

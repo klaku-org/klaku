@@ -10,6 +10,7 @@ export 'src/components/caption_button.dart';
 export 'src/components/command_bar.dart';
 export 'src/components/dialog.dart';
 export 'src/components/grid.dart';
+export 'src/components/keys.dart';
 export 'src/components/list.dart';
 export 'src/components/list_row.dart';
 export 'src/components/menu.dart';
