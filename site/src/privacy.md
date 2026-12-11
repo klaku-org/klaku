@@ -32,6 +32,14 @@ Klaku Notes does not sync notes itself. If you sync your notes folder with
 another app, such as Syncthing or a cloud drive, that app's privacy policy
 covers what it does with them.
 
+## Klaku Keyboard
+
+A keyboard sees everything you type, so Android warns you before you turn
+one on. Klaku Keyboard keeps none of it: it suggests words from a list
+built into the app, and the emoji you used last are remembered only until
+the keyboard closes. The app does not ask to use the internet, so it has
+no way to send what you type anywhere.
+
 ## Agents
 
 An AI agent you connect can read what is on screen in a Klaku app and act

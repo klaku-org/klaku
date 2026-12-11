@@ -6,7 +6,7 @@
   publish = "_site"
   # Skip the build when a push leaves the site, and the apps its demos are
   # built from, alone.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../apps/notes ../apps/calculator ../apps/launcher ../packages ../pubspec.yaml ../pubspec.lock ../netlify.toml"
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../apps/notes ../apps/calculator ../apps/launcher ../apps/keyboard ../packages ../pubspec.yaml ../pubspec.lock ../netlify.toml"
 
 [build.environment]
   # The flake's Node.
