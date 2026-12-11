@@ -122,9 +122,16 @@ class _Marks {
           add(checkbox.start, checkbox.end, _mono.copyWith(color: ink.withValues(alpha: 0.6)));
           if (!touched(checkbox.start, checkbox.end)) {
             add(checkbox.start + 1, checkbox.end, _hidden);
+            // Named for the task, so a screen reader, or an agent, can say
+            // which box it is.
+            final task = switch (children.firstOrNull) {
+              md.Paragraph(:final start, :final end) => source.substring(start, end).replaceAll(RegExp(r'[*_`~]'), '').trim(),
+              _ => '',
+            };
             _widgets[checkbox.start] = (style) => MarkerSpan.checkbox(
                   fontSize,
                   ink,
+                  label: task.isEmpty ? 'Task' : task,
                   checked: checkbox.checked,
                   onTap: onToggleTask == null ? null : () => onToggleTask!(checkbox.start),
                 );
@@ -254,8 +261,16 @@ class MarkerSpan extends WidgetSpan {
     );
   }
 
-  /// A task's box, ticked when [checked]; tapping it calls [onTap].
-  factory MarkerSpan.checkbox(double fontSize, Color ink, {required bool checked, VoidCallback? onTap, TextStyle? style}) {
+  /// A task's box, ticked when [checked]; tapping it calls [onTap]. A
+  /// screen reader calls it [label], the task's words.
+  factory MarkerSpan.checkbox(
+    double fontSize,
+    Color ink, {
+    required String label,
+    required bool checked,
+    VoidCallback? onTap,
+    TextStyle? style,
+  }) {
     final size = Size(fontSize * 1.1, fontSize);
     final box = fontSize * 0.9;
     return MarkerSpan._(
@@ -266,8 +281,12 @@ class MarkerSpan extends WidgetSpan {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
+          excludeFromSemantics: true,
           child: Semantics(
+            container: true,
+            label: label,
             checked: checked,
+            onTap: onTap,
             child: SizedBox.fromSize(
               size: size,
               child: Align(

@@ -31,7 +31,7 @@ void main() {
   }
 
   Widget listOf(NoteStore store, {ValueChanged<String>? onOpen, ValueChanged<String>? onDelete, VoidCallback? onNew, VoidCallback? onShowSettings}) =>
-      KlakuApp(
+      KlakuApp(id: 'test',
         themeMode: KThemeMode.light,
         home: NotesList(
           viewModel: NotesListViewModel(store: store),
@@ -74,7 +74,7 @@ void main() {
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(KlakuApp(
+    await tester.pumpWidget(KlakuApp(id: 'test',
       home: NotesList(
         viewModel: NotesListViewModel(store: store),
         onNew: () {},

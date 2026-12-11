@@ -116,7 +116,7 @@ void main() {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     late KlakuThemeData theme;
-    await tester.pumpWidget(KlakuApp(home: Builder(builder: (context) {
+    await tester.pumpWidget(KlakuApp(id: 'test', home: Builder(builder: (context) {
       theme = KlakuTheme.of(context);
       return const SizedBox();
     })));
@@ -129,7 +129,7 @@ void main() {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     late KlakuThemeData theme;
-    await tester.pumpWidget(KlakuApp(
+    await tester.pumpWidget(KlakuApp(id: 'test',
       themeMode: KThemeMode.light,
       density: KDensity.comfortable,
       home: Builder(builder: (context) {

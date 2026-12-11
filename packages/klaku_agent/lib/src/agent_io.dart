@@ -6,8 +6,16 @@ import 'package:flutter/semantics.dart';
 import 'agent_dir.dart';
 import 'semantics_tree.dart';
 
-Future<void> listen(String app) async {
-  if (Platform.environment['KLAKU_AGENT'] != '1') return;
+/// Once a process, however many windows ask: the one socket serves them all.
+Future<void>? _listening;
+
+Future<void> listen(String app) => _listening ??= _listen(app);
+
+Future<void> _listen(String app) async {
+  final env = Platform.environment;
+  // Never under `flutter test`, whatever the environment says: a test is
+  // not the user's app, and a socket left open would keep it running.
+  if (env['KLAKU_AGENT'] != '1' || env.containsKey('FLUTTER_TEST')) return;
   final dir = agentDir();
   await dir.create(recursive: true);
   final socket = File('${dir.path}/$app.$pid.sock');

@@ -15,7 +15,7 @@ void main() {
     addTearDown(tester.view.reset);
     vm = CalculatorViewModel();
     addTearDown(vm.dispose);
-    await tester.pumpWidget(KlakuApp(home: CalculatorPage(viewModel: vm, window: window)));
+    await tester.pumpWidget(KlakuApp(id: 'test', home: CalculatorPage(viewModel: vm, window: window)));
   }
 
   Future<void> tapKey(WidgetTester tester, String label) async {

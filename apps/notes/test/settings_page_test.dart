@@ -27,7 +27,7 @@ void main() {
     tester.view.physicalSize = const Size(480, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(KlakuApp(
+    await tester.pumpWidget(KlakuApp(id: 'test',
       home: SettingsPage(
         viewModel: SettingsViewModel(
           settings: store,

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:klaku_agent/klaku_agent.dart';
 
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
@@ -16,9 +17,10 @@ enum KThemeMode { system, light, dark }
 /// otherwise, easing between the two. Density is the platform's unless
 /// [density] is given. Text, icons, the text cursor and selection, and
 /// scrollbars take their defaults from the theme, and the window is filled
-/// with the background.
+/// with the background. It is open to agents under [id].
 class KlakuApp extends StatelessWidget {
   const KlakuApp({
+    required this.id,
     this.home,
     this.title = '',
     this.themeMode = KThemeMode.system,
@@ -32,6 +34,11 @@ class KlakuApp extends StatelessWidget {
     this.debugShowCheckedModeBanner = false,
     super.key,
   });
+
+  /// The app's name among Klaku's, `calculator`: what an agent finds it by.
+  /// Every app built on this is open to agents, when the user opens it
+  /// ([KlakuAgent.listen]).
+  final String id;
 
   final Widget? home;
 
@@ -56,6 +63,8 @@ class KlakuApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Once a process, whatever is built again.
+    KlakuAgent.listen(id);
     return WidgetsApp(
       home: home,
       title: title,

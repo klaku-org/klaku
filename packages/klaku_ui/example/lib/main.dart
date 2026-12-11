@@ -18,6 +18,7 @@ class _CatalogState extends State<Catalog> {
 
   @override
   Widget build(BuildContext context) => KlakuApp(
+        id: 'catalog',
         title: 'Klaku UI',
         themeMode: _mode,
         density: _density,

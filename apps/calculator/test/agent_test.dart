@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_agent/klaku_agent.dart';
+import 'package:klaku_agent/testing.dart';
 import 'package:klaku_calculator/src/ui/calculator/calculator_page.dart';
 import 'package:klaku_calculator/src/ui/calculator/calculator_view_model.dart';
 import 'package:klaku_ui/klaku_ui.dart';
@@ -14,7 +15,7 @@ void main() {
     addTearDown(tester.view.reset);
     final vm = CalculatorViewModel();
     addTearDown(vm.dispose);
-    await tester.pumpWidget(KlakuApp(home: CalculatorPage(viewModel: vm)));
+    await tester.pumpWidget(KlakuApp(id: 'test', home: CalculatorPage(viewModel: vm)));
   }
 
   /// Every node in the tree, depth first.
@@ -44,6 +45,17 @@ void main() {
     }
     await acted;
   }
+
+  testWidgets('an agent can use it, empty and with a tape', (tester) async {
+    await pumpPage(tester);
+    await expectAgentReady(tester);
+
+    final semantics = tester.ensureSemantics();
+    await act(tester, 'sum', 'setText', '12×4');
+    await act(tester, 'key.equals', 'tap');
+    semantics.dispose();
+    await expectAgentReady(tester);
+  });
 
   testWidgets('every key is named and pressed by its name', (tester) async {
     final semantics = tester.ensureSemantics();

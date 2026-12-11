@@ -22,7 +22,7 @@ Future<void> main() async {
   final file = StartFile(MemoryFileSystem().file('/launcher/start.json'));
   await file.write(_start);
   final viewModel = HomeViewModel(catalog: AppCatalog(SampleAppSource()), start: StartStore(file))..load();
-  runApp(KlakuApp(title: 'Klaku Launcher', density: KDensity.comfortable, home: HomePage(viewModel: viewModel)));
+  runApp(KlakuApp(id: 'launcher', title: 'Klaku Launcher', density: KDensity.comfortable, home: HomePage(viewModel: viewModel)));
 }
 
 StartTile _tile(String app, KTileSize size, KSwatchName swatch) => StartTile(appId: 'sample/$app', size: size, swatch: swatch);

@@ -19,7 +19,7 @@ void main() {
     f = Fixture();
     vm = f.viewModel;
     await vm.load();
-    await tester.pumpWidget(KlakuApp(density: KDensity.comfortable, home: HomePage(viewModel: vm)));
+    await tester.pumpWidget(KlakuApp(id: 'test', density: KDensity.comfortable, home: HomePage(viewModel: vm)));
   }
 
   testWidgets('start shows the pinned apps as tiles; a tile opens its app', (tester) async {

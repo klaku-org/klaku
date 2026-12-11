@@ -6,6 +6,7 @@ import '../../domain/note_color.dart';
 /// One app per window, all dressed alike, text drawn at [textScale] of its
 /// designed size.
 Widget notesApp(Widget home, {double textScale = 1}) => KlakuApp(
+      id: 'notes',
       title: 'Klaku Notes',
       home: home,
       builder: (context, child) => MediaQuery(

@@ -17,7 +17,7 @@ void main() {
     expect(offenders, isEmpty);
   });
 
-  Widget app(Widget child) => KlakuApp(home: KPage(child: child));
+  Widget app(Widget child) => KlakuApp(id: 'test', home: KPage(child: child));
 
   testWidgets('a window title moves the window from its band and closes last', (tester) async {
     var drags = 0, closes = 0;

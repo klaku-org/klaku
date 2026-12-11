@@ -12,6 +12,7 @@ export 'src/semantics_tree.dart';
 abstract final class KlakuAgent {
   /// Opens [app] to agents, when `KLAKU_AGENT=1` is set: what is in its
   /// windows is the user's, so it is theirs to open. [app] names the
-  /// socket, `calculator`, and what `klaku` calls it.
+  /// socket, `calculator`, and what `klaku` calls it. `KlakuApp` calls it
+  /// with its `id`, so an app does not; a second call does nothing.
   static Future<void> listen(String app) => platform.listen(app);
 }

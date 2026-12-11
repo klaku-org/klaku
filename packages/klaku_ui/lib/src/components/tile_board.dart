@@ -432,12 +432,20 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
               clipBehavior: Clip.none,
               children: [
                 if (editing)
+                  // Said, as the way to be done for a screen reader or an
+                  // agent, which have no Back to press.
                   Positioned.fill(
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: _controller.done,
-                      child: CustomPaint(
-                        painter: _CellsPainter(cells: cells, rows: rows, color: KlakuTheme.of(context).colors.surfaceSunken),
+                      excludeFromSemantics: true,
+                      child: Semantics(
+                        label: 'Done arranging',
+                        button: true,
+                        onTap: _controller.done,
+                        child: CustomPaint(
+                          painter: _CellsPainter(cells: cells, rows: rows, color: KlakuTheme.of(context).colors.surfaceSunken),
+                        ),
                       ),
                     ),
                   ),

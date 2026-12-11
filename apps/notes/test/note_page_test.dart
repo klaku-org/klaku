@@ -51,7 +51,7 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(KlakuApp(home: NotePage(viewModel: NoteViewModel(book: book = _Book(text), id: 'n', host: host), onDelete: () {})));
+    await tester.pumpWidget(KlakuApp(id: 'test', home: NotePage(viewModel: NoteViewModel(book: book = _Book(text), id: 'n', host: host), onDelete: () {})));
   }
 
   Future<void> press(WidgetTester tester, Offset at) async {
@@ -74,7 +74,7 @@ void main() {
     tester.view.physicalSize = const Size(280, 280);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(KlakuApp(
+    await tester.pumpWidget(KlakuApp(id: 'test',
       density: KDensity.compact,
       home: NotePage(viewModel: NoteViewModel(book: _Book('# Hi'), id: 'n', host: host), onNew: () {}, onClose: () {}, onDelete: () {}),
     ));

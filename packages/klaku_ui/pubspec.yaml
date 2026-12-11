@@ -17,6 +17,9 @@ dependencies:
   flutter:
     sdk: flutter
 
+  # Every app open to agents, from its root (KlakuApp).
+  klaku_agent: any
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

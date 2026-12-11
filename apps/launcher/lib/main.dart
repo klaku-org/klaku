@@ -27,6 +27,6 @@ Future<void> main() async {
     start: StartStore(StartFile(const LocalFileSystem().file('$dir/start.json'))),
     home: home,
   )..load();
-  runApp(KlakuApp(title: 'Klaku Launcher', home: HomePage(viewModel: viewModel)));
+  runApp(KlakuApp(id: 'launcher', title: 'Klaku Launcher', home: HomePage(viewModel: viewModel)));
   WidgetsBinding.instance.addPostFrameCallback((_) => source.firstFrameDrawn());
 }

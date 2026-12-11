@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 Future<void> pumpK(WidgetTester tester, Widget child, {KDensity density = KDensity.compact}) => tester.pumpWidget(
-      KlakuApp(themeMode: KThemeMode.light, density: density, home: Center(child: child)),
+      KlakuApp(id: 'test', themeMode: KThemeMode.light, density: density, home: Center(child: child)),
     );
 
 bool ringShown(WidgetTester tester, Finder within) =>
@@ -139,7 +139,7 @@ void main() {
   group('KPageTitle', () {
     for (final density in [KDensity.compact, KDensity.comfortable]) {
       testWidgets('one header line: the actions centred on the title, the last icon on the gutter, $density', (tester) async {
-        await tester.pumpWidget(KlakuApp(
+        await tester.pumpWidget(KlakuApp(id: 'test',
           themeMode: KThemeMode.light,
           density: density,
           home: Align(
@@ -565,7 +565,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final butter = KSwatches.light[KSwatchName.butter];
-      await tester.pumpWidget(KlakuApp(
+      await tester.pumpWidget(KlakuApp(id: 'test',
         themeMode: KThemeMode.light,
         density: KDensity.comfortable,
         home: KList.of([KListRow(swatch: butter, title: const Text('one')), KListRow(swatch: butter, title: const Text('two'))]),
@@ -578,7 +578,7 @@ void main() {
       expect(one.top, 16);
       expect(two.top - one.bottom, 8);
 
-      await tester.pumpWidget(KlakuApp(
+      await tester.pumpWidget(KlakuApp(id: 'test',
         themeMode: KThemeMode.light,
         home: KList.of([KListRow(title: const Text('plain'))]),
       ));
@@ -587,7 +587,7 @@ void main() {
   });
 
   group('KPivot', () {
-    Future<void> pumpPivot(WidgetTester tester, {ValueChanged<int>? onChanged}) => tester.pumpWidget(KlakuApp(
+    Future<void> pumpPivot(WidgetTester tester, {ValueChanged<int>? onChanged}) => tester.pumpWidget(KlakuApp(id: 'test',
           themeMode: KThemeMode.light,
           home: KPivot(
             onChanged: onChanged,
