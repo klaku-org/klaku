@@ -118,6 +118,22 @@ code {
   font-size: 0.85em;
 }
 
+/* A block of code: scrolled within itself where it is wider than the page,
+   never the page. */
+pre {
+  background: var(--code-bg);
+  border-radius: 3px;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+
+pre code {
+  background: none;
+  padding: 0;
+  font-size: 0.8125rem;
+}
+
 /* The page's title, alone: the way to other pages is in what they say. */
 .site-header {
   padding: 2.5rem 0 1.25rem;

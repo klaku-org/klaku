@@ -8,7 +8,7 @@ permalink: /privacy/
 Klaku apps collect nothing about you. No accounts, no analytics, no crash
 reports, no ads. What you make stays on your device.
 
-Last changed December 4, 2026.
+Last changed December 11, 2026.
 
 ## Klaku Notes
 
@@ -31,6 +31,13 @@ not look at, copy or send any other file.
 Klaku Notes does not sync notes itself. If you sync your notes folder with
 another app, such as Syncthing or a cloud drive, that app's privacy policy
 covers what it does with them.
+
+## Agents
+
+An AI agent you connect can read what is on screen in a Klaku app and act
+in it, once you turn that on; see [Agents](/agents/). The app sends
+nothing anywhere. The agent may send what it reads to its provider, whose
+privacy policy covers it.
 
 ## This website
 
