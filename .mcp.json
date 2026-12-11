@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "klaku": {
-      "command": "klaku",
-      "args": ["mcp"]
+      "command": "nix",
+      "args": ["develop", "--quiet", "--command", "klaku", "mcp"]
     }
   }
 }

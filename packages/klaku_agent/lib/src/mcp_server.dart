@@ -29,7 +29,7 @@ Future<void> serveMcp(Stream<List<int>> input, StringSink output) async {
 const _protocolVersions = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
 const _instructions = '''
-Klaku apps (Klaku Calculator so far) running on this desktop, read and used through their semantics tree, the tree a screen reader reads. An app is open to agents only when the user started it with KLAKU_AGENT=1; klaku_apps lists those. klaku_tree shows an app's windows a node a line: role, id, #identifier, "label", = "value", (state), [actions]. klaku_act does an action on a node and returns the tree after it. Name nodes by their #identifier where they have one (ids change as the app redraws).''';
+Klaku apps (Notes, Calculator, Launcher, Keyboard) running on this desktop, read and used through their semantics tree, the tree a screen reader reads. An app is open to agents only when the user started it with KLAKU_AGENT=1; klaku_apps lists those. klaku_tree shows an app's windows a node a line: role, id, #identifier, "label", = "value", (state), [actions]. klaku_act does an action on a node and returns the tree after it. Name nodes by their #identifier where they have one (ids change as the app redraws). Not apps on a phone: the agent is a desktop's alone.''';
 
 Future<Map<String, Object?>> _handle(String? method, Map<String, Object?> params) async {
   switch (method) {
