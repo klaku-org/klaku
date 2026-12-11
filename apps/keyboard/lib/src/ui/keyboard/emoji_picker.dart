@@ -37,8 +37,9 @@ class _EmojiPickerState extends State<EmojiPicker> {
   final _scroll = ScrollController();
   final _stack = GlobalKey();
 
-  /// The section scrolled to.
-  int _at = 0;
+  /// The section scrolled to, by name: the recent ones, coming first once
+  /// an emoji is typed, move the others along.
+  String? _at;
 
   /// An emoji held, its tones offered over it, and where it is.
   (Emoji, Rect)? _held;
@@ -80,6 +81,23 @@ class _EmojiPickerState extends State<EmojiPicker> {
     return starts;
   }
 
+  /// The section scrolled to, and where it started, when last laid out.
+  (String, double)? _atStart;
+
+  /// Keeps what is in view where it was when the sections above it grow or
+  /// shrink: the recent ones, added once an emoji is typed.
+  void _keepPlace(List<_Section> sections, List<double> starts) {
+    final at = sections.indexWhere((s) => s.name == _at);
+    if (at < 0) return;
+    final was = _atStart;
+    _atStart = (sections[at].name, starts[at]);
+    final moved = was != null && was.$1 == sections[at].name ? starts[at] - was.$2 : 0.0;
+    if (moved == 0) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) _scroll.jumpTo((_scroll.offset + moved).clamp(0.0, _scroll.position.maxScrollExtent));
+    });
+  }
+
   void _hold(Emoji emoji, BuildContext cell) {
     final box = cell.findRenderObject()! as RenderBox;
     final stack = _stack.currentContext!.findRenderObject()! as RenderBox;
@@ -101,7 +119,8 @@ class _EmojiPickerState extends State<EmojiPicker> {
               final columns = math.max(6, (constraints.maxWidth / EmojiPicker.cell).floor());
               final width = constraints.maxWidth / columns;
               final starts = _starts(sections, columns);
-              final at = math.min(_at, math.max(0, sections.length - 1));
+              _keepPlace(sections, starts);
+              final at = math.max(0, sections.indexWhere((s) => s.name == _at));
 
               Widget cell(Emoji emoji, {required bool recent}) {
                 final shown = recent ? emoji : _vm.shown(emoji);
@@ -119,7 +138,7 @@ class _EmojiPickerState extends State<EmojiPicker> {
               final grid = NotificationListener<ScrollUpdateNotification>(
                 onNotification: (n) {
                   final now = starts.lastIndexWhere((start) => start <= n.metrics.pixels + 1);
-                  if (now >= 0 && now != _at) setState(() => _at = now);
+                  if (now >= 0 && sections[now].name != _at) setState(() => _at = sections[now].name);
                   return false;
                 },
                 child: CustomScrollView(
@@ -154,7 +173,7 @@ class _EmojiPickerState extends State<EmojiPicker> {
                             child: KSurface(
                               onPressed: () {
                                 setState(() {
-                                  _at = i;
+                                  _at = section.name;
                                   _held = null;
                                 });
                                 _scroll.jumpTo(math.min(starts[i], _scroll.position.maxScrollExtent));

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_agent/testing.dart';
 import 'package:klaku_keyboard/src/domain/emoji.dart';
@@ -82,6 +83,20 @@ void main() {
       expect(find.text('🍎'), findsOneWidget);
       final food = tester.widget<KSurface>(find.ancestor(of: find.byIcon(KIcons.apple), matching: find.byType(KSurface)));
       expect(food.selected, isTrue);
+    });
+
+    testWidgets('the first emoji typed adds the recent ones, and the group shown stays the one marked', (tester) async {
+      await open(tester);
+      await tester.tap(find.bySemanticsLabel('people & body'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('👋'));
+      await tester.pumpAndSettle();
+      KSurface groupOf(IconData icon) => tester.widget<KSurface>(find.ancestor(of: find.byIcon(icon), matching: find.byType(KSurface)));
+      expect(groupOf(KIcons.hand).selected, isTrue);
+      expect(groupOf(KIcons.smile).selected, isFalse);
+      // And the hands are still in view, though the recent ones came above.
+      expect(find.text('🤚'), findsOneWidget);
+      expect(find.text('🩶'), findsNothing, reason: 'the end of the smileys, scrolled past');
     });
 
     testWidgets('the keyboard is as tall on the emoji as on the letters; abc goes back', (tester) async {
