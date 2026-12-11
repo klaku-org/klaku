@@ -1,0 +1,28 @@
+name: klaku_keyboard
+description: "Klaku Keyboard: a keyboard for the phone, after Metro's."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.3
+
+# One of the apps in the Klaku workspace; see the root pubspec.
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  characters: any
+  clock: any
+  klaku_ui: any
+
+dev_dependencies:
+  klaku_agent: any
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: false
+  assets:
+    - assets/words/

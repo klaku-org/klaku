@@ -10,6 +10,7 @@ environment:
 
 workspace:
   - apps/calculator
+  - apps/keyboard
   - apps/launcher
   - apps/notes
   - packages/klaku_agent

@@ -19,6 +19,18 @@ shell sets `core.hooksPath`); `--no-verify` skips it.
   its own (`test/layering_test.dart` holds that): its window is
   `klaku_window`'s `AppWindow`, frameless on Linux.
   Run with `klaku-calculator-run`; open work in `apps/calculator/todo.md`.
+- `apps/keyboard`: **Klaku Keyboard**, an Android keyboard after Metro's:
+  `klaku_ui`'s `KKeys`, words suggested from `assets/words/en.txt` (AOSP's
+  English list, Apache 2.0, made by `tool/words.dart`), no autocorrect.
+  `KeyboardService` (Kotlin) is the input method: it starts a Flutter
+  engine of its own at `keyboardMain` in `lib/main.dart`, keeps it, and
+  draws it in the keyboard's window; `AndroidTextInput` is its channel,
+  `ControllerTextInput` a field in the page, for the desktop and tests.
+  `main` is the app as opened: on the phone, turning it on and choosing it
+  (`MainActivity`); elsewhere, a field with the keyboard under it. No
+  network permission in a release build. On a phone: `flutter run` from
+  `apps/keyboard`, then turn it on from the app; on the desktop,
+  `klaku-keyboard-run`. Open work in `apps/keyboard/todo.md`.
 - `apps/launcher`: **Klaku Launcher**, an Android home screen after Metro:
   start, the time large and the pinned apps as tiles low on the screen within
   reach, with a search at its foot; and a swipe across, apps, every app by

@@ -1,0 +1,29 @@
+# Todo
+
+## First version
+
+- **Judge it on the G7 by hand**, in a release build: how soon it shows
+  for a field after a cold start (the engine starts with the service), the
+  row height (`KeyboardView.rowHeight`, 52), the letters' size and weight,
+  and whether the accent on press is seen under a finger, or a key wants a
+  preview above it.
+- **The text before the cursor** is kept in Dart as it types, and replaced
+  by Android's on every cursor move. Typed fast, Android's word may lag a
+  key behind; watch for suggestions that flicker, or a double space missed.
+- **Dark**, and the colours of function and character keys, which are
+  close in the light.
+- **A key's alternatives held**: é, ñ, and the symbols on the letters,
+  shown in a row above the key.
+- **Emoji**, a page of them.
+- **The web demo**: on a phone's browser, the field there brings up the
+  phone's own keyboard too.
+- **An icon** of its own, and a page on klaku.org.
+
+## Later
+
+- Learning the words typed (kept on the phone, and only there), and the
+  next word suggested.
+- Gesture typing.
+- More languages; the layouts are data (`domain/layout.dart`).
+- A keyboard for the Klaku desktop on a touch screen, from the same
+  `KKeys`.

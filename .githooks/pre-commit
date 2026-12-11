@@ -16,7 +16,7 @@ if ! command -v flutter >/dev/null; then
   exit 1
 fi
 
-all=(packages/klaku_agent packages/klaku_ui packages/klaku_window apps/calculator apps/launcher apps/notes)
+all=(packages/klaku_agent packages/klaku_ui packages/klaku_window apps/calculator apps/keyboard apps/launcher apps/notes)
 targets=()
 while IFS= read -r path; do
   case "$path" in
