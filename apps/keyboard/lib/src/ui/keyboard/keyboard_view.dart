@@ -3,6 +3,7 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/field.dart';
 import '../../domain/layout.dart';
+import 'emoji_picker.dart';
 import 'keyboard_view_model.dart';
 
 /// The keyboard as drawn: the words suggested in a strip, over the keys,
@@ -35,7 +36,10 @@ class KeyboardView extends StatelessWidget {
       listenable: viewModel,
       builder: (context, _) {
         final rows = viewModel.rows;
-        final height = heightOf(rows.length, inset: inset);
+        // The same height on every page, the emoji's too: the field above
+        // does not jump.
+        final height = heightOf(4, inset: inset);
+        final emoji = viewModel.page == KeyPage.emoji;
         WidgetsBinding.instance.addPostFrameCallback((_) => viewModel.drawnAt(height));
         return ColoredBox(
           color: colors.background,
@@ -45,7 +49,11 @@ class KeyboardView extends StatelessWidget {
               height: height,
               child: Column(
                 children: [
-                  SizedBox(width: double.infinity, height: stripHeight, child: _Suggestions(viewModel: viewModel)),
+                  if (emoji) ...[
+                    SizedBox(height: height - inset - rowHeight - 2 * KLayoutGrid.tight, child: EmojiPicker(viewModel: viewModel)),
+                    const SizedBox(height: KLayoutGrid.tight),
+                  ] else
+                    SizedBox(width: double.infinity, height: stripHeight, child: _Suggestions(viewModel: viewModel)),
                   Padding(
                     padding: EdgeInsets.fromLTRB(KLayoutGrid.tight, 0, KLayoutGrid.tight, KLayoutGrid.tight + inset),
                     child: KKeys(columns: columns, rowHeight: rowHeight, rows: [for (final row in rows) [for (final key in row) _key(context, key)]]),
@@ -101,12 +109,13 @@ class KeyboardView extends StatelessWidget {
           KeyPage.letters => 'Letters',
           KeyPage.symbols => 'Digits and symbols',
           KeyPage.more => 'More symbols',
+          KeyPage.emoji => 'Emoji',
         },
         semanticIdentifier: 'key.${page.name}',
         span: key.span,
         kind: KKeyKind.function,
         onPressed: () => vm.turnTo(page),
-        child: Text(label, style: typography.label),
+        child: page == KeyPage.emoji ? const Icon(KIcons.smile) : Text(label, style: typography.label),
       ),
       Space() => KKey(
         label: 'Space',

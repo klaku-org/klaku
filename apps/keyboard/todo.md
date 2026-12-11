@@ -14,10 +14,14 @@
   close in the light.
 - **A key's alternatives held**: é, ñ, and the symbols on the letters,
   shown in a row above the key.
-- **Emoji**, a page of them.
+- **Emoji on the phone**: the tones held, and how the grid scrolls, judged
+  by hand. The recent ones are kept only while the keyboard runs; keeping
+  them on the phone would be keeping something, which the setup page says
+  it does not.
+- **Emoji searched by name**, which needs a field in the keyboard itself.
 - **The web demo**: on a phone's browser, the field there brings up the
   phone's own keyboard too.
-- **An icon** of its own, and a page on klaku.org.
+- **An icon** of its own.
 
 ## Later
 

@@ -5,6 +5,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../data/services/text_input.dart';
+import '../../domain/emoji.dart';
 import '../../domain/field.dart';
 import '../../domain/layout.dart';
 import '../../domain/words.dart';
@@ -19,11 +20,16 @@ enum ShiftState { off, once, locked }
 /// to know where a sentence starts, and takes the platform's word for it
 /// whenever the cursor moves.
 class KeyboardViewModel extends ChangeNotifier {
-  KeyboardViewModel({required this.input, Future<Words>? words}) {
+  KeyboardViewModel({required this.input, Future<Words>? words, Future<List<EmojiGroup>>? emoji}) {
     _events = input.events.listen(_heard);
     words?.then((words) {
       _words = words;
       _suggest();
+      notifyListeners();
+    });
+    emoji?.then((groups) async {
+      final version = await input.emojiVersion();
+      _emoji = [for (final group in groups) group.upTo(version)];
       notifyListeners();
     });
   }
@@ -46,6 +52,19 @@ class KeyboardViewModel extends ChangeNotifier {
   List<String> _suggestions = const [];
 
   List<List<Keycap>> get rows => rowsOf(_page, _field);
+
+  /// Unicode's groups of emoji, those the system draws.
+  List<EmojiGroup> get emoji => _emoji;
+  List<EmojiGroup> _emoji = const [];
+
+  /// The emoji typed last, the latest first, as many as two rows of the
+  /// picker hold. Kept while the keyboard runs, and no longer.
+  List<Emoji> get recent => _recent;
+  List<Emoji> _recent = const [];
+  static const recentCount = 20;
+
+  /// The skin tone last chosen for each emoji that has them, by its text.
+  final _tones = <String, Emoji>{};
 
   /// The text before the cursor, as last known.
   String _before = '';
@@ -137,7 +156,7 @@ class KeyboardViewModel extends ChangeNotifier {
     _write(' ');
     _lastSpace = now;
     // A space after a symbol goes back to the letters.
-    if (_page != KeyPage.letters && !_field.numeric) {
+    if ((_page == KeyPage.symbols || _page == KeyPage.more) && !_field.numeric) {
       _page = KeyPage.letters;
       _suggest();
       notifyListeners();
@@ -181,6 +200,18 @@ class KeyboardViewModel extends ChangeNotifier {
     _page = page;
     _suggest();
     notifyListeners();
+  }
+
+  /// [emoji] as the picker shows it: in the skin tone last chosen for it.
+  Emoji shown(Emoji emoji) => _tones[emoji.text] ?? emoji;
+
+  /// An emoji pressed, or one of [of]'s tones chosen, which [of] is shown
+  /// in from then on.
+  void typeEmoji(Emoji emoji, {Emoji? of}) {
+    input.tap();
+    if (of != null) _tones[of.text] = emoji;
+    _recent = [emoji, ..._recent.where((e) => e.text != emoji.text)].take(recentCount).toList();
+    _write(emoji.text);
   }
 
   /// A suggestion chosen: the word being typed becomes it, and a space

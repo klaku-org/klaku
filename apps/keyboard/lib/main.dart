@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
+import 'src/data/services/emoji_list.dart';
 import 'src/data/services/keyboard_setup.dart';
 import 'src/data/services/text_input.dart';
 import 'src/data/services/word_list.dart';
@@ -21,7 +22,7 @@ void main() {
   }
   final controller = TextEditingController();
   final input = ControllerTextInput(controller);
-  final viewModel = KeyboardViewModel(input: input, words: loadWords());
+  final viewModel = KeyboardViewModel(input: input, words: loadWords(), emoji: loadEmoji());
   input.start();
   runApp(KlakuApp(id: 'keyboard', title: 'Klaku Keyboard', density: KDensity.comfortable, home: DemoPage(viewModel: viewModel, controller: controller)));
 }
@@ -31,6 +32,6 @@ void main() {
 @pragma('vm:entry-point')
 void keyboardMain() {
   WidgetsFlutterBinding.ensureInitialized();
-  final viewModel = KeyboardViewModel(input: AndroidTextInput(), words: loadWords());
+  final viewModel = KeyboardViewModel(input: AndroidTextInput(), words: loadWords(), emoji: loadEmoji());
   runApp(KlakuApp(id: 'keyboard', title: 'Klaku Keyboard', home: KeyboardView(viewModel: viewModel)));
 }

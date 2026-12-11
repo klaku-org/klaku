@@ -1,7 +1,8 @@
 import 'field.dart';
 
-/// The pages of keys: the letters, and two of digits and symbols.
-enum KeyPage { letters, symbols, more }
+/// The pages of keys: the letters, two of digits and symbols, and the
+/// emoji, which are not keys but a picker over a row of them.
+enum KeyPage { letters, symbols, more, emoji }
 
 /// A key, as the layout has it: what it does, and how many of the
 /// [columns] it spans.
@@ -28,14 +29,14 @@ class Backspace extends Keycap {
 
 /// Turns to another page of keys, named [label]: `?123`, `abc`.
 class ToPage extends Keycap {
-  const ToPage(this.page, this.label) : super(3);
+  const ToPage(this.page, this.label, [super.span = 3]);
 
   final KeyPage page;
   final String label;
 }
 
 class Space extends Keycap {
-  const Space() : super(10);
+  const Space([super.span = 8]);
 }
 
 class EnterKey extends Keycap {
@@ -61,6 +62,7 @@ List<List<Keycap>> rowsOf(KeyPage page, Field field) {
   };
   final foot = <Keycap>[
     page == KeyPage.letters ? const ToPage(KeyPage.symbols, '?123') : const ToPage(KeyPage.letters, 'abc'),
+    const ToPage(KeyPage.emoji, '', 2),
     Character(page == KeyPage.more ? '<' : beside),
     const Space(),
     Character(page == KeyPage.more ? '>' : '.'),
@@ -84,6 +86,10 @@ List<List<Keycap>> rowsOf(KeyPage page, Field field) {
       chars(r'£ ¢ € ¥ ^ ° = { } \'),
       [const ToPage(KeyPage.symbols, '?123'), ...chars('% © ® ™ ✓ [ ]'), const Backspace()],
       foot,
+    ],
+    // Under the picker: back to the letters, a space, and backspace.
+    KeyPage.emoji => [
+      [const ToPage(KeyPage.letters, 'abc'), const Space(14), const Backspace()],
     ],
   };
 }

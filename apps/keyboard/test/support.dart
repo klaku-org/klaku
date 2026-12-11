@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_keyboard/src/data/services/text_input.dart';
+import 'package:klaku_keyboard/src/domain/emoji.dart';
 import 'package:klaku_keyboard/src/domain/field.dart';
 import 'package:klaku_keyboard/src/domain/words.dart';
 import 'package:klaku_keyboard/src/ui/demo/demo_page.dart';
@@ -10,11 +13,14 @@ import 'package:klaku_ui/klaku_ui.dart';
 /// A few words to suggest from.
 final testWords = Words({'hello': 120, 'help': 130, 'the': 222, 'they': 180, 'world': 110}, shortcuts: {'im': "I'm"});
 
+/// Unicode's emoji, all of them.
+final testEmoji = parseEmoji(File('assets/emoji/emoji.txt').readAsStringSync());
+
 /// The keyboard typing into a field in the page, as on the desktop, on a
 /// phone's screen.
 class Fixture {
   Fixture({Field field = Field.prose}) : input = ControllerTextInput(TextEditingController(), field: field) {
-    viewModel = KeyboardViewModel(input: input, words: Future.value(testWords));
+    viewModel = KeyboardViewModel(input: input, words: Future.value(testWords), emoji: Future.value(testEmoji));
   }
 
   final ControllerTextInput input;

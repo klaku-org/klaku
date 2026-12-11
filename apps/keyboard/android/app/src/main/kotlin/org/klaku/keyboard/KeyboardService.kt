@@ -1,6 +1,7 @@
 package org.klaku.keyboard
 
 import android.inputmethodservice.InputMethodService
+import android.os.Build
 import android.text.InputType
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
@@ -48,6 +49,7 @@ class KeyboardService : InputMethodService() {
                 "enter" -> enter()
                 "tap" -> view?.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                 "choose" -> getSystemService(InputMethodManager::class.java).showInputMethodPicker()
+                "emoji" -> return@setMethodCallHandler result.success(emojiVersion())
                 "height" -> {
                     drawnHeight = (call.arguments as Number).toDouble()
                     view?.let { it.layoutParams = it.layoutParams.apply { height = px(drawnHeight) } }
@@ -159,6 +161,21 @@ class KeyboardService : InputMethodService() {
         }
         val suggests = kind == "text" && !raw && type and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS == 0
         return mapOf("kind" to kind, "caps" to caps, "enter" to enter, "suggests" to suggests)
+    }
+
+    /** The newest emoji the system font draws, by the version of Android
+     *  that brought it. */
+    private fun emojiVersion(): Double = when {
+        Build.VERSION.SDK_INT >= 36 -> 16.0
+        Build.VERSION.SDK_INT >= 35 -> 15.1
+        Build.VERSION.SDK_INT >= 34 -> 15.0
+        Build.VERSION.SDK_INT >= 33 -> 14.0
+        Build.VERSION.SDK_INT >= 31 -> 13.1
+        Build.VERSION.SDK_INT >= 30 -> 13.0
+        Build.VERSION.SDK_INT >= 29 -> 12.0
+        Build.VERSION.SDK_INT >= 28 -> 11.0
+        Build.VERSION.SDK_INT >= 26 -> 5.0
+        else -> 4.0
     }
 
     private fun px(dp: Double) = (dp * resources.displayMetrics.density).roundToInt()

@@ -47,6 +47,10 @@ abstract interface class TextInput {
   /// Asks to change to another keyboard.
   void chooseKeyboard();
 
+  /// The newest version of Unicode's emoji the system draws: an emoji
+  /// newer than its font would show as a box.
+  Future<double> emojiVersion();
+
   /// How tall the keyboard is drawn, in logical pixels, so the platform
   /// gives it the room.
   void heightIs(double height);
@@ -101,6 +105,9 @@ class AndroidTextInput implements TextInput {
 
   @override
   void heightIs(double height) => _channel.invokeMethod('height', height);
+
+  @override
+  Future<double> emojiVersion() async => (await _channel.invokeMethod<num>('emoji'))?.toDouble() ?? 0;
 }
 
 /// A field in the page itself, over [controller]: to try the keyboard on
@@ -177,6 +184,11 @@ class ControllerTextInput implements TextInput {
 
   @override
   void heightIs(double height) => this.height = height;
+
+  /// The emoji of Noto Color Emoji as Flutter's web build falls back on it,
+  /// 15.1, which a desktop's fonts reach too.
+  @override
+  Future<double> emojiVersion() async => 15.1;
 
   void dispose() {
     controller.removeListener(_changed);

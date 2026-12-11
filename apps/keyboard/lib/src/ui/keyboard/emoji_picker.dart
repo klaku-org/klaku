@@ -1,0 +1,247 @@
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart';
+import 'package:klaku_ui/klaku_ui.dart';
+
+import '../../domain/emoji.dart';
+import 'keyboard_view_model.dart';
+
+/// The emoji, in Unicode's groups under a row of them, the emoji typed
+/// last first; a group pressed in the row scrolls to it. An emoji with skin
+/// tones, held, offers them in a row above it, and is shown from then on in
+/// the tone chosen.
+///
+/// Nothing in it takes the focus from the field typed into.
+class EmojiPicker extends StatefulWidget {
+  const EmojiPicker({required this.viewModel, super.key});
+
+  final KeyboardViewModel viewModel;
+
+  /// The row of groups.
+  static const barHeight = KSpace.s40;
+
+  /// The room an emoji is given, at the least, across and down.
+  static const cell = KSpace.s40 + KSpace.s4;
+
+  /// A group's name over its emoji.
+  static const headerHeight = KSpace.s24;
+
+  @override
+  State<EmojiPicker> createState() => _EmojiPickerState();
+}
+
+/// A run of emoji under a name: a group, or those typed last.
+typedef _Section = ({String name, IconData icon, List<Emoji> emoji, bool recent});
+
+class _EmojiPickerState extends State<EmojiPicker> {
+  final _scroll = ScrollController();
+  final _stack = GlobalKey();
+
+  /// The section scrolled to.
+  int _at = 0;
+
+  /// An emoji held, its tones offered over it, and where it is.
+  (Emoji, Rect)? _held;
+
+  KeyboardViewModel get _vm => widget.viewModel;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  List<_Section> get _sections => [
+    if (_vm.recent.isNotEmpty) (name: 'recent', icon: KIcons.clock, emoji: _vm.recent, recent: true),
+    for (final group in _vm.emoji)
+      if (group.emoji.isNotEmpty) (name: group.name.toLowerCase(), icon: _icons[group.name] ?? KIcons.smile, emoji: group.emoji, recent: false),
+  ];
+
+  static const _icons = {
+    'Smileys & Emotion': KIcons.smile,
+    'People & Body': KIcons.hand,
+    'Animals & Nature': KIcons.pawPrint,
+    'Food & Drink': KIcons.apple,
+    'Travel & Places': KIcons.plane,
+    'Activities': KIcons.volleyball,
+    'Objects': KIcons.lightbulb,
+    'Symbols': KIcons.heart,
+    'Flags': KIcons.flag,
+  };
+
+  /// Where each section starts in the scroll, laid out [columns] across.
+  List<double> _starts(List<_Section> sections, int columns) {
+    final starts = <double>[];
+    var at = 0.0;
+    for (final section in sections) {
+      starts.add(at);
+      at += EmojiPicker.headerHeight + (section.emoji.length / columns).ceil() * EmojiPicker.cell;
+    }
+    return starts;
+  }
+
+  void _hold(Emoji emoji, BuildContext cell) {
+    final box = cell.findRenderObject()! as RenderBox;
+    final stack = _stack.currentContext!.findRenderObject()! as RenderBox;
+    setState(() => _held = (emoji, box.localToGlobal(Offset.zero, ancestor: stack) & box.size));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    final colors = theme.colors;
+    final emojiStyle = theme.typography.title.copyWith(color: colors.ink);
+    return ExcludeFocus(
+      child: ListenableBuilder(
+        listenable: _vm,
+        builder: (context, _) {
+          final sections = _sections;
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = math.max(6, (constraints.maxWidth / EmojiPicker.cell).floor());
+              final width = constraints.maxWidth / columns;
+              final starts = _starts(sections, columns);
+              final at = math.min(_at, math.max(0, sections.length - 1));
+
+              Widget cell(Emoji emoji, {required bool recent}) {
+                final shown = recent ? emoji : _vm.shown(emoji);
+                return Builder(
+                  builder: (cell) => KSurface(
+                    onPressed: () => _vm.typeEmoji(shown),
+                    onLongPress: recent || emoji.tones.isEmpty ? null : () => _hold(emoji, cell),
+                    semanticLabel: recent ? 'recent: ${shown.name}' : shown.name,
+                    alignment: Alignment.center,
+                    child: Text(shown.text, style: emojiStyle),
+                  ),
+                );
+              }
+
+              final grid = NotificationListener<ScrollUpdateNotification>(
+                onNotification: (n) {
+                  final now = starts.lastIndexWhere((start) => start <= n.metrics.pixels + 1);
+                  if (now >= 0 && now != _at) setState(() => _at = now);
+                  return false;
+                },
+                child: CustomScrollView(
+                  controller: _scroll,
+                  slivers: [
+                    for (final section in sections) ...[
+                      SliverToBoxAdapter(
+                        child: Container(
+                          height: EmojiPicker.headerHeight,
+                          padding: const EdgeInsets.symmetric(horizontal: KSpace.s8),
+                          alignment: AlignmentDirectional.bottomStart,
+                          child: Text(section.name, style: theme.typography.label.copyWith(color: colors.inkMuted)),
+                        ),
+                      ),
+                      SliverGrid(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: columns, mainAxisExtent: EmojiPicker.cell),
+                        delegate: SliverChildBuilderDelegate((context, i) => cell(section.emoji[i], recent: section.recent), childCount: section.emoji.length),
+                      ),
+                    ],
+                  ],
+                ),
+              );
+
+              return Column(
+                children: [
+                  SizedBox(
+                    height: EmojiPicker.barHeight,
+                    child: Row(
+                      children: [
+                        for (final (i, section) in sections.indexed)
+                          Expanded(
+                            child: KSurface(
+                              onPressed: () {
+                                setState(() {
+                                  _at = i;
+                                  _held = null;
+                                });
+                                _scroll.jumpTo(math.min(starts[i], _scroll.position.maxScrollExtent));
+                              },
+                              selected: i == at,
+                              ink: i == at ? colors.accentInk : colors.inkMuted,
+                              semanticLabel: section.name,
+                              alignment: Alignment.center,
+                              child: Icon(section.icon),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: Stack(
+                      key: _stack,
+                      children: [
+                        // Held, the tones are all a screen reader hears.
+                        ExcludeSemantics(excluding: _held != null, child: grid),
+                        if (_held case (final emoji, final rect)) ...[
+                          Positioned.fill(
+                            child: GestureDetector(behavior: HitTestBehavior.opaque, excludeFromSemantics: true, onTap: () => setState(() => _held = null)),
+                          ),
+                          _Tones(
+                            emoji: emoji,
+                            over: rect,
+                            width: width,
+                            room: Size(constraints.maxWidth, constraints.maxHeight - EmojiPicker.barHeight),
+                            style: emojiStyle,
+                            onChosen: (tone) {
+                              setState(() => _held = null);
+                              _vm.typeEmoji(tone, of: emoji);
+                            },
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// [emoji] and its five tones in a row that floats over where it was held,
+/// above it where there is room, and within the picker.
+class _Tones extends StatelessWidget {
+  const _Tones({required this.emoji, required this.over, required this.width, required this.room, required this.style, required this.onChosen});
+
+  final Emoji emoji;
+  final Rect over;
+  final double width;
+  final Size room;
+  final TextStyle style;
+  final ValueChanged<Emoji> onChosen;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    final options = [emoji, ...emoji.tones];
+    final across = options.length * width;
+    final left = (over.center.dx - across / 2).clamp(0.0, math.max(0.0, room.width - across)).toDouble();
+    final top = over.top >= EmojiPicker.cell ? over.top - EmojiPicker.cell : over.bottom;
+    return Positioned(
+      left: left,
+      top: math.min(top, room.height - EmojiPicker.cell),
+      child: Container(
+        decoration: BoxDecoration(color: theme.colors.surfaceRaised, boxShadow: theme.shadows.overlay),
+        child: Row(
+          children: [
+            for (final tone in options)
+              KSurface(
+                onPressed: () => onChosen(tone),
+                width: width,
+                height: EmojiPicker.cell,
+                semanticLabel: tone.name,
+                alignment: Alignment.center,
+                child: Text(tone.text, style: style),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
