@@ -234,59 +234,28 @@ class _TapeLine extends StatelessWidget {
     );
   }
 }
-/// The keys, as tiles set close: digits on the sunken surface, the other
-/// functions on the canvas, operations tinted with the accent and equals
-/// filled with it. They never take the focus; the sum's field keeps it.
-class _Keypad extends StatefulWidget {
+/// The keys, on the design system's keypad: digits as what is typed, the
+/// other functions on the canvas, operations tinted with the accent and
+/// equals filled with it. They never take the focus; the sum's field keeps
+/// it.
+class _Keypad extends StatelessWidget {
   const _Keypad({required this.viewModel});
 
   final CalculatorViewModel viewModel;
 
   @override
-  State<_Keypad> createState() => _KeypadState();
-}
-
-enum _KeyKind { digit, function, operation, equals }
-
-class _KeypadState extends State<_Keypad> {
-  final _focusNodes = <String, FocusNode>{};
-
-  FocusNode _focusFor(String label) =>
-      _focusNodes[label] ??= FocusNode(canRequestFocus: false, skipTraversal: true, debugLabel: 'key $label');
-
-  @override
-  void dispose() {
-    for (final node in _focusNodes.values) {
-      node.dispose();
-    }
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final vm = widget.viewModel;
+    final vm = viewModel;
     final theme = KlakuTheme.of(context);
-    final colors = theme.colors;
 
-    KTile key(String label, VoidCallback onPressed, {_KeyKind kind = _KeyKind.function, String? name, IconData? icon, VoidCallback? onLongPress}) {
-      final (Color fill, Color ink) = switch (kind) {
-        _KeyKind.digit => (colors.surfaceSunken, colors.ink),
-        _KeyKind.function => (colors.canvas, colors.ink),
-        _KeyKind.operation => (colors.accentSubtle, colors.accentInk),
-        _KeyKind.equals => (colors.accent, colors.onAccent),
-      };
-      return KTile(
-        size: KTileSize.small,
-        color: fill,
-        ink: ink,
+    KKey key(String label, VoidCallback onPressed, {KKeyKind kind = KKeyKind.function, String? name, IconData? icon, VoidCallback? onHeld}) {
+      return KKey(
         label: name ?? label,
         semanticIdentifier: 'key.${(name ?? label).toLowerCase().replaceAll(' ', '-')}',
-        focusNode: _focusFor(label),
+        kind: kind,
         onPressed: onPressed,
-        onLongPress: onLongPress,
-        child: Center(
-          child: icon != null ? Icon(icon) : Text(label, style: theme.typography.title.copyWith(color: ink, fontFeatures: _figures)),
-        ),
+        onHeld: onHeld,
+        child: icon != null ? Icon(icon) : Text(label, style: theme.typography.title.copyWith(fontFeatures: _figures)),
       );
     }
 
@@ -294,24 +263,27 @@ class _KeypadState extends State<_Keypad> {
     // once it is empty, for the answer left up. As iOS 18's calculator has it.
     final clearKey = vm.input.text.isEmpty
         ? key('C', vm.clear, name: 'Clear')
-        : key('C', vm.backspace, name: 'Backspace', icon: KIcons.delete, onLongPress: vm.clear);
-    KTile digit(String d) => key(d, () => vm.insert(d), kind: _KeyKind.digit);
-    KTile op(String o, String name) => key(o, () => vm.insert(o), kind: _KeyKind.operation, name: name);
+        : key('C', vm.backspace, name: 'Backspace', icon: KIcons.delete, onHeld: vm.clear);
+    KKey digit(String d) => key(d, () => vm.insert(d), kind: KKeyKind.character);
+    KKey op(String o, String name) => key(o, () => vm.insert(o), kind: KKeyKind.tinted, name: name);
 
     final keyHeight = theme.density == KDensity.compact ? KSpace.s48 : KSpace.s48 + KSpace.s16;
     return Padding(
       padding: const EdgeInsets.all(KLayoutGrid.tight),
-      child: KGrid(
+      child: KKeys(
         columns: 4,
-        gap: KLayoutGrid.tight,
-        rows: KGridRows.extent(keyHeight),
-        children: [
-          clearKey, key('( )', vm.bracket, name: 'Bracket'), key('%', () => vm.insert('%'), name: 'Percent'), op('÷', 'Divide'),
-          digit('7'), digit('8'), digit('9'), op('×', 'Times'),
-          digit('4'), digit('5'), digit('6'), op(minus, 'Minus'),
-          digit('1'), digit('2'), digit('3'), op('+', 'Plus'),
-          key('±', vm.toggleSign, name: 'Change sign'), digit('0'), key('.', () => vm.insert('.'), kind: _KeyKind.digit, name: 'Point'),
-          key('=', vm.equals, kind: _KeyKind.equals, name: 'Equals'),
+        rowHeight: keyHeight,
+        rows: [
+          [clearKey, key('( )', vm.bracket, name: 'Bracket'), key('%', () => vm.insert('%'), name: 'Percent'), op('÷', 'Divide')],
+          [digit('7'), digit('8'), digit('9'), op('×', 'Times')],
+          [digit('4'), digit('5'), digit('6'), op(minus, 'Minus')],
+          [digit('1'), digit('2'), digit('3'), op('+', 'Plus')],
+          [
+            key('±', vm.toggleSign, name: 'Change sign'),
+            digit('0'),
+            key('.', () => vm.insert('.'), kind: KKeyKind.character, name: 'Point'),
+            key('=', vm.equals, kind: KKeyKind.primary, name: 'Equals'),
+          ],
         ],
       ),
     );
