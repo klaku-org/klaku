@@ -89,6 +89,11 @@
 
             # Plain `dart` finds the Flutter SDK only through this.
             FLUTTER_ROOT = "${flutter}";
+
+            # The checks before a commit, in .githooks.
+            shellHook = ''
+              git config core.hooksPath .githooks 2>/dev/null || true
+            '';
           } // lib.optionalAttrs withAndroid {
             ANDROID_HOME = androidSdk;
             ANDROID_SDK_ROOT = androidSdk;

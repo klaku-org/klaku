@@ -3,7 +3,9 @@
 A suite of small Flutter apps in one Dart workspace: the root
 `pubspec.yaml` lists the apps and packages, which share one lockfile and one
 Flutter (the flake's). Apps live in `apps/`, what they share in `packages/`.
-`LICENSE` (GPL-3.0) covers the repository.
+`LICENSE` (GPL-3.0) covers the repository. Before each commit,
+`.githooks/pre-commit` analyzes and tests what it touches (the flake's
+shell sets `core.hooksPath`); `--no-verify` skips it.
 
 - `apps/notes`: **Klaku Notes**, sticky notes: on the desktop one window per
   note, on Android a list with a note open over it.

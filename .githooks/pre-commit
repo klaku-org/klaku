@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Before a commit: analysis and tests, of what it touches. An app's own
+# changes test that app; a shared package's, the workspace's pubspec or
+# lockfile, or the flake test everything that could lean on them. The site
+# alone tests nothing. Run over the working tree, as it is.
+#
+# The flake's shell points git here (core.hooksPath). Skip once with
+# `git commit --no-verify`.
+set -euo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+
+if ! command -v flutter >/dev/null; then
+  echo "pre-commit: no flutter; enter the flake's shell (nix develop), or commit with --no-verify" >&2
+  exit 1
+fi
+
+all=(packages/klaku_agent packages/klaku_ui packages/klaku_window apps/calculator apps/launcher apps/notes)
+targets=()
+while IFS= read -r path; do
+  case "$path" in
+    packages/* | pubspec.yaml | pubspec.lock | flake.nix | flake.lock)
+      targets=("${all[@]}")
+      break
+      ;;
+    apps/*)
+      app="apps/$(echo "$path" | cut -d/ -f2)"
+      [[ " ${targets[*]-} " == *" $app "* ]] || targets+=("$app")
+      ;;
+  esac
+done < <(git diff --cached --name-only)
+
+[ ${#targets[@]} -eq 0 ] && exit 0
+
+echo "pre-commit: analyzing ${targets[*]}"
+flutter analyze --no-pub "${targets[@]}"
+
+for target in "${targets[@]}"; do
+  [ -d "$target/test" ] || continue
+  echo "pre-commit: testing $target"
+  (cd "$target" && flutter test --no-pub --reporter failures-only)
+done
