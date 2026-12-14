@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:characters/characters.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
+import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../data/repositories/personal_words_store.dart';
 import '../../data/services/text_input.dart';
@@ -97,7 +98,7 @@ class KeyboardViewModel extends ChangeNotifier {
 
   /// Two presses of shift or of the space bar as close as this are a
   /// double press: shift locked, a sentence ended.
-  static const doublePress = Duration(milliseconds: 400);
+  static const doublePress = KMotion.doublePress;
 
   void _heard(InputEvent event) {
     switch (event) {

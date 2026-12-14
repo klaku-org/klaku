@@ -79,6 +79,9 @@ class KMotion {
   /// How often what repeats while held does so: a key.
   static const repeat = Duration(milliseconds: 50);
 
+  /// How soon a second press makes a double one: a shift locked.
+  static const doublePress = Duration(milliseconds: 400);
+
   /// How long the pointer rests on something before its tooltip shows.
   static const hoverDelay = Duration(milliseconds: 500);
 

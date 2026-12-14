@@ -274,6 +274,7 @@ class _TodayState extends State<_Today> {
   @override
   void initState() {
     super.initState();
+    // klaku: how often the clock looks at the time, not a motion.
     _tick = Timer.periodic(const Duration(seconds: 15), (_) => setState(() {}));
   }
 

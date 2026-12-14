@@ -12,6 +12,7 @@ class Desk extends StatelessWidget {
   final DeskPlatform platform;
   final List<PresentedWindow> windows;
 
+  // klaku: a desktop's wallpaper, behind the apps, not part of any app's look.
   static const wallpaper = Color(0xFF5B6470);
 
   @override
@@ -65,16 +66,10 @@ class _DeskWindowView extends StatelessWidget {
       builder: (context, content) => Positioned.fromRect(
         rect: window.rect,
         child: DecoratedBox(
-          // The shadow a window manager would draw: deeper on the window in
-          // front.
+          // The shadow a window manager would draw: a window's on the window in
+          // front, an overlay's, shallower, on the rest.
           decoration: BoxDecoration(
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0x40000000),
-                blurRadius: window.isActive ? 28 : 12,
-                offset: Offset(0, window.isActive ? 10 : 4),
-              ),
-            ],
+            boxShadow: window.isActive ? KlakuTheme.of(context).shadows.window : KlakuTheme.of(context).shadows.overlay,
           ),
           // Sized as a window is: what is in it sees its own size, and is laid
           // out on the grid for it, not the page's.

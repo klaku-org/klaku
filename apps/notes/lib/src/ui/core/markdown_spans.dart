@@ -76,6 +76,7 @@ class _Marks {
   // Without its own spacing, which the theme may set and which would still
   // be added after every invisible character.
   static const _hidden = TextStyle(
+    // klaku: no size at all, for a marker there for the caret, not the eye.
     fontSize: 0.001,
     letterSpacing: 0,
     wordSpacing: 0,

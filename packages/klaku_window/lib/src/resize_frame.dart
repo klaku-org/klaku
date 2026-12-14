@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/widgets.dart';
+import 'package:klaku_ui/klaku_ui.dart';
 
 import 'window_edge.dart';
 
@@ -16,10 +17,6 @@ class ResizeFrame extends StatelessWidget {
   static const _edge = 5.0;
   static const _corner = 14.0;
 
-  /// Dark enough to part two notes of one colour; on charcoal, where it is
-  /// lost, the paper itself parts them.
-  static const _line = Color(0x2E000000);
-
   @override
   Widget build(BuildContext context) {
     if (!enabled) return child;
@@ -33,9 +30,11 @@ class ResizeFrame extends StatelessWidget {
     return Stack(
       children: [
         Positioned.fill(child: child),
-        const Positioned.fill(
+        // The rule of the ground the window is on, a note's on its paper: it
+        // parts two windows of one colour, dark ones too.
+        Positioned.fill(
           child: IgnorePointer(
-            child: DecoratedBox(decoration: BoxDecoration(border: Border.fromBorderSide(BorderSide(color: _line)))),
+            child: DecoratedBox(decoration: BoxDecoration(border: Border.fromBorderSide(BorderSide(color: KlakuTheme.of(context).colors.rule)))),
           ),
         ),
         Positioned(left: _corner, right: _corner, top: 0, height: _edge,
