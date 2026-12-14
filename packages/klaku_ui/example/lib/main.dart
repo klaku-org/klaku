@@ -160,11 +160,10 @@ class _Grid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
-    final colors = theme.colors;
     final typography = theme.typography;
     Widget cell(int columns) => KGridCell(
           columns: columns,
-          child: KTile(color: colors.accentSubtle, ink: colors.accentInk, child: Center(child: Text('$columns', style: typography.label))),
+          child: KTile(child: Center(child: Text('$columns', style: typography.label))),
         );
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -461,7 +460,6 @@ class _ListsState extends State<_Lists> {
 
   @override
   Widget build(BuildContext context) {
-    final swatches = KlakuTheme.of(context).swatches;
     final rows = [
       ('Groceries', 'Oat milk, lemons, sourdough', const Duration(minutes: 5), KSwatchName.butter),
       ('Ideas for the site', 'A page per app, the demo above the fold', const Duration(days: 3), KSwatchName.lilac),
@@ -479,7 +477,7 @@ class _ListsState extends State<_Lists> {
             KList.of(shrinkWrap: true, [
               for (final (i, (title, subtitle, age, swatch)) in rows.indexed)
                 KListRow(
-                  swatch: swatches[swatch],
+                  swatch: swatch,
                   title: Text(title),
                   subtitle: KTimeAgo(DateTime.now().subtract(age), builder: (_, ago) => Text('$ago · $subtitle')),
                   selected: i == _selected,
@@ -515,7 +513,6 @@ class _TilesState extends State<_Tiles> {
   @override
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
-    final swatches = theme.swatches;
     final typography = theme.typography;
     void open(String name) => setState(() => _opened = name);
     return Column(
@@ -529,7 +526,7 @@ class _TilesState extends State<_Tiles> {
               children: [
                 KAppTile(
                   label: 'Calendar',
-                  swatch: swatches[KSwatchName.sage],
+                  swatch: KSwatchName.sage,
                   onPressed: () => open('Calendar'),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -542,7 +539,7 @@ class _TilesState extends State<_Tiles> {
                 ),
                 KAppTile(
                   label: 'Notes',
-                  swatch: swatches[KSwatchName.butter],
+                  swatch: KSwatchName.butter,
                   onPressed: () => open('Notes'),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -552,15 +549,15 @@ class _TilesState extends State<_Tiles> {
                     ],
                   ),
                 ),
-                KAppTile(label: 'Photos', icon: KIcons.image, swatch: swatches[KSwatchName.rose], onPressed: () => open('Photos')),
-                KAppTile(label: 'Phone', icon: KIcons.phone, size: KTileSize.small, swatch: swatches[KSwatchName.stone], onPressed: () => open('Phone')),
-                KAppTile(label: 'Messages', icon: KIcons.messageSquare, count: 2, size: KTileSize.small, swatch: swatches[KSwatchName.sky], onPressed: () => open('Messages')),
-                KAppTile(label: 'Camera', icon: KIcons.camera, size: KTileSize.small, swatch: swatches[KSwatchName.lilac], onPressed: () => open('Camera')),
-                KAppTile(label: 'Terminal', icon: KIcons.squareTerminal, size: KTileSize.small, swatch: swatches[KSwatchName.graphite], onPressed: () => open('Terminal')),
+                KAppTile(label: 'Photos', icon: KIcons.image, swatch: KSwatchName.rose, onPressed: () => open('Photos')),
+                KAppTile(label: 'Phone', icon: KIcons.phone, size: KTileSize.small, swatch: KSwatchName.stone, onPressed: () => open('Phone')),
+                KAppTile(label: 'Messages', icon: KIcons.messageSquare, count: 2, size: KTileSize.small, swatch: KSwatchName.sky, onPressed: () => open('Messages')),
+                KAppTile(label: 'Camera', icon: KIcons.camera, size: KTileSize.small, swatch: KSwatchName.lilac, onPressed: () => open('Camera')),
+                KAppTile(label: 'Terminal', icon: KIcons.squareTerminal, size: KTileSize.small, swatch: KSwatchName.graphite, onPressed: () => open('Terminal')),
                 KAppTile(
                   label: 'Music',
                   size: KTileSize.wide,
-                  swatch: swatches[KSwatchName.graphite],
+                  swatch: KSwatchName.graphite,
                   onPressed: () => open('Music'),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -811,7 +808,7 @@ class _BoardState extends State<_Board> {
                   label: id,
                   icon: icon,
                   size: _layout.places[id]?.size ?? KTileSize.small,
-                  swatch: theme.swatches[swatch],
+                  swatch: swatch,
                   onPressed: () => setState(() => _said = 'Opened $id.'),
                   onContextMenu: (at) => _menu.openAt(at),
                 );

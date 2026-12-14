@@ -4,6 +4,7 @@ import '../foundation/grid.dart';
 import '../foundation/metrics.dart';
 import '../foundation/colors.dart';
 import '../theme/theme.dart';
+import '../theme/tone.dart';
 import 'button.dart';
 import 'surface.dart';
 
@@ -63,7 +64,7 @@ class KListRow extends StatelessWidget {
 
   /// A swatch the row is filled with, for an item a person has coloured, such
   /// as a note: its paper behind, its inks for the words, its rule below.
-  final KSwatch? swatch;
+  final KSwatchName? swatch;
 
   final bool selected;
 
@@ -75,16 +76,21 @@ class KListRow extends StatelessWidget {
   /// For a row that is a toggle, as one with a [KSwitch] is: whether it is on.
   final bool? semanticsToggled;
 
+  // Coloured, it is set on its swatch, and everything in it drawn so.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => switch (swatch) {
+        null => _row(context),
+        final swatch => KTone.swatch(swatch, fill: false, child: Builder(builder: _row)),
+      };
+
+  Widget _row(BuildContext context) {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
     final typography = theme.typography;
     final density = theme.density;
 
-    final swatch = this.swatch;
-    final ink = swatch?.ink ?? colors.ink;
-    final inkMuted = swatch?.inkMuted ?? colors.inkMuted;
+    final ink = colors.ink;
+    final inkMuted = colors.inkMuted;
     // One line, the name is the whole row: large and light, as Metro set a
     // list. Two lines, a strong title over a muted subtitle: weight carries
     // the order where the type is small.
@@ -172,7 +178,7 @@ class KListRow extends StatelessWidget {
     // the colour that is the point.
     if (swatch != null) {
       return surface(
-        color: swatch.paper,
+        color: colors.background,
         padding: EdgeInsets.symmetric(horizontal: grid.margin, vertical: vertical),
         decoration: (fill, _) => _RowDecoration(color: fill, accent: accent, rule: null, radius: KRadius.control),
       );

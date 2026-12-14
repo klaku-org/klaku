@@ -340,7 +340,7 @@ void main() {
   });
 
   group('tiles', () {
-    testWidgets('a bare tile is a button named by what it holds, written in its ink', (tester) async {
+    testWidgets("a bare tile is a button named by what it holds, written in its ground's ink", (tester) async {
       final semantics = tester.ensureSemantics();
       var pressed = 0;
       await pumpK(
@@ -348,8 +348,7 @@ void main() {
         SizedBox.square(
           dimension: 64,
           child: KTile(
-            color: KColors.light.inverse,
-            ink: KColors.light.onInverse,
+            swatch: KSwatchName.graphite,
             onPressed: () => pressed++,
             child: const Center(child: Text('7')),
           ),
@@ -358,7 +357,7 @@ void main() {
       await tester.tap(find.text('7'));
       expect(pressed, 1);
       expect(tester.getSemantics(find.byType(KTile)), isSemantics(label: '7', isButton: true, hasTapAction: true, isEnabled: true, hasEnabledState: true, isFocusable: true, hasFocusAction: true));
-      expect(DefaultTextStyle.of(tester.element(find.text('7'))).style.color, KColors.light.onInverse);
+      expect(DefaultTextStyle.of(tester.element(find.text('7'))).style.color, KSwatches.light[KSwatchName.graphite].ink);
       semantics.dispose();
     });
 
@@ -386,7 +385,7 @@ void main() {
           child: KAppTile(
             label: 'Messages',
             icon: KIcons.messageSquare,
-            swatch: KSwatches.light[KSwatchName.sky],
+            swatch: KSwatchName.sky,
             onPressed: () => opened++,
             onContextMenu: (at) => menuAt = at,
           ),
@@ -412,10 +411,10 @@ void main() {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox.square(dimension: 160, child: KAppTile(label: 'Calendar', icon: KIcons.calendar, swatch: KSwatches.light[KSwatchName.sage], onPressed: () {})),
+            SizedBox.square(dimension: 160, child: KAppTile(label: 'Calendar', icon: KIcons.calendar, swatch: KSwatchName.sage, onPressed: () {})),
             SizedBox.square(
               dimension: 76,
-              child: KAppTile(label: 'Messages', icon: KIcons.messageSquare, count: 2, size: KTileSize.small, swatch: KSwatches.light[KSwatchName.sky], onPressed: () {}),
+              child: KAppTile(label: 'Messages', icon: KIcons.messageSquare, count: 2, size: KTileSize.small, swatch: KSwatchName.sky, onPressed: () {}),
             ),
           ],
         ),
@@ -559,9 +558,9 @@ void main() {
           width: 348,
           child: KGrid(
             children: [
-              KAppTile(label: 'Calendar', swatch: KSwatches.light[KSwatchName.sage]),
-              KAppTile(label: 'Phone', size: KTileSize.small, swatch: KSwatches.light[KSwatchName.stone]),
-              KAppTile(label: 'Music', size: KTileSize.wide, swatch: KSwatches.light[KSwatchName.lilac]),
+              KAppTile(label: 'Calendar', swatch: KSwatchName.sage),
+              KAppTile(label: 'Phone', size: KTileSize.small, swatch: KSwatchName.stone),
+              KAppTile(label: 'Music', size: KTileSize.wide, swatch: KSwatchName.lilac),
             ],
           ),
         ),
@@ -659,7 +658,7 @@ void main() {
       tester.view.physicalSize = const Size(360, 640);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final butter = KSwatches.light[KSwatchName.butter];
+      const butter = KSwatchName.butter;
       await tester.pumpWidget(KApp(
         themeMode: KThemeMode.light,
         density: KDensity.comfortable,
@@ -719,9 +718,9 @@ void main() {
     final pixel = MemoryImage(Uint8List.fromList(const [
       137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 31, 21, 196, 137, 0, 0, 0, 13, 73, 68, 65, 84, 120, 156, 99, 248, 15, 4, 0, 9, 251, 3, 253, 227, 85, 242, 156, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130,
     ]));
-    final sky = KSwatches.light[KSwatchName.sky];
+    const sky = KSwatchName.sky;
     await pumpK(tester, SizedBox.square(dimension: 160, child: KAppTile(label: 'Maps', swatch: sky, image: pixel, onPressed: () {})));
-    expect(tester.widget<ColorFiltered>(find.byType(ColorFiltered)).colorFilter, ColorFilter.mode(sky.ink, BlendMode.srcIn));
+    expect(tester.widget<ColorFiltered>(find.byType(ColorFiltered)).colorFilter, ColorFilter.mode(KSwatches.light[sky].ink, BlendMode.srcIn));
     await pumpK(tester, SizedBox.square(dimension: 160, child: KAppTile(label: 'Bank', swatch: sky, image: pixel, tintImage: false, onPressed: () {})));
     expect(find.byType(ColorFiltered), findsNothing);
     expect(find.byType(Image), findsOneWidget);

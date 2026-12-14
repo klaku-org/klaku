@@ -41,7 +41,7 @@ class _Board {
                   tileBuilder: (context, id) => KAppTile(
                     label: id,
                     size: layout.places[id]!.size,
-                    swatch: KSwatches.light[KSwatchName.sky],
+                    swatch: KSwatchName.sky,
                     onPressed: () => opened.add(id),
                   ),
                 ),

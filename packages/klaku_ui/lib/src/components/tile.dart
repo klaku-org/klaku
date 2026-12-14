@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../foundation/metrics.dart';
 import '../foundation/colors.dart';
 import '../theme/theme.dart';
+import '../theme/tone.dart';
 import 'grid.dart';
 import 'surface.dart';
 
@@ -24,9 +25,10 @@ enum KTileSize {
 /// A flat block of colour to press: the shape everything tiled is made of.
 /// A key on a keypad, a folder, an app on a start screen ([KAppTile]).
 ///
-/// It is filled with [swatch]'s paper, or with [color], or with the sunken
-/// surface when given neither, and what is in it is written in the matching
-/// ink. It has no layout of its own: [child] fills it, inside [padding].
+/// It is set on [swatch]'s paper, or on the sunken surface without one
+/// ([KTone]): what is in it, text, icons, a button, is drawn in that
+/// ground's colours without being told. It has no layout of its own:
+/// [child] fills it, inside [padding].
 ///
 /// Pressing washes it with its ink and presses it in a little; the keyboard
 /// rings it; [selected] tints it with its ink. A right click or long press
@@ -36,8 +38,6 @@ class KTile extends StatelessWidget implements KGridItem {
   const KTile({
     required this.child,
     this.swatch,
-    this.color,
-    this.ink,
     this.label,
     this.semanticIdentifier,
     this.size = KTileSize.medium,
@@ -48,17 +48,12 @@ class KTile extends StatelessWidget implements KGridItem {
     this.selected = false,
     this.focusNode,
     super.key,
-  }) : assert(swatch == null || (color == null && ink == null), 'A tile takes a swatch or a colour, not both.');
+  });
 
   final Widget child;
 
-  /// The colour it is filled with and written on in.
-  final KSwatch? swatch;
-
-  /// A fill of its own, for a tile not coloured by a swatch, with [ink] to
-  /// write on it. Take both from the theme.
-  final Color? color;
-  final Color? ink;
+  /// The swatch it is coloured with; the sunken surface when null.
+  final KSwatchName? swatch;
 
   /// What a screen reader says, in place of what [child] says.
   final String? label;
@@ -90,12 +85,16 @@ class KTile extends StatelessWidget implements KGridItem {
   final FocusNode? focusNode;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => switch (swatch) {
+        null => KTone.sunken(fill: false, child: Builder(builder: _face)),
+        final swatch => KTone.swatch(swatch, fill: false, child: Builder(builder: _face)),
+      };
+
+  Widget _face(BuildContext context) {
     final theme = KlakuTheme.of(context);
-    final ink = swatch?.ink ?? this.ink ?? theme.colors.ink;
+    final ink = theme.colors.ink;
     return KSurface(
-      color: swatch?.paper ?? color ?? theme.colors.surfaceSunken,
-      ink: ink,
+      color: theme.colors.background,
       onPressed: onPressed,
       onLongPress: onLongPress,
       onContextMenu: onContextMenu,
@@ -151,7 +150,7 @@ class KAppTile extends StatelessWidget implements KGridItem {
   final String? semanticIdentifier;
 
   final String label;
-  final KSwatch swatch;
+  final KSwatchName swatch;
 
   final KTileSize size;
 
@@ -194,7 +193,9 @@ class KAppTile extends StatelessWidget implements KGridItem {
 
   @override
   Widget build(BuildContext context) {
-    final typography = KlakuTheme.of(context).typography;
+    final theme = KlakuTheme.of(context);
+    final typography = theme.typography;
+    final ink = theme.swatches[swatch].ink;
     final small = size == KTileSize.small;
     final count = (this.count ?? 0) > 0 ? this.count : null;
     final live = small ? null : child;
@@ -222,20 +223,20 @@ class KAppTile extends StatelessWidget implements KGridItem {
             if (live != null)
               Positioned.fill(bottom: foot, child: ClipRect(child: live))
             else if (image case final image?)
-              place(_picture(image))
+              place(_picture(image, ink))
             else if (icon case final icon?)
               place(Icon(icon)),
             if (count != null)
               PositionedDirectional(
                 top: 0,
                 end: 0,
-                child: Text('$count', style: (small ? typography.headline : typography.title).copyWith(color: swatch.ink, height: 1)),
+                child: Text('$count', style: (small ? typography.headline : typography.title).copyWith(color: ink, height: 1)),
               ),
             PositionedDirectional(
               start: 0,
               end: 0,
               bottom: 0,
-              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.label.copyWith(color: swatch.ink)),
+              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.label.copyWith(color: ink)),
             ),
           ],
         ),
@@ -244,10 +245,10 @@ class KAppTile extends StatelessWidget implements KGridItem {
     return tile;
   }
 
-  Widget _picture(ImageProvider image) {
+  Widget _picture(ImageProvider image, Color ink) {
     final side = iconSizeFor(size);
     final picture = Image(image: image, width: side, height: side, fit: BoxFit.contain, excludeFromSemantics: true);
-    return tintImage ? ColorFiltered(colorFilter: ColorFilter.mode(swatch.ink, BlendMode.srcIn), child: picture) : picture;
+    return tintImage ? ColorFiltered(colorFilter: ColorFilter.mode(ink, BlendMode.srcIn), child: picture) : picture;
   }
 }
 
@@ -259,14 +260,16 @@ class KAppIcon extends StatelessWidget {
   const KAppIcon({required this.swatch, this.icon, this.image, this.tintImage = true, super.key})
       : assert(icon != null || image != null, 'An app icon needs an icon or a picture.');
 
-  final KSwatch swatch;
+  final KSwatchName swatch;
   final IconData? icon;
   final ImageProvider? image;
   final bool tintImage;
 
   @override
   Widget build(BuildContext context) {
-    final density = KlakuTheme.of(context).density;
+    final theme = KlakuTheme.of(context);
+    final density = theme.density;
+    final swatch = theme.swatches[this.swatch];
     // Twice its glyph, which a row sets: a control's height beside a name
     // in a row of two lines, larger beside a large one.
     final glyph = IconTheme.of(context).size ?? density.iconSize;

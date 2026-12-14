@@ -24,14 +24,14 @@ enum KCaption {
 ///
 /// Put it in the corner itself, with no margin: the window's edge is its
 /// edge. [corner] rounds its outer corner to match a window that has rounded
-/// corners. [color] is the glyph's, for a window on a coloured surface.
+/// corners. On a coloured window, set it on the window's tone ([KTone]),
+/// and its glyph and washes follow.
 class KCaptionButton extends StatelessWidget {
   const KCaptionButton({
     required this.caption,
     required this.onPressed,
     this.height = titleBarHeight,
     this.corner = Radius.zero,
-    this.color,
     this.semanticIdentifier,
     super.key,
   });
@@ -46,7 +46,6 @@ class KCaptionButton extends StatelessWidget {
   final double height;
 
   final Radius corner;
-  final Color? color;
 
   /// Windows' caption button: 46px wide, in a title bar 32px tall, its glyph
   /// 16px.
@@ -57,7 +56,7 @@ class KCaptionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = KlakuTheme.of(context).colors;
-    final ink = color ?? colors.ink;
+    final ink = colors.ink;
     final close = caption == KCaption.close;
     bool lit(Set<WidgetState> states) => close && (states.contains(WidgetState.hovered) || states.contains(WidgetState.pressed));
     return KTooltip(

@@ -93,8 +93,9 @@ class KButton extends StatelessWidget {
 /// screen reader, so it is required.
 ///
 /// Square, with no fill until hovered. [selected] leaves a wash of its own
-/// colour on it, for a toggle that is on or a menu that is open. [color] is
-/// the icon's, for a button on a coloured surface; the washes follow it.
+/// colour on it, for a toggle that is on or a menu that is open. On a
+/// coloured surface, set on its tone ([KTone]), its icon and washes are
+/// that surface's.
 class KIconButton extends StatelessWidget {
   const KIconButton({
     required this.icon,
@@ -102,7 +103,6 @@ class KIconButton extends StatelessWidget {
     required this.onPressed,
     this.shortcut,
     this.selected = false,
-    this.color,
     this.focusNode,
     this.autofocus = false,
     this.semanticIdentifier,
@@ -117,7 +117,6 @@ class KIconButton extends StatelessWidget {
 
   final VoidCallback? onPressed;
   final bool selected;
-  final Color? color;
   final FocusNode? focusNode;
   final bool autofocus;
 
@@ -146,7 +145,7 @@ class KIconButton extends StatelessWidget {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
     final density = theme.density;
-    final ink = color ?? colors.ink;
+    final ink = colors.ink;
     return KTooltip(
       message: tooltip,
       shortcut: shortcut,

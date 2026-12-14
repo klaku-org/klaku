@@ -183,7 +183,7 @@ class _StartState extends State<_Start> {
                       return _tileFor(
                         app,
                         tile,
-                        swatches[tile.swatch],
+                        tile.swatch,
                         onPressed: () => vm.launch(app),
                         onContextMenu: (at) => _openMenu(id, at),
                       );
@@ -246,7 +246,7 @@ class _Foot extends StatelessWidget {
     );
   }
 }
-KAppTile _tileFor(LaunchableApp app, StartTile tile, KSwatch swatch, {required VoidCallback onPressed, required ValueChanged<Offset> onContextMenu}) {
+KAppTile _tileFor(LaunchableApp app, StartTile tile, KSwatchName swatch, {required VoidCallback onPressed, required ValueChanged<Offset> onContextMenu}) {
   final icon = app.icon;
   return KAppTile(
     label: app.label,
@@ -351,7 +351,6 @@ class _AppsState extends State<_Apps> {
   Widget build(BuildContext context) {
     final vm = widget.viewModel;
     final grid = KLayoutGrid.of(context);
-    final swatches = KlakuTheme.of(context).swatches;
     final apps = vm.found;
     final menuFor = _menuFor;
     return Column(
@@ -387,7 +386,7 @@ class _AppsState extends State<_Apps> {
                 final icon = app.icon;
                 return KListRow(
                   leading: KAppIcon(
-                    swatch: swatches[swatchFor(app.id)],
+                    swatch: swatchFor(app.id),
                     icon: icon is GlyphIcon ? icon.glyph : null,
                     image: icon is PictureIcon ? MemoryImage(icon.png) : null,
                     tintImage: icon is PictureIcon && icon.themed,

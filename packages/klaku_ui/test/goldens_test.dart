@@ -61,7 +61,6 @@ final _start = KTileLayout(4, {
 });
 
 Widget _startTile(BuildContext context, String id) {
-  final swatches = KlakuTheme.of(context).swatches;
   final (icon, swatch) = switch (id) {
     'Phone' => (KIcons.phone, KSwatchName.stone),
     'Messages' => (KIcons.messageSquare, KSwatchName.sky),
@@ -70,7 +69,7 @@ Widget _startTile(BuildContext context, String id) {
     'Notes' => (KIcons.stickyNote, KSwatchName.butter),
     _ => (KIcons.music, KSwatchName.graphite),
   };
-  return KAppTile(label: id, icon: icon, size: _start.places[id]!.size, swatch: swatches[swatch], onPressed: () {});
+  return KAppTile(label: id, icon: icon, size: _start.places[id]!.size, swatch: swatch, onPressed: () {});
 }
 
 class _Specimen extends StatelessWidget {
@@ -98,7 +97,7 @@ class _Specimen extends StatelessWidget {
               ]),
               KList.of(shrinkWrap: true, [
               KListRow(
-                swatch: theme.swatches[KSwatchName.butter],
+                swatch: KSwatchName.butter,
                 title: const Text('Groceries'),
                 subtitle: KTimeAgo(clock.now().subtract(const Duration(minutes: 5)), builder: (_, ago) => Text('$ago · Oat milk, lemons, sourdough, coffee beans')),
                 onPressed: () {},
@@ -210,17 +209,17 @@ class _Specimen extends StatelessWidget {
                     children: [
                       KAppTile(
                         label: 'Calendar',
-                        swatch: theme.swatches[KSwatchName.sage],
+                        swatch: KSwatchName.sage,
                         onPressed: _none,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [Text('10:30', style: theme.typography.label), Text('Dentist', style: theme.typography.headline)],
                         ),
                       ),
-                      KAppTile(label: 'Messages', icon: KIcons.messageSquare, count: 2, size: KTileSize.small, swatch: theme.swatches[KSwatchName.sky], onPressed: _none),
-                      KAppTile(label: 'Phone', icon: KIcons.phone, size: KTileSize.small, swatch: theme.swatches[KSwatchName.stone], onPressed: _none),
-                      KAppTile(label: 'Camera', icon: KIcons.camera, size: KTileSize.small, swatch: theme.swatches[KSwatchName.lilac], selected: true, onPressed: _none),
-                      KAppTile(label: 'Terminal', icon: KIcons.squareTerminal, size: KTileSize.small, swatch: theme.swatches[KSwatchName.graphite], onPressed: _none),
+                      KAppTile(label: 'Messages', icon: KIcons.messageSquare, count: 2, size: KTileSize.small, swatch: KSwatchName.sky, onPressed: _none),
+                      KAppTile(label: 'Phone', icon: KIcons.phone, size: KTileSize.small, swatch: KSwatchName.stone, onPressed: _none),
+                      KAppTile(label: 'Camera', icon: KIcons.camera, size: KTileSize.small, swatch: KSwatchName.lilac, selected: true, onPressed: _none),
+                      KAppTile(label: 'Terminal', icon: KIcons.squareTerminal, size: KTileSize.small, swatch: KSwatchName.graphite, onPressed: _none),
                     ],
                   ),
                 ),

@@ -28,7 +28,7 @@ void main() {
     ),
     'KListRow': KListRow(title: const Text('Groceries'), semanticIdentifier: 'it', onPressed: () {}),
     'KTile': KTile(label: 'Phone', semanticIdentifier: 'it', onPressed: () {}, child: const SizedBox()),
-    'KAppTile': KAppTile(label: 'Phone', swatch: KSwatches.light[KSwatchName.sky], semanticIdentifier: 'it', onPressed: () {}),
+    'KAppTile': KAppTile(label: 'Phone', swatch: KSwatchName.sky, semanticIdentifier: 'it', onPressed: () {}),
     'KMenuItem': KMenuItem(label: 'Settings…', semanticIdentifier: 'it', onPressed: () {}),
     'KTextField': const KTextField(placeholder: 'Search', semanticIdentifier: 'it'),
   };

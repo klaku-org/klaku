@@ -196,7 +196,7 @@ class _NotesListState extends State<NotesList> {
 KListRow _noteRow(BuildContext context, Note note, {required VoidCallback onOpen, required ValueChanged<Offset> onContextMenu}) {
   final preview = previewOf(note.text);
   return KListRow(
-    swatch: note.color.swatchIn(context),
+    swatch: note.color.swatchName,
     title: Text(note.title),
     subtitle: KTimeAgo(note.modified, builder: (context, ago) => Text(preview.isEmpty ? ago : '$ago · $preview')),
     onPressed: onOpen,
