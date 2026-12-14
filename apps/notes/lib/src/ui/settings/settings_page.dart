@@ -52,11 +52,11 @@ class SettingsPage extends StatelessWidget {
                     ),
                   ],
                   const KSectionLabel('Appearance'),
-                  _Setting(
+                  KSetting(
                     title: 'Colour of new notes',
                     child: NoteColorPicker(selected: settings.defaultColor, onSelected: viewModel.setDefaultColor),
                   ),
-                  _Setting(
+                  KSetting(
                     title: 'Text size',
                     child: KSegmented<TextSize>(
                       segments: [for (final size in TextSize.values) KSegment(value: size, label: size.label)],
@@ -89,30 +89,3 @@ class SettingsPage extends StatelessWidget {
   }
 }
 
-/// A setting whose control goes under its name, ruled off as a row is.
-class _Setting extends StatelessWidget {
-  const _Setting({required this.title, required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = KlakuTheme.of(context);
-    final density = theme.density;
-    return DecoratedBox(
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: theme.colors.rule))),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: KLayoutGrid.of(context).margin, vertical: density.rowPadding),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: theme.typography.strong.copyWith(color: theme.colors.ink)),
-            const SizedBox(height: KSpace.s8),
-            child,
-          ],
-        ),
-      ),
-    );
-  }
-}

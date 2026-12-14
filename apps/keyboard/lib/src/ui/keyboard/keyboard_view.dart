@@ -165,13 +165,12 @@ class _Suggestions extends StatelessWidget {
     if (vm.forgetting case final word?) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: KSpace.s12),
-        child: Row(
-          children: [
-            Expanded(child: Text('Forget “$word”?', style: theme.typography.body.copyWith(color: theme.colors.ink), overflow: TextOverflow.ellipsis)),
-            KButton(label: 'keep', variant: KButtonVariant.ghost, takesFocus: false, onPressed: () => vm.answerForget(forget: false)),
-            const SizedBox(width: KSpace.s8),
-            KButton(label: 'forget', variant: KButtonVariant.danger, takesFocus: false, onPressed: () => vm.answerForget(forget: true)),
-          ],
+        child: KConfirmInline(
+          question: 'Forget “$word”?',
+          confirmLabel: 'forget',
+          danger: true,
+          takesFocus: false,
+          onAnswer: (forget) => vm.answerForget(forget: forget),
         ),
       );
     }

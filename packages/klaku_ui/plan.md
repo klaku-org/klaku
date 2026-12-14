@@ -292,7 +292,7 @@ pieces of a Klaku desktop.
 - [x] 2 Foundations: the type scale as tokens (`item`, `mono`, prose, `KTextScaler`), Geist Mono, `KLayoutScope`, `KDensityScope`, gesture timings, overlays on their own tones, Notes' markdown on roles and prose, type in the export.
 - [x] 3 Theme and app: `KApp` in the design system, no I/O; `klaku_app`'s `KlakuApp` with the agent, the XDG portal's accent and contrast (tested over a real bus in process) and Android's palette (plugin).
 - [x] 4 Behaviour: naked_ui spiked and declined (no identifiers); `KRovingGroup` (one Tab stop, arrows choose, mirrored right to left) under segments and swatches; `takesFocus: false`; the `semanticIdentifier` contract on every interactive component, held by `test/contract_test.dart`. The overlay host and its order come with toasts, in phase 5.
-- [ ] 5 Components
-- [ ] 6 Patterns
+- [x] 5 Components: tones in place of colours; feedback (toast with undo, the layer over the navigator, message, progress, empty, badge); inputs (radio group, slider, select, search field, link); containers (toolbar, popover, split view); component sizes with their components; menus close outside. Not yet built, as no app needs them: a date picker, a tree, a menubar, a sheet, a number field, data colours. Styles stay inside each component, reading roles: a separate style layer waits for a second preset (the desktop) to need it.
+- [x] 6 Patterns: `KSetting`, `KStep`, `KConfirmInline`, `KField` in `lib/src/patterns`, and Notes' and the keyboard's own versions replaced. Master and detail is `KSplitView` wide; a pattern of its own when a second app needs it.
 - [ ] 7 Words
 - [ ] 8 Docs and rules

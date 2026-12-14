@@ -36,5 +36,6 @@ export 'src/foundation/metrics.dart';
 export 'src/foundation/typography.dart';
 export 'src/interaction/pressable.dart';
 export 'src/interaction/roving.dart';
+export 'src/patterns/patterns.dart';
 export 'src/theme/theme.dart';
 export 'src/theme/tone.dart';

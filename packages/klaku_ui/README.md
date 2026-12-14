@@ -137,6 +137,14 @@ one thing that is not square: a square one reads as a checkbox),
 `KSlider`, `KSelect`, `KSearchField`, `KLink`. Containers: `KToolbar` (one Tab stop),
 `KPopover`, `KSplitView` (its rule dragged, or moved by the arrows).
 
+**Patterns** (`lib/src/patterns`), what apps were each building for
+themselves: `KSetting` (a setting whose control goes under its name),
+`KStep` (a step of setting something up, numbered, done or not),
+`KConfirmInline` (a question asked in place, where a dialog is too
+much), `KField` (a label over a control, help or an error under it). Undo
+is a `KToast` with an action; an empty screen a `KEmpty`; one waiting a
+`KProgress`; one that failed a `KMessage` of danger.
+
 **Words:** `timeAgo` says how long ago a time was ("Just now", "5 minutes
 ago", "Yesterday", "3 weeks ago"), for every app to say it the same way;
 `KTimeAgo` draws it and keeps it current, on one timer for all of them.
