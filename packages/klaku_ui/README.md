@@ -134,7 +134,8 @@ layer over the navigator that `KApp` sets, so a toast is over a dialog),
 known), `KEmpty`, `KBadge`, each of a `KIntent` (neutral, accent, danger)
 where it has one. Inputs: `KRadioGroup` (its mark round, the
 one thing that is not square: a square one reads as a checkbox),
-`KSlider`, `KSelect`, `KSearchField`, `KLink`.
+`KSlider`, `KSelect`, `KSearchField`, `KLink`. Containers: `KToolbar` (one Tab stop),
+`KPopover`, `KSplitView` (its rule dragged, or moved by the arrows).
 
 **Words:** `timeAgo` says how long ago a time was ("Just now", "5 minutes
 ago", "Yesterday", "3 weeks ago"), for every app to say it the same way;
@@ -267,8 +268,8 @@ made finer in a font.
 
 ## Not yet
 
-- Components not yet built: a date picker, a split view, a toolbar. They
-  are in `plan.md`, phase 5.
+- Components not yet built: a date picker, a tree, a menubar. They are in
+  `plan.md`, phase 5.
 - `KPivot` has been used with one view; with several, try how the headers
   scroll and where a swipe past the last one goes.
 - Right-to-left layouts and localisation beyond English are untested.

@@ -8,6 +8,7 @@ export 'src/app/scroll_behavior.dart';
 export 'src/components/button.dart';
 export 'src/components/caption_button.dart';
 export 'src/components/command_bar.dart';
+export 'src/components/containers.dart';
 export 'src/components/dialog.dart';
 export 'src/components/feedback.dart';
 export 'src/components/grid.dart';

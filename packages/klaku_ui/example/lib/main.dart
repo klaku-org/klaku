@@ -47,6 +47,7 @@ final List<_Section> _sections = [
   (name: 'Dialogs', build: (_) => const _Dialogs()),
   (name: 'Inputs', build: (_) => const _Inputs()),
   (name: 'Feedback', build: (_) => const _Feedback()),
+  (name: 'Containers', build: (_) => const _Containers()),
 ];
 
 class _Shell extends StatefulWidget {
@@ -908,6 +909,61 @@ class _InputsState extends State<_Inputs> {
             ]),
           ),
           const _Specimen('KSearchField', SizedBox(width: 320, child: KSearchField())),
+        ],
+      );
+}
+
+class _Containers extends StatefulWidget {
+  const _Containers();
+
+  @override
+  State<_Containers> createState() => _ContainersState();
+}
+
+class _ContainersState extends State<_Containers> {
+  var _split = 0.35;
+  var _bold = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Specimen(
+            'KToolbar: one Tab stop, the arrows along it',
+            Row(children: [
+              KToolbar(label: 'Text', tools: [
+                KTool(icon: KIcons.bold, tooltip: 'Bold', shortcut: 'Ctrl B', selected: _bold, onPressed: () => setState(() => _bold = !_bold)),
+                KTool(icon: KIcons.italic, tooltip: 'Italic', shortcut: 'Ctrl I', onPressed: () {}),
+                KTool(icon: KIcons.strikethrough, tooltip: 'Strikethrough', onPressed: () {}),
+              ]),
+            ]),
+          ),
+          _Specimen(
+            'KPopover',
+            Row(children: [
+              KPopover(
+                label: 'Rename',
+                builder: (context, controller, _) => KButton(label: 'rename', onPressed: controller.open),
+                content: (context) => const SizedBox(width: 240, child: KTextField(placeholder: 'Name')),
+              ),
+            ]),
+          ),
+          _Specimen(
+            'KSplitView: drag the rule, or the arrows on it',
+            SizedBox(
+              height: 200,
+              child: DecoratedBox(
+                decoration: BoxDecoration(border: Border.all(color: KlakuTheme.of(context).colors.rule)),
+                child: KSplitView(
+                  fraction: _split,
+                  minEnd: 160,
+                  onChanged: (f) => setState(() => _split = f),
+                  start: const Padding(padding: EdgeInsets.all(KSpace.s16), child: Text('the list')),
+                  end: const Padding(padding: EdgeInsets.all(KSpace.s16), child: Text('the note open')),
+                ),
+              ),
+            ),
+          ),
         ],
       );
 }

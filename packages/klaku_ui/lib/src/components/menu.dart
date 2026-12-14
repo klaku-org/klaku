@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../foundation/grid.dart';
@@ -112,6 +113,7 @@ class _KMenuAnchorState extends State<KMenuAnchor> {
         at: controller is KMenuController ? controller._at : null,
         alignEnd: widget.alignEnd,
         takeFocus: () => _returnFocus != null,
+        close: controller.close,
         items: widget.items,
       ),
       builder: (context, controller, child) => Focus(
@@ -124,13 +126,16 @@ class _KMenuAnchorState extends State<KMenuAnchor> {
 }
 
 class _MenuPanel extends StatefulWidget {
-  const _MenuPanel({required this.info, required this.at, required this.alignEnd, required this.takeFocus, required this.items});
+  const _MenuPanel({required this.info, required this.at, required this.alignEnd, required this.takeFocus, required this.close, required this.items});
 
   final RawMenuOverlayInfo info;
   final Offset? at;
   final bool alignEnd;
   /// Asked after the menu shows, once the anchor knows how it was opened.
   final bool Function() takeFocus;
+
+  /// A press outside the menu closes it, as everywhere.
+  final VoidCallback close;
   final List<Widget> items;
 
   @override
@@ -178,6 +183,7 @@ class _MenuPanelState extends State<_MenuPanel> {
         delegate: _MenuLayout(anchor: info.anchorRect, at: at, alignEnd: widget.alignEnd),
         child: TapRegion(
           groupId: info.tapRegionGroupId,
+          onTapOutside: (_) => widget.close(),
           child: Semantics(
             scopesRoute: true,
             explicitChildNodes: true,
@@ -344,4 +350,141 @@ class KMenuSection extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(KSpace.s12, KSpace.s8, KSpace.s12, KSpace.s8),
         child: child,
       );
+}
+
+/// A panel anchored to what opens it, raised over the page: a small form, a
+/// colour to choose, more than a menu's commands. [builder] draws the
+/// anchor, given the controller that opens and closes it; [content] what is
+/// in the panel, which takes the focus as it opens and gives it back as it
+/// closes. Escape or a press outside closes it.
+///
+/// Placed as a menu is: below its anchor, above where there is no room,
+/// kept off the window's edges.
+class KPopover extends StatefulWidget {
+  const KPopover({required this.builder, required this.content, required this.label, this.alignEnd = false, this.width, this.semanticIdentifier, super.key});
+
+  final RawMenuAnchorChildBuilder builder;
+  final WidgetBuilder content;
+
+  /// What a screen reader calls the panel: `Colour`.
+  final String label;
+
+  final bool alignEnd;
+
+  /// The panel's width; as wide as its content when null.
+  final double? width;
+
+  /// See [KPressable.semanticIdentifier]: the panel's.
+  final String? semanticIdentifier;
+
+  @override
+  State<KPopover> createState() => _KPopoverState();
+}
+
+class _KPopoverState extends State<KPopover> {
+  final _controller = MenuController();
+  FocusNode? _returnFocus;
+
+  @override
+  Widget build(BuildContext context) => RawMenuAnchor(
+        controller: _controller,
+        consumeOutsideTaps: true,
+        onOpen: () => _returnFocus = FocusManager.instance.primaryFocus,
+        onClose: () {
+          final back = _returnFocus;
+          _returnFocus = null;
+          if (back != null && back.context != null) back.requestFocus();
+        },
+        overlayBuilder: (context, info) => _PopoverPanel(info: info, popover: widget, close: _controller.close),
+        builder: widget.builder,
+      );
+}
+
+class _PopoverPanel extends StatefulWidget {
+  const _PopoverPanel({required this.info, required this.popover, required this.close});
+
+  final RawMenuOverlayInfo info;
+  final KPopover popover;
+  final VoidCallback close;
+
+  @override
+  State<_PopoverPanel> createState() => _PopoverPanelState();
+}
+
+class _PopoverPanelState extends State<_PopoverPanel> {
+  final _scope = FocusScopeNode(debugLabel: 'KPopover');
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _scope.traversalDescendants.firstOrNull?.requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    _scope.dispose();
+    super.dispose();
+  }
+
+  // Raised over the page, whatever opened it.
+  @override
+  Widget build(BuildContext context) => KTone.raised(fill: false, child: Builder(builder: _panel));
+
+  Widget _panel(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    final colors = theme.colors;
+    final motion = KMotion.of(context);
+    final info = widget.info;
+    final popover = widget.popover;
+    return Positioned.fill(
+      child: CustomSingleChildLayout(
+        delegate: _MenuLayout(anchor: info.anchorRect, at: null, alignEnd: popover.alignEnd),
+        child: TapRegion(
+          groupId: info.tapRegionGroupId,
+          onTapOutside: (_) => widget.close(),
+          child: CallbackShortcuts(
+            bindings: {const SingleActivator(LogicalKeyboardKey.escape): widget.close},
+            child: Semantics(
+              scopesRoute: true,
+              namesRoute: true,
+              explicitChildNodes: true,
+              label: popover.label,
+              identifier: popover.semanticIdentifier,
+              child: FocusScope(
+                node: _scope,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: 1),
+                  duration: motion.fast,
+                  builder: (context, t, child) => Opacity(opacity: t, child: child),
+                  child: IntrinsicWidth(
+                    child: Container(
+                      width: popover.width,
+                      padding: const EdgeInsets.all(KSpace.s16),
+                      decoration: BoxDecoration(
+                        color: colors.background,
+                        border: Border.all(color: colors.rule),
+                        borderRadius: const BorderRadius.all(KRadius.overlay),
+                        boxShadow: theme.shadows.overlay,
+                      ),
+                      child: DefaultTextStyle(
+                        style: theme.typography.body.copyWith(color: colors.ink),
+                        // As tall as what is in it, not the room below the anchor.
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [Builder(builder: popover.content)],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
