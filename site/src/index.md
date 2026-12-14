@@ -15,3 +15,5 @@ No accounts. Works offline. Open source.
 - [Keyboard](/keyboard/)
 
 [Works with your AI agent](/agents/), when you allow it.
+
+[One design system](/design/) draws them all.

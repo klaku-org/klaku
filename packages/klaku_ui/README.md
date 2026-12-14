@@ -254,10 +254,14 @@ There are no component tokens; a component reads roles. Read them with
    a field (a key, a suggested word) is `takesFocus: false`. A
    screen reader must be able to do whatever a finger can: a field's tap
    focuses it, as `KTextField`'s does.
-5. Add it to `test/goldens_test.dart`'s specimen and to the catalog, and
-   give its behaviour a test in `test/components_test.dart`. Then
-   `flutter test --update-goldens` and look at the three sheets in
-   `test/goldens/`.
+5. Every word it shows or a screen reader hears is a `KLocalizations`
+   getter, in English and German. Coloured, it sets what is in it on a
+   tone (`KTone`) rather than taking colours. It mirrors right to left.
+6. Add it to a golden sheet in light and dark (`test/goldens_test.dart`'s
+   specimen, or a sheet of its family), to `test/contract_test.dart`'s
+   table if it is pressed or changed, and to the catalog, which is
+   klaku.org/design; give its behaviour a test. Then `flutter test
+   --update-goldens` here and in the apps, and look at every sheet.
 
 Flutter's unstyled widgets do the hard parts: `RawMenuAnchor` (menus),
 `RawTooltip`, `RawDialogRoute`, `EditableText` with
@@ -266,11 +270,16 @@ Flutter's unstyled widgets do the hard parts: `RawMenuAnchor` (menus),
 
 ## Tests
 
-`flutter test` from here: the import rule and contrast
-(`foundation_test.dart`), behaviour (`components_test.dart`), and goldens of
-every component in light, dark and touch (`goldens_test.dart`). Goldens are
-drawn on Linux; tests load the real fonts (`flutter_test_config.dart`). The
-test renderer draws shadows without blur, so they show as hard bands there.
+`flutter test` from here: the import rule (`foundation_test.dart`); every
+colour pair in every scheme, tone and a sweep of accents
+(`colour_test.dart`); the tokens written out up to date (`tokens_test`);
+every interactive component named for agents on the node acted on
+(`contract_test`); the apps writing no colour, size or duration of their
+own (`apps_rules_test`); behaviour, by family; the words in both
+languages (`words_test`); and goldens of every component in light, dark,
+touch and right to left. Goldens are drawn on Linux; tests load the real
+fonts (`package:klaku_ui/testing.dart`). The test renderer draws shadows
+without blur, so they show as hard bands there.
 
 ## Icons
 

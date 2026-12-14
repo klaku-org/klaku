@@ -264,3 +264,16 @@ main { flex: 1; padding: 1.25rem 0 3rem; }
   .phone { width: 100%; max-width: 24rem; padding: 0; border-radius: 0; background: none; box-shadow: none; }
   .phone iframe { aspect-ratio: auto; height: 40rem; border: 1px solid var(--rule); border-radius: 0; }
 }
+
+/* The design system's catalog, live: as wide as the column, most of the
+   window tall, ruled off as a demo is. */
+.catalog {
+  margin: 1.5rem 0;
+}
+
+.catalog iframe {
+  display: block;
+  width: 100%;
+  height: min(80vh, 56rem);
+  border: 1px solid var(--rule);
+}

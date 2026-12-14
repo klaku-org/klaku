@@ -1,0 +1,38 @@
+# Changelog
+
+What changed in the design system, for the apps that draw with it. Newest
+first.
+
+## The rebuild (plan.md)
+
+- **Colour is worked out, not written down.** Grounds by lightness in
+  OKLCH; everything on them solved for the contrast it must reach. Light
+  and dark, normal and high contrast, any accent. `KScheme`, `KColors` (one
+  colour a role), `KTone` to set a subtree on another ground. The dark
+  grounds are warm, as the inks were.
+- **The theme is a value**: built again unchanged, it rebuilds nothing.
+- **Tokens out of Flutter**: `dart run tool/tokens.dart` writes Design
+  Tokens and klaku.org's CSS.
+- **Type** is a table: `item` and `mono` (Geist Mono) added, prose by
+  `typography.prose(size)`, the text scale damped for large type.
+- **The layout grid is the room's** (`KLayoutScope`); `KDensityScope`.
+- **`KApp`** is the design system's root, with no I/O; an app's root is
+  `KlakuApp` in `klaku_app`, which adds the agent and the system's accent
+  and contrast. *Replace `KlakuApp` from klaku_ui with `KApp` in tests,
+  and import `klaku_app` in an app.*
+- **Every control takes `semanticIdentifier`**, held by a test; a choice
+  is one Tab stop (`KRovingGroup`); `takesFocus: false`.
+- **Swatches by name**: `KTile`, `KAppTile`, `KAppIcon` and `KListRow` take
+  a `KSwatchName`; `KTile`'s `color` and `ink`, and `KIconButton`'s and
+  `KCaptionButton`'s `color`, are gone, for tones.
+- **New**: `KToast` (with undo), `KMessage`, `KProgress`, `KEmpty`,
+  `KBadge`, `KIntent`; `KRadioGroup`, `KSlider`, `KSelect`, `KSearchField`,
+  `KLink`; `KToolbar`, `KPopover`, `KSplitView`; `KSetting`, `KStep`,
+  `KConfirmInline`, `KField`.
+- **Words**: `KLocalizations`, English and German; `agoOf` and
+  `KTimeAgo` in the app's language.
+- **Fixed**: menus close on a press outside; a row's colour strip and a
+  switch mirror right to left; component sizes live with their components
+  (`KMenuSizes`, `KCommandSizes`).
+- **Rules**: an app writing a colour, a font size or a duration fails
+  `test/apps_rules_test.dart`.
