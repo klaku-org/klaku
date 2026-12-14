@@ -55,8 +55,12 @@ shell sets `core.hooksPath`); `--no-verify` skips it.
   `apps/launcher/todo.md`.
 - `packages/klaku_ui`: the **design system** every app draws with, on
   Flutter's widgets layer; nothing imports Material or Cupertino, and tests
-  hold that. Its README is the guide; `example/` is the catalog. After a
-  change in look, `flutter test --update-goldens` there, and look at the diff.
+  hold that. Its README is the guide; `example/` is the catalog; `plan.md` is
+  the rebuild under way, phase by phase. Colour and type are worked out in
+  `lib/src/tokens` (plain Dart) and written out for klaku.org and design
+  tools by `dart run tool/tokens.dart`. After a change in look, `flutter
+  test --update-goldens` there and in the apps (`test/screens/`, each app's
+  screens light and dark), and look at the diff.
 - `packages/klaku_window`: the frame a **frameless window** draws for itself,
   for every app: `WindowTitle` (a header the window moves by, its close
   last), `WindowBar`, `ResizeFrame` and `WindowEdge`, and `AppWindow`, the
@@ -64,6 +68,10 @@ shell sets `core.hooksPath`); `--no-verify` skips it.
   opens it undecorated), in `klaku_window.dart`, which runs anywhere; and
   `gtk.dart`, the GTK calls behind them over `dart:ffi`, for the desktop
   alone.
+- `packages/klaku_app`: **`KlakuApp`**, every app's root: the design
+  system's `KApp`, open to agents by its `id`, in the system's accent and
+  contrast (the XDG portal over D-Bus on Linux, the palette on Android, by
+  its plugin), followed as they change.
 - `packages/klaku_agent`: every app **open to agents**. `KlakuApp`'s
   required `id` (`calculator`) calls `KlakuAgent.listen`, which serves the
   app's semantics tree, what a screen reader reads, over a socket in

@@ -128,18 +128,17 @@ void main() {
       builds++;
       return const SizedBox();
     });
-    await tester.pumpWidget(KlakuApp(id: 'test', home: child));
+    await tester.pumpWidget(KApp(home: child));
     await tester.pumpAndSettle();
     final before = builds;
-    await tester.pumpWidget(KlakuApp(id: 'test', home: child));
+    await tester.pumpWidget(KApp(home: child));
     await tester.pumpAndSettle();
     expect(builds, before);
   });
 
   testWidgets('a tone sets everything in it on its ground', (tester) async {
     late KColors inside;
-    await tester.pumpWidget(KlakuApp(
-      id: 'test',
+    await tester.pumpWidget(KApp(
       themeMode: KThemeMode.light,
       home: KTone.swatch(KSwatchName.graphite, child: Builder(builder: (context) {
         inside = KlakuTheme.of(context).colors;
@@ -157,7 +156,7 @@ void main() {
     tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(highContrast: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     late KlakuThemeData theme;
-    await tester.pumpWidget(KlakuApp(id: 'test', themeMode: KThemeMode.light, home: Builder(builder: (context) {
+    await tester.pumpWidget(KApp(themeMode: KThemeMode.light, home: Builder(builder: (context) {
       theme = KlakuTheme.of(context);
       return const SizedBox();
     })));

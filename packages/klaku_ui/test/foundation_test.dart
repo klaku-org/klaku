@@ -58,20 +58,20 @@ void main() {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     late KlakuThemeData theme;
-    await tester.pumpWidget(KlakuApp(id: 'test', home: Builder(builder: (context) {
+    await tester.pumpWidget(KApp(home: Builder(builder: (context) {
       theme = KlakuTheme.of(context);
       return const SizedBox();
     })));
     await tester.pumpAndSettle();
     expect(theme.brightness, Brightness.dark);
-    expect(theme.density, KDensity.compact, reason: 'tests run as Android unless told; KlakuApp was given none');
+    expect(theme.density, KDensity.compact, reason: 'tests run as Android unless told; KApp was given none');
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets('themeMode overrides the system', (tester) async {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     late KlakuThemeData theme;
-    await tester.pumpWidget(KlakuApp(id: 'test',
+    await tester.pumpWidget(KApp(
       themeMode: KThemeMode.light,
       density: KDensity.comfortable,
       home: Builder(builder: (context) {

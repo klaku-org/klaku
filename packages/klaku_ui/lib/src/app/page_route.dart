@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../foundation/metrics.dart';
 
 /// A page that arrives by fading in as it rises a little, and leaves the
-/// same way back. Used by [KlakuApp] for every page it pushes.
+/// same way back. Used by [KApp] for every page it pushes.
 class KPageRoute<T> extends PageRoute<T> {
   KPageRoute({required this.builder, super.settings, super.fullscreenDialog});
 

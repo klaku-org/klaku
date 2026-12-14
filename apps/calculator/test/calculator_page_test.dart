@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_calculator/src/ui/calculator/calculator_page.dart';
 import 'package:klaku_calculator/src/ui/calculator/calculator_view_model.dart';
-import 'package:klaku_ui/klaku_ui.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_window/klaku_window.dart';
 
 void main() {

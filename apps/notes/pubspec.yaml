@@ -34,6 +34,8 @@ dependencies:
   flutter:
     sdk: flutter
 
+  klaku_app: any
+
   file_selector: ^1.1.0
   file: ^7.0.1
   klaku_ui: any

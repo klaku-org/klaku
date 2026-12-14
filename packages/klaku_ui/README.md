@@ -5,10 +5,15 @@ desktop and phone, built on Flutter's widgets layer. Nothing here imports
 Material or Cupertino, and `test/foundation_test.dart` keeps it that way.
 
 ```dart
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-void main() => runApp(const KlakuApp(title: 'Klaku Notes', home: NotesPage()));
+void main() => runApp(const KlakuApp(id: 'notes', title: 'Klaku Notes', home: NotesPage()));
 ```
+
+`KlakuApp` (package:klaku_app) is an app's root: this package's `KApp`,
+open to agents, in the system's accent and contrast. The design system
+itself does no I/O.
 
 The catalog, `example/`, shows every part in light and dark, compact and
 comfortable: `flutter run -d linux` (or `-d chrome`) from there.
@@ -110,7 +115,7 @@ Lucide, as `KIcons`.
 | `tokens/` | Plain Dart: colour worked out, and written out | OKLCH, `resolveRoles`, `KHues`, the export |
 | `foundation/` | Tokens, no widgets | `KScheme`, `KColors`, `KSwatches`, `KTypography`, `KSpace`, `KLayoutGrid`, `KRadius`, `KMotion`, `KDensity`, `KShadows`, `KIcons` |
 | `theme/` | Tokens handed down | `KlakuThemeData`, `KlakuTheme`, `AnimatedKlakuTheme`, `KTone` |
-| `app/` | The root | `KlakuApp`, `KlakuDefaults`, `KPageRoute`, `KRoutePage`, `KScrollBehavior` |
+| `app/` | The root | `KApp`, `KlakuDefaults`, `KPageRoute`, `KRoutePage`, `KScrollBehavior` |
 | `interaction/` | Behaviour, no look | `KPressable`, `KFocusRing` |
 | `components/` | What apps use | below |
 
@@ -193,7 +198,7 @@ There are no component tokens; a component reads roles. Read them with
   `KLayoutGrid.narrowest`, and `KGridOverlay` draws the grid over a screen,
   to check it.
 - **Density** (`KDensity.compact`, `.comfortable`) sets control heights,
-  icon size, row padding and the least hit size. `KlakuApp` picks it by
+  icon size, row padding and the least hit size. `KApp` picks it by
   platform; `KDensityScope` sets a subtree at another: a compact toolbar on
   a phone's page.
 

@@ -12,6 +12,8 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
+
+  klaku_app: any
   clock: any
   file: ^7.0.1
   klaku_ui: any

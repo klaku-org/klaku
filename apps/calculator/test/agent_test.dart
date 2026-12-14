@@ -4,7 +4,7 @@ import 'package:klaku_agent/klaku_agent.dart';
 import 'package:klaku_agent/testing.dart';
 import 'package:klaku_calculator/src/ui/calculator/calculator_page.dart';
 import 'package:klaku_calculator/src/ui/calculator/calculator_view_model.dart';
-import 'package:klaku_ui/klaku_ui.dart';
+import 'package:klaku_app/klaku_app.dart';
 
 /// The calculator as an agent has it: read and worked by its semantics
 /// alone, through the names the page gives its controls.

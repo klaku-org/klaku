@@ -1,7 +1,7 @@
 import 'package:file/local.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:klaku_ui/klaku_ui.dart';
+import 'package:klaku_app/klaku_app.dart';
 
 import 'src/data/repositories/app_catalog.dart';
 import 'src/data/repositories/start_store.dart';

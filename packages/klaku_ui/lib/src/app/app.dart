@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:klaku_agent/klaku_agent.dart';
 
 import '../foundation/colors.dart';
 import '../foundation/grid.dart';
@@ -14,20 +13,25 @@ import 'scroll_behavior.dart';
 enum KThemeMode { system, light, dark }
 
 /// An app's root, in place of `MaterialApp`: a [WidgetsApp] with the Klaku
-/// theme over everything in it, the overlay included.
+/// theme over everything in it, the overlay included. The design system's
+/// part of an app, with no I/O of its own: a Klaku app is a `KApp`
+/// (package:klaku_app), which opens it to agents and reads the system's
+/// accent and contrast, over this.
 ///
 /// The theme follows the system's brightness unless [themeMode] says
-/// otherwise, easing between the two, and its contrast when it asks for
-/// more. Density is the platform's unless [density] is given. Text, icons, the text cursor and selection, and
-/// scrollbars take their defaults from the theme, and the window is filled
-/// with the background. It is open to agents under [id].
-class KlakuApp extends StatelessWidget {
-  const KlakuApp({
-    required this.id,
+/// otherwise, easing between the two; its contrast is [contrast], or high
+/// when the system asks for more; its accent [accent], or Klaku blue.
+/// Density is the platform's unless [density] is given. Text, icons, the
+/// text cursor and selection, and scrollbars take their defaults from the
+/// theme, and the window is filled with the background.
+class KApp extends StatelessWidget {
+  const KApp({
     this.home,
     this.title = '',
     this.themeMode = KThemeMode.system,
     this.density,
+    this.accent,
+    this.contrast,
     this.builder,
     this.navigatorKey,
     this.onGenerateRoute,
@@ -38,11 +42,6 @@ class KlakuApp extends StatelessWidget {
     super.key,
   });
 
-  /// The app's name among Klaku's, `calculator`: what an agent finds it by.
-  /// Every app built on this is open to agents, when the user opens it
-  /// ([KlakuAgent.listen]).
-  final String id;
-
   final Widget? home;
 
   /// The app's name, for the task switcher.
@@ -52,6 +51,12 @@ class KlakuApp extends StatelessWidget {
 
   /// Null for the platform's: compact on the desktop, comfortable on a phone.
   final KDensity? density;
+
+  /// The accent, as one colour; Klaku blue when null.
+  final Color? accent;
+
+  /// The contrast; high when the system asks for more, when null.
+  final KContrast? contrast;
 
   /// Wraps what the app shows, under the theme: for what every page needs,
   /// such as a text scale.
@@ -66,12 +71,10 @@ class KlakuApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Once a process, whatever is built again.
-    KlakuAgent.listen(id);
     return WidgetsApp(
       home: home,
       title: title,
-      color: KColors.light.accent,
+      color: accent ?? KColors.light.accent,
       navigatorKey: navigatorKey,
       onGenerateRoute: onGenerateRoute,
       pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) => KPageRoute<T>(settings: settings, builder: builder),
@@ -90,7 +93,8 @@ class KlakuApp extends StatelessWidget {
         final density = this.density ?? KDensity.forPlatform(defaultTargetPlatform);
         final scheme = KScheme(
           brightness: dark ? Brightness.dark : Brightness.light,
-          contrast: MediaQuery.highContrastOf(context) ? KContrast.high : KContrast.normal,
+          contrast: contrast ?? (MediaQuery.highContrastOf(context) ? KContrast.high : KContrast.normal),
+          accent: accent,
         );
         return AnimatedKlakuTheme(
           data: KlakuThemeData.from(scheme, density: density),
@@ -102,7 +106,7 @@ class KlakuApp extends StatelessWidget {
   }
 }
 
-/// The defaults a [KlakuApp] sets under its theme, for a subtree that has a
+/// The defaults a [KApp] sets under its theme, for a subtree that has a
 /// theme but no app: a test, a window drawn by another app's root. Under them
 /// text scales as [KTextScaler] says, and the layout grid is the one for
 /// the room the subtree is given ([KLayoutScope]), not the screen's.

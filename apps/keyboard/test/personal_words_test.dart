@@ -6,6 +6,7 @@ import 'package:klaku_keyboard/src/domain/personal_words.dart';
 import 'package:klaku_keyboard/src/domain/words.dart';
 import 'package:klaku_keyboard/src/ui/setup/setup_page.dart';
 import 'package:klaku_keyboard/src/ui/setup/setup_view_model.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 import 'agent_test.dart' show FakeSetup;

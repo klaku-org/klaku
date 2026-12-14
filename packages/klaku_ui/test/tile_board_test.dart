@@ -17,7 +17,7 @@ class _Board {
   final resized = <(String, KTileSize)>[];
 
   Future<void> pump(WidgetTester tester) => tester.pumpWidget(
-        KlakuApp(id: 'test',
+        KApp(
           themeMode: KThemeMode.light,
           density: KDensity.comfortable,
           home: Align(

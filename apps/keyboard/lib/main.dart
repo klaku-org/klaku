@@ -3,6 +3,7 @@ import 'package:file/local.dart';
 import 'package:file/memory.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 import 'src/data/repositories/personal_words_store.dart';

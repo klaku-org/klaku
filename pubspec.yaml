@@ -1,7 +1,7 @@
 # Klaku: a suite of small apps, each under apps/, sharing one lockfile and
 # one Flutter, and the packages they share under packages/: klaku_ui, the
-# design system, and its catalog; klaku_window, the frame of a frameless
-# window; klaku_agent, an app open to agents.
+# design system, and its catalog; klaku_app, an app's root; klaku_window,
+# the frame of a frameless window; klaku_agent, an app open to agents.
 name: klaku_workspace
 publish_to: none
 
@@ -14,6 +14,7 @@ workspace:
   - apps/launcher
   - apps/notes
   - packages/klaku_agent
+  - packages/klaku_app
   - packages/klaku_ui
   - packages/klaku_window
   - packages/klaku_ui/example

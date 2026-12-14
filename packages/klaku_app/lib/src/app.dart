@@ -1,0 +1,119 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:klaku_agent/klaku_agent.dart';
+import 'package:klaku_ui/klaku_ui.dart';
+
+import 'appearance.dart';
+
+/// A Klaku app's root: the design system's [KApp], open to agents under
+/// [id], in the accent the person chose for their system and with the
+/// contrast it asks for, followed as they change.
+///
+/// Everything else is [KApp]'s: the theme follows the system's brightness
+/// unless [themeMode] says otherwise, and density the platform.
+class KlakuApp extends StatefulWidget {
+  const KlakuApp({
+    required this.id,
+    this.home,
+    this.title = '',
+    this.themeMode = KThemeMode.system,
+    this.density,
+    this.accent,
+    this.builder,
+    this.navigatorKey,
+    this.onGenerateRoute,
+    this.locale,
+    this.localizationsDelegates,
+    this.supportedLocales = const [Locale('en', 'US')],
+    this.appearance,
+    super.key,
+  });
+
+  /// The app's name among Klaku's, `calculator`: what an agent finds it by.
+  /// Every app built on this is open to agents, when the user opens it
+  /// ([KlakuAgent.listen]).
+  final String id;
+
+  final Widget? home;
+
+  /// The app's name, for the task switcher.
+  final String title;
+
+  final KThemeMode themeMode;
+
+  /// Null for the platform's: compact on the desktop, comfortable on a phone.
+  final KDensity? density;
+
+  /// An accent of the app's own, over the system's: one the person chose in
+  /// the app. Null follows the system, or Klaku blue.
+  final Color? accent;
+
+  /// Wraps what the app shows, under the theme: for what every page needs,
+  /// such as a text scale.
+  final TransitionBuilder? builder;
+
+  final GlobalKey<NavigatorState>? navigatorKey;
+  final RouteFactory? onGenerateRoute;
+  final Locale? locale;
+  final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
+  final Iterable<Locale> supportedLocales;
+
+  /// Where the system's appearance comes from: the platform's, unless a
+  /// test gives its own.
+  final AppearanceSource? appearance;
+
+  @override
+  State<KlakuApp> createState() => _KlakuAppState();
+}
+
+class _KlakuAppState extends State<KlakuApp> {
+  StreamSubscription<SystemAppearance>? _watching;
+  var _system = SystemAppearance.none;
+
+  @override
+  void initState() {
+    super.initState();
+    // Once a process, whatever is built again.
+    KlakuAgent.listen(widget.id);
+    _watch();
+  }
+
+  @override
+  void didUpdateWidget(KlakuApp oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.appearance != widget.appearance) {
+      _watching?.cancel();
+      _watch();
+    }
+  }
+
+  void _watch() {
+    _watching = (widget.appearance ?? AppearanceSource.platform()).watch().listen((system) {
+      if (mounted && system != _system) setState(() => _system = system);
+    });
+  }
+
+  @override
+  void dispose() {
+    _watching?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => KApp(
+        home: widget.home,
+        title: widget.title,
+        themeMode: widget.themeMode,
+        density: widget.density,
+        accent: widget.accent ?? _system.accent,
+        // High where the portal asks; otherwise KApp asks Flutter.
+        contrast: _system.highContrast ? KContrast.high : null,
+        builder: widget.builder,
+        navigatorKey: widget.navigatorKey,
+        onGenerateRoute: widget.onGenerateRoute,
+        locale: widget.locale,
+        localizationsDelegates: widget.localizationsDelegates,
+        supportedLocales: widget.supportedLocales,
+      );
+}

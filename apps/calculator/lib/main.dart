@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:klaku_ui/klaku_ui.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_window/klaku_window.dart';
 
 import 'src/ui/calculator/calculator_page.dart';

@@ -16,10 +16,10 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(900, 1100));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final menu = MenuController();
-      await tester.pumpWidget(KlakuApp(id: 'test', themeMode: mode, density: density, home: _Specimen(menu: menu)));
+      await tester.pumpWidget(KApp(themeMode: mode, density: density, home: _Specimen(menu: menu)));
       menu.open();
       await tester.pumpAndSettle();
-      await expectLater(find.byType(KlakuApp), matchesGoldenFile('goldens/specimen_$name.png'));
+      await expectLater(find.byType(KApp), matchesGoldenFile('goldens/specimen_$name.png'));
     });
   }
 
@@ -35,7 +35,7 @@ void main() {
             padding: const EdgeInsets.all(16),
             child: SizedBox(width: 348, child: KTileBoard(controller: controller, layoutOf: (_) => _start, onArranged: (_) {}, onRemove: (_) {}, onResize: (_, _) {}, tileBuilder: _startTile)),
           );
-      await tester.pumpWidget(KlakuApp(id: 'test',
+      await tester.pumpWidget(KApp(
         themeMode: mode,
         density: KDensity.comfortable,
         home: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [board(KTileBoardController()), board(arranging), board(held)]),
@@ -45,7 +45,7 @@ void main() {
       await gesture.moveBy(const Offset(-89 - 30, -60));
       await tester.pump(KTileBoard.settle);
       await tester.pumpAndSettle();
-      await expectLater(find.byType(KlakuApp), matchesGoldenFile('goldens/tile_board_$name.png'));
+      await expectLater(find.byType(KApp), matchesGoldenFile('goldens/tile_board_$name.png'));
       await gesture.up();
     });
   }

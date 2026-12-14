@@ -15,6 +15,7 @@ import 'package:klaku_notes/src/ui/mobile/mobile_app.dart';
 import 'package:klaku_notes/src/ui/mobile/mobile_app_view_model.dart';
 import 'package:klaku_notes/src/ui/note/note_page.dart';
 import 'package:klaku_notes/src/ui/note/note_view_model.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 

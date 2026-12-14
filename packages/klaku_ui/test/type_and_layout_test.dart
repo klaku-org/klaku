@@ -26,7 +26,7 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       late TextScaler inApp;
-      await tester.pumpWidget(KlakuApp(id: 'test', home: Builder(builder: (context) {
+      await tester.pumpWidget(KApp(home: Builder(builder: (context) {
         inApp = MediaQuery.textScalerOf(context);
         return const SizedBox();
       })));
@@ -40,8 +40,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     late KLayoutGrid page, pane;
-    await tester.pumpWidget(KlakuApp(
-      id: 'test',
+    await tester.pumpWidget(KApp(
       home: Row(children: [
         Expanded(child: Builder(builder: (context) {
           page = KLayoutGrid.of(context);
@@ -63,8 +62,7 @@ void main() {
 
   testWidgets('a subtree can be set at another density', (tester) async {
     late KDensity inside;
-    await tester.pumpWidget(KlakuApp(
-      id: 'test',
+    await tester.pumpWidget(KApp(
       density: KDensity.comfortable,
       home: KDensityScope(
         density: KDensity.compact,

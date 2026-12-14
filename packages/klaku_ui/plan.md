@@ -144,10 +144,10 @@ And beside them:
 
 ### Theme and scopes
 
-- `KTheme` hands down one immutable theme with value equality and `lerp`,
+- `KlakuTheme` hands down one immutable theme with value equality and `lerp`,
   so it animates and never rebuilds the tree for nothing.
 - Scopes change part of it for a subtree: `KTone`, `KControlSize`,
-  `KTheme.override` (a dark panel in a light app).
+  `KTone.inverse` (a dark panel in a light app).
 - Overlays draw by the theme of what opened them.
 
 ### Behaviour
@@ -256,9 +256,9 @@ at. Apps move with the system, in the same change.
 2. **Foundations.** Type (prose, mono, figures, text scale); emphasis;
    control size as a scope; `KLayoutScope`; layers; motion and gesture
    timings; icon sizes.
-3. **Theme and app.** `KTheme` and its scopes; `klaku_app` with
+3. **Theme and app.** The theme and its scopes; `klaku_app` with
    `KlakuApp`; the system's accent, contrast and scheme on Linux and
-   Android; `KLocalizations`.
+   Android. (`KLocalizations` went to phase 7, with the rest of the words.)
 4. **Behaviour.** The naked_ui spike (button, checkbox, tooltip, menu:
    goldens unchanged, behaviour and agent tests passing) and the decision;
    then the layer, and the `id` contract test.
@@ -287,7 +287,7 @@ pieces of a Klaku desktop.
 - [x] 0 Baseline: `test/screens/` in every app, by `testScreens` (`package:klaku_ui/testing.dart`)
 - [x] 1 Colour: `lib/src/tokens` (OKLCH, roles by contrast target, tones), `KScheme`, `KTone`, `test/colour_test.dart`, `tool/tokens.dart` and the site on its CSS. Components still take `swatch:`/`color:`; they move onto tones in phase 5.
 - [x] 2 Foundations: the type scale as tokens (`item`, `mono`, prose, `KTextScaler`), Geist Mono, `KLayoutScope`, `KDensityScope`, gesture timings, overlays on their own tones, Notes' markdown on roles and prose, type in the export.
-- [ ] 3 Theme and app
+- [x] 3 Theme and app: `KApp` in the design system, no I/O; `klaku_app`'s `KlakuApp` with the agent, the XDG portal's accent and contrast (tested over a real bus in process) and Android's palette (plugin).
 - [ ] 4 Behaviour
 - [ ] 5 Components
 - [ ] 6 Patterns
