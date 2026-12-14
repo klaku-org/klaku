@@ -6,6 +6,7 @@ import '../foundation/grid.dart';
 import '../foundation/metrics.dart';
 import '../foundation/typography.dart';
 import '../theme/theme.dart';
+import '../components/toast.dart';
 import 'page_route.dart';
 import 'scroll_behavior.dart';
 
@@ -99,7 +100,7 @@ class KApp extends StatelessWidget {
         return AnimatedKlakuTheme(
           data: KlakuThemeData.from(scheme, density: density),
           duration: KMotion.of(context).slow,
-          child: KlakuDefaults(child: builder?.call(context, child) ?? child ?? const SizedBox.shrink()),
+          child: KlakuDefaults(child: KToasts(child: builder?.call(context, child) ?? child ?? const SizedBox.shrink())),
         );
       },
     );

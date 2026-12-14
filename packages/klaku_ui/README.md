@@ -127,7 +127,12 @@ picture tinted or as it ships), `KTileBoard` (with `KTileBoardController`,
 over a `KTileLayout` of `KTilePlace`s), `KPivot`,
 `KMenuAnchor` (with `KMenuItem`, `KMenuDivider`, `KMenuSection`,
 `KMenuController`), `KTooltip`, `KDialog` with `showKDialog` and
-`showKConfirm`, `KPage`, `KNarrowest`, `KReachScroll`, `KList`, `KTimeAgo`.
+`showKConfirm`, `KPage`, `KNarrowest`, `KReachScroll`, `KList`, `KTimeAgo`;
+feedback: `KToast` (with `showKToast`, one at a time in `KToasts`, the
+layer over the navigator that `KApp` sets, so a toast is over a dialog),
+`KMessage`, `KProgress` (Metro's running dots where how far is not
+known), `KEmpty`, `KBadge`, each of a `KIntent` (neutral, accent, danger)
+where it has one.
 
 **Words:** `timeAgo` says how long ago a time was ("Just now", "5 minutes
 ago", "Yesterday", "3 weeks ago"), for every app to say it the same way;
@@ -260,8 +265,8 @@ made finer in a font.
 
 ## Not yet
 
-- Components no app has needed yet: radio, slider, tabs, progress, a date
-  picker, toasts. Add each when an app needs it, by the steps above.
+- Components no app has needed yet: radio, slider, a date picker, select.
+  They are in `plan.md`, phase 5.
 - `KPivot` has been used with one view; with several, try how the headers
   scroll and where a swipe past the last one goes.
 - Right-to-left layouts and localisation beyond English are untested.

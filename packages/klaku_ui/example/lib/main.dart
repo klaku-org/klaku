@@ -45,6 +45,7 @@ final List<_Section> _sections = [
   (name: 'Pivots', build: (_) => const _Pivots()),
   (name: 'Menus', build: (_) => const _Menus()),
   (name: 'Dialogs', build: (_) => const _Dialogs()),
+  (name: 'Feedback', build: (_) => const _Feedback()),
 ];
 
 class _Shell extends StatefulWidget {
@@ -824,4 +825,41 @@ class _BoardState extends State<_Board> {
       ),
     );
   }
+}
+
+class _Feedback extends StatelessWidget {
+  const _Feedback();
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Specimen(
+            'KToast, with showKToast',
+            Wrap(spacing: KSpace.s8, children: [
+              KButton(label: 'Toast', onPressed: () => showKToast(context, const KToast(message: 'Saved'))),
+              KButton(
+                label: 'Toast with undo',
+                onPressed: () => showKToast(context, KToast(message: 'Note deleted', action: 'undo', onAction: () => showKToast(context, const KToast(message: 'Note back')))),
+              ),
+            ]),
+          ),
+          const _Specimen('KMessage, by intent', Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              KMessage(message: 'Notes changed outside the app have been read again.'),
+              _gap,
+              KMessage(title: 'A new version', message: 'Klaku Notes 1.2 is ready.', intent: KIntent.accent),
+              _gap,
+              KMessage(title: 'Could not read the folder', message: '~/Notes is not there.', intent: KIntent.danger),
+            ],
+          )),
+          const _Specimen('KProgress, known and not', Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [KProgress(label: 'Copying', value: 0.35), _gap, KProgress(label: 'Reading')],
+          )),
+          const _Specimen('KBadge', Row(children: [KBadge('new'), _gap, KBadge('3', intent: KIntent.accent), _gap, KBadge('12', intent: KIntent.danger)])),
+          const _Specimen('KEmpty', KEmpty(title: 'no notes yet', message: 'A note is kept as you type it.')),
+        ],
+      );
 }
