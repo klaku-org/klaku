@@ -258,7 +258,7 @@ class KPageTitle extends StatelessWidget {
                 ),
                 if (meta case final meta?) ...[
                   SizedBox(width: actions.isEmpty ? KSpace.s12 : KSpace.s8),
-                  IgnorePointer(child: Text(meta, style: (actions.isEmpty ? theme.typography.body : theme.typography.label).copyWith(color: colors.inkMuted, fontWeight: FontWeight.w400, fontFeatures: const [FontFeature.tabularFigures()]))),
+                  IgnorePointer(child: Text(meta, style: (actions.isEmpty ? theme.typography.body : theme.typography.item).copyWith(color: colors.inkMuted, fontFeatures: const [FontFeature.tabularFigures()]))),
                 ],
               ],
             ),

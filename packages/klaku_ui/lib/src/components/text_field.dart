@@ -174,7 +174,7 @@ class _KTextFieldState extends State<KTextField> implements TextSelectionGesture
     final colors = theme.colors;
     final boxed = widget.variant == KTextFieldVariant.boxed;
     final focused = _focusNode.hasFocus;
-    final style = (boxed ? theme.typography.label.copyWith(fontWeight: FontWeight.w400) : theme.typography.body)
+    final style = (boxed ? theme.typography.item : theme.typography.body)
         .copyWith(color: colors.ink)
         .merge(widget.style);
     final placeholderStyle = style.copyWith(color: colors.inkMuted).merge(widget.placeholderStyle);

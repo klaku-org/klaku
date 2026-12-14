@@ -30,6 +30,8 @@ void main() {
       ('label', type.label),
       ('caption', type.caption),
       ('micro', type.micro),
+      ('item', type.item),
+      ('mono', type.mono),
     ]) {
       final line = style.fontSize! * style.height!;
       expect(line % KLayoutGrid.baseline, moreOrLessEquals(0, epsilon: 1e-9), reason: '$name is $line');

@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../foundation/grid.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
+import '../theme/tone.dart';
 import 'surface.dart';
 
 /// A [MenuController] that can also open its menu where a pointer is, for a
@@ -153,8 +154,12 @@ class _MenuPanelState extends State<_MenuPanel> {
     super.dispose();
   }
 
+  // Raised over the page, whatever it was opened from: a menu on a yellow
+  // note is the page's menu.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => KTone.raised(fill: false, child: Builder(builder: _panel));
+
+  Widget _panel(BuildContext context) {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
     final motion = KMotion.of(context);
@@ -188,7 +193,7 @@ class _MenuPanelState extends State<_MenuPanel> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: KSpace.s4),
                       decoration: BoxDecoration(
-                        color: colors.surfaceRaised,
+                        color: colors.background,
                         border: Border.all(color: colors.rule),
                         borderRadius: const BorderRadius.all(KRadius.overlay),
                         boxShadow: theme.shadows.overlay,
@@ -298,7 +303,7 @@ class KMenuItem extends StatelessWidget {
               const SizedBox(width: KSpace.s12),
             ],
             Expanded(
-              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.typography.label.copyWith(fontWeight: FontWeight.w400, color: ink)),
+              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.typography.item.copyWith(color: ink)),
             ),
             if (shortcut case final shortcut?) ...[
               const SizedBox(width: KSpace.s24),

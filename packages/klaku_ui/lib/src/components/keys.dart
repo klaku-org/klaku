@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import '../foundation/colors.dart';
 import '../foundation/grid.dart';
+import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 import 'surface.dart';
 
@@ -109,10 +110,10 @@ class KKeys extends StatefulWidget {
 
   /// How long a key is held before it does what it does when held, or
   /// starts to repeat.
-  static const hold = Duration(milliseconds: 400);
+  static const hold = KMotion.hold;
 
   /// How often a key that repeats does so, once held.
-  static const every = Duration(milliseconds: 50);
+  static const every = KMotion.repeat;
 
   @override
   State<KKeys> createState() => _KKeysState();

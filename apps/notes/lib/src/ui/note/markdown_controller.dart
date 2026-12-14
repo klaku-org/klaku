@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/markdown/markdown.dart' as md;
 import '../core/markdown_spans.dart';
@@ -31,6 +32,7 @@ class MarkdownController extends TextEditingController {
     return markdownSpans(
       text,
       style: style ?? const TextStyle(),
+      colors: KlakuTheme.of(context).colors,
       blocks: _blocks,
       reveal: focusNode.hasFocus ? selection : null,
       composing: withComposing && value.isComposingRangeValid ? value.composing : null,

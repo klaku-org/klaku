@@ -59,6 +59,11 @@ flutter:
         - asset: assets/fonts/HankenGrotesk-700-Italic.ttf
           weight: 700
           style: italic
+    # Geist Mono (SIL Open Font License, assets/fonts/GeistMono-OFL.txt), for
+    # code: one variable font, its weight an axis the styles set.
+    - family: Geist Mono
+      fonts:
+        - asset: assets/fonts/GeistMono-Variable.ttf
     # Lucide (ISC License, assets/icons/LICENSE). A release build keeps only
     # the glyphs an app uses.
     - family: Lucide

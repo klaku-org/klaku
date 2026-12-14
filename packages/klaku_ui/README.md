@@ -99,7 +99,8 @@ After Metro, with what has been learned since.
   focusable (shown for the keyboard, not after a click), contrast checked by
   test, hover states for a pointer, reduced motion respected.
 
-The typeface is Hanken Grotesk, 300 to 700 (the site uses it too); icons are
+The typeface is Hanken Grotesk, 300 to 700 (the site uses it too), and
+Geist Mono for code; icons are
 Lucide, as `KIcons`.
 
 ## Layers
@@ -160,14 +161,26 @@ There are no component tokens; a component reads roles. Read them with
   graphite) each give `paper`, `ink`, `inkMuted` and `rule`, from the
   `colors` of their tone, and `mark`, the colour stronger, for a strip or a
   dot. They turn dark with the theme.
-- **Type** (`KTypography`), size/weight/line: `hero` 112/300/112, `display` 40/300/44, `title`
+- **Type** (`KTypography`, from the table `kTypeScale` in `lib/src/tokens`),
+  size/weight/line: `hero` 112/300/112, `display` 40/300/44, `title`
   24/300/28, `headline` 20/600/28, `strong` 15/600/20, `body` 15/400/24,
-  `bodySmall` 13/400/20, `label` 14/500/20, `caption` 12/400/16 with tabular
-  figures, `micro` 11/500/16. Every line is a whole number of the baseline.
-  Styles carry no colour.
+  `bodySmall` 13/400/20, `label` 14/500/20 (a control's own words), `item`
+  14/400/20 (words chosen or typed in a control), `caption` 12/400/16 with
+  tabular figures, `micro` 11/500/16, and `mono` 13/400/20 in Geist Mono.
+  Every line is a whole number of the baseline. Styles carry no colour.
+- **Prose** (`typography.prose(size)`): what a person wrote, at the size
+  they chose: headings 1.4, 1.2 and 1.05 times it, bold; code 0.9 times, in
+  Geist Mono; colours from roles (markup `inkFaint`, quotes `inkMuted`,
+  links underlined in `ruleStrong`, code on `surfaceSunken`).
+- **Text scale** follows the system, through `KTextScaler`: body text grows
+  as asked, type of 64px and more by half as much, so at 200% a heading is
+  still a heading and a clock still fits.
 - **Space** is a 4px grid named by size: `KSpace.s4` … `KSpace.s48`. Lines
   are `KStroke`: a 1px hairline, a 1.5px control edge, a 2px focus ring.
-- **The layout grid** (`KLayoutGrid.of(context)`): `columns`, the `gutter`
+- **The layout grid** (`KLayoutGrid.of(context)`) is the one for the room a
+  subtree is laid out in, not the screen's: every app sets a `KLayoutScope`
+  at its root, and a window or a pane sets its own, as the web desk's
+  windows do. It has `columns`, the `gutter`
   between them (8px on a phone or a narrow window, 16px wider), the `margin`
   from the edge, always two gutters, and the 4px `baseline`. Density sets
   hit sizes and control heights, not the page's spacing.
@@ -180,8 +193,9 @@ There are no component tokens; a component reads roles. Read them with
   `KLayoutGrid.narrowest`, and `KGridOverlay` draws the grid over a screen,
   to check it.
 - **Density** (`KDensity.compact`, `.comfortable`) sets control heights,
-  icon size, row padding and the least hit size. `KlakuApp`
-  picks it by platform.
+  icon size, row padding and the least hit size. `KlakuApp` picks it by
+  platform; `KDensityScope` sets a subtree at another: a compact toolbar on
+  a phone's page.
 
 ## Writing a component
 

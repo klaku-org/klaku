@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
+import '../theme/tone.dart';
 import '../foundation/icons.g.dart';
 import 'button.dart';
 
@@ -17,7 +18,8 @@ Future<T?> showKDialog<T>({required BuildContext context, required WidgetBuilder
     RawDialogRoute<T>(
       barrierDismissible: barrierDismissible,
       barrierLabel: 'Dismiss',
-      barrierColor: theme.colors.scrim,
+      // The page's, whatever ground the dialog was opened from.
+      barrierColor: theme.scheme.colors.scrim,
       transitionDuration: motion.standard,
       pageBuilder: (context, animation, secondaryAnimation) => themes.wrap(builder(context)),
       transitionBuilder: (context, animation, secondaryAnimation, child) {
@@ -75,8 +77,11 @@ class KDialog extends StatelessWidget {
   final List<Widget> actions;
   final double width;
 
+  // Raised over the page, whatever opened it.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => KTone.raised(fill: false, child: Builder(builder: _dialog));
+
+  Widget _dialog(BuildContext context) {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
     final insets = MediaQuery.viewInsetsOf(context);
@@ -93,7 +98,7 @@ class KDialog extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(KSpace.s24),
               decoration: BoxDecoration(
-                color: colors.surfaceRaised,
+                color: colors.background,
                 borderRadius: const BorderRadius.all(KRadius.overlay),
                 border: Border.all(color: colors.rule),
                 boxShadow: theme.shadows.window,

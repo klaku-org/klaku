@@ -116,7 +116,7 @@ class KTileBoard extends StatefulWidget {
 
   /// How long a tile is held before it lifts: a little less than a long
   /// press, so it lifts rather than opening the tile's menu.
-  static const hold = Duration(milliseconds: 400);
+  static const hold = KMotion.hold;
 
   /// How long a held tile rests over a cell before the others make way.
   static const settle = Duration(milliseconds: 120);

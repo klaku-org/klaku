@@ -21,6 +21,7 @@ Future<void> loadKlakuFonts() async {
     text.addFont(bytes('assets/fonts/HankenGrotesk-$weight-Italic.ttf'));
   }
   await text.load();
+  await (FontLoader('packages/klaku_ui/Geist Mono')..addFont(bytes('assets/fonts/GeistMono-Variable.ttf'))).load();
   await (FontLoader('packages/klaku_ui/Lucide')..addFont(bytes('assets/icons/lucide.ttf'))).load();
 }
 

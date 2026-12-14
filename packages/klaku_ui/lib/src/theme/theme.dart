@@ -146,3 +146,18 @@ class _AnimatedKlakuThemeState extends AnimatedWidgetBaseState<AnimatedKlakuThem
   @override
   Widget build(BuildContext context) => KlakuTheme(data: _data!.evaluate(animation), child: widget.child);
 }
+
+/// Sets [child] at another [density]: a compact toolbar on a phone's page,
+/// a keypad as comfortable as a finger needs on the desktop.
+class KDensityScope extends StatelessWidget {
+  const KDensityScope({required this.density, required this.child, super.key});
+
+  final KDensity density;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    return KlakuTheme(data: theme.copyWith(density: density), child: child);
+  }
+}

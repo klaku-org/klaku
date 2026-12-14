@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'oklch.dart';
 import 'scheme.dart';
+import 'type.dart';
 
 /// The schemes written out, by the names files and CSS give them.
 final _schemes = {
@@ -38,7 +39,20 @@ Map<String, String> designTokenFiles() => {
 
 String _dtcg(Map<String, Rgb> colours) {
   final root = <String, Object?>{
-    r'$description': 'Klaku\'s colours, worked out by klaku_ui (lib/src/tokens). Written by tool/tokens.dart; do not edit.',
+    r'$description': 'Klaku\'s colours and type, from klaku_ui (lib/src/tokens). Written by tool/tokens.dart; do not edit.',
+    'typography': {
+      for (final MapEntry(key: name, value: s) in kTypeScale.entries)
+        name: {
+          r'$type': 'typography',
+          r'$value': {
+            'fontFamily': s.mono ? KFaces.mono : KFaces.sans,
+            'fontSize': {'value': s.size, 'unit': 'px'},
+            'fontWeight': s.weight,
+            'letterSpacing': {'value': s.tracking, 'unit': 'px'},
+            'lineHeight': s.line / s.size,
+          },
+        },
+    },
   };
   for (final MapEntry(key: path, value: rgb) in colours.entries) {
     var group = root.putIfAbsent('color', () => <String, Object?>{}) as Map<String, Object?>;
@@ -60,8 +74,12 @@ String _dtcg(Map<String, Rgb> colours) {
   return '${const JsonEncoder.withIndent('  ').convert(root)}\n';
 }
 
-/// The colours as CSS custom properties, `--k-ink` and so on: light, and
-/// dark where the system prefers it, each with more contrast where it asks.
+String _px(double v) => '${v == v.roundToDouble() ? v.round() : v}px';
+
+/// The tokens as CSS custom properties: the faces and the type scale
+/// (`--k-type-body`, a `font` shorthand), and the colours (`--k-ink`),
+/// light, and dark where the system prefers it, each with more contrast
+/// where it asks.
 String cssTokens() {
   String kebab(String path) => path.replaceAllMapped(RegExp('[A-Z]'), (m) => '-${m[0]!.toLowerCase()}').replaceAll('.', '-').replaceFirst('role-', '');
   String block(String selector, String indent, KBrightness b, KContrast c) {
@@ -70,8 +88,15 @@ String cssTokens() {
   }
 
   return [
-    '/* Klaku\'s colours, worked out by klaku_ui (lib/src/tokens) and written',
+    '/* Klaku\'s type and colours, from klaku_ui (lib/src/tokens), written',
     '   by its tool/tokens.dart: do not edit. Every app draws by the same. */',
+    '',
+    ':root {',
+    '  --k-font-sans: "${KFaces.sans}", system-ui, sans-serif;',
+    '  --k-font-mono: "${KFaces.mono}", ui-monospace, monospace;',
+    for (final MapEntry(key: name, value: s) in kTypeScale.entries)
+      '  --k-type-${kebab(name)}: ${s.weight} ${_px(s.size)}/${_px(s.line)} var(--k-font-${s.mono ? 'mono' : 'sans'});',
+    '}',
     '',
     block(':root', '', KBrightness.light, KContrast.normal),
     '',

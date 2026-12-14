@@ -101,13 +101,14 @@ class _NotePageState extends State<NotePage> {
         if (note == null) return const SizedBox.shrink();
         final color = note.color;
         final swatch = color.swatchIn(context);
-        final ink = swatch.ink;
         final handled = _hovered || _menuOpen || _viewModel.isActive;
         return MouseRegion(
           onEnter: (_) => setState(() => _hovered = true),
           onExit: (_) => setState(() => _hovered = false),
-          child: ColoredBox(
-            color: swatch.paper,
+          // On its swatch: everything in the note, its buttons and its text, is
+          // drawn in the note's own colours.
+          child: KTone.swatch(
+            color.swatchName,
             child: ResizeFrame(
               enabled: _viewModel.host.canDrag,
               onResize: (edge) => _viewModel.host.beginResize(context, edge),
@@ -120,7 +121,7 @@ class _NotePageState extends State<NotePage> {
                     onDragStart: _viewModel.host.canDrag ? () => _viewModel.host.beginMove(context) : null,
                     children: [
                       if (widget.onNew case final onNew?)
-                        KIconButton(icon: KIcons.plus, tooltip: 'New note', color: ink, onPressed: onNew),
+                        KIconButton(icon: KIcons.plus, tooltip: 'New note', onPressed: onNew),
                       const Spacer(),
                       KMenuAnchor(
                         alignEnd: true,
@@ -138,13 +139,12 @@ class _NotePageState extends State<NotePage> {
                         builder: (context, menu, _) => KIconButton(
                           icon: KIcons.ellipsis,
                           tooltip: 'Menu',
-                          color: ink,
                           selected: menu.isOpen,
                           onPressed: () => menu.isOpen ? menu.close() : menu.open(),
                         ),
                       ),
                       if (widget.onClose case final onClose?)
-                        KIconButton(icon: KIcons.x, tooltip: 'Close', color: ink, onPressed: onClose),
+                        KIconButton(icon: KIcons.x, tooltip: 'Close', onPressed: onClose),
                     ],
                   ),
                   Expanded(
@@ -170,10 +170,8 @@ class _NotePageState extends State<NotePage> {
                           autofocus: _viewModel.autofocus,
                           maxLines: null,
                           expands: true,
-                          cursorColor: ink,
-                          style: TextStyle(color: ink),
+                          cursorColor: swatch.ink,
                           placeholder: 'Take a note…',
-                          placeholderStyle: TextStyle(color: swatch.inkMuted),
                         ),
                       ),
                     ),

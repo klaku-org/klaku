@@ -1,9 +1,11 @@
 import 'package:flutter/widgets.dart';
+import 'package:klaku_ui/klaku_ui.dart';
 
 import 'desk_platform.dart';
 
 /// A desktop in the page: [platform]'s windows, each with its content, over a
-/// plain wallpaper, stacked as the platform has them.
+/// plain wallpaper, stacked as the platform has them. Nothing in it knows
+/// about notes.
 class Desk extends StatelessWidget {
   const Desk({required this.platform, required this.windows, super.key});
 
@@ -74,7 +76,14 @@ class _DeskWindowView extends StatelessWidget {
               ),
             ],
           ),
-          child: ClipRect(child: content),
+          // Sized as a window is: what is in it sees its own size, and is laid
+          // out on the grid for it, not the page's.
+          child: ClipRect(
+            child: MediaQuery(
+              data: MediaQuery.of(context).copyWith(size: window.rect.size),
+              child: KLayoutScope(child: content!),
+            ),
+          ),
         ),
       ),
     );

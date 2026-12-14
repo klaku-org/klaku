@@ -3,7 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:klaku_agent/klaku_agent.dart';
 
 import '../foundation/colors.dart';
+import '../foundation/grid.dart';
 import '../foundation/metrics.dart';
+import '../foundation/typography.dart';
 import '../theme/theme.dart';
 import 'page_route.dart';
 import 'scroll_behavior.dart';
@@ -101,7 +103,9 @@ class KlakuApp extends StatelessWidget {
 }
 
 /// The defaults a [KlakuApp] sets under its theme, for a subtree that has a
-/// theme but no app: a test, a window drawn by another app's root.
+/// theme but no app: a test, a window drawn by another app's root. Under them
+/// text scales as [KTextScaler] says, and the layout grid is the one for
+/// the room the subtree is given ([KLayoutScope]), not the screen's.
 class KlakuDefaults extends StatelessWidget {
   const KlakuDefaults({required this.child, this.fill = true, super.key});
 
@@ -121,11 +125,15 @@ class KlakuDefaults extends StatelessWidget {
         child: DefaultSelectionStyle(
           cursorColor: colors.accentInk,
           selectionColor: colors.selection,
-          child: ScrollConfiguration(behavior: const KScrollBehavior(), child: child),
+          child: ScrollConfiguration(behavior: const KScrollBehavior(), child: KLayoutScope(child: child)),
         ),
       ),
     );
     if (fill) result = ColoredBox(color: colors.background, child: result);
+    final media = MediaQuery.maybeOf(context);
+    if (media != null && media.textScaler is! KTextScaler) {
+      result = MediaQuery(data: media.copyWith(textScaler: KTextScaler(media.textScaler)), child: result);
+    }
     return result;
   }
 }

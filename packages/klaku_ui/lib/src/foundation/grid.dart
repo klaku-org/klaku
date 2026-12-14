@@ -62,8 +62,11 @@ class KLayoutGrid {
     return width + 2 * narrow.margin < medium ? narrow : KLayoutGrid.forWidth(width + 2 * KLayoutGrid.forWidth(medium).margin);
   }
 
-  /// The grid for the window [context] is in.
-  static KLayoutGrid of(BuildContext context) => KLayoutGrid.forWidth(MediaQuery.sizeOf(context).width);
+  /// The grid for the room [context] is laid out in: the nearest
+  /// [KLayoutScope]'s, which every app sets at its root and a window or a
+  /// pane may set again for itself; the screen's where there is none.
+  static KLayoutGrid of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_KLayoutGridScope>()?.grid ?? KLayoutGrid.forWidth(MediaQuery.sizeOf(context).width);
 
   /// How wide one column is, in content [width] wide inside the margins.
   double columnWidth(double width) => (width - gutter * (columns - 1)) / columns;
@@ -83,4 +86,35 @@ class KLayoutGrid {
 
   @override
   String toString() => 'KLayoutGrid($columns columns, gutter $gutter, margin $margin)';
+}
+
+/// Lays [child] out on the grid for the width it is given, as a container
+/// query does on the web: a note's window on the web demo's desk, a pane of
+/// a split view and a tiled window each get the grid for their own width,
+/// not the screen's. [KLayoutGrid.of] reads it.
+///
+/// Every app has one at its root ([KlakuDefaults]); set another where a
+/// part of the screen is laid out as a screen of its own.
+class KLayoutScope extends StatelessWidget {
+  const KLayoutScope({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) => _KLayoutGridScope(
+          // Unbounded, as in a horizontal scroll: the screen's.
+          grid: KLayoutGrid.forWidth(constraints.hasBoundedWidth ? constraints.maxWidth : MediaQuery.sizeOf(context).width),
+          child: child,
+        ),
+      );
+}
+
+class _KLayoutGridScope extends InheritedWidget {
+  const _KLayoutGridScope({required this.grid, required super.child});
+
+  final KLayoutGrid grid;
+
+  @override
+  bool updateShouldNotify(_KLayoutGridScope oldWidget) => grid != oldWidget.grid;
 }

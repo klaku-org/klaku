@@ -102,8 +102,10 @@ And beside them:
 
 ### Type
 
-- Hanken Grotesk, 300–700, and a monospace face to pair with it (chosen in
-  phase 2 by setting both side by side in code, numbers and a note).
+- Hanken Grotesk, 300–700, and Geist Mono for code: chosen in phase 2
+  against JetBrains Mono (ligatures on by default, wrong for what a person
+  types), IBM Plex Mono (serifs, IBM's voice) and Red Hat Mono (no arrows),
+  as the plain grotesque nearest Hanken's texture.
 - A scale for chrome (`hero` … `micro`) and one for prose (headings, body,
   quote, code, link), every line on the 4px baseline, set in one table.
 - Figures: tabular where things line up (times, counts, sums), proportional
@@ -114,9 +116,10 @@ And beside them:
 ### Space, size and layout
 
 - Space on 4px, named by size. Strokes: hairline, control, focus.
-- **Control size** (`compact`, `comfortable`, `large` for a keypad or a
-  start screen) is a scope, as SwiftUI's `controlSize` is: a phone page can
-  hold a compact toolbar. The platform sets the default.
+- **Density** (`compact`, `comfortable`) is a scope (`KDensityScope`), as
+  SwiftUI's `controlSize` is: a phone page can hold a compact toolbar. The
+  platform sets the default. Its component sizes (a menu item's height, a
+  command's) move into the components' styles in phase 5.
 - **The layout grid follows the container**, not the window
   (`KLayoutScope`, by `LayoutBuilder`): a note window on the web desk, a pane
   in a split view and a tiled window each get the grid for their own width.
@@ -128,14 +131,15 @@ And beside them:
 - Corners square (named per use, in case one ever differs).
 - Shadows for what floats, nothing else, at two heights.
 - One order of layers for everything over the page: popovers and menus,
-  then dialogs, then toasts, then tooltips; one overlay host decides.
+  then dialogs, then toasts, then tooltips; one overlay host decides
+  (phase 4). An overlay draws on its own tone, raised or inverse, whatever
+  it was opened from.
 
 ### Motion
 
-- Three durations and two curves, as now, and springs for what a finger
-  throws (a tile dragged, a pivot swiped).
-- Gesture timings in one place: a hold, a repeat, a double press, a hover
-  delay.
+- Three durations and two curves, as now; springs for what a finger
+  throws when a component first throws something.
+- Gesture timings in one place (`KMotion.hold`, `.repeat`, `.hoverDelay`).
 - Reduced motion: things still change place, at once or by a fade.
 
 ### Theme and scopes
@@ -282,7 +286,7 @@ pieces of a Klaku desktop.
 
 - [x] 0 Baseline: `test/screens/` in every app, by `testScreens` (`package:klaku_ui/testing.dart`)
 - [x] 1 Colour: `lib/src/tokens` (OKLCH, roles by contrast target, tones), `KScheme`, `KTone`, `test/colour_test.dart`, `tool/tokens.dart` and the site on its CSS. Components still take `swatch:`/`color:`; they move onto tones in phase 5.
-- [ ] 2 Foundations
+- [x] 2 Foundations: the type scale as tokens (`item`, `mono`, prose, `KTextScaler`), Geist Mono, `KLayoutScope`, `KDensityScope`, gesture timings, overlays on their own tones, Notes' markdown on roles and prose, type in the export.
 - [ ] 3 Theme and app
 - [ ] 4 Behaviour
 - [ ] 5 Components

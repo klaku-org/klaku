@@ -17,20 +17,24 @@ import '../../domain/markdown/markdown.dart' as md;
 /// none, checkboxes are only drawn. Numbers, quote bars and rules show as
 /// typed: they read as what they are.
 ///
-/// [style] is the body text, and its colour is the ink the rest is drawn in.
+/// [style] is the body text, at the size the person chose; [colors] are the
+/// roles of the ground the note is on, which everything is drawn in: markup
+/// faint, quotes and done tasks muted, a task's box edged as a control is.
+/// Headings and code are [KProse]'s, at the body's size.
 /// [titleStyle], if given, is how a `# ` heading is drawn, the level that
 /// titles a note; without it, a heading is set larger and bold as the others.
 /// [composing] is underlined, as an input method expects.
 TextSpan markdownSpans(
   String source, {
   required TextStyle style,
+  required KColors colors,
   List<md.Block>? blocks,
   TextSelection? reveal,
   TextRange? composing,
   ValueChanged<int>? onToggleTask,
   TextStyle? titleStyle,
 }) {
-  final marks = _Marks(source, style, reveal, onToggleTask, titleStyle);
+  final marks = _Marks(source, style, colors, reveal, onToggleTask, titleStyle);
   for (final block in blocks ?? md.parseMarkdown(source)) {
     marks.block(block);
   }
@@ -43,28 +47,26 @@ TextSpan markdownSpans(
 /// The styles of a source's ranges, in the order they apply: a later one
 /// wins where they disagree, so a block's style goes in before its words'.
 class _Marks {
-  _Marks(this.source, TextStyle style, this.reveal, this.onToggleTask, this.titleStyle)
-      : ink = style.color ?? const Color(0xFF000000),
-        fontSize = style.fontSize ?? 14;
+  _Marks(this.source, TextStyle style, this.colors, this.reveal, this.onToggleTask, this.titleStyle)
+      : fontSize = style.fontSize ?? 15,
+        prose = KTypography.standard.prose(style.fontSize ?? 15);
 
   final String source;
   final TextSelection? reveal;
   final ValueChanged<int>? onToggleTask;
   final TextStyle? titleStyle;
-  final Color ink;
+  final KColors colors;
   final double fontSize;
+  final KProse prose;
   final _marks = <(int, int, TextStyle)>[];
 
   /// Characters drawn as a widget instead, by offset.
   final _widgets = <int, MarkerSpan Function(TextStyle style)>{};
 
-  late final faded = TextStyle(color: ink.withValues(alpha: 0.4));
-  late final inked = TextStyle(color: ink);
-  static const _mono = TextStyle(
-    fontFamily: 'monospace',
-    fontFamilyFallback: ['DejaVu Sans Mono', 'Liberation Mono', 'Menlo', 'Consolas'],
-  );
-  late final code = _mono.copyWith(backgroundColor: ink.withValues(alpha: 0.08));
+  late final faded = TextStyle(color: colors.inkFaint);
+  late final inked = TextStyle(color: colors.ink);
+  late final _mono = prose.code;
+  late final code = _mono.copyWith(backgroundColor: colors.surfaceSunken);
 
   void add(int start, int end, TextStyle style) {
     if (end > start) _marks.add((start, end, style));
@@ -100,14 +102,14 @@ class _Marks {
           block.end,
           level == 1 && titleStyle != null
               ? titleStyle!
-              : TextStyle(fontSize: fontSize * (switch (level) { 1 => 1.4, 2 => 1.2, _ => 1.05 }), fontWeight: FontWeight.w700),
+              : switch (level) { 1 => prose.heading1, 2 => prose.heading2, _ => prose.heading3 },
         );
         marker(block.start, markerEnd, start: block.start, end: block.end);
         inlines(content);
       case md.Paragraph(:final content):
         inlines(content);
       case md.ListItem(:final ordered, :final markerStart, :final markerEnd, :final checkbox, :final children):
-        add(markerStart, markerEnd, TextStyle(color: ink.withValues(alpha: 0.6), fontWeight: FontWeight.w700));
+        add(markerStart, markerEnd, TextStyle(color: colors.inkMuted, fontWeight: FontWeight.w700));
         // The raw marker shows while the caret is against it, so it can be
         // deleted or changed; typing after it keeps the dot.
         // A task's box is its bullet; the `-` before it goes, space and all.
@@ -115,11 +117,11 @@ class _Marks {
           if (checkbox != null) {
             add(markerStart, checkbox.start, _hidden);
           } else if (!ordered) {
-            _widgets[markerStart] = (style) => MarkerSpan.bullet(fontSize, ink);
+            _widgets[markerStart] = (style) => MarkerSpan.bullet(fontSize, colors.inkMuted);
           }
         }
         if (checkbox != null) {
-          add(checkbox.start, checkbox.end, _mono.copyWith(color: ink.withValues(alpha: 0.6)));
+          add(checkbox.start, checkbox.end, _mono.copyWith(color: colors.inkMuted));
           if (!touched(checkbox.start, checkbox.end)) {
             add(checkbox.start + 1, checkbox.end, _hidden);
             // Named for the task, so a screen reader, or an agent, can say
@@ -130,7 +132,7 @@ class _Marks {
             };
             _widgets[checkbox.start] = (style) => MarkerSpan.checkbox(
                   fontSize,
-                  ink,
+                  colors,
                   label: task.isEmpty ? 'Task' : task,
                   checked: checkbox.checked,
                   onTap: onToggleTask == null ? null : () => onToggleTask!(checkbox.start),
@@ -138,12 +140,12 @@ class _Marks {
           }
           // Done is the task's own words, not the items nested under it.
           if (children.firstOrNull case md.Paragraph(:final start, :final end) when checkbox.checked) {
-            add(start, end, TextStyle(color: ink.withValues(alpha: 0.55), decoration: TextDecoration.lineThrough));
+            add(start, end, TextStyle(color: colors.inkMuted, decoration: TextDecoration.lineThrough));
           }
         }
         children.forEach(this.block);
       case md.Quote(:final markers, :final children):
-        add(block.start, block.end, TextStyle(color: ink.withValues(alpha: 0.75), fontStyle: FontStyle.italic));
+        add(block.start, block.end, TextStyle(color: colors.inkMuted, fontStyle: FontStyle.italic));
         for (final marker in markers) {
           add(marker.start, marker.end, faded);
         }
@@ -194,8 +196,8 @@ class _Marks {
           add(inline.start, inline.end, switch (inline) {
             md.Strong() => const TextStyle(fontWeight: FontWeight.w700),
             md.Emphasis() => const TextStyle(fontStyle: FontStyle.italic),
-            md.Strikethrough() => TextStyle(decoration: TextDecoration.lineThrough, decorationColor: ink),
-            md.Link() => TextStyle(decoration: TextDecoration.underline, decorationColor: ink.withValues(alpha: 0.5)),
+            md.Strikethrough() => TextStyle(decoration: TextDecoration.lineThrough, decorationColor: colors.ink),
+            md.Link() => TextStyle(decoration: TextDecoration.underline, decorationColor: colors.ruleStrong),
           });
           marker(inline.start, contentStart, start: inline.start, end: inline.end);
           marker(contentEnd, inline.end, start: inline.start, end: inline.end);
@@ -241,8 +243,8 @@ class MarkerSpan extends WidgetSpan {
   const MarkerSpan._({required this.size, required super.child, super.style})
       : super(alignment: PlaceholderAlignment.middle);
 
-  /// A bullet's dot, a little narrower than the `-` it stands for.
-  factory MarkerSpan.bullet(double fontSize, Color ink, {TextStyle? style}) {
+  /// A bullet's dot in [color], a little narrower than the `-` it stands for.
+  factory MarkerSpan.bullet(double fontSize, Color color, {TextStyle? style}) {
     final size = Size(fontSize * 0.6, fontSize);
     final dot = fontSize * 0.3;
     return MarkerSpan._(
@@ -254,18 +256,19 @@ class MarkerSpan extends WidgetSpan {
           child: Container(
             width: dot,
             height: dot,
-            decoration: BoxDecoration(color: ink.withValues(alpha: 0.65), shape: BoxShape.circle),
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
         ),
       ),
     );
   }
 
-  /// A task's box, ticked when [checked]; tapping it calls [onTap]. A
-  /// screen reader calls it [label], the task's words.
+  /// A task's box, edged as a control is on [colors]' ground and ticked in
+  /// its ink when [checked]; tapping it calls [onTap]. A screen reader calls
+  /// it [label], the task's words.
   factory MarkerSpan.checkbox(
     double fontSize,
-    Color ink, {
+    KColors colors, {
     required String label,
     required bool checked,
     VoidCallback? onTap,
@@ -295,10 +298,10 @@ class MarkerSpan extends WidgetSpan {
                   width: box,
                   height: box,
                   decoration: BoxDecoration(
-                    border: Border.all(color: ink.withValues(alpha: 0.6), width: 1.3),
+                    border: Border.all(color: colors.ruleStrong, width: KStroke.control),
                     borderRadius: BorderRadius.circular(3),
                   ),
-                  child: checked ? Icon(KIcons.check, size: box * 0.85, color: ink.withValues(alpha: 0.8)) : null,
+                  child: checked ? Icon(KIcons.check, size: box * 0.85, color: colors.ink) : null,
                 ),
               ),
             ),

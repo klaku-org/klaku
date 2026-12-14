@@ -1,5 +1,199 @@
 {
-  "$description": "Klaku's colours, worked out by klaku_ui (lib/src/tokens). Written by tool/tokens.dart; do not edit.",
+  "$description": "Klaku's colours and type, from klaku_ui (lib/src/tokens). Written by tool/tokens.dart; do not edit.",
+  "typography": {
+    "hero": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Hanken Grotesk",
+        "fontSize": {
+          "value": 112.0,
+          "unit": "px"
+        },
+        "fontWeight": 300,
+        "letterSpacing": {
+          "value": -5.6,
+          "unit": "px"
+        },
+        "lineHeight": 1.0
+      }
+    },
+    "display": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Hanken Grotesk",
+        "fontSize": {
+          "value": 40.0,
+          "unit": "px"
+        },
+        "fontWeight": 300,
+        "letterSpacing": {
+          "value": -1.4,
+          "unit": "px"
+        },
+        "lineHeight": 1.1
+      }
+    },
+    "title": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Hanken Grotesk",
+        "fontSize": {
+          "value": 24.0,
+          "unit": "px"
+        },
+        "fontWeight": 300,
+        "letterSpacing": {
+          "value": -0.5,
+          "unit": "px"
+        },
+        "lineHeight": 1.1666666666666667
+      }
+    },
+    "headline": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Hanken Grotesk",
+        "fontSize": {
+          "value": 20.0,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": -0.2,
+          "unit": "px"
+        },
+        "lineHeight": 1.4
+      }
+    },
+    "strong": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Hanken Grotesk",
+        "fontSize": {
+          "value": 15.0,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.3333333333333333
+      }
+    },
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Hanken Grotesk",
+        "fontSize": {
+          "value": 15.0,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.6
+      }
+    },
+    "bodySmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Hanken Grotesk",
+        "fontSize": {
+          "value": 13.0,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.5384615384615385
+      }
+    },
+    "label": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Hanken Grotesk",
+        "fontSize": {
+          "value": 14.0,
+          "unit": "px"
+        },
+        "fontWeight": 500,
+        "letterSpacing": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.4285714285714286
+      }
+    },
+    "item": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Hanken Grotesk",
+        "fontSize": {
+          "value": 14.0,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.4285714285714286
+      }
+    },
+    "caption": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Hanken Grotesk",
+        "fontSize": {
+          "value": 12.0,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.3333333333333333
+      }
+    },
+    "micro": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Hanken Grotesk",
+        "fontSize": {
+          "value": 11.0,
+          "unit": "px"
+        },
+        "fontWeight": 500,
+        "letterSpacing": {
+          "value": 0.2,
+          "unit": "px"
+        },
+        "lineHeight": 1.4545454545454546
+      }
+    },
+    "mono": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Geist Mono",
+        "fontSize": {
+          "value": 13.0,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.5384615384615385
+      }
+    }
+  },
   "color": {
     "role": {
       "background": {

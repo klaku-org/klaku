@@ -1,5 +1,22 @@
-/* Klaku's colours, worked out by klaku_ui (lib/src/tokens) and written
+/* Klaku's type and colours, from klaku_ui (lib/src/tokens), written
    by its tool/tokens.dart: do not edit. Every app draws by the same. */
+
+:root {
+  --k-font-sans: "Hanken Grotesk", system-ui, sans-serif;
+  --k-font-mono: "Geist Mono", ui-monospace, monospace;
+  --k-type-hero: 300 112px/112px var(--k-font-sans);
+  --k-type-display: 300 40px/44px var(--k-font-sans);
+  --k-type-title: 300 24px/28px var(--k-font-sans);
+  --k-type-headline: 600 20px/28px var(--k-font-sans);
+  --k-type-strong: 600 15px/20px var(--k-font-sans);
+  --k-type-body: 400 15px/24px var(--k-font-sans);
+  --k-type-body-small: 400 13px/20px var(--k-font-sans);
+  --k-type-label: 500 14px/20px var(--k-font-sans);
+  --k-type-item: 400 14px/20px var(--k-font-sans);
+  --k-type-caption: 400 12px/16px var(--k-font-sans);
+  --k-type-micro: 500 11px/16px var(--k-font-sans);
+  --k-type-mono: 400 13px/20px var(--k-font-mono);
+}
 
 :root {
   --k-background: #fbfbf8;

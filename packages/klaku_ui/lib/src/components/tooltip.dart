@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
+import '../theme/tone.dart';
 
 /// A short label for [child], shown after the pointer rests on it or on a
 /// long press: what an icon does, and its shortcut if it has one.
@@ -23,7 +24,7 @@ class KTooltip extends StatelessWidget {
     final motion = KMotion.of(context);
     return RawTooltip(
       semanticsTooltip: message,
-      hoverDelay: const Duration(milliseconds: 500),
+      hoverDelay: KMotion.hoverDelay,
       animationStyle: AnimationStyle(duration: motion.fast, reverseDuration: motion.fast),
       tooltipBuilder: (context, animation) => FadeTransition(opacity: animation, child: _Label(message: message, shortcut: shortcut)),
       child: child,
@@ -37,19 +38,22 @@ class _Label extends StatelessWidget {
   final String message;
   final String? shortcut;
 
+  // In the opposite brightness of the page, whatever it names.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => KTone.inverse(fill: false, child: Builder(builder: _label));
+
+  Widget _label(BuildContext context) {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
-    final style = theme.typography.caption.copyWith(color: colors.onInverse);
+    final style = theme.typography.caption.copyWith(color: colors.ink);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: KSpace.s8, vertical: KSpace.s4),
-      decoration: BoxDecoration(color: colors.inverse, borderRadius: const BorderRadius.all(KRadius.control)),
+      decoration: BoxDecoration(color: colors.background, borderRadius: const BorderRadius.all(KRadius.control)),
       child: Text.rich(
         TextSpan(
           children: [
             TextSpan(text: message),
-            if (shortcut case final shortcut?) TextSpan(text: '  $shortcut', style: TextStyle(color: colors.onInverse.withValues(alpha: 0.6))),
+            if (shortcut case final shortcut?) TextSpan(text: '  $shortcut', style: TextStyle(color: colors.inkMuted)),
           ],
         ),
         style: style,

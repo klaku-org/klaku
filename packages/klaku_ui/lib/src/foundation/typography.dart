@@ -1,114 +1,153 @@
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 
-/// The type scale, in Hanken Grotesk.
-///
-/// The large sizes are light and set tight: type is the chrome, as in Metro,
-/// a page's title doing what a toolbar would elsewhere. The small sizes are
-/// heavier and open, to hold up at the sizes a dense interface uses.
+import '../tokens/type.dart';
+
+export '../tokens/type.dart' show KFaces;
+
+/// The type scale ([kTypeScale]), as styles: Hanken Grotesk, and Geist Mono
+/// for [mono].
 ///
 /// Styles carry no colour; [DefaultTextStyle] and the components give it.
-/// Sizes are before the text scale, which Flutter applies. Every line height
-/// is a whole number of [KLayoutGrid.baseline], 4px, so lines set side by
-/// side share their baselines.
+/// Sizes are before the text scale, which [KTextScaler] applies, the
+/// largest growing least. Every line height is a whole number of the 4px
+/// baseline, so lines set side by side share their baselines.
 @immutable
 class KTypography {
-  const KTypography({
-    required this.hero,
-    required this.display,
-    required this.title,
-    required this.headline,
-    required this.strong,
-    required this.body,
-    required this.bodySmall,
-    required this.label,
-    required this.caption,
-    required this.micro,
-  });
+  const KTypography._(this._styles);
 
-  static const family = 'Hanken Grotesk';
   static const package = 'klaku_ui';
 
-  static const _base = TextStyle(
-    fontFamily: family,
-    package: package,
-    leadingDistribution: TextLeadingDistribution.even,
-  );
+  static TextStyle _style(KTypeSpec s) => TextStyle(
+        fontFamily: s.mono ? KFaces.mono : KFaces.sans,
+        package: package,
+        fontSize: s.size,
+        fontWeight: FontWeight.values[s.weight ~/ 100 - 1],
+        // The monospace face is one variable font; its weight is an axis.
+        fontVariations: s.mono ? [FontVariation.weight(s.weight.toDouble())] : null,
+        letterSpacing: s.tracking == 0 ? null : s.tracking,
+        height: s.line / s.size,
+        leadingDistribution: TextLeadingDistribution.even,
+        fontFeatures: s.tabular || s.mono ? const [FontFeature.tabularFigures()] : null,
+      );
 
-  static final standard = KTypography(
-    hero: _base.copyWith(fontSize: 112, fontWeight: FontWeight.w300, letterSpacing: -5.6, height: 112 / 112),
-    display: _base.copyWith(fontSize: 40, fontWeight: FontWeight.w300, letterSpacing: -1.4, height: 44 / 40),
-    title: _base.copyWith(fontSize: 24, fontWeight: FontWeight.w300, letterSpacing: -0.5, height: 28 / 24),
-    headline: _base.copyWith(fontSize: 20, fontWeight: FontWeight.w600, letterSpacing: -0.2, height: 28 / 20),
-    strong: _base.copyWith(fontSize: 15, fontWeight: FontWeight.w600, height: 20 / 15),
-    body: _base.copyWith(fontSize: 15, fontWeight: FontWeight.w400, height: 24 / 15),
-    bodySmall: _base.copyWith(fontSize: 13, fontWeight: FontWeight.w400, height: 20 / 13),
-    label: _base.copyWith(fontSize: 14, fontWeight: FontWeight.w500, height: 20 / 14),
-    caption: _base.copyWith(
-      fontSize: 12,
-      fontWeight: FontWeight.w400,
-      height: 16 / 12,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    ),
-    micro: _base.copyWith(fontSize: 11, fontWeight: FontWeight.w500, letterSpacing: 0.2, height: 16 / 11),
-  );
+  static final standard = KTypography._({for (final MapEntry(:key, :value) in kTypeScale.entries) key: _style(value)});
+
+  final Map<String, TextStyle> _styles;
 
   /// The largest, one word or figure that is the whole of a screen's top:
   /// the time on a start screen. Light and set solid, as Metro set its
   /// clock.
-  final TextStyle hero;
+  TextStyle get hero => _styles['hero']!;
 
   /// A page's title: the large, light word at the top of a list or a screen.
-  final TextStyle display;
+  TextStyle get display => _styles['display']!;
 
   /// A piece of content's title, a note's, a document's; and a header's
-  /// title beside its actions. Metro's title level: WinJS's `win-type-title`
-  /// is 24px at weight 300, light like every Metro heading.
-  final TextStyle title;
+  /// title beside its actions.
+  TextStyle get title => _styles['title']!;
 
   /// A dialog's title, a section's heading.
-  final TextStyle headline;
+  TextStyle get headline => _styles['headline']!;
 
   /// A list row's title; emphasis in a short line.
-  final TextStyle strong;
+  TextStyle get strong => _styles['strong']!;
 
   /// Reading text.
-  final TextStyle body;
+  TextStyle get body => _styles['body']!;
 
   /// Secondary text: a subtitle, a description.
-  final TextStyle bodySmall;
+  TextStyle get bodySmall => _styles['bodySmall']!;
 
-  /// A control's words: a button, a menu item, a field.
-  final TextStyle label;
+  /// A control's own words: a button, a tab, a command.
+  TextStyle get label => _styles['label']!;
+
+  /// Words chosen or typed in a control: a menu item, a checkbox's label, a
+  /// field's text.
+  TextStyle get item => _styles['item']!;
 
   /// Small print: a date, a count. Figures are tabular, so a column of them
   /// lines up.
-  final TextStyle caption;
+  TextStyle get caption => _styles['caption']!;
 
   /// The smallest: a command's label under its icon, a section label.
-  final TextStyle micro;
+  TextStyle get micro => _styles['micro']!;
 
-  static KTypography lerp(KTypography a, KTypography b, double t) {
-    TextStyle s(TextStyle x, TextStyle y) => TextStyle.lerp(x, y, t)!;
-    return KTypography(
-      hero: s(a.hero, b.hero),
-      display: s(a.display, b.display),
-      title: s(a.title, b.title),
-      headline: s(a.headline, b.headline),
-      strong: s(a.strong, b.strong),
-      body: s(a.body, b.body),
-      bodySmall: s(a.bodySmall, b.bodySmall),
-      label: s(a.label, b.label),
-      caption: s(a.caption, b.caption),
-      micro: s(a.micro, b.micro),
+  /// Code, a path, a key to press: what is typed exactly.
+  TextStyle get mono => _styles['mono']!;
+
+  /// Prose set at [size]: what a person wrote, at the size they chose.
+  KProse prose(double size) => KProse._(size);
+
+  static KTypography lerp(KTypography a, KTypography b, double t) =>
+      identical(a, b) ? a : KTypography._({for (final key in a._styles.keys) key: TextStyle.lerp(a._styles[key], b._styles[key], t)!});
+
+  @override
+  bool operator ==(Object other) => other is KTypography && listEquals(other._styles.values.toList(), _styles.values.toList());
+
+  @override
+  int get hashCode => Object.hashAll(_styles.values);
+}
+
+/// Prose at one size ([kProseScale]): headings, body, strong and code in
+/// proportion to it, so a note at any text size keeps its shape. Colours
+/// are the theme's roles: quotes and done tasks [KColors.inkMuted], markup
+/// [KColors.inkFaint], links underlined in [KColors.ruleStrong], code on
+/// [KColors.surfaceSunken].
+@immutable
+class KProse {
+  const KProse._(this.size);
+
+  /// The body's size.
+  final double size;
+
+  TextStyle _at(String name, {bool mono = false}) {
+    final (:scale, :weight) = kProseScale[name]!;
+    return TextStyle(
+      fontFamily: mono ? KFaces.mono : KFaces.sans,
+      package: KTypography.package,
+      fontSize: size * scale,
+      fontWeight: FontWeight.values[weight ~/ 100 - 1],
+      fontVariations: mono ? [FontVariation.weight(weight.toDouble())] : null,
     );
   }
 
-  List<TextStyle> get _all => [hero, display, title, headline, strong, body, bodySmall, label, caption, micro];
+  TextStyle get heading1 => _at('heading1');
+  TextStyle get heading2 => _at('heading2');
+  TextStyle get heading3 => _at('heading3');
+  TextStyle get body => _at('body').copyWith(height: 1.6);
+  TextStyle get strong => _at('strong');
+
+  /// Code in a line or a block, in Geist Mono.
+  TextStyle get code => _at('code', mono: true);
 
   @override
-  bool operator ==(Object other) => other is KTypography && listEquals(other._all, _all);
+  bool operator ==(Object other) => other is KProse && other.size == size;
 
   @override
-  int get hashCode => Object.hashAll(_all);
+  int get hashCode => size.hashCode;
+}
+
+/// The system's text scale, with large type growing less than small
+/// ([dampedTextScale]): at 200%, body text doubles, a heading grows by half
+/// as much, and a clock stays on the screen. Below 100% it is the system's.
+@immutable
+class KTextScaler extends TextScaler {
+  const KTextScaler(this.system);
+
+  /// The scale the system asks for.
+  final TextScaler system;
+
+  @override
+  double scale(double fontSize) => fontSize * dampedTextScale(fontSize, system.scale(14) / 14);
+
+  @override
+  // ignore: deprecated_member_use
+  double get textScaleFactor => system.scale(14) / 14;
+
+  @override
+  bool operator ==(Object other) => other is KTextScaler && other.system == system;
+
+  @override
+  int get hashCode => system.hashCode;
 }

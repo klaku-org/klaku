@@ -54,7 +54,7 @@ class KCheckbox extends StatelessWidget {
             ),
             if (label case final label?) ...[
               const SizedBox(width: KSpace.s8),
-              Text(label, style: theme.typography.label.copyWith(fontWeight: FontWeight.w400, color: colors.ink)),
+              Text(label, style: theme.typography.item.copyWith(color: colors.ink)),
             ],
           ],
         ),

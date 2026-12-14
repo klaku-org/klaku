@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../foundation/grid.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
+import '../theme/tone.dart';
 import 'surface.dart';
 
 /// Selection handles for a touch screen: small accent squares hanging from
@@ -71,9 +72,11 @@ class KTextContextMenu extends StatelessWidget {
     };
   }
 
+  // Raised over the page, whatever field it is for.
   @override
-  Widget build(BuildContext context) {
-    if (items.isEmpty) return const SizedBox.shrink();
+  Widget build(BuildContext context) => items.isEmpty ? const SizedBox.shrink() : KTone.raised(fill: false, child: Builder(builder: _toolbar));
+
+  Widget _toolbar(BuildContext context) {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
     final touch = switch (defaultTargetPlatform) {
@@ -86,7 +89,7 @@ class KTextContextMenu extends StatelessWidget {
     final panel = Container(
       padding: touch ? EdgeInsets.zero : const EdgeInsets.symmetric(vertical: KSpace.s4),
       decoration: BoxDecoration(
-        color: colors.surfaceRaised,
+        color: colors.background,
         border: Border.all(color: colors.rule),
         borderRadius: const BorderRadius.all(KRadius.overlay),
         boxShadow: theme.shadows.overlay,
@@ -135,7 +138,7 @@ class _Item extends StatelessWidget {
         constraints: BoxConstraints(minWidth: horizontal ? 0 : KLayoutGrid.menuMinWidth(theme.density) - KSpace.s8),
         padding: const EdgeInsets.symmetric(horizontal: KSpace.s12),
         alignment: horizontal ? Alignment.center : Alignment.centerLeft,
-        child: Text(KTextContextMenu.labelOf(context, item), style: theme.typography.label.copyWith(fontWeight: FontWeight.w400, color: colors.ink)),
+        child: Text(KTextContextMenu.labelOf(context, item), style: theme.typography.item.copyWith(color: colors.ink)),
       ),
     );
   }

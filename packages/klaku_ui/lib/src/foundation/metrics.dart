@@ -71,6 +71,17 @@ class KMotion {
   /// Going out: gathering speed.
   static const exit = Curves.easeInCubic;
 
+  /// How long something is held before it does what it does when held:
+  /// a key repeats, a tile lifts. A little less than a long press, so a
+  /// hold acts before a menu would open.
+  static const hold = Duration(milliseconds: 400);
+
+  /// How often what repeats while held does so: a key.
+  static const repeat = Duration(milliseconds: 50);
+
+  /// How long the pointer rests on something before its tooltip shows.
+  static const hoverDelay = Duration(milliseconds: 500);
+
   static KMotion of(BuildContext context) => MediaQuery.maybeDisableAnimationsOf(context) ?? false ? none : normal;
 }
 
