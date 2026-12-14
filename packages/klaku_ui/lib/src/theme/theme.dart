@@ -2,15 +2,18 @@ import 'package:flutter/widgets.dart';
 
 import '../foundation/colors.dart';
 import '../foundation/metrics.dart';
-import '../foundation/swatches.dart';
 import '../foundation/typography.dart';
 
-/// Everything a component draws by: colours, swatches, type, density and
-/// shadows. [KlakuThemeData.light] and [KlakuThemeData.dark] are the theme;
-/// an app changes [density], not the look.
+/// Everything a component draws by: the [scheme] and the colours and
+/// swatches worked out from it, type, density and shadows. An app chooses
+/// the scheme (or lets the system choose it) and the density, not the look.
+///
+/// Two themes with the same values are equal, so a theme built again with
+/// nothing changed rebuilds nothing under it.
 @immutable
 class KlakuThemeData {
   const KlakuThemeData({
+    required this.scheme,
     required this.colors,
     required this.swatches,
     required this.typography,
@@ -18,32 +21,37 @@ class KlakuThemeData {
     required this.shadows,
   });
 
-  factory KlakuThemeData.light({KDensity density = KDensity.compact}) => KlakuThemeData(
-        colors: KColors.light,
-        swatches: KSwatches.light,
+  /// The theme of [scheme], at [density].
+  factory KlakuThemeData.from(KScheme scheme, {KDensity density = KDensity.compact}) => KlakuThemeData(
+        scheme: scheme,
+        colors: scheme.colors,
+        swatches: scheme.swatches,
         typography: KTypography.standard,
         density: density,
-        shadows: KShadows.light,
+        shadows: scheme.brightness == Brightness.light ? KShadows.light : KShadows.dark,
       );
 
-  factory KlakuThemeData.dark({KDensity density = KDensity.compact}) => KlakuThemeData(
-        colors: KColors.dark,
-        swatches: KSwatches.dark,
-        typography: KTypography.standard,
-        density: density,
-        shadows: KShadows.dark,
-      );
+  factory KlakuThemeData.light({KDensity density = KDensity.compact}) => KlakuThemeData.from(KScheme.light, density: density);
 
+  factory KlakuThemeData.dark({KDensity density = KDensity.compact}) => KlakuThemeData.from(KScheme.dark, density: density);
+
+  /// What [colors] and [swatches] were worked out from, and what a tone
+  /// set on part of the page is worked out from.
+  final KScheme scheme;
+
+  /// The colours of the ground this theme is for: the page, or a tone.
   final KColors colors;
   final KSwatches swatches;
   final KTypography typography;
   final KDensity density;
   final KShadows shadows;
 
+  /// Whether the ground is light or dark.
   Brightness get brightness => colors.brightness;
 
-  KlakuThemeData copyWith({KColors? colors, KSwatches? swatches, KTypography? typography, KDensity? density, KShadows? shadows}) =>
+  KlakuThemeData copyWith({KScheme? scheme, KColors? colors, KSwatches? swatches, KTypography? typography, KDensity? density, KShadows? shadows}) =>
       KlakuThemeData(
+        scheme: scheme ?? this.scheme,
         colors: colors ?? this.colors,
         swatches: swatches ?? this.swatches,
         typography: typography ?? this.typography,
@@ -51,15 +59,34 @@ class KlakuThemeData {
         shadows: shadows ?? this.shadows,
       );
 
-  /// Between two themes, as a change of brightness animates. Density does
-  /// not animate: it changes layout.
-  static KlakuThemeData lerp(KlakuThemeData a, KlakuThemeData b, double t) => KlakuThemeData(
-        colors: KColors.lerp(a.colors, b.colors, t),
-        swatches: KSwatches.lerp(a.swatches, b.swatches, t),
-        typography: KTypography.lerp(a.typography, b.typography, t),
-        density: t < 0.5 ? a.density : b.density,
-        shadows: KShadows.lerp(a.shadows, b.shadows, t),
-      );
+  /// Between two themes, as a change of brightness animates. The scheme is
+  /// the one being eased to from the first frame, so a tone set on part of
+  /// the page eases with the page; density does not animate, and is the
+  /// nearer theme's.
+  static KlakuThemeData lerp(KlakuThemeData a, KlakuThemeData b, double t) {
+    if (a == b) return a;
+    return KlakuThemeData(
+      scheme: t == 0 ? a.scheme : b.scheme,
+      colors: KColors.lerp(a.colors, b.colors, t),
+      swatches: KSwatches.lerp(a.swatches, b.swatches, t),
+      typography: KTypography.lerp(a.typography, b.typography, t),
+      density: t < 0.5 ? a.density : b.density,
+      shadows: KShadows.lerp(a.shadows, b.shadows, t),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is KlakuThemeData &&
+      other.scheme == scheme &&
+      other.colors == colors &&
+      other.swatches == swatches &&
+      other.typography == typography &&
+      other.density == density &&
+      other.shadows == shadows;
+
+  @override
+  int get hashCode => Object.hash(scheme, colors, swatches, typography, density, shadows);
 }
 
 /// Hands [data] to everything under it. It is an [InheritedTheme], so a

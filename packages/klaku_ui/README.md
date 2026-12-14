@@ -106,8 +106,9 @@ Lucide, as `KIcons`.
 
 | | | |
 |---|---|---|
-| `foundation/` | Tokens, no widgets | `KColors`, `KSwatches`, `KTypography`, `KSpace`, `KLayoutGrid`, `KRadius`, `KMotion`, `KDensity`, `KShadows`, `KIcons` |
-| `theme/` | Tokens handed down | `KlakuThemeData`, `KlakuTheme`, `AnimatedKlakuTheme` |
+| `tokens/` | Plain Dart: colour worked out, and written out | OKLCH, `resolveRoles`, `KHues`, the export |
+| `foundation/` | Tokens, no widgets | `KScheme`, `KColors`, `KSwatches`, `KTypography`, `KSpace`, `KLayoutGrid`, `KRadius`, `KMotion`, `KDensity`, `KShadows`, `KIcons` |
+| `theme/` | Tokens handed down | `KlakuThemeData`, `KlakuTheme`, `AnimatedKlakuTheme`, `KTone` |
 | `app/` | The root | `KlakuApp`, `KlakuDefaults`, `KPageRoute`, `KRoutePage`, `KScrollBehavior` |
 | `interaction/` | Behaviour, no look | `KPressable`, `KFocusRing` |
 | `components/` | What apps use | below |
@@ -128,23 +129,37 @@ ago", "Yesterday", "3 weeks ago"), for every app to say it the same way;
 
 ## Tokens
 
-Two tiers: a palette in the colour roles themselves, and the roles. There
-are no component tokens; a component reads roles. Read them with
+There are no component tokens; a component reads roles. Read them with
 `KlakuTheme.of(context)`.
 
+- **Colour is worked out, not written down** (`lib/src/tokens`, plain
+  Dart). A `KScheme` is light or dark, at normal or high contrast, with an
+  accent (Klaku blue unless given one). Grounds are set by lightness in
+  OKLCH; everything drawn on them is solved for the contrast it must reach:
+  rules 1.22:1, faint ink 2:1, edges 3:1, muted text, links and focus
+  4.5:1 on every ground (high contrast: 1.6, 3, 4.5, 7). So any accent, on
+  any ground, holds; `test/colour_test.dart` sweeps hues, schemes and
+  tones to prove it.
 - **Colour roles** (`KColors`): `background`, `surfaceSunken`,
-  `surfaceRaised`; `ink`, `inkMuted`, `inkFaint`; `rule`, `ruleStrong`;
-  `accent`/`onAccent`/`accentInk`/`accentSubtle`; `danger`/`onDanger`/
-  `dangerInk`; `focus`, `selection`, `scrim`, `inverse`/`onInverse`. The
-  `…Ink` roles are for text on the background, the plain ones for fills.
-  Text roles pass 4.5:1 on every surface and control edges 3:1, by test.
+  `surfaceRaised`, `canvas`; `ink`, `inkMuted`, `inkFaint`; `rule`,
+  `ruleStrong`; `accent`/`onAccent`/`accentInk`/`accentSubtle`;
+  `danger`/`onDanger`/`dangerInk`/`dangerSubtle`; `focus`, `selection`,
+  `scrim`, `inverse`/`onInverse`. The `…Ink` roles are for text on the
+  background, the plain ones for fills.
+- **Tones** (`KTone.sunken`, `.raised`, `.inverse`, `.swatch(name)`) set a
+  subtree on another ground, every role solved again on it: what is inside
+  needs no telling what it sits on.
+- **Out of Flutter:** `dart run tool/tokens.dart` writes the colours as
+  Design Tokens (`tokens/`, DTCG 2025.10) and as klaku.org's
+  `site/src/css/tokens.css`; `test/tokens_test.dart` fails when they are
+  stale.
 - **State** is a wash of the colour drawn on a control, from
   `colors.stateLayer(states, on: ink)`: 7% hovered, 12% pressed. It reads on
   any fill, a swatch's included.
 - **Swatches** (`KSwatchName`: butter, sage, rose, lilac, sky, stone,
-  graphite) each give `paper` and `ink`, with `inkMuted` and `rule` from
-  them, and `mark`, the colour stronger, for a strip or a dot. They turn
-  dark with the theme.
+  graphite) each give `paper`, `ink`, `inkMuted` and `rule`, from the
+  `colors` of their tone, and `mark`, the colour stronger, for a strip or a
+  dot. They turn dark with the theme.
 - **Type** (`KTypography`), size/weight/line: `hero` 112/300/112, `display` 40/300/44, `title`
   24/300/28, `headline` 20/600/28, `strong` 15/600/20, `body` 15/400/24,
   `bodySmall` 13/400/20, `label` 14/500/20, `caption` 12/400/16 with tabular
@@ -223,9 +238,6 @@ made finer in a font.
 
 - Components no app has needed yet: radio, slider, tabs, progress, a date
   picker, toasts. Add each when an app needs it, by the steps above.
-- In the dark, `canvas` and `surfaceSunken` are nearly one shade, so a
-  keypad's two kinds of key, on one each, barely differ. A lighter dark
-  `canvas`, checked against Notes' web desk.
 - `KPivot` has been used with one view; with several, try how the headers
   scroll and where a swipe past the last one goes.
 - Right-to-left layouts and localisation beyond English are untested.

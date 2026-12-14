@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_agent/klaku_agent.dart';
 
+import '../foundation/colors.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 import 'page_route.dart';
@@ -14,8 +15,8 @@ enum KThemeMode { system, light, dark }
 /// theme over everything in it, the overlay included.
 ///
 /// The theme follows the system's brightness unless [themeMode] says
-/// otherwise, easing between the two. Density is the platform's unless
-/// [density] is given. Text, icons, the text cursor and selection, and
+/// otherwise, easing between the two, and its contrast when it asks for
+/// more. Density is the platform's unless [density] is given. Text, icons, the text cursor and selection, and
 /// scrollbars take their defaults from the theme, and the window is filled
 /// with the background. It is open to agents under [id].
 class KlakuApp extends StatelessWidget {
@@ -68,7 +69,7 @@ class KlakuApp extends StatelessWidget {
     return WidgetsApp(
       home: home,
       title: title,
-      color: const Color(0xFF2F5FB3),
+      color: KColors.light.accent,
       navigatorKey: navigatorKey,
       onGenerateRoute: onGenerateRoute,
       pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) => KPageRoute<T>(settings: settings, builder: builder),
@@ -85,8 +86,12 @@ class KlakuApp extends StatelessWidget {
           KThemeMode.system => MediaQuery.platformBrightnessOf(context) == Brightness.dark,
         };
         final density = this.density ?? KDensity.forPlatform(defaultTargetPlatform);
+        final scheme = KScheme(
+          brightness: dark ? Brightness.dark : Brightness.light,
+          contrast: MediaQuery.highContrastOf(context) ? KContrast.high : KContrast.normal,
+        );
         return AnimatedKlakuTheme(
-          data: dark ? KlakuThemeData.dark(density: density) : KlakuThemeData.light(density: density),
+          data: KlakuThemeData.from(scheme, density: density),
           duration: KMotion.of(context).slow,
           child: KlakuDefaults(child: builder?.call(context, child) ?? child ?? const SizedBox.shrink()),
         );

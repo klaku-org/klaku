@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 
 /// Space, on a 4px grid. Named for its size, so a value reads as itself.
@@ -185,4 +186,10 @@ class KShadows {
         overlay: BoxShadow.lerpList(a.overlay, b.overlay, t)!,
         window: BoxShadow.lerpList(a.window, b.window, t)!,
       );
+
+  @override
+  bool operator ==(Object other) => other is KShadows && listEquals(other.overlay, overlay) && listEquals(other.window, window);
+
+  @override
+  int get hashCode => Object.hash(Object.hashAll(overlay), Object.hashAll(window));
 }

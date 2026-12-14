@@ -1,159 +1,175 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 
-/// The colours of an interface by what they are for, one set for light and
-/// one for dark. Components take their colours from here and from nowhere
-/// else, so a theme is these and nothing more.
+import '../tokens/oklch.dart';
+import '../tokens/scheme.dart';
+
+export '../tokens/scheme.dart' show KContrast, KRole, KSwatchName, KToneSpec;
+
+/// A scheme: light or dark, at normal or high contrast, with an accent.
+/// Everything a theme's colours come from: the page's [colors], the
+/// [swatches], and the colours of any tone a subtree is set on.
 ///
-/// Neutrals are warm: off-white and near-black rather than white and black.
-/// There is one accent, for what is selected, focused or primary, and one
-/// colour for danger. Text colours (`ink…`) pass 4.5:1 on every surface, and
-/// [ruleStrong], the edge of a control, 3:1; `test/contrast_test.dart` holds
-/// them to it.
+/// Colours are not written down here but worked out (`tokens/scheme.dart`):
+/// grounds by lightness, and everything drawn on them by the contrast it
+/// must reach, in OKLCH. So a scheme holds its contrast whatever its accent,
+/// and on whatever ground.
 @immutable
-class KColors {
-  const KColors({
-    required this.brightness,
-    required this.background,
-    required this.surfaceSunken,
-    required this.surfaceRaised,
-    required this.canvas,
-    required this.ink,
-    required this.inkMuted,
-    required this.inkFaint,
-    required this.rule,
-    required this.ruleStrong,
-    required this.accent,
-    required this.onAccent,
-    required this.accentInk,
-    required this.accentSubtle,
-    required this.danger,
-    required this.onDanger,
-    required this.dangerInk,
-    required this.focus,
-    required this.selection,
-    required this.scrim,
-    required this.inverse,
-    required this.onInverse,
-  });
+class KScheme {
+  const KScheme({this.brightness = Brightness.light, this.contrast = KContrast.normal, this.accent});
 
-  static const light = KColors(
-    brightness: Brightness.light,
-    background: Color(0xFFFBFBF8),
-    surfaceSunken: Color(0xFFF1F0EB),
-    surfaceRaised: Color(0xFFFFFFFF),
-    canvas: Color(0xFFE6E5E0),
-    ink: Color(0xFF1D1D1B),
-    inkMuted: Color(0xFF65655F),
-    inkFaint: Color(0xFFA3A29C),
-    rule: Color(0xFFE4E4DE),
-    ruleStrong: Color(0xFF7F7E78),
-    accent: Color(0xFF2F5FB3),
-    onAccent: Color(0xFFFFFFFF),
-    accentInk: Color(0xFF2F5FB3),
-    accentSubtle: Color(0xFFE3E9F4),
-    danger: Color(0xFFB4412F),
-    onDanger: Color(0xFFFFFFFF),
-    dangerInk: Color(0xFFB0402E),
-    focus: Color(0xFF2F5FB3),
-    selection: Color(0x402F5FB3),
-    scrim: Color(0x591D1D1B),
-    inverse: Color(0xFF1D1D1B),
-    onInverse: Color(0xFFFBFBF8),
-  );
-
-  static const dark = KColors(
-    brightness: Brightness.dark,
-    background: Color(0xFF1A1A1C),
-    surfaceSunken: Color(0xFF141416),
-    surfaceRaised: Color(0xFF252528),
-    canvas: Color(0xFF111113),
-    ink: Color(0xFFE8E8E3),
-    inkMuted: Color(0xFF9E9E98),
-    inkFaint: Color(0xFF5F5F5A),
-    rule: Color(0xFF2E2E31),
-    ruleStrong: Color(0xFF75756F),
-    accent: Color(0xFF3D6BC0),
-    onAccent: Color(0xFFFFFFFF),
-    accentInk: Color(0xFF8FB0EE),
-    accentSubtle: Color(0xFF243149),
-    danger: Color(0xFFC04A36),
-    onDanger: Color(0xFFFFFFFF),
-    dangerInk: Color(0xFFEE917E),
-    focus: Color(0xFF8FB0EE),
-    selection: Color(0x668FB0EE),
-    scrim: Color(0x99000000),
-    inverse: Color(0xFFE8E8E3),
-    onInverse: Color(0xFF1A1A1C),
-  );
+  static const light = KScheme();
+  static const dark = KScheme(brightness: Brightness.dark);
 
   final Brightness brightness;
+  final KContrast contrast;
+
+  /// The accent, as one colour: the person's, from the system. Klaku blue
+  /// when null.
+  final Color? accent;
+
+  KBrightness get _b => brightness == Brightness.light ? KBrightness.light : KBrightness.dark;
+
+  KHue get _accent => accent == null ? KHues.accent : KHue.fromSeed(Rgb(accent!.toARGB32()));
+
+  /// The page's colours.
+  KColors get colors => colorsFor(KToneSpec.page(_b));
+
+  /// The colours of a subtree set on [tone].
+  KColors colorsFor(KToneSpec tone) => _cache.putIfAbsent((this, tone), () {
+        final roles = resolveRoles(brightness: _b, contrast: contrast, tone: tone, accent: _accent);
+        return KColors._(tone.isDark ? Brightness.dark : Brightness.light, [for (final role in KRole.values) Color(roles[role]!.argb)]);
+      });
+
+  /// The page's tone in this scheme.
+  KToneSpec get page => KToneSpec.page(_b);
+
+  /// The page's sunken ground, as a tone: a well.
+  KToneSpec get sunken {
+    final (_, down, _) = KGrounds.offsets(dark: page.isDark);
+    return KToneSpec(hue: page.hue, ground: page.ground + down);
+  }
+
+  /// The page's raised ground, as a tone: a panel.
+  KToneSpec get raised {
+    final (up, _, _) = KGrounds.offsets(dark: page.isDark);
+    return KToneSpec(hue: page.hue, ground: (page.ground + up).clamp(0, 1));
+  }
+
+  /// A swatch's paper, as a tone.
+  KToneSpec swatchTone(KSwatchName name) => KToneSpec.swatch(name, _b);
+
+  /// The opposite brightness's page, as a tone: a tooltip's ground.
+  KToneSpec get inverse => KToneSpec.page(_b == KBrightness.light ? KBrightness.dark : KBrightness.light);
+
+  KSwatches get swatches => _swatches.putIfAbsent(this, () {
+        final page = Rgb(colors.background.toARGB32());
+        return KSwatches._({
+          for (final name in KSwatchName.values)
+            name: KSwatch._(name, colorsFor(swatchTone(name)), Color(resolveMark(name, _b, contrast, page).argb)),
+        });
+      });
+
+  static final _cache = <(KScheme, KToneSpec), KColors>{};
+  static final _swatches = <KScheme, KSwatches>{};
+
+  @override
+  bool operator ==(Object other) => other is KScheme && other.brightness == brightness && other.contrast == contrast && other.accent == accent;
+
+  @override
+  int get hashCode => Object.hash(brightness, contrast, accent);
+
+  @override
+  String toString() => 'KScheme(${brightness.name}, ${contrast.name}${accent == null ? '' : ', accent $accent'})';
+}
+
+/// The colours of an interface by what they are for ([KRole]), worked out
+/// for one ground: the page, or a tone set on it. Components take their
+/// colours from here and from nowhere else.
+@immutable
+class KColors {
+  const KColors._(this.brightness, this._values);
+
+  /// The light page, and the dark, of the default scheme.
+  static final light = KScheme.light.colors;
+  static final dark = KScheme.dark.colors;
+
+  /// Whether the ground is light or dark: which way text runs on it.
+  final Brightness brightness;
+
+  final List<Color> _values;
+
+  Color operator [](KRole role) => _values[role.index];
 
   /// Behind everything: a window, a page.
-  final Color background;
+  Color get background => this[KRole.background];
 
   /// Set into the background: a field, a well.
-  final Color surfaceSunken;
+  Color get surfaceSunken => this[KRole.surfaceSunken];
 
   /// Over the background: a menu, a dialog.
-  final Color surfaceRaised;
+  Color get surfaceRaised => this[KRole.surfaceRaised];
 
   /// Deeper than the background: the ground a list's items lie on, so the
   /// room below the last of them reads as ground and not as a page left
   /// blank.
-  final Color canvas;
+  Color get canvas => this[KRole.canvas];
 
   /// Text and icons.
-  final Color ink;
+  Color get ink => this[KRole.ink];
 
   /// Secondary text: a subtitle, a date, a placeholder.
-  final Color inkMuted;
+  Color get inkMuted => this[KRole.inkMuted];
 
   /// What is not to be read: disabled controls, decoration. Fails 4.5:1 on
   /// purpose, so it is never the only colour of text that matters.
-  final Color inkFaint;
+  Color get inkFaint => this[KRole.inkFaint];
 
   /// A hairline between things.
-  final Color rule;
+  Color get rule => this[KRole.rule];
 
   /// The edge of a control: a field, a checkbox, a switch.
-  final Color ruleStrong;
+  Color get ruleStrong => this[KRole.ruleStrong];
 
   /// The fill of what is primary or on: a primary button, a ticked box.
-  final Color accent;
+  Color get accent => this[KRole.accent];
 
   /// Text and icons on [accent].
-  final Color onAccent;
+  Color get onAccent => this[KRole.onAccent];
 
   /// The accent as text or an icon on the background: a link, a selected
   /// tab's label.
-  final Color accentInk;
+  Color get accentInk => this[KRole.accentInk];
 
   /// Behind what is selected: a selected row.
-  final Color accentSubtle;
+  Color get accentSubtle => this[KRole.accentSubtle];
 
   /// The fill of what destroys: a delete button.
-  final Color danger;
+  Color get danger => this[KRole.danger];
 
   /// Text and icons on [danger].
-  final Color onDanger;
+  Color get onDanger => this[KRole.onDanger];
 
   /// Danger as text on the background: an error, a delete menu item.
-  final Color dangerInk;
+  Color get dangerInk => this[KRole.dangerInk];
+
+  /// Behind a message about something gone wrong.
+  Color get dangerSubtle => this[KRole.dangerSubtle];
 
   /// The ring around what has keyboard focus.
-  final Color focus;
+  Color get focus => this[KRole.focus];
 
   /// Behind selected text.
-  final Color selection;
+  Color get selection => this[KRole.selection];
 
   /// Over the app behind a dialog.
-  final Color scrim;
+  Color get scrim => this[KRole.scrim];
 
   /// A surface in the opposite brightness: a tooltip.
-  final Color inverse;
+  Color get inverse => this[KRole.inverse];
 
   /// Text on [inverse].
-  final Color onInverse;
+  Color get onInverse => this[KRole.onInverse];
 
   /// The wash over a control that is hovered or pressed, in the colour of
   /// what is drawn on it, so it reads on any fill.
@@ -165,30 +181,77 @@ class KColors {
   }
 
   static KColors lerp(KColors a, KColors b, double t) {
-    Color c(Color x, Color y) => Color.lerp(x, y, t)!;
-    return KColors(
-      brightness: t < 0.5 ? a.brightness : b.brightness,
-      background: c(a.background, b.background),
-      surfaceSunken: c(a.surfaceSunken, b.surfaceSunken),
-      surfaceRaised: c(a.surfaceRaised, b.surfaceRaised),
-      canvas: c(a.canvas, b.canvas),
-      ink: c(a.ink, b.ink),
-      inkMuted: c(a.inkMuted, b.inkMuted),
-      inkFaint: c(a.inkFaint, b.inkFaint),
-      rule: c(a.rule, b.rule),
-      ruleStrong: c(a.ruleStrong, b.ruleStrong),
-      accent: c(a.accent, b.accent),
-      onAccent: c(a.onAccent, b.onAccent),
-      accentInk: c(a.accentInk, b.accentInk),
-      accentSubtle: c(a.accentSubtle, b.accentSubtle),
-      danger: c(a.danger, b.danger),
-      onDanger: c(a.onDanger, b.onDanger),
-      dangerInk: c(a.dangerInk, b.dangerInk),
-      focus: c(a.focus, b.focus),
-      selection: c(a.selection, b.selection),
-      scrim: c(a.scrim, b.scrim),
-      inverse: c(a.inverse, b.inverse),
-      onInverse: c(a.onInverse, b.onInverse),
-    );
+    if (identical(a, b)) return a;
+    return KColors._(t < 0.5 ? a.brightness : b.brightness, [for (var i = 0; i < KRole.values.length; i++) Color.lerp(a._values[i], b._values[i], t)!]);
   }
+
+  @override
+  bool operator ==(Object other) => other is KColors && other.brightness == brightness && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hash(brightness, Object.hashAll(_values));
+}
+
+/// A swatch as a surface: [paper] to fill with, [ink] to write on it,
+/// [mark] where it is small; and [colors], every role worked out on its
+/// paper, for a subtree set on it.
+@immutable
+class KSwatch {
+  const KSwatch._(this.name, this.colors, this.mark);
+
+  final KSwatchName name;
+
+  /// Every role on this swatch's paper: what a subtree set on it draws by.
+  final KColors colors;
+
+  /// The colour where it marks something rather than fills it: a strip
+  /// along a row, a dot. Paper is too pale to show at that size; ink too
+  /// dark to read as the colour. Decoration only: never the one thing that
+  /// tells two items apart.
+  final Color mark;
+
+  Color get paper => colors.background;
+  Color get ink => colors.ink;
+
+  /// Secondary text on [paper].
+  Color get inkMuted => colors.inkMuted;
+
+  /// A hairline on [paper].
+  Color get rule => colors.rule;
+
+  static KSwatch lerp(KSwatch a, KSwatch b, double t) =>
+      identical(a, b) ? a : KSwatch._(t < 0.5 ? a.name : b.name, KColors.lerp(a.colors, b.colors, t), Color.lerp(a.mark, b.mark, t)!);
+
+  @override
+  bool operator ==(Object other) => other is KSwatch && other.name == name && other.colors == colors && other.mark == mark;
+
+  @override
+  int get hashCode => Object.hash(name, colors, mark);
+}
+
+/// Every swatch, for one scheme. Muted, so a page of them is calm; in the
+/// dark, deep and tinted with light ink, except [KSwatchName.graphite], the
+/// one dark swatch in the light, which turns light.
+@immutable
+class KSwatches {
+  const KSwatches._(this._byName);
+
+  static final light = KScheme.light.swatches;
+  static final dark = KScheme.dark.swatches;
+
+  final Map<KSwatchName, KSwatch> _byName;
+
+  KSwatch operator [](KSwatchName name) => _byName[name]!;
+
+  /// In [KSwatchName] order, as a picker shows them.
+  List<KSwatch> get all => [for (final name in KSwatchName.values) this[name]];
+
+  static KSwatches lerp(KSwatches a, KSwatches b, double t) =>
+      identical(a, b) ? a : KSwatches._({for (final name in KSwatchName.values) name: KSwatch.lerp(a[name], b[name], t)});
+
+  @override
+  bool operator ==(Object other) => other is KSwatches && KSwatchName.values.every((n) => other[n] == this[n]);
+
+  @override
+  int get hashCode => Object.hashAll(all);
 }

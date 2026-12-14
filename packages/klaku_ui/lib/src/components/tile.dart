@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
-import '../foundation/swatches.dart';
+import '../foundation/colors.dart';
 import '../theme/theme.dart';
 import 'grid.dart';
 import 'surface.dart';

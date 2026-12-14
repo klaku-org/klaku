@@ -20,9 +20,11 @@ dependencies:
   # Every app open to agents, from its root (KlakuApp).
   klaku_agent: any
 
-dev_dependencies:
+  # For lib/testing.dart, which only tests import.
   flutter_test:
     sdk: flutter
+
+dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:

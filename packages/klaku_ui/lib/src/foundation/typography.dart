@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 
 /// The type scale, in Hanken Grotesk.
@@ -102,4 +103,12 @@ class KTypography {
       micro: s(a.micro, b.micro),
     );
   }
+
+  List<TextStyle> get _all => [hero, display, title, headline, strong, body, bodySmall, label, caption, micro];
+
+  @override
+  bool operator ==(Object other) => other is KTypography && listEquals(other._all, _all);
+
+  @override
+  int get hashCode => Object.hashAll(_all);
 }

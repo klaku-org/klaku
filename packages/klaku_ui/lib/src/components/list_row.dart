@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../foundation/grid.dart';
 import '../foundation/metrics.dart';
-import '../foundation/swatches.dart';
+import '../foundation/colors.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'surface.dart';

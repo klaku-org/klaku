@@ -34,25 +34,17 @@
   unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
 }
 
+/* The apps' colours (tokens.css, written by the design system), by what
+   the site uses them for; light or dark, and with more contrast, as the
+   system prefers. */
 :root {
-  --bg: #fbfbf8;
-  --text: #1d1d1b;
-  --muted: #6b6b66;
-  --rule: #e4e4de;
-  --link: #2f5fb3;
-  --code-bg: #efefe9;
+  --bg: var(--k-background);
+  --text: var(--k-ink);
+  --muted: var(--k-ink-muted);
+  --rule: var(--k-rule);
+  --link: var(--k-accent-ink);
+  --code-bg: var(--k-surface-sunken);
   color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #18181a;
-    --text: #e8e8e3;
-    --muted: #9a9a94;
-    --rule: #2e2e31;
-    --link: #8fb0ee;
-    --code-bg: #26262a;
-  }
 }
 
 * { box-sizing: border-box; }
