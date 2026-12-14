@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../app/localizations.dart';
 import '../foundation/icons.g.dart';
 import '../theme/theme.dart';
 import 'surface.dart';
@@ -7,14 +8,20 @@ import 'tooltip.dart';
 
 /// What a [KCaptionButton] does to its window.
 enum KCaption {
-  minimize(KIcons.minus, 'Minimize'),
-  maximize(KIcons.square, 'Maximize'),
-  close(KIcons.x, 'Close');
+  minimize(KIcons.minus),
+  maximize(KIcons.square),
+  close(KIcons.x);
 
-  const KCaption(this.icon, this.label);
+  const KCaption(this.icon);
 
   final IconData icon;
-  final String label;
+
+  /// Its name, in the app's language.
+  String labelIn(KLocalizations words) => switch (this) {
+        minimize => words.minimize,
+        maximize => words.maximize,
+        close => words.close,
+      };
 }
 
 /// A window's minimize, maximize or close, for a window that draws its own
@@ -60,11 +67,11 @@ class KCaptionButton extends StatelessWidget {
     final close = caption == KCaption.close;
     bool lit(Set<WidgetState> states) => close && (states.contains(WidgetState.hovered) || states.contains(WidgetState.pressed));
     return KTooltip(
-      message: caption.label,
+      message: caption.labelIn(KLocalizations.of(context)),
       child: KSurface(
         semanticIdentifier: semanticIdentifier,
         onPressed: onPressed,
-        semanticLabel: caption.label,
+        semanticLabel: caption.labelIn(KLocalizations.of(context)),
         enlargeHitArea: false,
         fadeWhenDisabled: false,
         focusInset: true,

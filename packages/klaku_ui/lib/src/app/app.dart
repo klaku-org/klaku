@@ -7,6 +7,7 @@ import '../foundation/metrics.dart';
 import '../foundation/typography.dart';
 import '../theme/theme.dart';
 import '../components/toast.dart';
+import 'localizations.dart';
 import 'page_route.dart';
 import 'scroll_behavior.dart';
 
@@ -38,7 +39,7 @@ class KApp extends StatelessWidget {
     this.onGenerateRoute,
     this.locale,
     this.localizationsDelegates,
-    this.supportedLocales = const [Locale('en', 'US')],
+    this.supportedLocales = KLocalizations.supportedLocales,
     this.debugShowCheckedModeBanner = false,
     super.key,
   });
@@ -80,7 +81,9 @@ class KApp extends StatelessWidget {
       onGenerateRoute: onGenerateRoute,
       pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) => KPageRoute<T>(settings: settings, builder: builder),
       locale: locale,
-      localizationsDelegates: localizationsDelegates,
+      // The design system's words, and Flutter's, in every language there
+      // are words for; then the app's own.
+      localizationsDelegates: [KLocalizations.delegate, const KWidgetsLocalizationsDelegate(), ...?localizationsDelegates],
       supportedLocales: supportedLocales,
       debugShowCheckedModeBanner: debugShowCheckedModeBanner,
       // Inside the app's MediaQuery, which says what the system's brightness

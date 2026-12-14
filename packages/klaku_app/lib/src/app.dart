@@ -25,7 +25,7 @@ class KlakuApp extends StatefulWidget {
     this.onGenerateRoute,
     this.locale,
     this.localizationsDelegates,
-    this.supportedLocales = const [Locale('en', 'US')],
+    this.supportedLocales = KLocalizations.supportedLocales,
     this.appearance,
     super.key,
   });

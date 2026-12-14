@@ -373,7 +373,9 @@ class _RowPainter extends BoxPainter {
       ..clipRRect(RRect.fromRectAndRadius(rect, decoration.radius))
       ..drawRect(rect, Paint()..color = decoration.color);
     if (decoration.accent case final accent?) {
-      canvas.drawRect(Rect.fromLTWH(rect.left, rect.top, _RowDecoration._strip, rect.height), Paint()..color = accent);
+      // On the start edge: the right, right to left.
+      final start = configuration.textDirection == TextDirection.rtl ? rect.right - _RowDecoration._strip : rect.left;
+      canvas.drawRect(Rect.fromLTWH(start, rect.top, _RowDecoration._strip, rect.height), Paint()..color = accent);
     }
     canvas.restore();
     if (decoration.rule case final rule?) {

@@ -112,7 +112,7 @@ class KSwitch extends StatelessWidget {
       child: AnimatedAlign(
         duration: motion.standard,
         curve: KMotion.enter,
-        alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+        alignment: value ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
         child: Padding(
           // Off, the edge takes some of the inset.
           padding: EdgeInsets.all(value ? inset : inset - KStroke.control),

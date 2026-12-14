@@ -4,18 +4,21 @@ import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// How long ago [then] was, as people say it: "Just now", "5 minutes ago",
-/// "Yesterday", "3 weeks ago". Every app words a time gone by this way.
+import '../app/localizations.dart';
+
+/// How long ago [then] was, counted as people say it: just now, minutes or
+/// hours, yesterday, days, weeks, months, years. [KLocalizations.ago] puts
+/// it in words. Every app counts a time gone by this way.
 ///
 /// Under a day it counts the time gone by; past that, calendar days in local
-/// time, so a note from last night is "Yesterday" this morning however few
-/// hours ago that was, once it is more than a day. A time ahead of [now], from
-/// a clock out of step, is "Just now".
-String timeAgo(DateTime then, DateTime now) {
+/// time, so a note from last night is yesterday's this morning however few
+/// hours ago that was, once it is more than a day. A time ahead of [now],
+/// from a clock out of step, is just now.
+KAgo agoOf(DateTime then, DateTime now) {
   final elapsed = now.difference(then);
-  if (elapsed.inMinutes < 1) return 'Just now';
-  if (elapsed.inHours < 1) return _ago(elapsed.inMinutes, 'minute');
-  if (elapsed.inDays < 1) return _ago(elapsed.inHours, 'hour');
+  if (elapsed.inMinutes < 1) return const KJustNow();
+  if (elapsed.inHours < 1) return KAgoCount(elapsed.inMinutes, KAgoUnit.minute);
+  if (elapsed.inDays < 1) return KAgoCount(elapsed.inHours, KAgoUnit.hour);
 
   final day = then.toLocal();
   final today = now.toLocal();
@@ -23,16 +26,18 @@ String timeAgo(DateTime then, DateTime now) {
   final days = DateTime.utc(today.year, today.month, today.day)
       .difference(DateTime.utc(day.year, day.month, day.day))
       .inDays;
-  if (days <= 1) return 'Yesterday';
-  if (days < 7) return _ago(days, 'day');
+  if (days <= 1) return const KYesterday();
+  if (days < 7) return KAgoCount(days, KAgoUnit.day);
   var months = (today.year - day.year) * 12 + today.month - day.month;
   if (today.day < day.day) months--;
-  if (months < 1) return _ago(days ~/ 7, 'week');
-  if (months < 12) return _ago(months, 'month');
-  return _ago(months ~/ 12, 'year');
+  if (months < 1) return KAgoCount(days ~/ 7, KAgoUnit.week);
+  if (months < 12) return KAgoCount(months, KAgoUnit.month);
+  return KAgoCount(months ~/ 12, KAgoUnit.year);
 }
 
-String _ago(int n, String unit) => n == 1 ? '1 $unit ago' : '$n ${unit}s ago';
+/// [agoOf] in English: "Just now", "5 minutes ago", "Yesterday", "3 weeks
+/// ago". [KTimeAgo] words it in the app's language.
+String timeAgo(DateTime then, DateTime now) => const KLocalizationsEn().ago(agoOf(then, now));
 
 /// [time] as [timeAgo] words it, kept current: "Just now" becomes "1 minute
 /// ago" without anything above it rebuilding.
@@ -53,7 +58,7 @@ class KTimeAgo extends StatelessWidget {
   Widget build(BuildContext context) => ValueListenableBuilder(
         valueListenable: _clock,
         builder: (context, now, _) {
-          final ago = timeAgo(time, now);
+          final ago = KLocalizations.of(context).ago(agoOf(time, now));
           return builder?.call(context, ago) ?? Text(ago);
         },
       );

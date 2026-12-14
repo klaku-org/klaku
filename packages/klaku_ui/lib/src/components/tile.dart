@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../app/localizations.dart';
 import '../foundation/metrics.dart';
 import '../foundation/colors.dart';
 import '../theme/theme.dart';
@@ -210,7 +211,7 @@ class KAppTile extends StatelessWidget implements KGridItem {
       semanticIdentifier: semanticIdentifier,
       swatch: swatch,
       size: size,
-      label: count == null ? label : '$label, $count new',
+      label: count == null ? label : KLocalizations.of(context).withNew(label, count),
       padding: EdgeInsets.all(small ? KSpace.s8 : KSpace.s12),
       onPressed: onPressed,
       onContextMenu: onContextMenu,

@@ -145,6 +145,12 @@ much), `KField` (a label over a control, help or an error under it). Undo
 is a `KToast` with an action; an empty screen a `KEmpty`; one waiting a
 `KProgress`; one that failed a `KMessage` of danger.
 
+**Words:** every word the design system shows or a screen reader hears is
+`KLocalizations`', in English and German, which `KApp` gives every app.
+Lower case is chosen a word at a time in each language, never made by
+`toLowerCase`: chrome's `search` is `Suche` in German, a noun. A right to
+left sheet (`specimen_rtl`) holds the mirroring. `agoOf` counts a time
+gone by, and each language words it;
 **Words:** `timeAgo` says how long ago a time was ("Just now", "5 minutes
 ago", "Yesterday", "3 weeks ago"), for every app to say it the same way;
 `KTimeAgo` draws it and keeps it current, on one timer for all of them.
@@ -280,7 +286,6 @@ made finer in a font.
   `plan.md`, phase 5.
 - `KPivot` has been used with one view; with several, try how the headers
   scroll and where a swipe past the last one goes.
-- Right-to-left layouts and localisation beyond English are untested.
 - `KTextField`'s selection handles and toolbar on a phone are not yet
   tried on a device, and it has no magnifier.
 - A web build warns that Cupertino's icon font is missing. Nothing here or

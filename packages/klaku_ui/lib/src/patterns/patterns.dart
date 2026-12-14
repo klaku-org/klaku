@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../app/localizations.dart';
 import '../components/button.dart';
 import '../foundation/grid.dart';
 import '../foundation/icons.g.dart';
@@ -69,7 +70,7 @@ class KStep extends StatelessWidget {
                 Text('$number', style: theme.typography.title.copyWith(color: colors.accentInk)),
                 const SizedBox(width: KSpace.s12),
                 Expanded(child: Text(title, style: theme.typography.title.copyWith(color: colors.ink))),
-                if (done) Semantics(label: 'Done', child: Icon(KIcons.check, color: colors.accentInk)),
+                if (done) Semantics(label: KLocalizations.of(context).done, child: Icon(KIcons.check, color: colors.accentInk)),
               ],
             ),
           ),
@@ -96,7 +97,7 @@ class KConfirmInline extends StatelessWidget {
     required this.question,
     required this.confirmLabel,
     required this.onAnswer,
-    this.cancelLabel = 'keep',
+    this.cancelLabel,
     this.danger = false,
     this.takesFocus = true,
     this.semanticIdentifier,
@@ -107,7 +108,8 @@ class KConfirmInline extends StatelessWidget {
 
   /// Lower case, as chrome is: `forget`.
   final String confirmLabel;
-  final String cancelLabel;
+  /// The way out; `keep`, in the app's language, when null.
+  final String? cancelLabel;
 
   /// True for the way on, false for the way out.
   final ValueChanged<bool> onAnswer;
@@ -128,7 +130,7 @@ class KConfirmInline extends StatelessWidget {
         children: [
           Expanded(child: Text(question, style: theme.typography.body.copyWith(color: theme.colors.ink), overflow: TextOverflow.ellipsis)),
           KButton(
-            label: cancelLabel,
+            label: cancelLabel ?? KLocalizations.of(context).keep,
             variant: KButtonVariant.ghost,
             takesFocus: takesFocus,
             semanticIdentifier: semanticIdentifier == null ? null : '$semanticIdentifier.cancel',

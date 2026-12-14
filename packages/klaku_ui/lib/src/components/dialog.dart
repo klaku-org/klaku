@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
+import '../app/localizations.dart';
 import '../theme/theme.dart';
 import '../theme/tone.dart';
 import '../foundation/icons.g.dart';
@@ -17,7 +18,7 @@ Future<T?> showKDialog<T>({required BuildContext context, required WidgetBuilder
   return navigator.push<T>(
     RawDialogRoute<T>(
       barrierDismissible: barrierDismissible,
-      barrierLabel: 'Dismiss',
+      barrierLabel: KLocalizations.of(context).dismiss,
       // The page's, whatever ground the dialog was opened from.
       barrierColor: theme.scheme.colors.scrim,
       transitionDuration: motion.standard,
@@ -40,7 +41,7 @@ Future<bool> showKConfirm(
   required String title,
   String? message,
   required String confirmLabel,
-  String cancelLabel = 'Cancel',
+  String? cancelLabel,
   bool danger = false,
 }) async {
   final confirmed = await showKDialog<bool>(
@@ -49,7 +50,7 @@ Future<bool> showKConfirm(
       title: title,
       body: message == null ? null : Text(message),
       actions: [
-        KButton(label: cancelLabel, onPressed: () => Navigator.pop(context, false)),
+        KButton(label: cancelLabel ?? KLocalizations.of(context).cancel, onPressed: () => Navigator.pop(context, false)),
         KButton(
           label: confirmLabel,
           variant: danger ? KButtonVariant.danger : KButtonVariant.primary,
@@ -115,7 +116,7 @@ class KDialog extends StatelessWidget {
                         if (onClose case final close?)
                           Transform.translate(
                             offset: Offset(KIconButton.opticalInset(context), 0),
-                            child: KIconButton(icon: KIcons.x, tooltip: 'Close', onPressed: close),
+                            child: KIconButton(icon: KIcons.x, tooltip: KLocalizations.of(context).close, onPressed: close),
                           ),
                       ],
                     ),

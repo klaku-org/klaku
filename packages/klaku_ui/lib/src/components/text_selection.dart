@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../app/localizations.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 import 'menu.dart';
@@ -57,17 +58,17 @@ class KTextContextMenu extends StatelessWidget {
   final List<ContextMenuButtonItem> items;
 
   static String labelOf(BuildContext context, ContextMenuButtonItem item) {
-    final words = WidgetsLocalizations.of(context);
+    final words = KLocalizations.of(context);
     return switch (item.type) {
-      ContextMenuButtonType.cut => words.cutButtonLabel,
-      ContextMenuButtonType.copy => words.copyButtonLabel,
-      ContextMenuButtonType.paste => words.pasteButtonLabel,
-      ContextMenuButtonType.selectAll => words.selectAllButtonLabel,
-      ContextMenuButtonType.lookUp => words.lookUpButtonLabel,
-      ContextMenuButtonType.searchWeb => words.searchWebButtonLabel,
-      ContextMenuButtonType.share => words.shareButtonLabel,
-      ContextMenuButtonType.delete => 'Delete',
-      ContextMenuButtonType.liveTextInput => 'Scan text',
+      ContextMenuButtonType.cut => words.cut,
+      ContextMenuButtonType.copy => words.copy,
+      ContextMenuButtonType.paste => words.paste,
+      ContextMenuButtonType.selectAll => words.selectAll,
+      ContextMenuButtonType.lookUp => words.lookUp,
+      ContextMenuButtonType.searchWeb => words.searchWeb,
+      ContextMenuButtonType.share => words.share,
+      ContextMenuButtonType.delete => words.delete,
+      ContextMenuButtonType.liveTextInput => words.scanText,
       ContextMenuButtonType.custom => item.label ?? '',
     };
   }

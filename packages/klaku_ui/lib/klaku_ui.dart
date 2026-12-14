@@ -3,6 +3,7 @@
 library;
 
 export 'src/app/app.dart';
+export 'src/app/localizations.dart';
 export 'src/app/page_route.dart';
 export 'src/app/scroll_behavior.dart';
 export 'src/components/button.dart';

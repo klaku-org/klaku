@@ -7,16 +7,18 @@ import 'package:klaku_ui/klaku_ui.dart';
 /// brightness and density. A change to how anything looks shows here first:
 /// `flutter test --update-goldens` and look at the diff.
 void main() {
-  for (final (name, mode, density) in [
-    ('light', KThemeMode.light, KDensity.compact),
-    ('dark', KThemeMode.dark, KDensity.compact),
-    ('touch', KThemeMode.light, KDensity.comfortable),
+  for (final (name, mode, density, direction) in [
+    ('light', KThemeMode.light, KDensity.compact, TextDirection.ltr),
+    ('dark', KThemeMode.dark, KDensity.compact, TextDirection.ltr),
+    ('touch', KThemeMode.light, KDensity.comfortable, TextDirection.ltr),
+    // Right to left, as Arabic or Hebrew set it: everything mirrored.
+    ('rtl', KThemeMode.light, KDensity.compact, TextDirection.rtl),
   ]) {
     testWidgets('specimen, $name', (tester) async {
       await tester.binding.setSurfaceSize(const Size(900, 1100));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final menu = MenuController();
-      await tester.pumpWidget(KApp(themeMode: mode, density: density, home: _Specimen(menu: menu)));
+      await tester.pumpWidget(KApp(themeMode: mode, density: density, home: Directionality(textDirection: direction, child: _Specimen(menu: menu))));
       menu.open();
       await tester.pumpAndSettle();
       await expectLater(find.byType(KApp), matchesGoldenFile('goldens/specimen_$name.png'));

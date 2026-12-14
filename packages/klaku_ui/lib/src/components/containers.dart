@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../app/localizations.dart';
 import '../foundation/metrics.dart';
 import '../interaction/pressable.dart';
 import '../interaction/roving.dart';
@@ -77,7 +78,7 @@ class KSplitView extends StatelessWidget {
     required this.onChanged,
     this.minStart = 160,
     this.minEnd = 240,
-    this.label = 'Divider',
+    this.label,
     this.semanticIdentifier,
     super.key,
   });
@@ -89,8 +90,9 @@ class KSplitView extends StatelessWidget {
   final double minStart;
   final double minEnd;
 
-  /// What a screen reader calls the handle.
-  final String label;
+  /// What a screen reader calls the handle; `Divider`, in the app's
+  /// language, when null.
+  final String? label;
 
   /// See [KPressable.semanticIdentifier]: the handle's.
   final String? semanticIdentifier;
@@ -117,7 +119,7 @@ class KSplitView extends StatelessWidget {
             children: [
               SizedBox(width: first, child: start),
               _Handle(
-                label: label,
+                label: label ?? KLocalizations.of(context).divider,
                 semanticIdentifier: semanticIdentifier,
                 fraction: f,
                 onChanged: onChanged == null ? null : (to) => onChanged!(clamp(to)),

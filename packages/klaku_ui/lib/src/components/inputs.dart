@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../app/localizations.dart';
 import '../foundation/icons.g.dart';
 import '../foundation/metrics.dart';
 import '../interaction/pressable.dart';
@@ -375,13 +376,13 @@ class KSelect<T> extends StatelessWidget {
 /// clear it once there is something, and Escape clears it too. [onChanged]
 /// is told as each letter is typed, to filter in place.
 class KSearchField extends StatefulWidget {
-  const KSearchField({this.controller, this.focusNode, this.placeholder = 'search', this.onChanged, this.onSubmitted, this.autofocus = false, this.semanticIdentifier, super.key});
+  const KSearchField({this.controller, this.focusNode, this.placeholder, this.onChanged, this.onSubmitted, this.autofocus = false, this.semanticIdentifier, super.key});
 
   final TextEditingController? controller;
   final FocusNode? focusNode;
 
-  /// Lower case, as chrome is.
-  final String placeholder;
+  /// `search`, in the app's language, when null.
+  final String? placeholder;
 
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -437,7 +438,7 @@ class _KSearchFieldState extends State<KSearchField> {
         controller: _controller,
         focusNode: widget.focusNode,
         autofocus: widget.autofocus,
-        placeholder: widget.placeholder,
+        placeholder: widget.placeholder ?? KLocalizations.of(context).search,
         semanticIdentifier: widget.semanticIdentifier,
         textInputAction: TextInputAction.search,
         onChanged: widget.onChanged,
@@ -447,7 +448,7 @@ class _KSearchFieldState extends State<KSearchField> {
             ? null
             : KIconButton(
                 icon: KIcons.x,
-                tooltip: 'Clear',
+                tooltip: KLocalizations.of(context).clear,
                 semanticIdentifier: widget.semanticIdentifier == null ? null : '${widget.semanticIdentifier}.clear',
                 onPressed: _clear,
               ),

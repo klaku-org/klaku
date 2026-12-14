@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 
 import '../foundation/grid.dart';
 import '../foundation/icons.g.dart';
+import '../app/localizations.dart';
 import '../foundation/metrics.dart';
 import '../interaction/pressable.dart';
 import '../theme/theme.dart';
@@ -390,10 +391,6 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
     return KeyEventResult.ignored;
   }
 
-  static const _moveUp = CustomSemanticsAction(label: 'Move up');
-  static const _moveDown = CustomSemanticsAction(label: 'Move down');
-  static const _moveLeft = CustomSemanticsAction(label: 'Move left');
-  static const _moveRight = CustomSemanticsAction(label: 'Move right');
 
   @override
   Widget build(BuildContext context) {
@@ -440,7 +437,7 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
                       onTap: _controller.done,
                       excludeFromSemantics: true,
                       child: Semantics(
-                        label: 'Done arranging',
+                        label: KLocalizations.of(context).doneArranging,
                         button: true,
                         onTap: _controller.done,
                         child: CustomPaint(
@@ -472,13 +469,14 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
     tile = IgnorePointer(ignoring: editing, child: tile);
     tile = AnimatedScale(scale: !editing ? 1 : (picked || held ? 1.04 : 0.92), duration: motion.standard, curve: KMotion.enter, child: tile);
     tile = RawGestureDetector(behavior: HitTestBehavior.opaque, gestures: {..._holding(id), if (editing) ..._arranging(id)}, child: tile);
+    final words = KLocalizations.of(context);
     tile = MergeSemantics(
       child: Semantics(
         customSemanticsActions: {
-          _moveUp: () => _step(id, 0, -1),
-          _moveDown: () => _step(id, 0, 1),
-          _moveLeft: () => _step(id, cells.rtl ? 1 : -1, 0),
-          _moveRight: () => _step(id, cells.rtl ? -1 : 1, 0),
+          CustomSemanticsAction(label: words.moveUp): () => _step(id, 0, -1),
+          CustomSemanticsAction(label: words.moveDown): () => _step(id, 0, 1),
+          CustomSemanticsAction(label: words.moveLeft): () => _step(id, cells.rtl ? 1 : -1, 0),
+          CustomSemanticsAction(label: words.moveRight): () => _step(id, cells.rtl ? -1 : 1, 0),
         },
         child: tile,
       ),
@@ -495,7 +493,7 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
             end: 0,
             child: _Corner(
               icon: KIcons.pinOff,
-              label: 'Unpin',
+              label: KLocalizations.of(context).unpin,
               alignment: AlignmentDirectional.topEnd,
               tile: size,
               onPressed: () {
