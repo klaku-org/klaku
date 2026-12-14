@@ -3,13 +3,17 @@ import 'package:flutter/widgets.dart';
 import '../foundation/icons.g.dart';
 import '../foundation/metrics.dart';
 import '../interaction/pressable.dart';
+import '../interaction/roving.dart';
 import '../theme/theme.dart';
 import 'surface.dart';
 
 /// A box to tick: square, its edge the control edge, filled with the accent
 /// and ticked when [value]. With a [label], the words press it too.
 class KCheckbox extends StatelessWidget {
-  const KCheckbox({required this.value, required this.onChanged, this.label, this.semanticLabel, this.focusNode, super.key});
+  const KCheckbox({required this.value, required this.onChanged, this.label, this.semanticLabel, this.focusNode, this.semanticIdentifier, super.key});
+
+  /// See [KPressable.semanticIdentifier].
+  final String? semanticIdentifier;
 
   final bool value;
 
@@ -30,6 +34,7 @@ class KCheckbox extends StatelessWidget {
     final side = theme.density.iconSize;
     final onChanged = this.onChanged;
     return KPressable(
+      semanticIdentifier: semanticIdentifier,
       onPressed: onChanged == null ? null : () => onChanged(!value),
       focusNode: focusNode,
       semanticsButton: false,
@@ -66,7 +71,10 @@ class KCheckbox extends StatelessWidget {
 /// A switch, after Metro's: a squared track with a square thumb that slides
 /// over when on, and fills with the accent.
 class KSwitch extends StatelessWidget {
-  const KSwitch({required this.value, required this.onChanged, this.semanticLabel, this.focusNode, super.key});
+  const KSwitch({required this.value, required this.onChanged, this.semanticLabel, this.focusNode, this.semanticIdentifier, super.key});
+
+  /// See [KPressable.semanticIdentifier].
+  final String? semanticIdentifier;
 
   final bool value;
 
@@ -90,6 +98,7 @@ class KSwitch extends StatelessWidget {
     final onChanged = this.onChanged;
     final motion = KMotion.of(context);
     return KSurface(
+      semanticIdentifier: semanticIdentifier,
       onPressed: onChanged == null ? null : () => onChanged(!value),
       focusNode: focusNode,
       semanticsButton: false,
@@ -125,16 +134,24 @@ class KSwitch extends StatelessWidget {
 /// One choice of a [KSegmented].
 @immutable
 class KSegment<T> {
-  const KSegment({required this.value, required this.label});
+  const KSegment({required this.value, required this.label, this.semanticIdentifier});
 
   final T value;
   final String label;
+
+  /// See [KPressable.semanticIdentifier].
+  final String? semanticIdentifier;
 }
 
 /// One of a few choices, side by side in one outlined control; the chosen one
-/// filled with the accent.
+/// filled with the accent. The keyboard reaches it as one ([KRovingGroup]):
+/// Tab to the chosen one, the arrows to choose another.
 class KSegmented<T> extends StatelessWidget {
-  const KSegmented({required this.segments, required this.selected, required this.onChanged, super.key});
+  const KSegmented({required this.segments, required this.selected, required this.onChanged, this.semanticIdentifier, super.key});
+
+  /// See [KPressable.semanticIdentifier]: the group's; each segment has
+  /// its own.
+  final String? semanticIdentifier;
 
   final List<KSegment<T>> segments;
   final T selected;
@@ -147,9 +164,11 @@ class KSegmented<T> extends StatelessWidget {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
     final onChanged = this.onChanged;
+    final chosen = segments.indexWhere((s) => s.value == selected);
     return Semantics(
       container: true,
       explicitChildNodes: true,
+      identifier: semanticIdentifier,
       child: DecoratedBox(
         decoration: BoxDecoration(
           border: Border.all(color: colors.ruleStrong),
@@ -157,14 +176,20 @@ class KSegmented<T> extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.all(KStroke.hairline),
-          child: Row(
+          child: KRovingGroup(
+            length: segments.length,
+            active: chosen < 0 ? null : chosen,
+            onMove: onChanged == null ? null : (i) => onChanged(segments[i].value),
+            builder: (context, focusNodeFor) => Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               // Each gives way where they do not all fit, its label cut short.
-              for (final segment in segments)
+              for (final (i, segment) in segments.indexed)
                 Flexible(
                   child: KSurface(
                     onPressed: onChanged == null ? null : () => onChanged(segment.value),
+                    focusNode: focusNodeFor(i),
+                    semanticIdentifier: segment.semanticIdentifier,
                     selected: segment.value == selected,
                     // The control is a control's height already; a taller hit area
                     // would push its segments out of its edge.
@@ -184,6 +209,7 @@ class KSegmented<T> extends StatelessWidget {
                 ),
             ],
           ),
+          ),
         ),
       ),
     );
@@ -191,7 +217,9 @@ class KSegmented<T> extends StatelessWidget {
 }
 
 /// A row of colours to choose one of, the chosen one ticked and ringed:
-/// [values] drawn by [colorOf], named by [labelOf] for a screen reader.
+/// [values] drawn by [colorOf], named by [labelOf] for a screen reader. The
+/// keyboard reaches it as one ([KRovingGroup]): Tab to the chosen one, the
+/// arrows to choose another.
 class KSwatchPicker<T> extends StatelessWidget {
   const KSwatchPicker({
     required this.values,
@@ -200,6 +228,8 @@ class KSwatchPicker<T> extends StatelessWidget {
     required this.colorOf,
     required this.labelOf,
     this.checkColorOf,
+    this.semanticIdentifier,
+    this.identifierOf,
     super.key,
   });
 
@@ -212,18 +242,35 @@ class KSwatchPicker<T> extends StatelessWidget {
   /// The tick's colour on a value, to read on it; the ink by default.
   final Color Function(T value)? checkColorOf;
 
+  /// See [KPressable.semanticIdentifier]: the picker's.
+  final String? semanticIdentifier;
+
+  /// Each value's, for a test or an agent to choose it by: `color.butter`.
+  final String Function(T value)? identifierOf;
+
   @override
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
     final side = theme.density == KDensity.compact ? KSpace.s24 : KSpace.s32;
-    return Wrap(
+    final chosen = values.indexOf(selected);
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      identifier: semanticIdentifier,
+      child: KRovingGroup(
+      length: values.length,
+      active: chosen < 0 ? null : chosen,
+      onMove: (i) => onSelected(values[i]),
+      builder: (context, focusNodeFor) => Wrap(
       spacing: KSpace.s8,
       runSpacing: KSpace.s8,
       children: [
-        for (final value in values)
+        for (final (i, value) in values.indexed)
           KSurface(
             onPressed: () => onSelected(value),
+            focusNode: focusNodeFor(i),
+            semanticIdentifier: identifierOf?.call(value),
             selected: value == selected,
             semanticLabel: labelOf(value),
             color: colorOf(value),
@@ -235,7 +282,7 @@ class KSwatchPicker<T> extends StatelessWidget {
             decoration: (fill, states) => BoxDecoration(
               color: fill,
               borderRadius: const BorderRadius.all(KRadius.control),
-              border: Border.all(color: colors.ink.withValues(alpha: 0.12)),
+              border: Border.all(color: colors.rule),
               boxShadow: [
                 // A ring of ink, then a gap of background inside it.
                 if (states.isSelected) ...[
@@ -247,6 +294,8 @@ class KSwatchPicker<T> extends StatelessWidget {
             child: value == selected ? Icon(KIcons.check, size: side * 0.6) : const SizedBox.shrink(),
           ),
       ],
+    ),
+      ),
     );
   }
 }

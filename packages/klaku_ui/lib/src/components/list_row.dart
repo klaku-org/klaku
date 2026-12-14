@@ -41,8 +41,12 @@ class KListRow extends StatelessWidget {
     this.divider = true,
     this.focusNode,
     this.semanticsToggled,
+    this.semanticIdentifier,
     super.key,
   });
+
+  /// See [KPressable.semanticIdentifier].
+  final String? semanticIdentifier;
 
   final Widget title;
   final Widget? subtitle;
@@ -142,6 +146,7 @@ class KListRow extends StatelessWidget {
     final grid = KLayoutGrid.of(context);
     final pressable = onPressed != null || onContextMenu != null;
     Widget surface({required EdgeInsetsGeometry padding, Color? color, Color? selectedColor, KSurfaceDecoration? decoration}) => KSurface(
+          semanticIdentifier: semanticIdentifier,
           pressable: pressable,
           onPressed: onPressed,
           onContextMenu: onContextMenu,

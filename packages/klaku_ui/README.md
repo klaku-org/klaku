@@ -116,7 +116,7 @@ Lucide, as `KIcons`.
 | `foundation/` | Tokens, no widgets | `KScheme`, `KColors`, `KSwatches`, `KTypography`, `KSpace`, `KLayoutGrid`, `KRadius`, `KMotion`, `KDensity`, `KShadows`, `KIcons` |
 | `theme/` | Tokens handed down | `KlakuThemeData`, `KlakuTheme`, `AnimatedKlakuTheme`, `KTone` |
 | `app/` | The root | `KApp`, `KlakuDefaults`, `KPageRoute`, `KRoutePage`, `KScrollBehavior` |
-| `interaction/` | Behaviour, no look | `KPressable`, `KFocusRing` |
+| `interaction/` | Behaviour, no look | `KPressable`, `KFocusRing`, `KRovingGroup` |
 | `components/` | What apps use | below |
 
 **Components:** `KSurface`, `KButton`, `KIconButton`, `KCaptionButton`, `KCommandBar` and
@@ -222,9 +222,14 @@ There are no component tokens; a component reads roles. Read them with
 3. On `KPressable` directly, show focus with
    `KFocusRing(visible: states.isFocused)`; disabled is
    40% opacity.
-4. Pass on `semanticIdentifier`: a name for the control that holds from
-   frame to frame (`key.7`), which apps give what matters, for tests and
-   for agents (`klaku_agent`), which act through the semantics tree. A
+4. Take and pass on `semanticIdentifier`: a name for the control that holds
+   from frame to frame (`key.7`), which apps give what matters, for tests
+   and for agents (`klaku_agent`), which act through the semantics tree.
+   `test/contract_test.dart` fails a component that is pressed or changed
+   and takes none, or puts it on a node with nothing to do. A group a
+   choice is made in (segments, swatches) is one Tab stop, the arrows
+   choosing: build it on `KRovingGroup`. What must not take the focus from
+   a field (a key, a suggested word) is `takesFocus: false`. A
    screen reader must be able to do whatever a finger can: a field's tap
    focuses it, as `KTextField`'s does.
 5. Add it to `test/goldens_test.dart`'s specimen and to the catalog, and

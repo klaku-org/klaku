@@ -29,6 +29,7 @@ class KPressable extends StatefulWidget {
     this.selected = false,
     this.focusNode,
     this.autofocus = false,
+    this.takesFocus = true,
     this.semanticLabel,
     this.semanticIdentifier,
     this.semanticsButton = true,
@@ -51,6 +52,11 @@ class KPressable extends StatefulWidget {
   final bool selected;
   final FocusNode? focusNode;
   final bool autofocus;
+
+  /// Whether pressing it, or Tab, takes the focus. Off for what must leave
+  /// the focus where it is: a key, or a suggested word, pressed while a
+  /// field is typed in. A screen reader still presses it.
+  final bool takesFocus;
 
   /// What a screen reader says, when what is drawn does not say it: an icon.
   final String? semanticLabel;
@@ -96,6 +102,14 @@ class _KPressableState extends State<KPressable> {
     widget.onPressed?.call();
   }
 
+  // Never focused, for a pressable that must not take the focus.
+  FocusNode? _untouchable;
+
+  FocusNode? get _focusNode {
+    if (widget.takesFocus) return widget.focusNode;
+    return _untouchable ??= FocusNode(debugLabel: 'KPressable, takes no focus', canRequestFocus: false, skipTraversal: true);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -105,6 +119,7 @@ class _KPressableState extends State<KPressable> {
   @override
   void dispose() {
     FocusManager.instance.removeHighlightModeListener(_highlightModeChanged);
+    _untouchable?.dispose();
     super.dispose();
   }
 
@@ -162,7 +177,7 @@ class _KPressableState extends State<KPressable> {
       onLongPress: widget.onLongPress,
       child: FocusableActionDetector(
         enabled: _enabled,
-        focusNode: widget.focusNode,
+        focusNode: _focusNode,
         autofocus: widget.autofocus,
         actions: _actions,
         shortcuts: onContextMenu == null

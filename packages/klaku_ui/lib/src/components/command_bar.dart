@@ -42,8 +42,12 @@ class KCommandButton extends StatelessWidget {
     this.shortcut,
     this.selected = false,
     this.focusNode,
+    this.semanticIdentifier,
     super.key,
   });
+
+  /// See [KPressable.semanticIdentifier].
+  final String? semanticIdentifier;
 
   final IconData icon;
   final String label;
@@ -63,6 +67,7 @@ class KCommandButton extends StatelessWidget {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
     final button = KSurface(
+      semanticIdentifier: semanticIdentifier,
       onPressed: onPressed,
       selected: selected,
       focusNode: focusNode,

@@ -151,38 +151,16 @@ class KeyboardView extends StatelessWidget {
 /// The words suggested, in a row from the keys' left edge, as Metro's
 /// keyboard set them; pressed, one takes the place of the word typed. One
 /// learned from the person typing, held, asks whether to forget it.
-class _Suggestions extends StatefulWidget {
+/// Nothing in it takes the focus from the field typed into.
+class _Suggestions extends StatelessWidget {
   const _Suggestions({required this.viewModel});
 
   final KeyboardViewModel viewModel;
 
   @override
-  State<_Suggestions> createState() => _SuggestionsState();
-}
-
-class _SuggestionsState extends State<_Suggestions> {
-  // A word pressed never takes the focus from the field typed into.
-  final _focus = <FocusNode>[];
-
-  FocusNode _focusFor(int i) {
-    while (_focus.length <= i) {
-      _focus.add(FocusNode(canRequestFocus: false, skipTraversal: true));
-    }
-    return _focus[i];
-  }
-
-  @override
-  void dispose() {
-    for (final node in _focus) {
-      node.dispose();
-    }
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
-    final vm = widget.viewModel;
+    final vm = viewModel;
     final words = vm.suggestions;
     if (vm.forgetting case final word?) {
       return Padding(
@@ -190,9 +168,9 @@ class _SuggestionsState extends State<_Suggestions> {
         child: Row(
           children: [
             Expanded(child: Text('Forget “$word”?', style: theme.typography.body.copyWith(color: theme.colors.ink), overflow: TextOverflow.ellipsis)),
-            KButton(label: 'keep', variant: KButtonVariant.ghost, focusNode: _focusFor(0), onPressed: () => vm.answerForget(forget: false)),
+            KButton(label: 'keep', variant: KButtonVariant.ghost, takesFocus: false, onPressed: () => vm.answerForget(forget: false)),
             const SizedBox(width: KSpace.s8),
-            KButton(label: 'forget', variant: KButtonVariant.danger, focusNode: _focusFor(1), onPressed: () => vm.answerForget(forget: true)),
+            KButton(label: 'forget', variant: KButtonVariant.danger, takesFocus: false, onPressed: () => vm.answerForget(forget: true)),
           ],
         ),
       );
@@ -206,7 +184,7 @@ class _SuggestionsState extends State<_Suggestions> {
             KSurface(
               onPressed: () => vm.choose(word),
               onLongPress: vm.isOwn(word) ? () => vm.askToForget(word) : null,
-              focusNode: _focusFor(i),
+              takesFocus: false,
               semanticLabel: word,
               semanticIdentifier: 'suggestion.$i',
               height: KeyboardView.stripHeight,

@@ -279,8 +279,11 @@ pieces of a Klaku desktop.
 - Source of truth is Dart (typed, tested, computed); JSON and CSS are
   exported from it, not the other way.
 - Component styles are private; no per-app theming of components.
-- naked_ui is adopted only if the spike passes; otherwise the behaviour
-  layer is ours.
+- naked_ui failed its spike (phase 4): a control of its owns its semantics
+  node and takes no identifier, and one set around it lands on the parent
+  node, one set inside on a node of its own without the tap; an agent
+  naming `key.7` would press nothing. The behaviour layer is ours, with
+  naked_ui read as prior art (its keyboard models, its tests).
 
 ## Progress
 
@@ -288,7 +291,7 @@ pieces of a Klaku desktop.
 - [x] 1 Colour: `lib/src/tokens` (OKLCH, roles by contrast target, tones), `KScheme`, `KTone`, `test/colour_test.dart`, `tool/tokens.dart` and the site on its CSS. Components still take `swatch:`/`color:`; they move onto tones in phase 5.
 - [x] 2 Foundations: the type scale as tokens (`item`, `mono`, prose, `KTextScaler`), Geist Mono, `KLayoutScope`, `KDensityScope`, gesture timings, overlays on their own tones, Notes' markdown on roles and prose, type in the export.
 - [x] 3 Theme and app: `KApp` in the design system, no I/O; `klaku_app`'s `KlakuApp` with the agent, the XDG portal's accent and contrast (tested over a real bus in process) and Android's palette (plugin).
-- [ ] 4 Behaviour
+- [x] 4 Behaviour: naked_ui spiked and declined (no identifiers); `KRovingGroup` (one Tab stop, arrows choose, mirrored right to left) under segments and swatches; `takesFocus: false`; the `semanticIdentifier` contract on every interactive component, held by `test/contract_test.dart`. The overlay host and its order come with toasts, in phase 5.
 - [ ] 5 Components
 - [ ] 6 Patterns
 - [ ] 7 Words

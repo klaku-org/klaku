@@ -258,7 +258,10 @@ class _MenuLayout extends SingleChildLayoutDelegate {
 /// for a command that destroys. Under the keyboard, focus washes it as hover
 /// does, rather than ringing it.
 class KMenuItem extends StatelessWidget {
-  const KMenuItem({required this.label, required this.onPressed, this.icon, this.shortcut, this.danger = false, super.key});
+  const KMenuItem({required this.label, required this.onPressed, this.icon, this.shortcut, this.danger = false, this.semanticIdentifier, super.key});
+
+  /// See [KPressable.semanticIdentifier].
+  final String? semanticIdentifier;
 
   final String label;
 
@@ -282,6 +285,7 @@ class KMenuItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: KSpace.s4),
       child: KSurface(
+        semanticIdentifier: semanticIdentifier,
         onPressed: onPressed == null
             ? null
             : () {

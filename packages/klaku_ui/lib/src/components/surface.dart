@@ -65,6 +65,7 @@ class KSurface extends StatelessWidget {
     this.selected = false,
     this.focusNode,
     this.autofocus = false,
+    this.takesFocus = true,
     this.semanticLabel,
     this.semanticIdentifier,
     this.semanticsButton = true,
@@ -104,6 +105,7 @@ class KSurface extends StatelessWidget {
         selected = false,
         focusNode = null,
         autofocus = false,
+        takesFocus = true,
         semanticLabel = null,
         semanticIdentifier = null,
         semanticsButton = false,
@@ -171,6 +173,9 @@ class KSurface extends StatelessWidget {
   final FocusNode? focusNode;
   final bool autofocus;
 
+  /// See [KPressable.takesFocus].
+  final bool takesFocus;
+
   /// What a screen reader says, in place of what [child] says.
   final String? semanticLabel;
 
@@ -197,6 +202,7 @@ class KSurface extends StatelessWidget {
       selected: selected,
       focusNode: focusNode,
       autofocus: autofocus,
+      takesFocus: takesFocus,
       semanticLabel: semanticLabel,
       semanticIdentifier: semanticIdentifier,
       semanticsButton: semanticsButton,

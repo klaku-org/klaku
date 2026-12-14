@@ -31,6 +31,8 @@ class KButton extends StatelessWidget {
     this.icon,
     this.focusNode,
     this.autofocus = false,
+    this.takesFocus = true,
+    this.semanticIdentifier,
     super.key,
   });
 
@@ -43,6 +45,12 @@ class KButton extends StatelessWidget {
   final IconData? icon;
   final FocusNode? focusNode;
   final bool autofocus;
+
+  /// See [KPressable.takesFocus].
+  final bool takesFocus;
+
+  /// See [KPressable.semanticIdentifier].
+  final String? semanticIdentifier;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +67,8 @@ class KButton extends StatelessWidget {
       onPressed: onPressed,
       focusNode: focusNode,
       autofocus: autofocus,
+      takesFocus: takesFocus,
+      semanticIdentifier: semanticIdentifier,
       color: fill,
       ink: ink,
       border: edge == null ? null : Border.all(color: edge),

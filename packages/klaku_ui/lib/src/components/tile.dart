@@ -143,8 +143,12 @@ class KAppTile extends StatelessWidget implements KGridItem {
     this.onContextMenu,
     this.selected = false,
     this.focusNode,
+    this.semanticIdentifier,
     super.key,
   });
+
+  /// See [KPressable.semanticIdentifier].
+  final String? semanticIdentifier;
 
   final String label;
   final KSwatch swatch;
@@ -202,6 +206,7 @@ class KAppTile extends StatelessWidget implements KGridItem {
         : Positioned.fill(bottom: foot, child: Center(child: mark));
 
     final tile = KTile(
+      semanticIdentifier: semanticIdentifier,
       swatch: swatch,
       size: size,
       label: count == null ? label : '$label, $count new',

@@ -32,8 +32,12 @@ class KCaptionButton extends StatelessWidget {
     this.height = titleBarHeight,
     this.corner = Radius.zero,
     this.color,
+    this.semanticIdentifier,
     super.key,
   });
+
+  /// See [KPressable.semanticIdentifier].
+  final String? semanticIdentifier;
 
   final KCaption caption;
   final VoidCallback? onPressed;
@@ -59,6 +63,7 @@ class KCaptionButton extends StatelessWidget {
     return KTooltip(
       message: caption.label,
       child: KSurface(
+        semanticIdentifier: semanticIdentifier,
         onPressed: onPressed,
         semanticLabel: caption.label,
         enlargeHitArea: false,

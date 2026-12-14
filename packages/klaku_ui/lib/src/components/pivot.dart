@@ -13,7 +13,10 @@ import 'surface.dart';
 /// and what it shows.
 @immutable
 class KPivotItem {
-  const KPivotItem({required this.label, required this.builder});
+  const KPivotItem({required this.label, required this.builder, this.semanticIdentifier});
+
+  /// See [KPressable.semanticIdentifier]: its header's.
+  final String? semanticIdentifier;
 
   final String label;
   final WidgetBuilder builder;
@@ -28,7 +31,11 @@ class KPivotItem {
 /// found is shown: the headers are buttons, the shown one is underlined, and
 /// a screen reader hears tabs.
 class KPivot extends StatefulWidget {
-  const KPivot({required this.items, this.initial = 0, this.onChanged, super.key});
+  const KPivot({required this.items, this.initial = 0, this.onChanged, this.semanticIdentifier, super.key});
+
+  /// See [KPressable.semanticIdentifier]: its row of headers', each of which
+  /// has its own ([KPivotItem.semanticIdentifier]).
+  final String? semanticIdentifier;
 
   final List<KPivotItem> items;
   final int initial;
@@ -95,6 +102,7 @@ class _KPivotState extends State<KPivot> {
             padding: EdgeInsetsDirectional.only(start: grid.margin - KLayoutGrid.tight, end: grid.margin, top: grid.margin),
             child: Semantics(
               role: SemanticsRole.tabBar,
+              identifier: widget.semanticIdentifier,
               container: true,
               explicitChildNodes: true,
               child: Row(
@@ -107,6 +115,7 @@ class _KPivotState extends State<KPivot> {
                       selected: i == _shown,
                       semanticsRole: SemanticsRole.tab,
                       semanticLabel: item.label,
+                      semanticIdentifier: item.semanticIdentifier,
                       enlargeHitArea: false,
                       // Shown, a header is its underline, not a fill.
                       selectedColor: const Color(0x00000000),
