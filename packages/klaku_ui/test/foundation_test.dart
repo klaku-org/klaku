@@ -37,7 +37,7 @@ void main() {
       expect(line % KLayoutGrid.baseline, moreOrLessEquals(0, epsilon: 1e-9), reason: '$name is $line');
     }
     for (final density in [KDensity.compact, KDensity.comfortable]) {
-      for (final size in [density.controlHeight, density.iconButtonSize, density.rowPadding, density.menuItemHeight, density.commandHeight, density.commandMinWidth, density.minHitSize]) {
+      for (final size in [density.controlHeight, density.iconButtonSize, density.rowPadding, KMenuSizes.itemHeight(density), KCommandSizes.height(density), KCommandSizes.minWidth(density), density.minHitSize]) {
         expect(size % KLayoutGrid.baseline, 0, reason: '$density');
       }
     }

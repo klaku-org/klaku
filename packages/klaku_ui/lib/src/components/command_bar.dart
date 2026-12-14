@@ -72,8 +72,8 @@ class KCommandButton extends StatelessWidget {
       selected: selected,
       focusNode: focusNode,
       semanticLabel: tooltip,
-      constraints: BoxConstraints(minWidth: theme.density.commandMinWidth),
-      height: theme.density.commandHeight,
+      constraints: BoxConstraints(minWidth: KCommandSizes.minWidth(theme.density)),
+      height: KCommandSizes.height(theme.density),
       padding: const EdgeInsets.symmetric(horizontal: KSpace.s8),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -87,4 +87,11 @@ class KCommandButton extends StatelessWidget {
     );
     return tooltip == null ? button : KTooltip(message: tooltip!, shortcut: shortcut, child: button);
   }
+}
+
+/// A command button's sizes, at a density: its icon over its label, and the
+/// least width that keeps a row of them even.
+abstract final class KCommandSizes {
+  static double height(KDensity density) => density == KDensity.compact ? 44 : 52;
+  static double minWidth(KDensity density) => density == KDensity.compact ? 56 : 64;
 }

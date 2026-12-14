@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import '../foundation/grid.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 import '../theme/tone.dart';
@@ -194,7 +193,7 @@ class _MenuPanelState extends State<_MenuPanel> {
                 duration: motion.fast,
                 builder: (context, t, child) => Opacity(opacity: t, child: child),
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: KLayoutGrid.menuMinWidth(theme.density), maxWidth: KLayoutGrid.menuMaxWidth),
+                  constraints: BoxConstraints(minWidth: KMenuSizes.minWidth(theme.density), maxWidth: KMenuSizes.maxWidth),
                   child: IntrinsicWidth(
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: KSpace.s4),
@@ -304,7 +303,7 @@ class KMenuItem extends StatelessWidget {
         // The wash is the ink's, even on a danger item.
         fillFor: (states) => colors.stateLayer(states, on: colors.ink),
         ink: ink,
-        height: density.menuItemHeight,
+        height: KMenuSizes.itemHeight(density),
         padding: const EdgeInsets.symmetric(horizontal: KSpace.s8),
         child: Row(
           children: [
@@ -487,4 +486,13 @@ class _PopoverPanelState extends State<_PopoverPanel> {
       ),
     );
   }
+}
+
+/// A menu's sizes, at a density: its items' height, and its least and most
+/// width, so short items still make a column to read down and a long one
+/// wraps to a measure.
+abstract final class KMenuSizes {
+  static double itemHeight(KDensity density) => density == KDensity.compact ? 32 : 44;
+  static double minWidth(KDensity density) => density == KDensity.compact ? 200 : 240;
+  static const maxWidth = 320.0;
 }

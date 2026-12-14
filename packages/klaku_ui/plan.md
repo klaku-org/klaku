@@ -118,8 +118,8 @@ And beside them:
 - Space on 4px, named by size. Strokes: hairline, control, focus.
 - **Density** (`compact`, `comfortable`) is a scope (`KDensityScope`), as
   SwiftUI's `controlSize` is: a phone page can hold a compact toolbar. The
-  platform sets the default. Its component sizes (a menu item's height, a
-  command's) move into the components' styles in phase 5.
+  platform sets the default. Component sizes live with their component
+  (`KMenuSizes`, `KCommandSizes`), not on the density.
 - **The layout grid follows the container**, not the window
   (`KLayoutScope`, by `LayoutBuilder`): a note window on the web desk, a pane
   in a split view and a tiled window each get the grid for their own width.

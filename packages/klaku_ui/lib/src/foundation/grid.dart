@@ -49,12 +49,6 @@ class KLayoutGrid {
   /// width and scrolls, rather than squeeze its words.
   static const narrowest = 240.0;
 
-  /// A menu's least width at [density], so short items still make a
-  /// column to read down; and its most, [menuMaxWidth], so a long one wraps
-  /// to a measure.
-  static double menuMinWidth(KDensity density) => density == KDensity.compact ? 200 : 240;
-  static const menuMaxWidth = 320.0;
-
   /// The grid for content [width] wide, set inside the margins: the
   /// breakpoints are the window's, margins and all.
   factory KLayoutGrid.forContent(double width) {

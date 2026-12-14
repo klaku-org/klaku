@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../foundation/grid.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
+import 'menu.dart';
 import '../theme/tone.dart';
 import 'surface.dart';
 
@@ -134,8 +134,8 @@ class _Item extends StatelessWidget {
         enlargeHitArea: false,
         focusAsHighlight: true,
         fadeWhenDisabled: false,
-        height: theme.density.menuItemHeight,
-        constraints: BoxConstraints(minWidth: horizontal ? 0 : KLayoutGrid.menuMinWidth(theme.density) - KSpace.s8),
+        height: KMenuSizes.itemHeight(theme.density),
+        constraints: BoxConstraints(minWidth: horizontal ? 0 : KMenuSizes.minWidth(theme.density) - KSpace.s8),
         padding: const EdgeInsets.symmetric(horizontal: KSpace.s12),
         alignment: horizontal ? Alignment.center : Alignment.centerLeft,
         child: Text(KTextContextMenu.labelOf(context, item), style: theme.typography.item.copyWith(color: colors.ink)),
