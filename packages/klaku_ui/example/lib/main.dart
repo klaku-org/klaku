@@ -45,6 +45,7 @@ final List<_Section> _sections = [
   (name: 'Pivots', build: (_) => const _Pivots()),
   (name: 'Menus', build: (_) => const _Menus()),
   (name: 'Dialogs', build: (_) => const _Dialogs()),
+  (name: 'Inputs', build: (_) => const _Inputs()),
   (name: 'Feedback', build: (_) => const _Feedback()),
 ];
 
@@ -860,6 +861,53 @@ class _Feedback extends StatelessWidget {
           )),
           const _Specimen('KBadge', Row(children: [KBadge('new'), _gap, KBadge('3', intent: KIntent.accent), _gap, KBadge('12', intent: KIntent.danger)])),
           const _Specimen('KEmpty', KEmpty(title: 'no notes yet', message: 'A note is kept as you type it.')),
+        ],
+      );
+}
+
+class _Inputs extends StatefulWidget {
+  const _Inputs();
+
+  @override
+  State<_Inputs> createState() => _InputsState();
+}
+
+class _InputsState extends State<_Inputs> {
+  var _mode = 1;
+  var _size = 0.4;
+  var _colour = 'butter';
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Specimen(
+            'KRadioGroup',
+            KRadioGroup<int>(
+              choices: const [KRadio(value: 1, label: 'Follow the system'), KRadio(value: 2, label: 'Light'), KRadio(value: 3, label: 'Dark')],
+              selected: _mode,
+              onChanged: (v) => setState(() => _mode = v),
+            ),
+          ),
+          _Specimen(
+            'KSlider',
+            KSlider(label: 'Text size', value: _size, step: 0.05, valueLabel: (v) => '${(80 + v * 100).round()}%', onChanged: (v) => setState(() => _size = v)),
+          ),
+          _Specimen(
+            'KSelect and KLink',
+            Row(children: [
+              KSelect<String>(
+                label: 'Colour of new notes',
+                values: const ['butter', 'sage', 'rose', 'lilac', 'sky'],
+                selected: _colour,
+                labelOf: (v) => v,
+                onChanged: (v) => setState(() => _colour = v),
+              ),
+              _gap,
+              KLink('klaku.org', onPressed: () => showKToast(context, const KToast(message: 'Would open klaku.org'))),
+            ]),
+          ),
+          const _Specimen('KSearchField', SizedBox(width: 320, child: KSearchField())),
         ],
       );
 }

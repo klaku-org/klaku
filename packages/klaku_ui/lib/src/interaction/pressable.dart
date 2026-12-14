@@ -35,6 +35,8 @@ class KPressable extends StatefulWidget {
     this.semanticsButton = true,
     this.semanticsChecked,
     this.semanticsToggled,
+    this.semanticsInGroup = false,
+    this.semanticsLink = false,
     this.semanticsRole,
     this.mouseCursor,
     this.enlargeHitArea = true,
@@ -70,6 +72,13 @@ class KPressable extends StatefulWidget {
   final bool semanticsButton;
   final bool? semanticsChecked;
   final bool? semanticsToggled;
+
+  /// Whether a screen reader hears it as one of a group, of which one is
+  /// chosen: a radio button.
+  final bool semanticsInGroup;
+
+  /// Whether a screen reader hears it as a link, where it goes somewhere.
+  final bool semanticsLink;
 
   /// What a screen reader calls it, where a button is not it: a tab. A tab
   /// says whether it is [selected] either way.
@@ -170,6 +179,8 @@ class _KPressableState extends State<KPressable> {
       role: widget.semanticsRole,
       selected: widget.semanticsRole == SemanticsRole.tab ? widget.selected : (widget.selected ? true : null),
       checked: widget.semanticsChecked,
+      inMutuallyExclusiveGroup: widget.semanticsInGroup ? true : null,
+      link: widget.semanticsLink ? true : null,
       toggled: widget.semanticsToggled,
       label: widget.semanticLabel,
       identifier: widget.semanticIdentifier,

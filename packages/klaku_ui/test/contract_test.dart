@@ -31,6 +31,11 @@ void main() {
     'KAppTile': KAppTile(label: 'Phone', swatch: KSwatchName.sky, semanticIdentifier: 'it', onPressed: () {}),
     'KMenuItem': KMenuItem(label: 'Settings…', semanticIdentifier: 'it', onPressed: () {}),
     'KTextField': const KTextField(placeholder: 'Search', semanticIdentifier: 'it'),
+    'KRadioGroup': KRadioGroup<int>(choices: const [KRadio(value: 1, label: 'one', semanticIdentifier: 'it'), KRadio(value: 2, label: 'two')], selected: 1, onChanged: (_) {}),
+    'KSlider': KSlider(label: 'Size', value: 0.5, semanticIdentifier: 'it', onChanged: (_) {}),
+    'KSelect': KSelect<int>(label: 'Size', values: const [1, 2], selected: 1, labelOf: (v) => '$v', semanticIdentifier: 'it', onChanged: (_) {}),
+    'KSearchField': const KSearchField(semanticIdentifier: 'it'),
+    'KLink': KLink('klaku.org', semanticIdentifier: 'it', onPressed: () {}),
   };
 
   for (final MapEntry(key: name, value: component) in components.entries) {
@@ -39,7 +44,8 @@ void main() {
       await tester.pumpWidget(KApp(home: Center(child: SizedBox(width: 400, height: 200, child: Center(child: component)))));
       final node = tester.getSemantics(find.bySemanticsIdentifier('it'));
       final data = node.getSemanticsData();
-      expect(data.hasAction(SemanticsAction.tap) || data.hasAction(SemanticsAction.focus), isTrue, reason: '$name: #it is on a node with nothing to do');
+      final acts = [SemanticsAction.tap, SemanticsAction.focus, SemanticsAction.increase, SemanticsAction.longPress].any(data.hasAction);
+      expect(acts, isTrue, reason: '$name: #it is on a node with nothing to do');
       semantics.dispose();
     });
   }

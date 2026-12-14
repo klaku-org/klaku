@@ -11,6 +11,7 @@ export 'src/components/command_bar.dart';
 export 'src/components/dialog.dart';
 export 'src/components/feedback.dart';
 export 'src/components/grid.dart';
+export 'src/components/inputs.dart';
 export 'src/components/keys.dart';
 export 'src/components/list.dart';
 export 'src/components/list_row.dart';
