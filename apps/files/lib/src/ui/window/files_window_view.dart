@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
@@ -113,6 +114,11 @@ class _FilesWindowViewState extends State<FilesWindowView> {
   }
 
   void _press(Entry entry) {
+    // Shift chooses up to it from the last chosen, Ctrl one more, as every
+    // file manager on a desktop has them.
+    final keys = HardwareKeyboard.instance;
+    if (keys.isShiftPressed) return _selection.extendTo(entry.name, [for (final e in widget.folder.entries) e.name]);
+    if (keys.isControlPressed || keys.isMetaPressed) return _selection.toggle(entry.name);
     if (_selection.active) {
       _selection.toggle(entry.name);
     } else {

@@ -7,9 +7,6 @@
   let go over a folder's tile could go into it (`KTileBoard`). On a
   phone, a list's row is held for its menu, so moving there is "Move
   to…" alone.
-- **Choosing in the table**: rows tick from the header's box only once
-  something is chosen; Ctrl and Shift with a click, as every file
-  manager has them.
 - **The phone's pages**: a folder a route, gone into and back out of,
   over `FolderView`; all-files access asked for as Notes asks.
 - **Home on Android**: Files chosen as the home app, `HomeView` over

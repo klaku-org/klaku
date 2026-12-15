@@ -5,6 +5,8 @@ first.
 
 ## Rows dragged
 
+- **`KSelection.extendTo`** chooses everything from the last thing ticked
+  to the one pressed, as Shift with a click does.
 - **`KTable.dragDataOf`** picks a row up as a `KDraggable`, to drop on a
   `KDropTarget`, a sidebar's place or a trail's step; **`onDropOn`** and
   **`canDropOn`** let a row take what is dropped on it, as a folder's row

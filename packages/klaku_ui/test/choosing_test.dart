@@ -86,4 +86,15 @@ void main() {
       expect(tester.takeAnnouncements().map((a) => a.message), ['Selection cleared']);
     });
   });
+
+  test('Shift chooses from the last ticked to the one pressed', () {
+    final selection = KSelection<String>()..toggle('b');
+    selection.extendTo('d', ['a', 'b', 'c', 'd', 'e']);
+    expect(selection.chosen, {'b', 'c', 'd'});
+    selection.extendTo('a', ['a', 'b', 'c', 'd', 'e']);
+    expect(selection.chosen, {'a', 'b', 'c', 'd'});
+    selection.clear();
+    selection.extendTo('c', ['a', 'b', 'c']);
+    expect(selection.chosen, {'c'});
+  });
 }

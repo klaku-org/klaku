@@ -19,6 +19,7 @@ import 'fold.dart';
 class KSelection<T> extends ChangeNotifier {
   final _chosen = <T>{};
   bool _active = false;
+  T? _anchor;
 
   /// Whether things are being chosen.
   bool get active => _active;
@@ -38,6 +39,7 @@ class KSelection<T> extends ChangeNotifier {
   void start([T? first]) {
     _active = true;
     if (first != null) _chosen.add(first);
+    _anchor = first ?? _anchor;
     notifyListeners();
   }
 
@@ -45,6 +47,7 @@ class KSelection<T> extends ChangeNotifier {
   void toggle(T item) {
     _active = true;
     if (!_chosen.remove(item)) _chosen.add(item);
+    _anchor = item;
     notifyListeners();
   }
 
@@ -55,11 +58,25 @@ class KSelection<T> extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Chooses everything in [order] from the last thing ticked to [item],
+  /// as Shift with a click does in every list that chooses; [item] alone
+  /// where nothing was ticked, or the last is no longer there. The last
+  /// ticked stays where a range is measured from.
+  void extendTo(T item, List<T> order) {
+    final from = _anchor == null ? -1 : order.indexOf(_anchor as T);
+    final to = order.indexOf(item);
+    if (from < 0 || to < 0) return toggle(item);
+    _active = true;
+    _chosen.addAll(order.sublist(from < to ? from : to, (from < to ? to : from) + 1));
+    notifyListeners();
+  }
+
   /// Stops choosing, with nothing chosen.
   void clear() {
     if (!_active && _chosen.isEmpty) return;
     _active = false;
     _chosen.clear();
+    _anchor = null;
     notifyListeners();
   }
 }
