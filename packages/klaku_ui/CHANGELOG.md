@@ -3,6 +3,16 @@
 What changed in the design system, for the apps that draw with it. Newest
 first.
 
+## Rows that fold, never clip
+
+- **`KCommandBar` and `KSelectionBar` fold** the commands that do not fit
+  into a "more" menu, from the last, keeping their icon, label, shortcut
+  and reason: list the most important first. Flutter's `OverflowBar`
+  stacks what does not fit; a bar of commands folds it away.
+- **`KSegmented` is a `KSelect`** where its segments do not all fit,
+  rather than cutting their labels short; it takes a `label` to be heard
+  by.
+
 ## A screen named as it opens
 
 - **`KPageTitle` names its screen** (`namesRoute`), as Material's AppBar

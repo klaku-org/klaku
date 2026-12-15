@@ -428,6 +428,20 @@ class _Buttons extends StatelessWidget {
             ]),
           ),
           _Specimen(
+            'Too narrow: the last commands fold into "more", the segments into a select',
+            SizedBox(
+              width: 260,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                KCommandBar(children: [
+                  for (final (icon, label) in [(KIcons.plus, 'new'), (KIcons.search, 'search'), (KIcons.share2, 'share'), (KIcons.pencil, 'rename'), (KIcons.trash2, 'delete')])
+                    KCommandButton(icon: icon, label: label, onPressed: () {}),
+                ]),
+                _gap,
+                KSegmented<int>(label: 'Text size', segments: const [KSegment(value: 1, label: 'small'), KSegment(value: 2, label: 'medium'), KSegment(value: 3, label: 'large'), KSegment(value: 4, label: 'larger')], selected: 2, onChanged: (_) {}),
+              ]),
+            ),
+          ),
+          _Specimen(
             'A press that takes a while: busy past a moment, a second press ignored',
             Wrap(spacing: KSpace.s8, runSpacing: KSpace.s8, children: [
               KButton(label: 'Save', variant: KButtonVariant.primary, onPressed: () => Future<void>.delayed(const Duration(seconds: 2))),

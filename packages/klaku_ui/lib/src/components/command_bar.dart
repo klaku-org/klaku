@@ -6,6 +6,7 @@ import '../theme/theme.dart';
 import '../interaction/async_press.dart';
 import 'button.dart';
 import 'disabled.dart';
+import 'fold.dart';
 import 'running_dots.dart';
 import 'surface.dart';
 import 'tooltip.dart';
@@ -16,7 +17,8 @@ import 'tooltip.dart';
 /// guess.
 ///
 /// [children] are usually [KCommandButton]s, one of them perhaps a menu's
-/// anchor.
+/// anchor. Where they do not all fit, the last fold into a "more" menu,
+/// rather than being clipped: list the most important first.
 class KCommandBar extends StatelessWidget {
   const KCommandBar({required this.children, this.alignment = MainAxisAlignment.end, super.key});
 
@@ -30,7 +32,10 @@ class KCommandBar extends StatelessWidget {
       decoration: BoxDecoration(border: Border(top: BorderSide(color: theme.colors.rule))),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: KSpace.s8, vertical: KSpace.s4),
-        child: Row(mainAxisAlignment: alignment, children: children),
+        // Where they do not all fit, the last fold into a menu: foldCommands.
+        child: LayoutBuilder(
+          builder: (context, constraints) => Row(mainAxisAlignment: alignment, children: foldCommands(context, children, constraints.maxWidth)),
+        ),
       ),
     );
   }

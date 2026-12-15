@@ -52,6 +52,10 @@ abstract class KLocalizations {
   /// A button whose action is under way, as a screen reader hears it.
   String get working;
 
+  /// The menu a row of commands folds into where they do not all fit:
+  /// lower case in English.
+  String get more;
+
   /// Close a window, a dialog, a panel.
   String get close;
 
@@ -201,6 +205,8 @@ class KLocalizationsEn extends KLocalizations {
   @override
   String get working => 'Working';
   @override
+  String get more => 'more';
+  @override
   String get close => 'Close';
   @override
   String get dismiss => 'Dismiss';
@@ -315,6 +321,8 @@ class KLocalizationsDe extends KLocalizations {
 
   @override
   String get working => 'In Arbeit';
+  @override
+  String get more => 'mehr';
   @override
   String get close => 'Schließen';
   @override

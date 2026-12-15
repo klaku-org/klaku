@@ -5,6 +5,7 @@ import '../foundation/icons.g.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 import 'button.dart';
+import 'fold.dart';
 
 /// Things chosen to act on together: files to move, notes to delete.
 ///
@@ -90,13 +91,19 @@ class KSelectionBar extends StatelessWidget {
               child: Row(children: [
                 KIconButton(icon: KIcons.x, tooltip: words.clearSelection, semanticIdentifier: semanticIdentifier, onPressed: selection.clear),
                 const SizedBox(width: KSpace.s8),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(words.selectedCount(selection.length), style: theme.typography.label.copyWith(color: theme.colors.ink)),
+                ),
+                // What does not fit folds into a menu.
                 Expanded(
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Text(words.selectedCount(selection.length), style: theme.typography.label.copyWith(color: theme.colors.ink)),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: foldCommands(context, actions, constraints.maxWidth),
+                    ),
                   ),
                 ),
-                ...actions,
               ]),
             ),
           );

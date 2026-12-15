@@ -735,4 +735,3 @@ void main() {
     expect(find.byType(Scrollable), findsOneWidget);
   });
 }
-

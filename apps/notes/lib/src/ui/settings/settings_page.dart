@@ -59,6 +59,7 @@ class SettingsPage extends StatelessWidget {
                   KSetting(
                     title: 'Text size',
                     child: KSegmented<TextSize>(
+                      label: 'Text size',
                       segments: [for (final size in TextSize.values) KSegment(value: size, label: size.label)],
                       selected: settings.textSize,
                       onChanged: viewModel.setTextSize,

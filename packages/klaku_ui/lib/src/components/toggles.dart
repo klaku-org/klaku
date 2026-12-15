@@ -5,6 +5,7 @@ import '../foundation/metrics.dart';
 import '../interaction/pressable.dart';
 import '../interaction/roving.dart';
 import '../theme/theme.dart';
+import 'inputs.dart';
 import 'surface.dart';
 
 /// A box to tick: square, its edge the control edge, filled with the accent
@@ -146,8 +147,15 @@ class KSegment<T> {
 /// One of a few choices, side by side in one outlined control; the chosen one
 /// filled with the accent. The keyboard reaches it as one ([KRovingGroup]):
 /// Tab to the chosen one, the arrows to choose another.
+///
+/// Where its segments do not all fit, it is a [KSelect] of them instead,
+/// rather than cutting their labels short; give it a [label] to be heard by.
 class KSegmented<T> extends StatelessWidget {
-  const KSegmented({required this.segments, required this.selected, required this.onChanged, this.semanticIdentifier, super.key});
+  const KSegmented({required this.segments, required this.selected, required this.onChanged, this.label, this.semanticIdentifier, super.key});
+
+  /// What it chooses, for a screen reader: `Text size`. Needed once it is
+  /// a [KSelect], which a screen reader hears as one control.
+  final String? label;
 
   /// See [KPressable.semanticIdentifier]: the group's; each segment has
   /// its own.
@@ -160,7 +168,38 @@ class KSegmented<T> extends StatelessWidget {
   final ValueChanged<T>? onChanged;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          // Where its segments do not all fit, it is a menu of them, as a
+          // toggle group that would otherwise cut its labels short.
+          if (constraints.maxWidth < _naturalWidth(context)) {
+            return KSelect<T>(
+              values: [for (final s in segments) s.value],
+              selected: selected,
+              labelOf: (v) => segments.firstWhere((s) => s.value == v).label,
+              label: label ?? '',
+              semanticIdentifier: semanticIdentifier,
+              onChanged: onChanged,
+            );
+          }
+          return _segments(context);
+        },
+      );
+
+  /// How wide it is with every label whole.
+  double _naturalWidth(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    var width = KStroke.hairline * 2;
+    for (final segment in segments) {
+      final painter = TextPainter(text: TextSpan(text: segment.label, style: theme.typography.label), textDirection: TextDirection.ltr, textScaler: scaler)..layout();
+      width += painter.width + KSpace.s12 * 2;
+      painter.dispose();
+    }
+    return width;
+  }
+
+  Widget _segments(BuildContext context) {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
     final onChanged = this.onChanged;
@@ -183,7 +222,6 @@ class KSegmented<T> extends StatelessWidget {
             builder: (context, focusNodeFor) => Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Each gives way where they do not all fit, its label cut short.
               for (final (i, segment) in segments.indexed)
                 Flexible(
                   child: KSurface(

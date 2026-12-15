@@ -8,7 +8,7 @@ void main() {
   test('every word is there in every language', () {
     for (final words in const [KLocalizationsEn(), KLocalizationsDe()]) {
       final all = [
-        words.working, words.close, words.dismiss, words.cancel, words.keep, words.clear, words.search, words.done, words.divider,
+        words.working, words.more, words.close, words.dismiss, words.cancel, words.keep, words.clear, words.search, words.done, words.divider,
         words.minimize, words.maximize, words.cut, words.copy, words.paste, words.selectAll, words.delete, words.lookUp,
         words.searchWeb, words.share, words.scanText, words.moveUp, words.moveDown, words.moveLeft, words.moveRight,
         words.doneArranging, words.unpin, words.withNew('Messages', 2),
