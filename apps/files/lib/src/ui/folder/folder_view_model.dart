@@ -192,6 +192,54 @@ class FolderViewModel extends ChangeNotifier {
     _tell(FilesNotice('$what moved to the trash', action: 'undo', onAction: () => _putBack(thrown)));
   }
 
+  /// Moves [names] into the folder at [path], with a way to move them
+  /// back; to the trash, where that is the trash.
+  Future<void> moveTo(Set<String> names, String path) async {
+    final p = environment.files.fs.path;
+    if (p.equals(path, environment.trash.files)) return trash(names);
+    final List<(String, String)> moved;
+    try {
+      moved = await store.move(names, path);
+    } on FolderFilesException catch (e) {
+      return _tell(FilesNotice(e.message));
+    } on Exception catch (e) {
+      return _tell(FilesNotice('Could not move that: $e'));
+    }
+    if (moved.isEmpty) return;
+    final what = moved.length == 1 ? p.basename(moved.single.$1) : '${moved.length} things';
+    final where = p.equals(path, environment.home) ? 'Home' : p.basename(path);
+    _tell(FilesNotice('$what moved to $where', action: 'undo', onAction: () => _moveBack(moved)));
+  }
+
+  /// Moves [names] into [folder], a folder in the one open.
+  Future<void> moveInto(Set<String> names, String folder) => moveTo(names, store.pathOf(folder));
+
+  Future<void> _moveBack(List<(String, String)> moved) async {
+    for (final (from, to) in moved) {
+      try {
+        await environment.files.putBack(to, from);
+      } on Exception catch (e) {
+        _tell(FilesNotice('$e'));
+      }
+    }
+    await store.reload();
+  }
+
+  /// Where [names] could be moved to from here: the folders above, the
+  /// folders here but those moving, and the places but the trash and here.
+  List<({String name, String path})> destinationsFor(Set<String> names) {
+    final here = store.path;
+    final seen = <String>{?here};
+    return [
+      for (final crumb in store.trail.reversed)
+        if (seen.add(crumb.path)) (name: crumb.name, path: crumb.path),
+      for (final entry in state.entries)
+        if (entry is FolderEntry && !names.contains(entry.name) && seen.add(store.pathOf(entry.name))) (name: entry.name, path: store.pathOf(entry.name)),
+      for (final place in _places)
+        if (place.kind != PlaceKind.trash && seen.add(place.path)) (name: place.name, path: place.path),
+    ];
+  }
+
   Future<void> _putBack(List<Trashed> thrown) async {
     for (final t in thrown) {
       try {

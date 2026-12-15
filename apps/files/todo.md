@@ -2,11 +2,11 @@
 
 ## First version
 
-- **Moving things**: there is no move yet (`onMove` is left out). Drag a
-  tile or a row onto a folder, a step of the trail or a place in the
-  sidebar (`KDraggable`, `KDropTarget`); a tile held lifts to be
-  arranged, so a drag out of the board needs working out. Then a folder
-  to move to, for the keyboard and a screen reader.
+- **Dragging tiles**: a table's rows drag onto a folder, the trail and
+  the sidebar; tiles do not, as a tile held lifts to be arranged. A tile
+  let go over a folder's tile could go into it (`KTileBoard`). On a
+  phone, a list's row is held for its menu, so moving there is "Move
+  to…" alone.
 - **Choosing in the table**: rows tick from the header's box only once
   something is chosen; Ctrl and Shift with a click, as every file
   manager has them.

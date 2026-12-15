@@ -193,14 +193,26 @@ class FolderFiles {
     await _entity(fs.path.join(folder, from)).rename(target);
   }
 
-  /// Moves [names] from [folder] into [to], each under a free name there.
-  Future<void> move(String folder, Iterable<String> names, String to) async {
-    if (fs.path.equals(folder, to)) return;
+  /// Moves [names] from [folder] into [to], each under a free name there;
+  /// where each went, from where, to put them back by.
+  Future<List<(String, String)>> move(String folder, Iterable<String> names, String to) async {
+    if (fs.path.equals(folder, to)) return const [];
+    final moved = <(String, String)>[];
     for (final name in names) {
       final from = fs.path.join(folder, name);
       if (fs.path.isWithin(from, to) || fs.path.equals(from, to)) throw FolderFilesException('“$name” cannot go inside itself.');
-      await _entity(from).rename(fs.path.join(to, await freeName(to, name)));
+      final there = fs.path.join(to, await freeName(to, name));
+      await _entity(from).rename(there);
+      moved.add((from, there));
     }
+    return moved;
+  }
+
+  /// Moves what is at [from] back to [to], unless something has taken its
+  /// place.
+  Future<void> putBack(String from, String to) async {
+    if (await fs.type(to) != FileSystemEntityType.notFound) throw FolderFilesException('Something else is where “${fs.path.basename(to)}” was.');
+    await _entity(from).rename(to);
   }
 
   FileSystemEntity _entity(String path) => fs.isDirectorySync(path) ? fs.directory(path) : fs.file(path);

@@ -68,6 +68,31 @@ void main() {
     expect(names(), contains('Groceries.md'));
   });
 
+  testWidgets('a row dragged onto a folder\'s row moves into it', (tester) async {
+    await show(tester);
+    final gesture = await tester.startGesture(tester.getCenter(find.text('Groceries.md')));
+    await gesture.moveBy(const Offset(0, 4));
+    await gesture.moveTo(tester.getCenter(find.text('Trips')));
+    await tester.pump();
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(names(), isNot(contains('Groceries.md')));
+    expect(find.text('Groceries.md moved to Trips'), findsOneWidget);
+  });
+
+  testWidgets('moved from its menu to a folder asked for', (tester) async {
+    await show(tester);
+    await tester.tap(find.bySemanticsIdentifier('entry.Lease 2026.pdf'), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsIdentifier('menu.move'));
+    await tester.pumpAndSettle();
+    expect(find.text('Move Lease 2026.pdf to'), findsOneWidget);
+    await tester.tap(find.bySemanticsIdentifier('move.Documents'));
+    await tester.pumpAndSettle();
+    expect(names(), isNot(contains('Lease 2026.pdf')));
+    expect(find.text('Lease 2026.pdf moved to Documents'), findsOneWidget);
+  });
+
   testWidgets('usable by an agent', (tester) async {
     await show(tester);
     await expectAgentReady(tester);

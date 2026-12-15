@@ -30,6 +30,8 @@ class FilesWindowView extends StatefulWidget {
     this.onAdd,
     this.onRename,
     this.onMove,
+    this.onMoveTo,
+    this.onMoveInto,
     this.onTrash,
     this.onEject,
     this.onClose,
@@ -62,7 +64,14 @@ class FilesWindowView extends StatefulWidget {
   final void Function(String name, KTileSize size)? onResize;
   final AddHere? onAdd;
   final ValueChanged<Entry>? onRename;
+  /// Things chosen, by name, to be moved to a folder asked for.
   final ValueChanged<Set<String>>? onMove;
+
+  /// Things dropped on a step of the trail or a place; see [MoveTo].
+  final MoveTo? onMoveTo;
+
+  /// Things dropped on a folder in this one; see [MoveInto].
+  final MoveInto? onMoveInto;
   final ValueChanged<Set<String>>? onTrash;
 
   /// A device to be ejected.
@@ -150,6 +159,9 @@ class _FilesWindowViewState extends State<FilesWindowView> {
                           KCrumb(
                             label: crumb.name,
                             onPressed: () => view.onGo(crumb.path),
+                            onDrop: view.onMoveTo == null ? null : (data) {
+                              if (data is Dragged) view.onMoveTo!(data.names, crumb.path);
+                            },
                             semanticIdentifier: 'trail.${crumb.name}',
                             items: [
                               for (final name in crumb.folders) KMenuItem(label: name, icon: KIcons.folder, onPressed: () => view.onGo('${crumb.path}/$name')),
@@ -176,6 +188,7 @@ class _FilesWindowViewState extends State<FilesWindowView> {
                         onChoose: (entry) => _selection.toggle(entry.name),
                         onArrange: folder.look == FolderLook.tiles && view.onArrange != null ? (entry) => _board.edit(entry.name) : null,
                         onRename: view.onRename,
+                        onMove: view.onMove == null ? null : (entry) => view.onMove!({entry.name}),
                         onTrash: view.onTrash == null ? null : (entry) => view.onTrash!({entry.name}),
                         child: _body(context),
                       ),
@@ -207,6 +220,9 @@ class _FilesWindowViewState extends State<FilesWindowView> {
                   : Text('${place.count}'),
           semanticIdentifier: 'place.${place.name}',
           onPressed: () => view.onGo(place.path),
+          onDrop: view.onMoveTo == null ? null : (data) {
+            if (data is Dragged) view.onMoveTo!(data.names, place.path);
+          },
         );
     final places = view.places;
     return KSidebar(label: 'Places', semanticIdentifier: 'places', sections: [
@@ -268,6 +284,9 @@ class _FilesWindowViewState extends State<FilesWindowView> {
           checkedOf: (entry) => _selection.checkedOf(entry.name),
           onCheckAll: (all) => all ? _selection.addAll(folder.entries.map((e) => e.name)) : _selection.clear(),
           identifierOf: (entry) => 'entry.${entry.name}',
+          dragDataOf: view.onMoveTo == null && view.onMoveInto == null ? null : (entry) => Dragged.of(entry, _selection),
+          onDropOn: view.onMoveInto == null ? null : (folder, data) => view.onMoveInto!((data as Dragged).names, folder.name),
+          canDropOn: (folder, data) => data is Dragged && data.canGoInto(folder),
         );
     }
   }

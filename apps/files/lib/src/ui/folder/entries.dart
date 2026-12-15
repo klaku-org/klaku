@@ -144,3 +144,27 @@ KListRow entryRow(BuildContext context, Entry entry, {VoidCallback? onPressed, V
       onContextMenu: onContextMenu,
       semanticIdentifier: 'entry.${entry.name}',
     );
+
+/// What is picked up and dropped elsewhere: things in the folder open, by
+/// name.
+@immutable
+class Dragged {
+  const Dragged(this.names);
+
+  final Set<String> names;
+
+  /// What a drag of [entry] picks up: everything chosen where it is one of
+  /// them, else it alone.
+  static Dragged of(Entry entry, KSelection<String> selection) =>
+      Dragged(selection.active && selection.contains(entry.name) ? selection.chosen : {entry.name});
+
+  /// Whether it can go into [folder]: not a folder into itself.
+  bool canGoInto(Entry folder) => folder is FolderEntry && !names.contains(folder.name);
+}
+
+/// Things dropped on a folder elsewhere, by its path: a step of the trail,
+/// a place in the sidebar.
+typedef MoveTo = void Function(Set<String> names, String path);
+
+/// Things dropped on a folder in the folder open, by its name.
+typedef MoveInto = void Function(Set<String> names, String folder);

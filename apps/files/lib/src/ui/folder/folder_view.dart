@@ -27,6 +27,8 @@ class FolderView extends StatefulWidget {
     this.onAdd,
     this.onRename,
     this.onMove,
+    this.onMoveTo,
+    this.onMoveInto,
     this.onTrash,
     this.selection,
     super.key,
@@ -56,7 +58,14 @@ class FolderView extends StatefulWidget {
   final ValueChanged<Entry>? onRename;
 
   /// Things chosen, by name, to be moved elsewhere.
+  /// Things chosen, by name, to be moved to a folder asked for.
   final ValueChanged<Set<String>>? onMove;
+
+  /// Things dropped on a step of the trail or a place; see [MoveTo].
+  final MoveTo? onMoveTo;
+
+  /// Things dropped on a folder in this one; see [MoveInto].
+  final MoveInto? onMoveInto;
 
   /// Things chosen, by name, to go to the trash.
   final ValueChanged<Set<String>>? onTrash;
@@ -128,6 +137,9 @@ class _FolderViewState extends State<FolderView> {
                     KCrumb(
                       label: crumb.name,
                       onPressed: () => view.onGo(crumb.path),
+                      onDrop: view.onMoveTo == null ? null : (data) {
+                        if (data is Dragged) view.onMoveTo!(data.names, crumb.path);
+                      },
                       semanticIdentifier: 'trail.${crumb.name}',
                       items: [
                         for (final folder in crumb.folders) KMenuItem(label: folder, icon: KIcons.folder, onPressed: () => view.onGo('${crumb.path}/$folder')),
@@ -144,6 +156,7 @@ class _FolderViewState extends State<FolderView> {
                   onChoose: (entry) => _selection.toggle(entry.name),
                   onArrange: state.look == FolderLook.tiles && view.onArrange != null ? (entry) => _board.edit(entry.name) : null,
                   onRename: view.onRename,
+                  onMove: view.onMove == null ? null : (entry) => view.onMove!({entry.name}),
                   onTrash: view.onTrash == null ? null : (entry) => view.onTrash!({entry.name}),
                   child: _body(context),
                 ),
@@ -273,8 +286,8 @@ class _EntryBoardState extends State<EntryBoard> {
   }
 }
 
-/// The menu of one thing in a folder: open it, choose it, put it
-/// elsewhere, rename it, or move it to the trash. What has no callback is
+/// The menu of one thing in a folder: open it, choose it, arrange it,
+/// rename it, move it to another folder, or to the trash. What has no callback is
 /// left out.
 class EntryMenu extends StatelessWidget {
   const EntryMenu({
@@ -285,6 +298,7 @@ class EntryMenu extends StatelessWidget {
     this.onChoose,
     this.onArrange,
     this.onRename,
+    this.onMove,
     this.onTrash,
     super.key,
   });
@@ -297,6 +311,7 @@ class EntryMenu extends StatelessWidget {
   final ValueChanged<Entry>? onChoose;
   final ValueChanged<Entry>? onArrange;
   final ValueChanged<Entry>? onRename;
+  final ValueChanged<Entry>? onMove;
   final ValueChanged<Entry>? onTrash;
   final Widget child;
 
@@ -311,6 +326,7 @@ class EntryMenu extends StatelessWidget {
           if (onChoose case final onChoose?) KMenuItem(label: 'Choose', icon: KIcons.squareCheck, semanticIdentifier: 'menu.choose', onPressed: () => onChoose(entry)),
           if (onArrange case final onArrange?) KMenuItem(label: 'Arrange', icon: KIcons.move, semanticIdentifier: 'menu.arrange', onPressed: () => onArrange(entry)),
           if (onRename case final onRename?) KMenuItem(label: 'Rename', icon: KIcons.pencil, semanticIdentifier: 'menu.rename', onPressed: () => onRename(entry)),
+          if (onMove case final onMove?) KMenuItem(label: 'Move to…', icon: KIcons.folderInput, semanticIdentifier: 'menu.move', onPressed: () => onMove(entry)),
           if (onTrash case final onTrash?) ...[
             const KMenuDivider(),
             KMenuItem(label: 'Move to trash', icon: KIcons.trash2, danger: true, semanticIdentifier: 'menu.trash', onPressed: () => onTrash(entry)),

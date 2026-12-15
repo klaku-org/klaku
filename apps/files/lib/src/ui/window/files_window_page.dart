@@ -6,6 +6,7 @@ import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
 import '../add/add_here_view.dart';
+import '../core/move_dialog.dart';
 import '../core/name_dialog.dart';
 import '../folder/folder_view_model.dart';
 import 'files_window_view.dart';
@@ -61,6 +62,13 @@ class _FilesWindowPageState extends State<FilesWindowPage> {
         ),
       );
 
+  Future<void> _move(Set<String> names) => showMoveDialog(
+        context,
+        what: names.length == 1 ? names.single : '${names.length} things',
+        destinations: vm.destinationsFor(names),
+        onMove: (path) => vm.moveTo(names, path),
+      );
+
   Future<void> _newFolder() => showNameDialog(context, title: 'New folder', action: 'Make', initial: 'New folder', onName: vm.newFolder);
 
   /// `~/Desktop` rather than `/home/someone/Desktop`, as it reads.
@@ -95,6 +103,9 @@ class _FilesWindowPageState extends State<FilesWindowPage> {
             onResize: vm.resize,
             onAdd: _add,
             onRename: (entry) => showNameDialog(context, title: 'Rename', action: 'Rename', initial: entry.name, onName: (name) => vm.rename(entry, name)),
+            onMove: _move,
+            onMoveTo: vm.moveTo,
+            onMoveInto: vm.moveInto,
             onTrash: vm.trash,
             onClose: frameless ? window.close : null,
             onBeginMove: frameless ? window.beginMove : null,

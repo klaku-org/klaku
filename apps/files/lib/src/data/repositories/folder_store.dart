@@ -171,7 +171,7 @@ class FolderStore extends ChangeNotifier {
   }
 
   /// Moves [names] from here into the folder at [to].
-  Future<void> move(Iterable<String> names, String to) => _changing(() => files.move(_path!, names, to));
+  Future<List<(String, String)>> move(Iterable<String> names, String to) => _changing(() => files.move(_path!, names, to));
 
   /// A change, then the folder read at once: a file system that cannot
   /// watch would not say, and one that can says later.

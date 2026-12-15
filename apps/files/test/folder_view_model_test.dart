@@ -85,4 +85,36 @@ void main() {
     await vm.newNote();
     expect(opener.opened, ['$home/Desktop/Untitled.md']);
   });
+
+  test('things moved into a folder or a place can be moved back, and to the trash is thrown away', () async {
+    await vm.go('$home/Desktop');
+    final notices = <FilesNotice>[];
+    vm.notices.listen(notices.add);
+    await vm.moveInto({'Groceries.md', 'Lease 2026.pdf'}, 'Trips');
+    await pumpEventQueue();
+    expect(vm.state.entries.map((e) => e.name), ['Trips', 'Notes.desktop']);
+    expect(notices.last.message, '2 things moved to Trips');
+    notices.last.onAction!();
+    await pumpEventQueue();
+    expect(vm.state.entries.map((e) => e.name), containsAll(['Groceries.md', 'Lease 2026.pdf']));
+
+    await vm.moveTo({'Notes.desktop'}, '$home/.local/share/Trash/files');
+    await pumpEventQueue();
+    expect(notices.last.message, 'Notes.desktop moved to the trash');
+  });
+
+  test('a folder never goes into itself, and the reason is told', () async {
+    await vm.go('$home/Desktop');
+    final notices = <FilesNotice>[];
+    vm.notices.listen(notices.add);
+    await vm.moveTo({'Trips'}, '$home/Desktop/Trips/Lisbon');
+    await pumpEventQueue();
+    expect(notices.single.message, '“Trips” cannot go inside itself.');
+  });
+
+  test('things can be moved up the trail, into the folders here, or to a place', () async {
+    await vm.go('$home/Desktop/Trips');
+    expect(vm.destinationsFor({'Packing.md'}).map((d) => d.name), ['Desktop', 'Home', 'Lisbon', 'Documents', 'Pictures', 'Music', 'Downloads']);
+    expect(vm.destinationsFor({'Lisbon'}).map((d) => d.name), isNot(contains('Lisbon')));
+  });
 }

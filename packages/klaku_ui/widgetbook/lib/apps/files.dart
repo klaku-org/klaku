@@ -70,6 +70,8 @@ FolderView _view(FolderState state, {ValueChanged<FolderLook>? onLook, KSelectio
       onAdd: (_, _) async {},
       onRename: ignore,
       onMove: ignore,
+      onMoveTo: ignore,
+      onMoveInto: ignore,
       onTrash: ignore,
     );
 
@@ -232,6 +234,8 @@ class _SortedWindowState extends State<_SortedWindow> {
       onAdd: (_, _) async {},
       onRename: ignore,
       onMove: ignore,
+      onMoveTo: ignore,
+      onMoveInto: ignore,
       onTrash: ignore,
       onEject: ignore,
       onClose: widget.frameless ? ignore : null,
