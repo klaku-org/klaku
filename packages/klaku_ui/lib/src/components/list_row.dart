@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/widgets.dart';
 
 import '../foundation/grid.dart';
@@ -242,6 +243,10 @@ class KListRow extends StatelessWidget {
 /// the same place from one place to the next, as every file manager pins
 /// its path.
 ///
+/// The title names the screen to a screen reader, which says it as the
+/// screen opens (`namesRoute`, as Material's AppBar sets it), so going into
+/// a folder is heard as going into it.
+///
 /// The words let presses through, so what is behind them can be a strip
 /// that moves a window.
 class KPageTitle extends StatelessWidget {
@@ -305,6 +310,13 @@ class KPageTitle extends StatelessWidget {
                   child: IgnorePointer(
                     child: Semantics(
                       header: true,
+                      // A screen reader says it as the screen opens, as
+                      // Material's AppBar does; VoiceOver finds the screen
+                      // otherwise.
+                      namesRoute: switch (defaultTargetPlatform) {
+                        TargetPlatform.iOS || TargetPlatform.macOS => null,
+                        _ => true,
+                      },
                       child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
                     ),
                   ),

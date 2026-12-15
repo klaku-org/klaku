@@ -3,6 +3,12 @@
 What changed in the design system, for the apps that draw with it. Newest
 first.
 
+## A screen named as it opens
+
+- **`KPageTitle` names its screen** (`namesRoute`), as Material's AppBar
+  does on every platform but Apple's, so a screen reader says the title
+  as the screen opens: going into a folder is heard.
+
 ## Disabled, and why
 
 - **`disabledReason`** on `KButton`, `KIconButton`, `KCommandButton` and
