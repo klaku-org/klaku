@@ -3,6 +3,13 @@
 What changed in the design system, for the apps that draw with it. Newest
 first.
 
+## Rows dragged
+
+- **`KTable.dragDataOf`** picks a row up as a `KDraggable`, to drop on a
+  `KDropTarget`, a sidebar's place or a trail's step; **`onDropOn`** and
+  **`canDropOn`** let a row take what is dropped on it, as a folder's row
+  takes files.
+
 ## A name leads its row
 
 - **A two-line `KListRow` sets its name large and light**, the new

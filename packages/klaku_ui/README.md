@@ -155,7 +155,8 @@ under a mouse). Files and places: `KPageTitle(trail:)` with `KCrumb`s
 (`KTrail`: the places above, each a way back, its chevron a menu of what is
 in it), `KSidebar` (places down a window's side, one Tab stop, icons when
 narrow), `KFileTile` (a picture, a text, a folder, a document) and
-`KFileIcon`, `KTable` (columns sorted and widened), `KSelection` with
+`KFileIcon`, `KTable` (columns sorted and widened, rows dragged and dropped
+on), `KSelection` with
 `KSelectionBar` (things chosen to act on together; `KTile`, `KAppTile` and
 `KListRow` take `checked`), `KDraggable` and `KDropTarget`, `KFootBar` (search and a
 button within a thumb's reach), and `KTileBoard(onHoldHole:)`.
@@ -321,10 +322,10 @@ made finer in a font.
 
 - Components not yet built: a date picker, a tree, a menubar. They are in
   `plan.md`, phase 5.
-- The files components are drawn and tested but no app uses them yet:
-  dragging onto a folder tile on a `KTileBoard`, reordering a sidebar's
-  section, and resizing a table's column from the keyboard are still to
-  come.
+- The files components are used by Klaku Files; still to come are
+  dragging onto a folder tile on a `KTileBoard` (a tile held is arranged),
+  reordering a sidebar's section, and resizing a table's column from the
+  keyboard.
 - `KPivot` has been used with one view; with several, try how the headers
   scroll and where a swipe past the last one goes.
 - `KTextField`'s selection handles and toolbar on a phone are not yet

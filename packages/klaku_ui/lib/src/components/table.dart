@@ -9,6 +9,7 @@ import '../foundation/metrics.dart';
 import '../interaction/roving.dart';
 import '../theme/theme.dart';
 import '../interaction/pressable.dart';
+import 'drag.dart';
 import 'feedback.dart';
 import 'surface.dart';
 import 'tick.dart';
@@ -65,6 +66,9 @@ class KTable<T> extends StatefulWidget {
     this.empty,
     this.loading = false,
     this.identifierOf,
+    this.dragDataOf,
+    this.onDropOn,
+    this.canDropOn,
     super.key,
   });
 
@@ -104,6 +108,18 @@ class KTable<T> extends StatefulWidget {
 
   /// Each row's name for an agent: see [KPressable.semanticIdentifier].
   final String Function(T row)? identifierOf;
+
+  /// What a row is picked up as, to drop on a [KDropTarget] or on another
+  /// row ([KDraggable]): a file onto a folder, a place in a sidebar, a step
+  /// of a trail. Rows are not picked up when null.
+  final Object Function(T row)? dragDataOf;
+
+  /// Something dropped on a row that takes it ([canDropOn]): files on a
+  /// folder's row. No row takes anything when null.
+  final void Function(T row, Object data)? onDropOn;
+
+  /// Whether a row takes what is over it; every row, when null.
+  final bool Function(T row, Object data)? canDropOn;
 
   /// The least a column is dragged down to.
   static const minColumnWidth = KSpace.s48;
@@ -307,46 +323,51 @@ class _Row<T> extends StatelessWidget {
     final onContextMenu = table.onContextMenu;
     final checked = table.checkedOf?.call(row);
     const inset = KLayoutGrid.tight;
+    Widget surface = KSurface(
+      onPressed: onPressed == null ? null : () => onPressed(row),
+      onContextMenu: onContextMenu == null ? null : (at) => onContextMenu(row, at),
+      pressable: onPressed != null || onContextMenu != null,
+      selected: table.selectedOf?.call(row) ?? false,
+      selectedColor: colors.accentSubtle,
+      semanticsChecked: checked,
+      semanticIdentifier: table.identifierOf?.call(row),
+      focusNode: focusNode,
+      focusInset: true,
+      fadeWhenDisabled: false,
+      enlargeHitArea: false,
+      height: density == KDensity.compact ? KSpace.s32 : KSpace.s48,
+      padding: EdgeInsetsDirectional.symmetric(horizontal: grid.margin - inset),
+      child: Row(children: [
+        if (checked != null) ...[Tick(checked: checked), const SizedBox(width: KSpace.s12)],
+        for (final (i, column) in table.columns.indexed) ...[
+          SizedBox(
+            width: widths[i],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: KSpace.s4),
+              child: Align(
+                alignment: column.alignEnd ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+                child: DefaultTextStyle(
+                  style: (i == 0 ? theme.typography.item : theme.typography.bodySmall).copyWith(color: column.muted && i > 0 ? colors.inkMuted : colors.ink),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  child: Builder(builder: (context) => column.cell(context, row)),
+                ),
+              ),
+            ),
+          ),
+          if (i < table.columns.length - 1) const SizedBox(width: KSpace.s16),
+        ],
+      ]),
+    );
+    if (table.onDropOn case final onDrop?) {
+      surface = KDropTarget<Object>(onAccept: (data) => onDrop(row, data), canAccept: (data) => table.canDropOn?.call(row, data) ?? true, child: surface);
+    }
+    if (table.dragDataOf case final dragDataOf?) surface = KDraggable<Object>(data: dragDataOf(row), child: surface);
     return DecoratedBox(
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: colors.rule))),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(inset, 0, inset, KStroke.hairline),
-        child: KSurface(
-          onPressed: onPressed == null ? null : () => onPressed(row),
-          onContextMenu: onContextMenu == null ? null : (at) => onContextMenu(row, at),
-          pressable: onPressed != null || onContextMenu != null,
-          selected: table.selectedOf?.call(row) ?? false,
-          selectedColor: colors.accentSubtle,
-          semanticsChecked: checked,
-          semanticIdentifier: table.identifierOf?.call(row),
-          focusNode: focusNode,
-          focusInset: true,
-          fadeWhenDisabled: false,
-          enlargeHitArea: false,
-          height: density == KDensity.compact ? KSpace.s32 : KSpace.s48,
-          padding: EdgeInsetsDirectional.symmetric(horizontal: grid.margin - inset),
-          child: Row(children: [
-            if (checked != null) ...[Tick(checked: checked), const SizedBox(width: KSpace.s12)],
-            for (final (i, column) in table.columns.indexed) ...[
-              SizedBox(
-                width: widths[i],
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: KSpace.s4),
-                  child: Align(
-                    alignment: column.alignEnd ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-                    child: DefaultTextStyle(
-                      style: (i == 0 ? theme.typography.item : theme.typography.bodySmall).copyWith(color: column.muted && i > 0 ? colors.inkMuted : colors.ink),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      child: Builder(builder: (context) => column.cell(context, row)),
-                    ),
-                  ),
-                ),
-              ),
-              if (i < table.columns.length - 1) const SizedBox(width: KSpace.s16),
-            ],
-          ]),
-        ),
+        child: surface,
       ),
     );
   }

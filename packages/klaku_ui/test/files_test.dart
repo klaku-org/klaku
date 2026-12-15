@@ -297,6 +297,38 @@ void main() {
       await tester.pump();
       expect(tester.getTopLeft(find.text('Kind')).dx, closeTo(before - 60, 1));
     });
+
+    testWidgets('a row is dragged onto a row that takes it, and not onto one that does not', (tester) async {
+      final dropped = <(String, Object)>[];
+      await tester.pumpWidget(KApp(
+        density: KDensity.compact,
+        home: SizedBox(
+          height: 300,
+          width: 600,
+          child: KTable<String>(
+            columns: [KColumn(label: 'Name', cell: (_, r) => Text(r))],
+            rows: rows,
+            onPressed: (_) {},
+            dragDataOf: (r) => r,
+            onDropOn: (r, data) => dropped.add((r, data)),
+            // Only a PDF takes what is dropped, as only a folder would.
+            canDropOn: (r, data) => r.endsWith('.pdf') && r != data,
+          ),
+        ),
+      ));
+      Future<void> drag(String from, String to) async {
+        final gesture = await tester.startGesture(tester.getCenter(find.text(from)));
+        await gesture.moveBy(const Offset(0, 4));
+        await gesture.moveTo(tester.getCenter(find.text(to).first));
+        await tester.pump();
+        await gesture.up();
+        await tester.pumpAndSettle();
+      }
+
+      await drag('Taxes.ods', 'Boiler manual.pdf');
+      await drag('Boiler manual.pdf', 'Taxes.ods');
+      expect(dropped, [('Boiler manual.pdf', 'Taxes.ods')]);
+    });
   });
 
   for (final (name, mode) in [('light', KThemeMode.light), ('dark', KThemeMode.dark)]) {
