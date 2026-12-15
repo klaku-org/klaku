@@ -12,7 +12,7 @@ void main() {
         words.minimize, words.maximize, words.cut, words.copy, words.paste, words.selectAll, words.delete, words.lookUp,
         words.searchWeb, words.share, words.scanText, words.moveUp, words.moveDown, words.moveLeft, words.moveRight,
         words.doneArranging, words.unpin, words.withNew('Messages', 2),
-        words.path, words.contentsOf('Trips'), words.addHere, words.selectedCount(3), words.clearSelection,
+        words.path, words.contentsOf('Trips'), words.placesBetween, words.addHere, words.selectedCount(3), words.clearSelection,
         words.sortBy('Name'), words.ascending, words.descending, words.widthOf('Name'),
         words.keyControl, words.keyShift, words.keyAlt, words.keySuper, words.keyEscape, words.keyDelete, words.keyBackspace,
         words.keySpace, words.keyTab, words.keyHome, words.keyEnd, words.keyPageUp, words.keyPageDown, words.keyInsert,

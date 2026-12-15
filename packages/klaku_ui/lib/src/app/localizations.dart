@@ -108,6 +108,10 @@ abstract class KLocalizations {
   /// screen reader's name for its button.
   String contentsOf(String place);
 
+  /// The button a trail too long for its line keeps the places between
+  /// its ends behind: a screen reader's name for it.
+  String get placesBetween;
+
   /// What holding an empty spot on a board offers.
   String get addHere;
 
@@ -261,6 +265,8 @@ class KLocalizationsEn extends KLocalizations {
   @override
   String contentsOf(String place) => 'What is in $place';
   @override
+  String get placesBetween => 'Places in between';
+  @override
   String get addHere => 'Add here';
   @override
   String selectedCount(int count) => '$count selected';
@@ -377,6 +383,8 @@ class KLocalizationsDe extends KLocalizations {
   String get path => 'Pfad';
   @override
   String contentsOf(String place) => 'Inhalt von $place';
+  @override
+  String get placesBetween => 'Orte dazwischen';
   @override
   String get addHere => 'Hier hinzufügen';
   @override

@@ -42,8 +42,9 @@ class KCrumb {
 ///
 /// After Windows Phone's small trail over a large title, and the paths of
 /// Explorer and Dolphin, whose chevrons open a place's folders. A trail too
-/// long for its line keeps its end in view, the steps nearest the screen,
-/// and scrolls to the rest. A screen reader hears it as one group, named
+/// long for its line keeps its first step and those nearest the screen,
+/// and the places between go behind an ellipsis that opens them as a menu;
+/// narrower still, the first goes there too. A screen reader hears it as one group, named
 /// "Path", a button a step and a button a chevron.
 class KTrail extends StatelessWidget {
   const KTrail({required this.crumbs, super.key});
@@ -55,24 +56,64 @@ class KTrail extends StatelessWidget {
         container: true,
         explicitChildNodes: true,
         label: KLocalizations.of(context).path,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          // Begins at its end: the step nearest the screen stays in view.
-          reverse: true,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final crumb in crumbs) ...[
-                switch (crumb.onDrop) {
-                  null => _Step(crumb: crumb),
-                  final drop => KDropTarget<Object>(onAccept: drop, child: _Step(crumb: crumb)),
-                },
-                if (crumb.items case final items?) _Chevron(crumb: crumb, items: items) else const _Glyph(),
-              ],
-            ],
-          ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final (first, from) = _fit(context, constraints.maxWidth);
+            final hidden = [if (!first) crumbs.first, ...crumbs.sublist(1, from)];
+            return ClipRect(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (first) ..._step(crumbs.first),
+                  if (hidden.isNotEmpty) ...[_Between(hidden: hidden), const _Glyph()],
+                  for (final crumb in crumbs.skip(from)) ..._step(crumb),
+                ],
+              ),
+            );
+          },
         ),
       );
+
+  List<Widget> _step(KCrumb crumb) => [
+        switch (crumb.onDrop) {
+          null => _Step(crumb: crumb),
+          final drop => KDropTarget<Object>(onAccept: drop, child: _Step(crumb: crumb)),
+        },
+        if (crumb.items case final items?) _Chevron(crumb: crumb, items: items) else const _Glyph(),
+      ];
+
+  /// Whether the first step shows, and the step from which the rest show:
+  /// all, where they fit; otherwise the first and as many of the last as
+  /// fit beside the button for those between, the first folding too where
+  /// even that does not fit, and the nearest always showing.
+  (bool, int) _fit(BuildContext context, double width) {
+    final n = crumbs.length;
+    if (n == 0 || !width.isFinite) return (true, n == 0 ? 0 : 1);
+    final theme = KlakuTheme.of(context);
+    final density = theme.density;
+    final scaler = MediaQuery.textScalerOf(context);
+    final hit = density.minHitSize;
+    double atLeast(double w) => w < hit ? hit : w;
+    double widthOf(KCrumb crumb) {
+      final painter = TextPainter(text: TextSpan(text: crumb.label, style: theme.typography.label), textDirection: TextDirection.ltr, textScaler: scaler)..layout();
+      final step = atLeast(painter.width + KSpace.s8);
+      painter.dispose();
+      return step + (crumb.items == null ? density.iconSize : atLeast(density.iconSize + KSpace.s8));
+    }
+
+    final widths = [for (final crumb in crumbs) widthOf(crumb)];
+    final all = widths.fold(0.0, (a, b) => a + b);
+    if (all <= width) return (true, 1);
+    final between = atLeast(density.iconSize + KSpace.s8) + density.iconSize;
+    // The first, the button for those between, and as many of the last as fit.
+    var used = widths.first + between + widths.last;
+    if (used > width) return (false, n - 1);
+    var from = n - 1;
+    while (from > 1 && used + widths[from - 1] <= width) {
+      used += widths[--from];
+    }
+    return (true, from);
+  }
 }
 
 /// A step's name: words a person reads past, until they want to go back.
@@ -149,6 +190,34 @@ class _Glyph extends StatelessWidget {
       child: SizedBox(
         width: theme.density.iconSize,
         child: Icon(KIcons.chevronRight, size: theme.density.iconSize - KSpace.s4, color: theme.colors.inkFaint),
+      ),
+    );
+  }
+}
+
+/// The places between a long trail's ends, kept behind an ellipsis that
+/// opens them as a menu, each going there as its step would.
+class _Between extends StatelessWidget {
+  const _Between({required this.hidden});
+
+  final List<KCrumb> hidden;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    final colors = theme.colors;
+    return KMenuAnchor(
+      items: [
+        for (final crumb in hidden) KMenuItem(label: crumb.label, icon: KIcons.cornerLeftUp, semanticIdentifier: crumb.semanticIdentifier, onPressed: crumb.onPressed),
+      ],
+      builder: (context, menu, _) => KSurface(
+        onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+        semanticLabel: KLocalizations.of(context).placesBetween,
+        selected: menu.isOpen,
+        ink: colors.inkMuted,
+        width: theme.density.iconSize + KSpace.s8,
+        height: theme.density.controlHeight,
+        child: Icon(KIcons.ellipsis, size: theme.density.iconSize),
       ),
     );
   }

@@ -3,6 +3,14 @@
 What changed in the design system, for the apps that draw with it. Newest
 first.
 
+## A long trail keeps its ends
+
+- **`KTrail` collapses its middle** where it does not fit: the first step
+  and those nearest the screen stay, and the places between go behind an
+  ellipsis that opens them as a menu; narrower still, the first goes too.
+  It no longer scrolls sideways. Flutter has no breadcrumb to follow;
+  this is Bitwarden's and Fluent's way.
+
 ## Rows that fold, never clip
 
 - **`KCommandBar` and `KSelectionBar` fold** the commands that do not fit
