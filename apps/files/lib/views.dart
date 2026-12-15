@@ -4,7 +4,7 @@ library;
 
 export 'src/domain/entry.dart';
 export 'src/domain/place.dart';
-export 'src/ui/folder/entries.dart' show EntrySort, FolderLook;
+export 'src/ui/folder/entries.dart' show AddHere, EntrySort, FolderLook;
 export 'src/ui/folder/folder_state.dart';
 export 'src/ui/folder/folder_view.dart' show FolderView;
 export 'src/ui/add/add_here_view.dart';

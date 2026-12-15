@@ -60,7 +60,7 @@ class FilesWindowView extends StatefulWidget {
 
   final ValueChanged<KTileLayout>? onArrange;
   final void Function(String name, KTileSize size)? onResize;
-  final Future<void> Function((int, int)? cell)? onAdd;
+  final AddHere? onAdd;
   final ValueChanged<Entry>? onRename;
   final ValueChanged<Set<String>>? onMove;
   final ValueChanged<Set<String>>? onTrash;
@@ -138,7 +138,7 @@ class _FilesWindowViewState extends State<FilesWindowView> {
                       onDragStart: view.onBeginMove,
                       children: [
                         const Spacer(),
-                        if (view.onAdd case final onAdd?) KIconButton(icon: KIcons.plus, tooltip: 'Add here', semanticIdentifier: 'add', onPressed: () => onAdd(null)),
+                        if (view.onAdd case final onAdd?) Builder(builder: (context) => KIconButton(icon: KIcons.plus, tooltip: 'Add here', semanticIdentifier: 'add', onPressed: () => onAdd(context, null))),
                         if (view.onClose case final onClose?) KIconButton(icon: KIcons.x, tooltip: 'Close', semanticIdentifier: 'close', onPressed: onClose),
                       ],
                     ),
@@ -228,7 +228,7 @@ class _FilesWindowViewState extends State<FilesWindowView> {
     final view = widget;
     final folder = view.folder;
     if (folder.loading) return Center(child: KProgress(label: 'Reading ${folder.name}'));
-    if (folder.entries.isEmpty) return EmptyFolder(state: folder, onAdd: view.onAdd == null ? null : () => view.onAdd!(null));
+    if (folder.entries.isEmpty) return EmptyFolder(state: folder, onAdd: view.onAdd);
     final grid = KLayoutGrid.of(context);
     switch (folder.look) {
       case FolderLook.tiles:

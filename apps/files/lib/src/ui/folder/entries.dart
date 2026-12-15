@@ -4,6 +4,11 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/entry.dart';
 
+/// Something to be added to a folder: a note, a folder, an app. [cell] is the
+/// empty one held for it, a column and a row; null from a button. [anchor]
+/// is what asked, for a sheet to open by under a mouse.
+typedef AddHere = Future<void> Function(BuildContext anchor, (int, int)? cell);
+
 /// How a folder's things are shown: as tiles, where they sit, or as a list.
 enum FolderLook { tiles, list }
 

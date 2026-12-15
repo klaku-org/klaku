@@ -63,7 +63,9 @@ class FolderStore extends ChangeNotifier {
     _entries = const [];
     _trail = const [];
     _loading = true;
-    await _watch?.cancel();
+    // Not waited for: the old watch's end changes nothing here, and a
+    // file system that cannot watch may never say it has ended.
+    unawaited(_watch?.cancel());
     _watch = files.watch(absolute).listen((_) => _changed());
     notifyListeners();
     await Future.wait([reload(), _readTrail(absolute)]);

@@ -17,7 +17,7 @@ void main() {
     await tester.pumpWidget(KlakuApp(
       id: 'test',
       density: KDensity.comfortable,
-      home: FolderView(state: state, onOpen: (_) {}, onGo: (_) {}, onSearch: (_) {}, onLook: (_) {}, onArrange: (_) {}, onAdd: (_) async {}, onRename: (_) {}, onMove: (_) {}, onTrash: (_) {}),
+      home: FolderView(state: state, onOpen: (_) {}, onGo: (_) {}, onSearch: (_) {}, onLook: (_) {}, onArrange: (_) {}, onAdd: (_, _) async {}, onRename: (_) {}, onMove: (_) {}, onTrash: (_) {}),
     ));
   }
 
@@ -48,7 +48,7 @@ void main() {
     await tester.pumpWidget(KlakuApp(
       id: 'test',
       density: KDensity.comfortable,
-      home: HomeView(desktop: desktop(), onOpen: (_) {}, onSearch: () {}, onAllApps: () {}, onArrange: (_) {}, onResize: (_, _) {}, onRecolour: (_, _) {}, onRemove: (_) {}, onAdd: (_) async {}),
+      home: HomeView(desktop: desktop(), onOpen: (_) {}, onSearch: () {}, onAllApps: () {}, onArrange: (_) {}, onResize: (_, _) {}, onRecolour: (_, _) {}, onRemove: (_) {}, onAdd: (_, _) async {}),
     ));
     await expectScreen(tester, 'home', scheme);
 
@@ -77,7 +77,7 @@ void main() {
             onSearch: (_) {},
             onLook: (_) {},
             onSort: (_, _) {},
-            onAdd: (_) async {},
+            onAdd: (_, _) async {},
             onTrash: (_) {},
             onEject: (_) {},
             onClose: () {},

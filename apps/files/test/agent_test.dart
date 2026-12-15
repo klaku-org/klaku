@@ -26,7 +26,7 @@ void main() {
         onSearch: (_) {},
         onLook: (_) {},
         onArrange: (_) {},
-        onAdd: (_) async {},
+        onAdd: (_, _) async {},
         onRename: (_) {},
         onMove: (_) {},
         onTrash: (_) {},
@@ -50,7 +50,7 @@ void main() {
   testWidgets('the desktop as home', (tester) async {
     await show(
       tester,
-      HomeView(desktop: desktop(), onOpen: (_) {}, onSearch: () {}, onAllApps: () {}, onArrange: (_) {}, onResize: (_, _) {}, onRecolour: (_, _) {}, onRemove: (_) {}, onAdd: (_) async {}),
+      HomeView(desktop: desktop(), onOpen: (_) {}, onSearch: () {}, onAllApps: () {}, onArrange: (_) {}, onResize: (_, _) {}, onRecolour: (_, _) {}, onRemove: (_) {}, onAdd: (_, _) async {}),
     );
     await expectAgentReady(tester);
   });

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/entry.dart';
+import '../folder/entries.dart';
 import '../folder/folder_state.dart';
 import '../folder/folder_view.dart';
 
@@ -46,9 +47,8 @@ class HomeView extends StatefulWidget {
   /// A thing to be taken off the desktop.
   final ValueChanged<String>? onRemove;
 
-  /// Something to be added: a note, a folder, an app. [cell] is the empty
-  /// one held for it, a column and a row.
-  final Future<void> Function((int, int)? cell)? onAdd;
+  /// Something to be added: a note, a folder, an app; see [AddHere].
+  final AddHere? onAdd;
 
   /// The sizes a tile is offered, in its menu and its resize corner.
   static const sizes = [(KTileSize.small, 'Small'), (KTileSize.medium, 'Medium'), (KTileSize.wide, 'Wide')];

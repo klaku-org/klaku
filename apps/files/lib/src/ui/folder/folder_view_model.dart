@@ -1,0 +1,217 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../../data/repositories/folder_store.dart';
+import '../../data/services/environment.dart';
+import '../../data/services/folder_files.dart';
+import '../../data/services/trash.dart';
+import '../../domain/entry.dart';
+import '../../domain/place.dart';
+import 'entries.dart';
+import 'folder_state.dart';
+
+/// Something to tell the person, a toast's worth: a thing done that can be
+/// undone, or a thing that could not be done.
+@immutable
+class FilesNotice {
+  const FilesNotice(this.message, {this.action, this.onAction});
+
+  final String message;
+
+  /// The action's words, lower case: `undo`.
+  final String? action;
+  final VoidCallback? onAction;
+}
+
+/// Files at work over one folder at a time: which is open and how it is
+/// shown, where it was before, and what is done to what is in it. Opens
+/// at the home.
+class FolderViewModel extends ChangeNotifier {
+  FolderViewModel(this.environment)
+      : store = FolderStore(
+          files: environment.files,
+          home: environment.home,
+          named: {environment.trash.files: 'Trash'},
+        ) {
+    store.addListener(notifyListeners);
+  }
+
+  final FilesEnvironment environment;
+  final FolderStore store;
+
+  final _notices = StreamController<FilesNotice>.broadcast();
+  final _back = <String>[];
+  var _places = const <Place>[];
+  var _look = FolderLook.list;
+  var _sortBy = EntrySort.name;
+  var _ascending = true;
+  var _query = '';
+
+  /// What to tell the person, as it happens.
+  Stream<FilesNotice> get notices => _notices.stream;
+
+  /// The places down the side.
+  List<Place> get places => _places;
+
+  /// Whether there is a folder to go back to.
+  bool get canGoBack => _back.isNotEmpty;
+
+  /// The folder open, as the views draw it: what the search finds, in the
+  /// order asked for, folders first.
+  FolderState get state {
+    final query = _query.toLowerCase();
+    final shown = [
+      for (final entry in store.entries)
+        if (query.isEmpty || _words(entry).any((w) => w.toLowerCase().contains(query))) entry,
+    ]..sort(_compare);
+    return FolderState(
+      name: store.name,
+      trail: store.trail,
+      entries: shown,
+      total: store.entries.length,
+      look: _look,
+      loading: store.loading,
+      query: _query,
+      sortBy: _sortBy,
+      ascending: _ascending,
+    );
+  }
+
+  static Iterable<String> _words(Entry entry) => [
+        entry.name,
+        if (entry is AppEntry) entry.label,
+        if (entry case TextEntry(:final title?)) title,
+      ];
+
+  int _compare(Entry a, Entry b) {
+    // Folders first, whichever way: they are where to go, not what to open.
+    final folders = (b is FolderEntry ? 1 : 0) - (a is FolderEntry ? 1 : 0);
+    if (folders != 0) return folders;
+    final order = switch (_sortBy) {
+      EntrySort.name => _byName(a, b),
+      EntrySort.kind => a.kind.compareTo(b.kind) != 0 ? a.kind.compareTo(b.kind) : _byName(a, b),
+      EntrySort.modified => (a.modified ?? DateTime(0)).compareTo(b.modified ?? DateTime(0)),
+    };
+    return _ascending ? order : -order;
+  }
+
+  static int _byName(Entry a, Entry b) => a.name.toLowerCase().compareTo(b.name.toLowerCase());
+
+  /// Opens the home, and reads the places.
+  Future<void> start() => Future.wait([store.open(environment.home), _readPlaces()]);
+
+  Future<void> _readPlaces() async {
+    _places = await environment.places.read();
+    notifyListeners();
+  }
+
+  /// Opens the folder at [path], the one open now kept to go back to.
+  Future<void> go(String path) async {
+    if (store.path case final from? when from != path) _back.add(from);
+    _query = '';
+    await store.open(path);
+  }
+
+  /// Back to the folder open before.
+  Future<void> back() async {
+    if (_back.isEmpty) return;
+    _query = '';
+    await store.open(_back.removeLast());
+  }
+
+  /// Up to the folder this one is in, as its trail's last step.
+  Future<void> up() async {
+    if (store.trail.lastOrNull case final parent?) await go(parent.path);
+  }
+
+  /// Opens [entry]: a folder in place, anything else in the app made for
+  /// it.
+  Future<void> open(Entry entry) async {
+    final path = store.pathOf(entry.name);
+    if (entry is FolderEntry) return go(path);
+    try {
+      await environment.opener.open(path);
+    } on Exception catch (e) {
+      _tell(FilesNotice('Could not open ${entry.name}: $e'));
+    }
+  }
+
+  void search(String query) {
+    _query = query;
+    notifyListeners();
+  }
+
+  void showAs(FolderLook look) {
+    _look = look;
+    notifyListeners();
+  }
+
+  void sort(EntrySort by, bool ascending) {
+    _sortBy = by;
+    _ascending = ascending;
+    notifyListeners();
+  }
+
+  /// Makes a folder here called [name], or the next free name.
+  Future<void> newFolder(String name) => _try(() => store.newFolder(name.trim().isEmpty ? 'New folder' : name.trim()));
+
+  /// Makes an empty note here, and opens it.
+  Future<void> newNote() => _try(() async {
+        final name = await store.newNote();
+        await environment.opener.open(store.pathOf(name));
+      });
+
+  /// Renames [entry] to [to]; fails with the reason in words, for the
+  /// dialog that asked to say.
+  Future<void> rename(Entry entry, String to) => store.rename(entry.name, to.trim());
+
+  /// Moves [names] to the trash, with a way to put them back.
+  Future<void> trash(Set<String> names) async {
+    final thrown = <Trashed>[];
+    for (final name in names) {
+      try {
+        thrown.add(await environment.trash.throwAway(store.pathOf(name)));
+      } on Exception catch (e) {
+        _tell(FilesNotice('Could not move $name to the trash: $e'));
+      }
+    }
+    await store.reload();
+    if (thrown.isEmpty) return;
+    final what = thrown.length == 1 ? environment.files.fs.path.basename(thrown.single.from) : '${thrown.length} things';
+    _tell(FilesNotice('$what moved to the trash', action: 'undo', onAction: () => _putBack(thrown)));
+  }
+
+  Future<void> _putBack(List<Trashed> thrown) async {
+    for (final t in thrown) {
+      try {
+        await environment.trash.putBack(t);
+      } on Exception catch (e) {
+        _tell(FilesNotice('Could not put ${environment.files.fs.path.basename(t.from)} back: $e'));
+      }
+    }
+    await store.reload();
+  }
+
+  Future<void> _try(Future<void> Function() change) async {
+    try {
+      await change();
+    } on FolderFilesException catch (e) {
+      _tell(FilesNotice(e.message));
+    } on Exception catch (e) {
+      _tell(FilesNotice('That could not be done: $e'));
+    }
+  }
+
+  void _tell(FilesNotice notice) {
+    if (!_notices.isClosed) _notices.add(notice);
+  }
+
+  @override
+  void dispose() {
+    store.removeListener(notifyListeners);
+    store.dispose();
+    _notices.close();
+    super.dispose();
+  }
+}

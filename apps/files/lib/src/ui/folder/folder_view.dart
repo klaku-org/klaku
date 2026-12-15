@@ -50,9 +50,8 @@ class FolderView extends StatefulWidget {
   final ValueChanged<KTileLayout>? onArrange;
   final void Function(String name, KTileSize size)? onResize;
 
-  /// Something to be added: a note, a folder, an app. [cell] is the empty
-  /// one held for it, a column and a row; null from the foot's button.
-  final Future<void> Function((int, int)? cell)? onAdd;
+  /// Something to be added: a note, a folder, an app; see [AddHere].
+  final AddHere? onAdd;
 
   final ValueChanged<Entry>? onRename;
 
@@ -157,7 +156,7 @@ class _FolderViewState extends State<FolderView> {
               else if (view.onSearch != null || view.onAdd != null)
                 KFootBar(
                   actions: [
-                    if (view.onAdd case final onAdd?) KIconButton(icon: KIcons.plus, tooltip: 'Add here', semanticIdentifier: 'add', onPressed: () => onAdd(null)),
+                    if (view.onAdd case final onAdd?) Builder(builder: (context) => KIconButton(icon: KIcons.plus, tooltip: 'Add here', semanticIdentifier: 'add', onPressed: () => onAdd(context, null))),
                   ],
                   child: view.onSearch == null
                       ? const SizedBox.shrink()
@@ -174,7 +173,7 @@ class _FolderViewState extends State<FolderView> {
     final view = widget;
     final state = view.state;
     if (state.loading) return Center(child: KProgress(label: 'Reading ${state.name}'));
-    if (state.entries.isEmpty) return EmptyFolder(state: state, onAdd: view.onAdd == null ? null : () => view.onAdd!(null));
+    if (state.entries.isEmpty) return EmptyFolder(state: state, onAdd: view.onAdd);
     final grid = KLayoutGrid.of(context);
     switch (state.look) {
       case FolderLook.tiles:
@@ -232,7 +231,7 @@ class EntryBoard extends StatefulWidget {
   final bool? Function(String name)? checkedOf;
   final ValueChanged<KTileLayout>? onArrange;
   final void Function(String name, KTileSize size)? onResize;
-  final Future<void> Function((int, int)? cell)? onAdd;
+  final AddHere? onAdd;
 
   /// The layout the tiles were last laid out by, for what shows their sizes.
   final ValueChanged<KTileLayout>? onLaidOut;
@@ -258,7 +257,7 @@ class _EntryBoardState extends State<EntryBoard> {
       onArranged: board.onArrange ?? (_) {},
       onResize: board.onResize,
       onMenu: board.onMenu,
-      onHoldHole: board.onAdd == null ? null : (column, row, _) => board.onAdd!((column, row)),
+      onHoldHole: board.onAdd == null ? null : (column, row, _) => board.onAdd!(context, (column, row)),
       tileBuilder: (context, name) {
         final entry = board.state.entry(name);
         if (entry == null) return const SizedBox.shrink();
@@ -359,7 +358,7 @@ class EmptyFolder extends StatelessWidget {
   const EmptyFolder({required this.state, this.onAdd, super.key});
 
   final FolderState state;
-  final VoidCallback? onAdd;
+  final AddHere? onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -369,7 +368,10 @@ class EmptyFolder extends StatelessWidget {
     return KEmpty(
       title: 'nothing here',
       message: 'What you put in ${state.name} shows here.',
-      action: onAdd == null ? null : KButton(label: 'add here', icon: KIcons.plus, semanticIdentifier: 'empty.add', onPressed: onAdd),
+      action: switch (onAdd) {
+        null => null,
+        final onAdd => Builder(builder: (context) => KButton(label: 'add here', icon: KIcons.plus, semanticIdentifier: 'empty.add', onPressed: () => onAdd(context, null))),
+      },
     );
   }
 }
