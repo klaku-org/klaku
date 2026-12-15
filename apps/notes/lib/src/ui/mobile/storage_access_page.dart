@@ -1,10 +1,9 @@
 import 'package:flutter/widgets.dart';
-import 'package:klaku_ui/klaku_ui.dart';
 
+import 'storage_access_view.dart';
 
-/// What the app shows until Android lets it keep notes in shared storage:
-/// why it asks, and the way to Android's page for saying yes. Coming back
-/// from there checks again.
+/// [StorageAccessView] at work: the way to Android's page for saying yes,
+/// and coming back from there, a check again.
 class StorageAccessPage extends StatefulWidget {
   const StorageAccessPage({
     required this.notesFolder,
@@ -51,31 +50,5 @@ class _StorageAccessPageState extends State<StorageAccessPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final theme = KlakuTheme.of(context);
-    return KPage(
-      child: Padding(
-        padding: const EdgeInsets.all(KSpace.s24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text('Your notes are files', style: theme.typography.title.copyWith(color: theme.colors.ink)),
-            const SizedBox(height: KSpace.s12),
-            Text(
-              'Klaku Notes keeps each note as a text file in ${widget.notesFolder}, where you can '
-              'open them in other apps and sync them with your computer, so it needs your '
-              'leave to use your storage.',
-              style: theme.typography.body.copyWith(color: theme.colors.inkMuted),
-            ),
-            const SizedBox(height: KSpace.s24),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: KButton(label: 'Allow access', variant: KButtonVariant.primary, onPressed: _ask),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => StorageAccessView(notesFolder: widget.notesFolder, onAllow: _ask);
 }

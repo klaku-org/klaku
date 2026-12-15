@@ -1,21 +1,63 @@
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
+import '../../domain/emoji.dart';
 import '../../domain/field.dart';
 import '../../domain/layout.dart';
 import 'emoji_picker.dart';
-import 'keyboard_view_model.dart';
+import 'keyboard_state.dart';
 
-/// The keyboard as drawn: the words suggested in a strip, over the keys,
-/// at the foot of whatever room it is given.
+/// The keyboard as drawn from [state] alone: the words suggested in a
+/// strip, over the keys, at the foot of whatever room it is given.
 ///
 /// After Metro's: flat keys set close, letters in lower case light type, a
 /// key pressed filling with the accent, and the suggestions a row of plain
 /// words.
 class KeyboardView extends StatelessWidget {
-  const KeyboardView({required this.viewModel, super.key});
+  const KeyboardView({
+    required this.state,
+    required this.onType,
+    required this.onSpace,
+    required this.onBackspace,
+    required this.onEnter,
+    required this.onShift,
+    required this.onTurnTo,
+    required this.onEmoji,
+    required this.onChoose,
+    required this.onAskToForget,
+    required this.onAnswerForget,
+    required this.onChooseKeyboard,
+    this.onDrawn,
+    super.key,
+  });
 
-  final KeyboardViewModel viewModel;
+  final KeyboardState state;
+
+  /// A character key, as the key has it: shift is the view model's to apply.
+  final ValueChanged<String> onType;
+  final VoidCallback onSpace;
+  final VoidCallback onBackspace;
+  final VoidCallback onEnter;
+  final VoidCallback onShift;
+  final ValueChanged<KeyPage> onTurnTo;
+
+  /// An emoji pressed, or one of [of]'s tones chosen.
+  final void Function(Emoji emoji, Emoji? of) onEmoji;
+
+  /// A suggestion chosen.
+  final ValueChanged<String> onChoose;
+
+  /// A word of one's own held in the suggestions.
+  final ValueChanged<String> onAskToForget;
+
+  /// The word asked about forgotten, or kept.
+  final ValueChanged<bool> onAnswerForget;
+
+  /// The space bar held: the system's list of keyboards.
+  final VoidCallback onChooseKeyboard;
+
+  /// The keyboard was drawn this tall, which the platform makes room for.
+  final ValueChanged<double>? onDrawn;
 
   /// A row of keys: the least a finger needs, and some over.
   static const rowHeight = KSpace.s48 + KSpace.s4;
@@ -32,53 +74,50 @@ class KeyboardView extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = KlakuTheme.of(context).colors;
     final inset = MediaQuery.viewPaddingOf(context).bottom;
-    return ListenableBuilder(
-      listenable: viewModel,
-      builder: (context, _) {
-        final rows = viewModel.rows;
-        // The same height on every page, the emoji's too: the field above
-        // does not jump.
-        final height = heightOf(4, inset: inset);
-        final emoji = viewModel.page == KeyPage.emoji;
-        WidgetsBinding.instance.addPostFrameCallback((_) => viewModel.drawnAt(height));
-        return ColoredBox(
-          color: colors.background,
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            child: SizedBox(
-              height: height,
-              child: Column(
-                children: [
-                  if (emoji) ...[
-                    SizedBox(height: height - inset - rowHeight - 2 * KLayoutGrid.tight, child: EmojiPicker(viewModel: viewModel)),
-                    const SizedBox(height: KLayoutGrid.tight),
-                  ] else
-                    SizedBox(width: double.infinity, height: stripHeight, child: _Suggestions(viewModel: viewModel)),
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(KLayoutGrid.tight, 0, KLayoutGrid.tight, KLayoutGrid.tight + inset),
-                    child: KKeys(columns: columns, rowHeight: rowHeight, rows: [for (final row in rows) [for (final key in row) _key(context, key)]]),
-                  ),
-                ],
+    final rows = state.rows;
+    // The same height on every page, the emoji's too: the field above
+    // does not jump.
+    final height = heightOf(4, inset: inset);
+    final emoji = state.page == KeyPage.emoji;
+    if (onDrawn case final drawn?) WidgetsBinding.instance.addPostFrameCallback((_) => drawn(height));
+    return ColoredBox(
+      color: colors.background,
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: SizedBox(
+          height: height,
+          child: Column(
+            children: [
+              if (emoji) ...[
+                SizedBox(
+                  height: height - inset - rowHeight - 2 * KLayoutGrid.tight,
+                  child: EmojiPicker(groups: state.emoji, recent: state.recent, shown: state.shown, onEmoji: onEmoji),
+                ),
+                const SizedBox(height: KLayoutGrid.tight),
+              ] else
+                SizedBox(width: double.infinity, height: stripHeight, child: _Suggestions(view: this)),
+              Padding(
+                padding: EdgeInsets.fromLTRB(KLayoutGrid.tight, 0, KLayoutGrid.tight, KLayoutGrid.tight + inset),
+                child: KKeys(columns: columns, rowHeight: rowHeight, rows: [for (final row in rows) [for (final key in row) _key(context, key)]]),
               ),
-            ),
+            ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
   KKey _key(BuildContext context, Keycap key) {
     final typography = KlakuTheme.of(context).typography;
-    final vm = viewModel;
     return switch (key) {
       Gap() => const KKey.gap(),
       Character(:final text) => () {
-        final shown = vm.shift != ShiftState.off && vm.page == KeyPage.letters ? text.toUpperCase() : text;
+        final shown = state.shift != ShiftState.off && state.page == KeyPage.letters ? text.toUpperCase() : text;
         return KKey(
           label: shown,
           semanticIdentifier: 'key.$text',
           span: key.span,
-          onPressed: () => vm.type(text),
+          onPressed: () => onType(text),
           child: Text(shown, style: typography.title),
         );
       }(),
@@ -86,14 +125,14 @@ class KeyboardView extends StatelessWidget {
         label: 'Shift',
         semanticIdentifier: 'key.shift',
         span: key.span,
-        kind: switch (vm.shift) {
+        kind: switch (state.shift) {
           ShiftState.off => KKeyKind.function,
           ShiftState.once => KKeyKind.tinted,
           ShiftState.locked => KKeyKind.primary,
         },
-        toggled: vm.shift != ShiftState.off,
-        onPressed: vm.pressShift,
-        child: Icon(vm.shift == ShiftState.locked ? KIcons.arrowBigUpDash : KIcons.arrowBigUp),
+        toggled: state.shift != ShiftState.off,
+        onPressed: onShift,
+        child: Icon(state.shift == ShiftState.locked ? KIcons.arrowBigUpDash : KIcons.arrowBigUp),
       ),
       Backspace() => KKey(
         label: 'Backspace',
@@ -101,7 +140,7 @@ class KeyboardView extends StatelessWidget {
         span: key.span,
         kind: KKeyKind.function,
         repeats: true,
-        onPressed: vm.backspace,
+        onPressed: onBackspace,
         child: const Icon(KIcons.delete),
       ),
       ToPage(:final page, :final label) => KKey(
@@ -114,28 +153,28 @@ class KeyboardView extends StatelessWidget {
         semanticIdentifier: 'key.${page.name}',
         span: key.span,
         kind: KKeyKind.function,
-        onPressed: () => vm.turnTo(page),
+        onPressed: () => onTurnTo(page),
         child: page == KeyPage.emoji ? const Icon(KIcons.smile) : Text(label, style: typography.label),
       ),
       Space() => KKey(
         label: 'Space',
         semanticIdentifier: 'key.space',
         span: key.span,
-        onPressed: vm.space,
-        onHeld: vm.chooseKeyboard,
+        onPressed: onSpace,
+        onHeld: onChooseKeyboard,
         child: Text('space', style: typography.label),
       ),
       EnterKey() => KKey(
-        label: switch (vm.field.enter) {
+        label: switch (state.field.enter) {
           Enter.newline => 'New line',
           Enter.enter => 'Enter',
           final action => action.name[0].toUpperCase() + action.name.substring(1),
         },
         semanticIdentifier: 'key.enter',
         span: key.span,
-        kind: vm.field.enter == Enter.newline || vm.field.enter == Enter.enter ? KKeyKind.function : KKeyKind.primary,
-        onPressed: vm.enter,
-        child: Icon(switch (vm.field.enter) {
+        kind: state.field.enter == Enter.newline || state.field.enter == Enter.enter ? KKeyKind.function : KKeyKind.primary,
+        onPressed: onEnter,
+        child: Icon(switch (state.field.enter) {
           Enter.newline || Enter.enter => KIcons.cornerDownLeft,
           Enter.search => KIcons.search,
           Enter.send => KIcons.send,
@@ -153,16 +192,16 @@ class KeyboardView extends StatelessWidget {
 /// learned from the person typing, held, asks whether to forget it.
 /// Nothing in it takes the focus from the field typed into.
 class _Suggestions extends StatelessWidget {
-  const _Suggestions({required this.viewModel});
+  const _Suggestions({required this.view});
 
-  final KeyboardViewModel viewModel;
+  final KeyboardView view;
 
   @override
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
-    final vm = viewModel;
-    final words = vm.suggestions;
-    if (vm.forgetting case final word?) {
+    final state = view.state;
+    final words = state.suggestions;
+    if (state.forgetting case final word?) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: KSpace.s12),
         child: KConfirmInline(
@@ -170,7 +209,7 @@ class _Suggestions extends StatelessWidget {
           confirmLabel: 'forget',
           danger: true,
           takesFocus: false,
-          onAnswer: (forget) => vm.answerForget(forget: forget),
+          onAnswer: view.onAnswerForget,
         ),
       );
     }
@@ -181,8 +220,8 @@ class _Suggestions extends StatelessWidget {
         children: [
           for (final (i, word) in words.indexed)
             KSurface(
-              onPressed: () => vm.choose(word),
-              onLongPress: vm.isOwn(word) ? () => vm.askToForget(word) : null,
+              onPressed: () => view.onChoose(word),
+              onLongPress: state.own.contains(word) ? () => view.onAskToForget(word) : null,
               takesFocus: false,
               semanticLabel: word,
               semanticIdentifier: 'suggestion.$i',

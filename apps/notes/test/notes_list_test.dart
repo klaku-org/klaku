@@ -9,7 +9,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/data/repositories/note_store.dart';
 import 'package:klaku_notes/src/data/services/note_files.dart';
-import 'package:klaku_notes/src/ui/notes_list/notes_list.dart';
+import 'package:klaku_notes/src/ui/notes_list/notes_list_page.dart';
+import 'package:klaku_notes/src/ui/notes_list/notes_list_view.dart';
 import 'package:klaku_notes/src/ui/notes_list/notes_list_view_model.dart';
 
 void main() {
@@ -34,7 +35,7 @@ void main() {
   Widget listOf(NoteStore store, {ValueChanged<String>? onOpen, ValueChanged<String>? onDelete, VoidCallback? onNew, VoidCallback? onShowSettings}) =>
       KlakuApp(id: 'test',
         themeMode: KThemeMode.light,
-        home: NotesList(
+        home: NotesListPage(
           viewModel: NotesListViewModel(store: store),
           onNew: onNew ?? () {},
           onOpen: onOpen ?? (_) {},
@@ -76,7 +77,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(KlakuApp(id: 'test',
-      home: NotesList(
+      home: NotesListPage(
         viewModel: NotesListViewModel(store: store),
         onNew: () {},
         onOpen: (_) {},

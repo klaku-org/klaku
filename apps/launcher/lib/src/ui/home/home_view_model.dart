@@ -5,9 +5,11 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../data/repositories/app_catalog.dart';
 import '../../data/repositories/start_store.dart';
+import '../../data/services/environment.dart';
 import '../../data/services/home_button.dart';
 import '../../domain/app.dart';
 import '../../domain/start.dart';
+import 'home_state.dart';
 
 /// What the home screen shows: every app, the tiles pinned to start, and
 /// what the apps list is filtered by; and when to go back to start.
@@ -20,6 +22,10 @@ class HomeViewModel extends ChangeNotifier {
       _toStart.add(null);
     });
   }
+
+  /// Home over [environment]'s apps, start and Home button.
+  HomeViewModel.over(LauncherEnvironment environment)
+      : this(catalog: AppCatalog(environment.apps), start: StartStore(environment.start), home: environment.home);
 
   final AppCatalog _catalog;
   final StartStore _start;
@@ -74,6 +80,9 @@ class HomeViewModel extends ChangeNotifier {
   Future<void> arrange(KTileLayout layout) => _start.arrange(layout);
 
   bool isPinned(LaunchableApp app) => _start.isPinned(app.id);
+
+  /// What home shows now, for the view to draw.
+  HomeState get state => HomeState(apps: found, tiles: tiles, layoutOf: layoutFor);
 
   // The apps changed: tiles of apps gone are put away, and those of apps
   // back return to their places.

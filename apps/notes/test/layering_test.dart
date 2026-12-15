@@ -43,4 +43,37 @@ void main() {
     ];
     expect(offenders, isEmpty);
   });
+
+  // The views draw from values given them, so the Widgetbook can show each
+  // state of a screen: nothing they reach holds or fetches what they show.
+  test('views reach no view model, repository or service', () {
+    expect(viewOffenders(), isEmpty);
+  });
+}
+
+/// What `lib/views.dart` reaches, by its imports and theirs, that a view
+/// should not: a view model, a page over one, the data layer, the platform.
+List<String> viewOffenders() {
+  final seen = <String>{};
+  final offenders = <String>[];
+  void visit(File file) {
+    if (!seen.add(file.absolute.path)) return;
+    for (final line in file.readAsLinesSync()) {
+      final match = RegExp(r"""^(?:import|export) '([^:']+)'""").firstMatch(line);
+      if (match == null) {
+        if (line.startsWith('import ') && ["'dart:io'", "'dart:ffi'", "'package:file/local.dart'"].any(line.contains)) offenders.add('${file.path}: $line');
+        continue;
+      }
+      final target = File.fromUri(file.absolute.uri.resolve(match[1]!));
+      final path = target.path;
+      if (path.contains('/data/') || path.endsWith('_view_model.dart') || path.endsWith('_page.dart')) {
+        offenders.add('${file.path}: $line');
+      } else {
+        visit(target);
+      }
+    }
+  }
+
+  visit(File('lib/views.dart'));
+  return offenders;
 }

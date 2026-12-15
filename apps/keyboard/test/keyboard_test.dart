@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_keyboard/src/domain/field.dart';
 import 'package:klaku_keyboard/src/ui/keyboard/keyboard_view.dart';
-import 'package:klaku_keyboard/src/ui/keyboard/keyboard_view_model.dart';
+import 'package:klaku_keyboard/src/ui/keyboard/keyboard_state.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 import 'support.dart';

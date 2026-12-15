@@ -4,7 +4,6 @@ import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/emoji.dart';
-import 'keyboard_view_model.dart';
 
 /// The emoji, in Unicode's groups under a row of them, the emoji typed
 /// last first; a group pressed in the row scrolls to it. An emoji with skin
@@ -13,9 +12,19 @@ import 'keyboard_view_model.dart';
 ///
 /// Nothing in it takes the focus from the field typed into.
 class EmojiPicker extends StatefulWidget {
-  const EmojiPicker({required this.viewModel, super.key});
+  const EmojiPicker({required this.groups, required this.recent, required this.shown, required this.onEmoji, super.key});
 
-  final KeyboardViewModel viewModel;
+  /// Unicode's groups of emoji, those the system draws.
+  final List<EmojiGroup> groups;
+
+  /// The emoji typed last, the latest first, in a section of their own.
+  final List<Emoji> recent;
+
+  /// An emoji as it is shown: in the skin tone last chosen for it.
+  final Emoji Function(Emoji emoji) shown;
+
+  /// An emoji pressed, or one of [of]'s tones chosen.
+  final void Function(Emoji emoji, Emoji? of) onEmoji;
 
   /// The row of groups.
   static const barHeight = KSpace.s40;
@@ -44,8 +53,6 @@ class _EmojiPickerState extends State<EmojiPicker> {
   /// An emoji held, its tones offered over it, and where it is.
   (Emoji, Rect)? _held;
 
-  KeyboardViewModel get _vm => widget.viewModel;
-
   @override
   void dispose() {
     _scroll.dispose();
@@ -53,8 +60,8 @@ class _EmojiPickerState extends State<EmojiPicker> {
   }
 
   List<_Section> get _sections => [
-    if (_vm.recent.isNotEmpty) (name: 'recent', icon: KIcons.clock, emoji: _vm.recent, recent: true),
-    for (final group in _vm.emoji)
+    if (widget.recent.isNotEmpty) (name: 'recent', icon: KIcons.clock, emoji: widget.recent, recent: true),
+    for (final group in widget.groups)
       if (group.emoji.isNotEmpty) (name: group.name.toLowerCase(), icon: _icons[group.name] ?? KIcons.smile, emoji: group.emoji, recent: false),
   ];
 
@@ -110,9 +117,8 @@ class _EmojiPickerState extends State<EmojiPicker> {
     final colors = theme.colors;
     final emojiStyle = theme.typography.title.copyWith(color: colors.ink);
     return ExcludeFocus(
-      child: ListenableBuilder(
-        listenable: _vm,
-        builder: (context, _) {
+      child: Builder(
+        builder: (context) {
           final sections = _sections;
           return LayoutBuilder(
             builder: (context, constraints) {
@@ -123,10 +129,10 @@ class _EmojiPickerState extends State<EmojiPicker> {
               final at = math.max(0, sections.indexWhere((s) => s.name == _at));
 
               Widget cell(Emoji emoji, {required bool recent}) {
-                final shown = recent ? emoji : _vm.shown(emoji);
+                final shown = recent ? emoji : widget.shown(emoji);
                 return Builder(
                   builder: (cell) => KSurface(
-                    onPressed: () => _vm.typeEmoji(shown),
+                    onPressed: () => widget.onEmoji(shown, null),
                     onLongPress: recent || emoji.tones.isEmpty ? null : () => _hold(emoji, cell),
                     semanticLabel: recent ? 'recent: ${shown.name}' : shown.name,
                     alignment: Alignment.center,
@@ -206,7 +212,7 @@ class _EmojiPickerState extends State<EmojiPicker> {
                             style: emojiStyle,
                             onChosen: (tone) {
                               setState(() => _held = null);
-                              _vm.typeEmoji(tone, of: emoji);
+                              widget.onEmoji(tone, emoji);
                             },
                           ),
                         ],

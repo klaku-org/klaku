@@ -12,9 +12,7 @@ import '../../domain/field.dart';
 import '../../domain/layout.dart';
 import '../../domain/personal_words.dart';
 import '../../domain/words.dart';
-
-/// Shift: off, on for the next letter, or locked on.
-enum ShiftState { off, once, locked }
+import 'keyboard_state.dart';
 
 /// The keyboard: which keys it shows, shifted or not, the words it
 /// suggests, and what each key writes to the field.
@@ -80,6 +78,19 @@ class KeyboardViewModel extends ChangeNotifier {
 
   /// The skin tone last chosen for each emoji that has them, by its text.
   final _tones = <String, Emoji>{};
+
+  /// What the keyboard shows now, for the view to draw.
+  KeyboardState get state => KeyboardState(
+        field: _field,
+        page: _page,
+        shift: _shift,
+        suggestions: _suggestions,
+        own: {for (final word in _suggestions) if (isOwn(word)) word},
+        forgetting: _forgetting,
+        emoji: _emoji,
+        recent: _recent,
+        tones: Map.unmodifiable(_tones),
+      );
 
   /// The text before the cursor, as last known.
   String _before = '';

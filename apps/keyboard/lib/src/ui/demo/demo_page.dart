@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-import '../keyboard/keyboard_view.dart';
+import '../keyboard/keyboard_page.dart';
 import '../keyboard/keyboard_view_model.dart';
 
 /// The keyboard to try where it cannot be the system's, on the desktop and
@@ -34,7 +34,7 @@ class DemoPage extends StatelessWidget {
               ),
             ),
           ),
-          KeyboardView(viewModel: viewModel),
+          KeyboardPage(viewModel: viewModel),
         ],
       ),
     );

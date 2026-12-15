@@ -4,16 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../../domain/exact.dart';
 import '../../domain/number_format.dart';
 import '../../domain/sum.dart';
-
-/// A sum worked out, kept on the tape: as it was written, tidied, and what
-/// it came to.
-@immutable
-class TapeEntry {
-  const TapeEntry(this.sum, this.value);
-
-  final String sum;
-  final Exact value;
-}
+import 'calculator_state.dart';
 
 /// The calculator: the sum being written, its answer as it goes, and the
 /// tape of sums done.
@@ -52,6 +43,9 @@ class CalculatorViewModel extends ChangeNotifier {
 
   /// Why the sum just asked for has no answer, until it is changed.
   Invalid? get error => _error;
+
+  /// All of the above, for the view to draw.
+  CalculatorState get state => CalculatorState(sum: _text, tape: tape, answer: answer, settled: settled, error: error);
 
   /// [answer] as other apps should get it: no commas, a hyphen for minus.
   String? get copyText => switch (answer) {

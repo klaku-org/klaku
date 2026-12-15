@@ -7,6 +7,19 @@ Flutter (the flake's). Apps live in `apps/`, what they share in `packages/`.
 `.githooks/pre-commit` analyzes and tests what it touches (the flake's
 shell sets `core.hooksPath`); `--no-verify` skips it.
 
+Every app's screens are split the same way. A `<screen>_view.dart` draws
+from values alone: a state (`<screen>_state.dart`, where it has many) and
+`on…` callbacks, a null one leaving its command out. A `<screen>_page.dart`
+is thin: it listens to the view model and hands the view its state and
+callbacks. Each app's `lib/views.dart` exports its views for the
+Widgetbook, and its `test/layering_test.dart` fails one that reaches a view
+model, a page, `data/` or the platform. What differs by platform is the
+app's `Environment` (`lib/src/data/services/environment.dart`), made once
+per platform: Android's and the desktop's in `native_environment.dart`,
+the web demo's in `main_web.dart` or the class itself. The calculator has
+no services, so it has no Environment; Notes on a phone, a different app
+(pages, shared storage), still makes what it runs over in `main.dart`.
+
 - `apps/notes`: **Klaku Notes**, sticky notes: on the desktop one window per
   note, on Android a list with a note open over it.
   Open work is in `apps/notes/todo.md`. The Chrome extension that puts notes
@@ -56,7 +69,8 @@ shell sets `core.hooksPath`); `--no-verify` skips it.
 - `packages/klaku_ui`: the **design system** every app draws with, on
   Flutter's widgets layer; nothing imports Material or Cupertino, and tests
   hold that. Its README is the guide; `widgetbook/` is its Widgetbook, every
-  component in every state (klaku.org/design); `plan.md` is
+  component in every state (klaku.org/design), and under Apps a folder per
+  app of its screens (`widgetbook/lib/apps/`); `plan.md` is
   the rebuild under way, phase by phase. Colour and type are worked out in
   `lib/src/tokens` (plain Dart) and written out for klaku.org and design
   tools by `dart run tool/tokens.dart`. After a change in look, `flutter

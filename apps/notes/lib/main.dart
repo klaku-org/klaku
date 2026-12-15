@@ -8,11 +8,10 @@ import 'package:flutter/widgets.dart';
 import 'src/data/repositories/note_store.dart';
 import 'src/data/repositories/settings_store.dart';
 import 'src/data/services/android_storage.dart';
-import 'src/data/services/app_dirs.dart';
 import 'src/data/services/desktop_entry_autostart.dart';
 import 'src/data/services/local_files.dart';
 import 'src/data/services/single_instance.dart';
-import 'src/data/services/native_window_platform.dart';
+import 'src/data/services/native_environment.dart';
 import 'src/ui/app/app.dart';
 import 'src/ui/app/app_view_model.dart';
 import 'src/ui/core/notes_theme.dart';
@@ -32,9 +31,9 @@ Future<void> main(List<String> args) async {
   isWindowingEnabled = true;
   WidgetsFlutterBinding.ensureInitialized();
 
-  await AppDirs.adoptOldLocations();
-  final settings = await SettingsStore.open(LocalFiles.settings());
-  final files = LocalFiles.notes(chosen: settings.settings.notesDir);
+  final environment = await desktopEnvironment();
+  final settings = await SettingsStore.open(environment.settings);
+  final files = environment.notesIn(settings.settings.notesDir);
   // At login (`--restore`) the app asks for nothing: only the notes left open.
   final restoring = args.contains(Autostart.argument);
   final requests = [
@@ -49,9 +48,9 @@ Future<void> main(List<String> args) async {
   final store = await NoteStore.open(files)..watchFolder();
   final app = NotesAppViewModel(
     store: store,
-    platform: nativeWindowPlatform(),
+    platform: environment.windows,
     settings: settings,
-    autostart: DesktopEntryAutostart.locate(),
+    autostart: environment.autostart,
     warn: stderr.writeln,
     quit: () async {
       await instance.close();

@@ -1,13 +1,9 @@
-import 'package:file/memory.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-import 'src/data/repositories/app_catalog.dart';
-import 'src/data/repositories/start_store.dart';
-import 'src/data/services/sample_app_source.dart';
-import 'src/data/services/start_file.dart';
+import 'src/data/services/environment.dart';
 import 'src/domain/start.dart';
 import 'src/ui/home/home_page.dart';
 import 'src/ui/home/home_view_model.dart';
@@ -20,9 +16,7 @@ Future<void> main() async {
   // Right-click is a tile's menu, not the browser's.
   await BrowserContextMenu.disableContextMenu();
 
-  final file = StartFile(MemoryFileSystem().file('/launcher/start.json'));
-  await file.write(_start);
-  final viewModel = HomeViewModel(catalog: AppCatalog(SampleAppSource()), start: StartStore(file))..load();
+  final viewModel = HomeViewModel.over(await LauncherEnvironment.sample(start: _start))..load();
   runApp(KlakuApp(id: 'launcher', title: 'Klaku Launcher', density: KDensity.comfortable, home: HomePage(viewModel: viewModel)));
 }
 

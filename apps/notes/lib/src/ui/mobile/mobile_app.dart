@@ -4,7 +4,7 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import '../core/notes_theme.dart';
 import '../note/note_page.dart';
-import '../notes_list/notes_list.dart';
+import '../notes_list/notes_list_page.dart';
 import '../settings/settings_page.dart';
 import 'mobile_app_view_model.dart';
 
@@ -63,7 +63,7 @@ class _PagesState extends State<_Pages> {
             KRoutePage(
               key: _listKey,
               child: KPage(
-                child: NotesList(
+                child: NotesListPage(
                   viewModel: app.list,
                   onNew: app.newNote,
                   onOpen: app.openNote,

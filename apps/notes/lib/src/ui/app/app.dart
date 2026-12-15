@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../core/notes_theme.dart';
 import '../note/note_page.dart';
-import '../notes_list/notes_list.dart';
+import '../notes_list/notes_list_page.dart';
 import '../settings/settings_page.dart';
 import 'app_view_model.dart';
 
@@ -43,7 +43,7 @@ class _KlakuNotesAppState extends State<KlakuNotesApp> {
               window: list.window,
               child: notesApp(
                 textScale: textScale,
-                NotesList(
+                NotesListPage(
                   viewModel: list.viewModel,
                   onNew: app.newNote,
                   onOpen: app.openNote,

@@ -4,7 +4,9 @@ import 'package:flutter/widgets.dart';
 
 import 'src/data/repositories/note_store.dart';
 import 'src/data/repositories/settings_store.dart';
+import 'src/data/services/environment.dart';
 import 'src/data/services/note_files.dart';
+import 'src/data/services/settings_file.dart';
 import 'src/desk/desk_platform.dart';
 import 'src/ui/app/app.dart';
 import 'src/ui/app/app_view_model.dart';
@@ -16,21 +18,35 @@ Future<void> main() async {
   // Right-click is the list's menu, not the browser's.
   await BrowserContextMenu.disableContextMenu();
 
-  final store = await NoteStore.open(await _sampleNotes());
+  final environment = await _environment();
+  final store = await NoteStore.open(environment.notesIn(null));
   late final NotesAppViewModel app;
   app = NotesAppViewModel(
     store: store,
-    platform: DeskPlatform(size: _pageSize()),
-    settings: SettingsStore.memory(),
+    platform: environment.windows,
+    settings: await SettingsStore.open(environment.settings),
+    autostart: environment.autostart,
     // The page goes on when the last window closes: the list comes back.
     quit: () async => app.showList(),
   );
   runApp(KlakuNotesApp(viewModel: app));
 }
 
+/// The web demo's: everything in memory, the sample notes in their folder,
+/// and the windows on a desk the size of the page.
+Future<NotesEnvironment> _environment() async {
+  final fs = MemoryFileSystem();
+  final notes = await _sampleNotes(fs);
+  return NotesEnvironment(
+    settings: SettingsFile(fs.file('/config/settings.json')),
+    notesIn: (_) => notes,
+    windows: DeskPlatform(size: _pageSize()),
+  );
+}
+
 /// A folder of sample notes in memory, laid out as if left that way.
-Future<NoteFiles> _sampleNotes() async {
-  final files = NoteFiles(fs: MemoryFileSystem(), folder: '/Notes', layoutPath: '/state/notes.json');
+Future<NoteFiles> _sampleNotes(MemoryFileSystem fs) async {
+  final files = NoteFiles(fs: fs, folder: '/Notes', layoutPath: '/state/notes.json');
   for (final MapEntry(key: name, value: text) in _notes.entries) {
     await files.writeNote(name, text);
   }

@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:file/memory.dart';
-import 'package:klaku_launcher/src/data/repositories/app_catalog.dart';
-import 'package:klaku_launcher/src/data/repositories/start_store.dart';
+import 'package:klaku_launcher/src/data/services/environment.dart';
 import 'package:klaku_launcher/src/data/services/home_button.dart';
 import 'package:klaku_launcher/src/data/services/sample_app_source.dart';
 import 'package:klaku_launcher/src/data/services/start_file.dart';
@@ -18,10 +17,11 @@ class FakeHomeButton implements HomeButton {
   Stream<void> get presses => _presses.stream;
 }
 
-/// A home screen over sample apps, its start kept in memory.
+/// A home screen over sample apps, its start kept in memory, and a Home
+/// button the test presses: the tests' environment.
 class Fixture {
   Fixture() {
-    viewModel = HomeViewModel(catalog: AppCatalog(source), start: StartStore(startFile), home: home);
+    viewModel = HomeViewModel.over(LauncherEnvironment(apps: source, start: startFile, home: home));
   }
 
   final source = SampleAppSource();

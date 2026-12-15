@@ -6,18 +6,19 @@ import '../../domain/note.dart';
 import 'package:klaku_window/klaku_window.dart';
 import '../core/confirm_delete.dart';
 import '../core/notes_theme.dart';
-import 'notes_list_view_model.dart';
 
-/// Every note, open or not, newest first.
+/// Every note, open or not, newest first, drawn from [notes] alone.
 ///
 /// This is the index, not a board: it answers which notes exist, since a note
 /// whose window was closed has nowhere else to be found. Where a note sits is
 /// its window's business.
 ///
 /// Its title is the chrome, Metro's way, with its commands on the same line.
-class NotesList extends StatefulWidget {
-  const NotesList({
-    required this.viewModel,
+class NotesListView extends StatefulWidget {
+  const NotesListView({
+    required this.notes,
+    required this.onSearch,
+    this.searching = false,
     required this.onNew,
     required this.onOpen,
     required this.onDelete,
@@ -28,7 +29,16 @@ class NotesList extends StatefulWidget {
     super.key,
   });
 
-  final NotesListViewModel viewModel;
+  /// The notes to list, oldest first: those with words, or those the
+  /// search finds.
+  final List<Note> notes;
+
+  /// Whether [notes] are those a search found, not every note.
+  final bool searching;
+
+  /// What the notes are to be narrowed to, as it is typed; empty for all.
+  final ValueChanged<String> onSearch;
+
   final VoidCallback onNew;
   final ValueChanged<String> onOpen;
   final ValueChanged<String> onDelete;
@@ -44,18 +54,16 @@ class NotesList extends StatefulWidget {
   final ValueChanged<WindowEdge>? onBeginResize;
 
   @override
-  State<NotesList> createState() => _NotesListState();
+  State<NotesListView> createState() => _NotesListViewState();
 }
 
-class _NotesListState extends State<NotesList> {
+class _NotesListViewState extends State<NotesListView> {
   final _search = TextEditingController();
   final _searchFocus = FocusNode();
   bool _searching = false;
 
   final _menu = KMenuController();
   String? _menuFor;
-
-  NotesListViewModel get _viewModel => widget.viewModel;
 
   @override
   void initState() {
@@ -77,7 +85,7 @@ class _NotesListState extends State<NotesList> {
   void _closeSearch() {
     if (!_searching) return;
     _search.clear();
-    _viewModel.search('');
+    widget.onSearch('');
     setState(() => _searching = false);
   }
 
@@ -93,37 +101,34 @@ class _NotesListState extends State<NotesList> {
     Widget list = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ListenableBuilder(
-          listenable: _viewModel,
-          builder: (context, _) => WindowTitle(
-            title: 'notes',
-            meta: '${_viewModel.notes.length}',
-            // The list's commands are on the title's line, as a dialog's or a
-            // page's header has them, with close last.
-            actions: [
-              KIconButton(icon: KIcons.plus, tooltip: 'New note', onPressed: widget.onNew),
-              TextFieldTapRegion(
-                // Part of the field, as far as taps go: pressing it while the
-                // field has focus puts search away, rather than the press
-                // taking the focus, closing an empty field, and the release
-                // opening it again.
-                child: KIconButton(icon: KIcons.search, tooltip: 'Search', selected: _searching, onPressed: _toggleSearch),
-              ),
-              if (widget.onShowSettings case final showSettings?)
-                KMenuAnchor(
-                  alignEnd: true,
-                  items: [KMenuItem(icon: KIcons.settings2, label: 'Settings…', onPressed: showSettings)],
-                  builder: (context, menu, _) => KIconButton(
-                    icon: KIcons.ellipsis,
-                    tooltip: 'Menu',
-                    selected: menu.isOpen,
-                    onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-                  ),
+        WindowTitle(
+          title: 'notes',
+          meta: '${widget.notes.length}',
+          // The list's commands are on the title's line, as a dialog's or a
+          // page's header has them, with close last.
+          actions: [
+            KIconButton(icon: KIcons.plus, tooltip: 'New note', onPressed: widget.onNew),
+            TextFieldTapRegion(
+              // Part of the field, as far as taps go: pressing it while the
+              // field has focus puts search away, rather than the press
+              // taking the focus, closing an empty field, and the release
+              // opening it again.
+              child: KIconButton(icon: KIcons.search, tooltip: 'Search', selected: _searching, onPressed: _toggleSearch),
+            ),
+            if (widget.onShowSettings case final showSettings?)
+              KMenuAnchor(
+                alignEnd: true,
+                items: [KMenuItem(icon: KIcons.settings2, label: 'Settings…', onPressed: showSettings)],
+                builder: (context, menu, _) => KIconButton(
+                  icon: KIcons.ellipsis,
+                  tooltip: 'Menu',
+                  selected: menu.isOpen,
+                  onPressed: () => menu.isOpen ? menu.close() : menu.open(),
                 ),
-            ],
-            onDragStart: widget.onBeginMove,
-            onClose: widget.onClose,
-          ),
+              ),
+          ],
+          onDragStart: widget.onBeginMove,
+          onClose: widget.onClose,
         ),
         if (_searching)
           Padding(
@@ -137,21 +142,20 @@ class _NotesListState extends State<NotesList> {
                 placeholder: 'Search',
                 leading: const Icon(KIcons.search),
                 textInputAction: TextInputAction.search,
-                onChanged: _viewModel.search,
+                onChanged: widget.onSearch,
               ),
             ),
           ),
         Expanded(
-          child: ListenableBuilder(
-            listenable: _viewModel,
-            builder: (context, _) {
-              final notes = _viewModel.notes.reversed.toList();
+          child: Builder(
+            builder: (context) {
+              final notes = widget.notes.reversed.toList();
               if (notes.isEmpty) {
                 return Center(
                   child: Padding(
                     padding: EdgeInsets.all(gutter),
                     child: Text(
-                      !_viewModel.isSearching ? 'No notes yet. Press + to start one.' : 'No notes match.',
+                      !widget.searching ? 'No notes yet. Press + to start one.' : 'No notes match.',
                       textAlign: TextAlign.center,
                       style: theme.typography.bodySmall.copyWith(color: theme.colors.inkMuted),
                     ),
