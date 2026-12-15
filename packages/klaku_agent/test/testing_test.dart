@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_agent/testing.dart';
@@ -32,5 +33,9 @@ void main() {
       for (var i = 0; i < 2; i++) Semantics(container: true, identifier: 'key.7', label: '7', child: box()),
     ]);
     expect(await problemsOf(tester, twice), [contains('#key.7 names 2 nodes')]);
+    // Merged into the node above, as a screen reader has it: the name is that
+    // node's alone.
+    final merged = MergeSemantics(child: Semantics(customSemanticsActions: {const CustomSemanticsAction(label: 'Move up'): () {}}, child: Semantics(container: true, identifier: 'tile.a', label: 'A', onTap: () {}, child: box())));
+    expect(await problemsOf(tester, merged), isEmpty);
   });
 }

@@ -41,10 +41,13 @@ List<String> agentProblems() {
         problems.add('$what: something to press that says nothing; give it a label');
       }
       if (data.identifier.isNotEmpty) named[data.identifier] = (named[data.identifier] ?? 0) + 1;
-      node.visitChildren((child) {
-        visit(child);
-        return true;
-      });
+      // Merged into this one, as a screen reader has them.
+      if (!node.mergeAllDescendantsIntoThisNode) {
+        node.visitChildren((child) {
+          visit(child);
+          return true;
+        });
+      }
     }
 
     visit(root);

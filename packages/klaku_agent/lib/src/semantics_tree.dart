@@ -71,10 +71,14 @@ abstract final class SemanticsTree {
       if (owner == null || root == null) continue;
       void visit(SemanticsNode node) {
         all.add((owner, node));
-        node.visitChildren((child) {
-          visit(child);
-          return true;
-        });
+        // What merges its descendants already has their words and names;
+        // the platform's tree, and a screen reader, have no nodes below it.
+        if (!node.mergeAllDescendantsIntoThisNode) {
+          node.visitChildren((child) {
+            visit(child);
+            return true;
+          });
+        }
       }
 
       visit(root);
@@ -95,6 +99,7 @@ abstract final class SemanticsTree {
   }
 
   static List<Map<String, Object?>> _children(SemanticsNode node, double pixelRatio, Matrix4 transform) {
+    if (node.mergeAllDescendantsIntoThisNode) return const [];
     final nodes = <Map<String, Object?>>[];
     node.visitChildren((child) {
       nodes.addAll(_nodes(child, pixelRatio, transform));
