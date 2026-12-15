@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Before a commit: analysis and tests, of what it touches. An app's own
-# changes test that app; a shared package's, the workspace's pubspec or
-# lockfile, or the flake test everything that could lean on them. The site
-# alone tests nothing. Run over the working tree, as it is.
+# changes test that app and the Widgetbook, which shows its views; a shared
+# package's, the workspace's pubspec or lockfile, or the flake test
+# everything that could lean on them. The site alone tests nothing. Run over
+# the working tree, as it is.
 #
 # The flake's shell points git here (core.hooksPath). Skip once with
 # `git commit --no-verify`.
@@ -27,6 +28,7 @@ while IFS= read -r path; do
     apps/*)
       app="apps/$(echo "$path" | cut -d/ -f2)"
       [[ " ${targets[*]-} " == *" $app "* ]] || targets+=("$app")
+      [[ " ${targets[*]-} " == *" packages/klaku_ui/widgetbook "* ]] || targets+=(packages/klaku_ui/widgetbook)
       ;;
   esac
 done < <(git diff --cached --name-only)

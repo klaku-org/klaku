@@ -13,7 +13,9 @@ from values alone: a state (`<screen>_state.dart`, where it has many) and
 is thin: it listens to the view model and hands the view its state and
 callbacks. Each app's `lib/views.dart` exports its views for the
 Widgetbook, and its `test/layering_test.dart` fails one that reaches a view
-model, a page, `data/` or the platform. What differs by platform is the
+model, a page, `data/` or the platform; the Widgetbook's `apps_test.dart`
+fails a view with no story. The steps for a new screen are in
+`.claude/rules/app-screens.md`. What differs by platform is the
 app's `Environment` (`lib/src/data/services/environment.dart`), made once
 per platform: Android's and the desktop's in `native_environment.dart`,
 the web demo's in `main_web.dart` or the class itself. The calculator has
