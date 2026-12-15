@@ -1,140 +1,198 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
+import 'package:widgetbook/widgetbook.dart';
 
-/// The design system's catalog: a page for each part, light or dark,
-/// compact or comfortable, switched from the command bar.
-void main() => runApp(const Catalog());
+import 'klaku_addon.dart';
 
-class Catalog extends StatefulWidget {
-  const Catalog({super.key});
+/// The design system's Widgetbook: every component in every state, each
+/// drawn in a [KApp] under the theme, contrast, density, accent, language,
+/// direction and text size chosen in the bar ([KlakuAddon]).
+void main() => runApp(const KlakuWidgetbook());
+
+class KlakuWidgetbook extends StatelessWidget {
+  const KlakuWidgetbook({this.initialRoute = '/', super.key});
+
+  /// Where it opens: a use case by its path, as a link to one has it.
+  final String initialRoute;
 
   @override
-  State<Catalog> createState() => _CatalogState();
-}
-
-class _CatalogState extends State<Catalog> {
-  KThemeMode _mode = KThemeMode.system;
-  KDensity? _density;
-
-  @override
-  Widget build(BuildContext context) => KApp(
-        title: 'Klaku UI',
-        themeMode: _mode,
-        density: _density,
-        home: _Shell(
-          mode: _mode,
-          density: _density,
-          onMode: (mode) => setState(() => _mode = mode),
-          onDensity: (density) => setState(() => _density = density),
-        ),
+  Widget build(BuildContext context) => Widgetbook(
+        initialRoute: initialRoute,
+        // The app is the KApp the Klaku add-on draws each use case in.
+        appBuilder: (context, child) => child,
+        addons: [
+          KlakuAddon(),
+          TextScaleAddon(min: 1, max: 2, divisions: 4),
+        ],
+        directories: [
+          WidgetbookCategory(name: 'Foundations', children: [
+            _all('Grid', const _Grid()),
+            _all('Colour', const _Colours()),
+            _all('Type', const _Type()),
+            _all('Icons', const _Icons()),
+          ]),
+          WidgetbookCategory(name: 'Components', children: [
+            _all('Buttons', const _Buttons()),
+            _all('Toggles', const _Toggles()),
+            _all('Fields', const _Fields()),
+            _all('Inputs', const _Inputs()),
+            _all('Lists', const _Lists()),
+            _all('Tiles', const _Tiles()),
+            _all('Pivots', const _Pivots()),
+            _all('Menus', const _Menus()),
+            _all('Dialogs', const _Dialogs()),
+            _all('Feedback', const _Feedback()),
+            _all('Containers', const _Containers()),
+          ]),
+          WidgetbookCategory(name: 'Files and places', children: [
+            WidgetbookComponent(name: 'KTrail', useCases: [WidgetbookUseCase(name: 'a folder in folders', builder: _trail)]),
+            WidgetbookComponent(name: 'KSidebar', useCases: [WidgetbookUseCase(name: 'places', builder: _sidebar)]),
+            WidgetbookComponent(name: 'KFileTile', useCases: [WidgetbookUseCase(name: 'each kind', builder: _fileTile)]),
+            WidgetbookComponent(name: 'KTable', useCases: [WidgetbookUseCase(name: 'the files of a folder', builder: _table)]),
+            WidgetbookComponent(name: 'KTileBoard', useCases: [WidgetbookUseCase(name: 'arranged and an empty cell held', builder: (_) => _page(const _Board()))]),
+            WidgetbookComponent(name: 'Together', useCases: [WidgetbookUseCase(name: 'choosing and dragging and a sheet', builder: (_) => _page(const _Files()))]),
+          ]),
+        ],
       );
 }
 
-typedef _Section = ({String name, WidgetBuilder build});
+/// A part's every state, on one page.
+WidgetbookComponent _all(String name, Widget page) => WidgetbookComponent(name: name, useCases: [WidgetbookUseCase(name: 'every state', builder: (_) => _page(page))]);
 
-final List<_Section> _sections = [
-  (name: 'Grid', build: (_) => const _Grid()),
-  (name: 'Colour', build: (_) => const _Colours()),
-  (name: 'Type', build: (_) => const _Type()),
-  (name: 'Icons', build: (_) => const _Icons()),
-  (name: 'Buttons', build: (_) => const _Buttons()),
-  (name: 'Toggles', build: (_) => const _Toggles()),
-  (name: 'Fields', build: (_) => const _Fields()),
-  (name: 'Lists', build: (_) => const _Lists()),
-  (name: 'Tiles', build: (_) => const _Tiles()),
-  (name: 'Pivots', build: (_) => const _Pivots()),
-  (name: 'Menus', build: (_) => const _Menus()),
-  (name: 'Dialogs', build: (_) => const _Dialogs()),
-  (name: 'Inputs', build: (_) => const _Inputs()),
-  (name: 'Feedback', build: (_) => const _Feedback()),
-  (name: 'Containers', build: (_) => const _Containers()),
-  (name: 'Files', build: (_) => const _Files()),
-];
+/// A use case on a page that scrolls, set in from the edges by the grid.
+Widget _page(Widget child) => Builder(
+      builder: (context) => ListView(
+        padding: EdgeInsets.fromLTRB(KLayoutGrid.of(context).margin, KSpace.s16, KLayoutGrid.of(context).margin, KSpace.s32),
+        children: [child],
+      ),
+    );
 
-class _Shell extends StatefulWidget {
-  const _Shell({required this.mode, required this.density, required this.onMode, required this.onDensity});
+/// A picture to show on a tile: a field under a sky, drawn rather than
+/// shipped, as the Widgetbook has no pictures of its own.
+const _picture = _Field();
 
-  final KThemeMode mode;
-  final KDensity? density;
-  final ValueChanged<KThemeMode> onMode;
-  final ValueChanged<KDensity?> onDensity;
+class _Field extends ImageProvider<_Field> {
+  const _Field();
 
   @override
-  State<_Shell> createState() => _ShellState();
+  Future<_Field> obtainKey(ImageConfiguration configuration) => SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(_Field key, ImageDecoderCallback decode) => OneFrameImageStreamCompleter(_draw());
+
+  static Future<ImageInfo> _draw() async {
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    // klaku: a picture's own colours, not the design system's.
+    canvas.drawRect(const Rect.fromLTWH(0, 0, 160, 160), Paint()..color = const Color(0xFFD3E4C8));
+    canvas.drawRect(const Rect.fromLTWH(0, 96, 160, 64), Paint()..color = const Color(0xFF8FB07A));
+    return ImageInfo(image: await recorder.endRecording().toImage(160, 160));
+  }
 }
 
-class _ShellState extends State<_Shell> {
-  int _shown = 0;
-  bool _grid = false;
+Widget _trail(BuildContext context) {
+  final depth = context.knobs.int.slider(label: 'places above', initialValue: 2, min: 0, max: 5);
+  final menus = context.knobs.boolean(label: 'chevrons open menus', initialValue: true);
+  final title = context.knobs.string(label: 'title', initialValue: 'Lisbon');
+  const names = ['Home', 'Documents', 'Desktop', 'Trips', 'A folder with a long name'];
+  KMenuItem folder(String name) => KMenuItem(label: name, icon: KIcons.folder, onPressed: () {});
+  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    KPageTitle(title: title, meta: '28', trail: [
+      for (final name in names.take(depth)) KCrumb(label: name, onPressed: () {}, items: menus ? [folder('Porto 2024'), folder('Skye')] : null),
+    ]),
+    const Expanded(child: SizedBox()),
+  ]);
+}
+
+Widget _sidebar(BuildContext context) {
+  final width = context.knobs.double.slider(label: 'width', initialValue: 220, min: 48, max: 320);
+  final current = context.knobs.object.dropdown(label: 'where the window is', options: const ['Desktop', 'Documents', 'Downloads', 'Trips'], initialOption: 'Desktop');
+  KSidebarItem place(String name, IconData icon, {Widget? trailing}) => KSidebarItem(label: name, icon: icon, selected: name == current, trailing: trailing, onPressed: () {});
+  return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    SizedBox(
+      width: width,
+      child: KSidebar(label: 'Places', sections: [
+        KSidebarSection(items: [place('Desktop', KIcons.layoutGrid, trailing: const Text('9')), place('Documents', KIcons.fileText), place('Downloads', KIcons.download)]),
+        KSidebarSection(title: 'kept', items: [place('Trips', KIcons.folder)]),
+        KSidebarSection(title: 'devices', items: [place('Sandisk 32 GB', KIcons.usb, trailing: KIconButton(icon: KIcons.eject, tooltip: 'Eject', onPressed: () {}))]),
+      ]),
+    ),
+    const Expanded(child: SizedBox()),
+  ]);
+}
+
+Widget _fileTile(BuildContext context) {
+  final size = context.knobs.object.dropdown(label: 'size', options: KTileSize.values, initialOption: KTileSize.medium, labelBuilder: (s) => s.name);
+  final choosing = context.knobs.boolean(label: 'choosing');
+  final ticked = context.knobs.boolean(label: 'ticked', initialValue: true);
+  final selected = context.knobs.boolean(label: 'selected');
+  final checked = choosing ? ticked : null;
+  return _page(KSpan(
+    columns: 4,
+    child: KGrid(children: [
+      KFileTile.text(name: 'Groceries.md', title: 'Groceries', excerpt: 'Oat milk, lemons, rice, something for Friday', size: size, checked: checked, selected: selected, onPressed: () {}),
+      KFileTile.picture(name: 'Allotment.jpg', image: _picture, size: size, checked: checked, selected: selected, onPressed: () {}),
+      KFileTile.folder(
+        name: 'Trips',
+        count: 7,
+        size: size,
+        checked: checked,
+        selected: selected,
+        contents: const [KFileIcon(swatch: KSwatchName.sky, icon: KIcons.image), KFileIcon(swatch: KSwatchName.butter, icon: KIcons.stickyNote), KFileIcon(type: 'PDF')],
+        onPressed: () {},
+      ),
+      KFileTile.document(name: 'Lease 2026', type: 'PDF', detail: '3 pages · 28 Nov', size: size, checked: checked, selected: selected, onPressed: () {}),
+    ]),
+  ));
+}
+
+Widget _table(BuildContext context) {
+  final count = context.knobs.int.slider(label: 'rows', initialValue: 6, min: 0, max: 40);
+  final choosing = context.knobs.boolean(label: 'choosing');
+  const kinds = [('Note', 'md'), ('Sheet', 'ods'), ('PDF', 'pdf'), ('Picture', 'jpg')];
+  final rows = [for (var i = 0; i < count; i++) ('File ${i + 1}.${kinds[i % 4].$2}', kinds[i % 4].$1, '${(i % 28) + 1} Nov')];
+  return _SortedTable(rows: rows, choosing: choosing);
+}
+
+/// A table that sorts as its headers are pressed.
+class _SortedTable extends StatefulWidget {
+  const _SortedTable({required this.rows, required this.choosing});
+
+  final List<(String, String, String)> rows;
+  final bool choosing;
+
+  @override
+  State<_SortedTable> createState() => _SortedTableState();
+}
+
+class _SortedTableState extends State<_SortedTable> {
+  var _by = 0;
+  var _ascending = true;
+  final _ticked = <String>{};
 
   @override
   Widget build(BuildContext context) {
-    final theme = KlakuTheme.of(context);
-    final narrow = MediaQuery.sizeOf(context).width < 720;
-    final index = ListView(
-      children: [
-        for (final (i, section) in _sections.indexed)
-          KListRow(title: Text(section.name), selected: i == _shown, divider: false, onPressed: () => setState(() => _shown = i)),
+    String key((String, String, String) f) => switch (_by) { 1 => f.$2, 2 => f.$3, _ => f.$1 };
+    final rows = [...widget.rows]..sort((a, b) => _ascending ? key(a).compareTo(key(b)) : key(b).compareTo(key(a)));
+    return KTable<(String, String, String)>(
+      columns: [
+        KColumn(label: 'Name', cell: (_, f) => Text(f.$1)),
+        KColumn(label: 'Kind', width: 100, muted: true, cell: (_, f) => Text(f.$2)),
+        KColumn(label: 'Modified', width: 100, muted: true, cell: (_, f) => Text(f.$3)),
       ],
-    );
-    final page = KGridOverlay(
-      visible: _grid,
-      child: ListView(
-        padding: EdgeInsets.fromLTRB(KLayoutGrid.of(context).margin, 0, KLayoutGrid.of(context).margin, KSpace.s32),
-        children: [_sections[_shown].build(context)],
-      ),
-    );
-    return KPage(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: KSpace.s16),
-          KPageTitle(title: narrow ? _sections[_shown].name.toLowerCase() : 'klaku ui', meta: narrow ? null : _sections[_shown].name.toLowerCase()),
-          const KDivider(),
-          Expanded(
-            child: narrow
-                ? page
-                : Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(width: KLayoutGrid.narrowest, child: index),
-                      const KDivider(vertical: true),
-                      Expanded(child: Padding(padding: const EdgeInsets.only(top: KSpace.s16), child: page)),
-                    ],
-                  ),
-          ),
-          KCommandBar(
-            children: [
-              KCommandButton(
-                icon: KIcons.grid3x3,
-                label: 'grid',
-                tooltip: 'Show the layout grid',
-                selected: _grid,
-                onPressed: () => setState(() => _grid = !_grid),
-              ),
-              if (narrow)
-                KMenuAnchor(
-                  items: [
-                    for (final (i, section) in _sections.indexed) KMenuItem(label: section.name, onPressed: () => setState(() => _shown = i)),
-                  ],
-                  builder: (context, menu, _) => KCommandButton(icon: KIcons.list, label: 'parts', onPressed: () => menu.open()),
-                ),
-              KCommandButton(
-                icon: theme.brightness == Brightness.dark ? KIcons.sun : KIcons.moon,
-                label: theme.brightness == Brightness.dark ? 'light' : 'dark',
-                tooltip: 'Switch light and dark',
-                onPressed: () => widget.onMode(theme.brightness == Brightness.dark ? KThemeMode.light : KThemeMode.dark),
-              ),
-              KCommandButton(
-                icon: theme.density == KDensity.compact ? KIcons.hand : KIcons.mousePointer2,
-                label: theme.density == KDensity.compact ? 'touch' : 'mouse',
-                tooltip: 'Switch density',
-                onPressed: () => widget.onDensity(theme.density == KDensity.compact ? KDensity.comfortable : KDensity.compact),
-              ),
-            ],
-          ),
-        ],
-      ),
+      rows: rows,
+      sortColumn: _by,
+      ascending: _ascending,
+      onSort: (by, ascending) => setState(() {
+        _by = by;
+        _ascending = ascending;
+      }),
+      onPressed: (f) => setState(() => _ticked.contains(f.$1) ? _ticked.remove(f.$1) : _ticked.add(f.$1)),
+      checkedOf: (f) => widget.choosing ? _ticked.contains(f.$1) : null,
     );
   }
 }

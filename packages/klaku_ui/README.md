@@ -15,8 +15,12 @@ void main() => runApp(const KlakuApp(id: 'notes', title: 'Klaku Notes', home: No
 open to agents, in the system's accent and contrast. The design system
 itself does no I/O.
 
-The catalog, `example/`, shows every part in light and dark, compact and
-comfortable: `flutter run -d linux` (or `-d chrome`) from there.
+Its Widgetbook, `widgetbook/`, shows every component in every state, under
+the theme, contrast, density, accent, language, direction and text size
+chosen in its bar, with knobs to change a component as it is drawn:
+`flutter run -d linux` (or `-d chrome`) from there. A use case is one
+function in its `lib/main.dart`, and `test/widgetbook_test.dart` opens
+every one.
 
 ## The look
 
@@ -275,7 +279,7 @@ There are no component tokens; a component reads roles. Read them with
    tone (`KTone`) rather than taking colours. It mirrors right to left.
 6. Add it to a golden sheet in light and dark (`test/goldens_test.dart`'s
    specimen, or a sheet of its family), to `test/contract_test.dart`'s
-   table if it is pressed or changed, and to the catalog, which is
+   table if it is pressed or changed, and to the Widgetbook, which is
    klaku.org/design; give its behaviour a test. Then `flutter test
    --update-goldens` here and in the apps, and look at every sheet.
 

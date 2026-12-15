@@ -1,11 +1,11 @@
 {
-    "name": "Klaku UI catalog",
+    "name": "Klaku Widgetbook",
     "short_name": "Klaku UI",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "The Klaku design system catalog.",
+    "description": "The Klaku design system, every component in every state.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

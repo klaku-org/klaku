@@ -1,0 +1,28 @@
+# The design system's Widgetbook: every component, in every state, under
+# the theme, density, language, direction and text size chosen in its bar.
+# `flutter run -d linux` or `-d chrome` from here.
+name: klaku_widgetbook
+description: The Klaku design system's Widgetbook.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.3
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  klaku_ui: any
+  widgetbook: ^3.25.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  # Widgetbook's own interface draws Material's icons; the design system
+  # it shows does not.
+  uses-material-design: true

@@ -67,7 +67,7 @@ And beside them:
   the agent, the system's settings and the words. `klaku_ui` no longer
   depends on `klaku_agent`.
 - `klaku_lints`: an analyzer plugin holding the rules apps must keep.
-- The catalog (`example/`), which is also the documentation.
+- The Widgetbook (`widgetbook/`), which is also the documentation.
 
 ### Colour
 

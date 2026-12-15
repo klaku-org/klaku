@@ -91,7 +91,8 @@ class _Step extends StatelessWidget {
       semanticsButton: crumb.onPressed != null,
       fadeWhenDisabled: false,
       ink: colors.inkMuted,
-      height: theme.density.controlHeight,
+      // At least a control's height, and taller as the text grows.
+      constraints: BoxConstraints(minHeight: theme.density.controlHeight),
       padding: const EdgeInsets.symmetric(horizontal: KSpace.s4),
       alignment: Alignment.center,
       child: Text(crumb.label, maxLines: 1, style: theme.typography.label.copyWith(color: colors.inkMuted)),

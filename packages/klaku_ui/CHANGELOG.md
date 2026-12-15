@@ -3,6 +3,16 @@
 What changed in the design system, for the apps that draw with it. Newest
 first.
 
+## The Widgetbook
+
+- **`widgetbook/` in place of `example/`**: every component in every state
+  on Widgetbook, each drawn in a `KApp` under a bar of light or dark,
+  contrast, density, accent, language, direction and text size, with knobs
+  on the files components. `test/widgetbook_test.dart` opens every use
+  case. klaku.org/design is its web build.
+- **Fixed**: a trail's steps were cut off at large text sizes; they grow
+  with it now.
+
 ## Files and places
 
 - **New**: `KPageTitle(trail:)` with `KCrumb` and `KTrail`; `KSidebar`

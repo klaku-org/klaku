@@ -55,7 +55,8 @@ shell sets `core.hooksPath`); `--no-verify` skips it.
   `apps/launcher/todo.md`.
 - `packages/klaku_ui`: the **design system** every app draws with, on
   Flutter's widgets layer; nothing imports Material or Cupertino, and tests
-  hold that. Its README is the guide; `example/` is the catalog; `plan.md` is
+  hold that. Its README is the guide; `widgetbook/` is its Widgetbook, every
+  component in every state (klaku.org/design); `plan.md` is
   the rebuild under way, phase by phase. Colour and type are worked out in
   `lib/src/tokens` (plain Dart) and written out for klaku.org and design
   tools by `dart run tool/tokens.dart`. After a change in look, `flutter
