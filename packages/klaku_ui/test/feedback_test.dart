@@ -85,8 +85,20 @@ void main() {
 
   testWidgets('progress not known runs, and stands still where motion is reduced', (tester) async {
     await tester.pumpWidget(const KApp(home: Column(children: [KProgress(label: 'Reading')])));
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(KMotion.waitDelay + const Duration(milliseconds: 500));
     expect(tester.hasRunningAnimations, isTrue);
+  });
+
+  testWidgets('progress not known shows only once a moment has passed, unless told not to wait', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(const KApp(home: Column(children: [KProgress(label: 'Reading')])));
+    await tester.pump(KMotion.waitDelay ~/ 2);
+    expect(find.bySemanticsLabel('Reading'), findsNothing, reason: 'what loads quickly never flashes');
+    await tester.pump(KMotion.waitDelay);
+    expect(find.bySemanticsLabel('Reading'), findsOneWidget);
+    await tester.pumpWidget(const KApp(home: Column(children: [KProgress(label: 'Copying', delay: false)])));
+    expect(find.bySemanticsLabel('Copying'), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('a badge says what it counts', (tester) async {

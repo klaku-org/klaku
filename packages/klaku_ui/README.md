@@ -142,7 +142,7 @@ over a `KTileLayout` of `KTilePlace`s), `KPivot`,
 feedback: `KToast` (with `showKToast`, one at a time in `KToasts`, the
 layer over the navigator that `KApp` sets, so a toast is over a dialog),
 `KMessage`, `KProgress` (Metro's running dots where how far is not
-known), `KEmpty`, `KBadge`, each of a `KIntent` (neutral, accent, danger)
+known, shown only once `KMotion.waitDelay` has passed), `KEmpty`, `KBadge`, each of a `KIntent` (neutral, accent, danger)
 where it has one. Inputs: `KRadioGroup` (its mark round, the
 one thing that is not square: a square one reads as a checkbox),
 `KSlider`, `KSelect`, `KSearchField`, `KLink`. Containers: `KToolbar` (one Tab stop),

@@ -89,6 +89,11 @@ class KMotion {
   /// busy: under this, it never shows, so a quick save does not flicker.
   static const busyDelay = Duration(milliseconds: 75);
 
+  /// How long something loading runs before a screen shows it is: under
+  /// this, it never shows, so what loads quickly does not flash a loading
+  /// state first.
+  static const waitDelay = Duration(seconds: 1);
+
   static KMotion of(BuildContext context) => MediaQuery.maybeDisableAnimationsOf(context) ?? false ? none : normal;
 }
 

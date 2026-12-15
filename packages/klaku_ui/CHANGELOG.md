@@ -3,6 +3,13 @@
 What changed in the design system, for the apps that draw with it. Newest
 first.
 
+## Loading waits a moment
+
+- **`KProgress` not known waits `KMotion.waitDelay`** (a second) before
+  it shows, holding its place, so what loads quickly never flashes a
+  loading state; `delay: false` shows it at once. Material's indicators
+  leave the wait to the app. A bar of known progress shows at once.
+
 ## Choosing, finished
 
 - **`KTable.onCheckAll`**: a box in the header ticks every row, shows a

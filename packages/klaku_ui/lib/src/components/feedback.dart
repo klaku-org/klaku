@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../foundation/grid.dart';
@@ -85,8 +87,13 @@ class KMessage extends StatelessWidget {
 /// Metro's did. A screen reader hears [label] and how far.
 ///
 /// With reduced motion the dots stand still and pulse in place.
-class KProgress extends StatelessWidget {
-  const KProgress({required this.label, this.value, super.key});
+///
+/// Not known, it shows only once [KMotion.waitDelay] has passed, holding its
+/// place till then, so what loads at once never flashes a loading state;
+/// [delay] off shows it at once, for what plainly takes a while. Material's
+/// indicators leave the wait to the app; this one waits by default.
+class KProgress extends StatefulWidget {
+  const KProgress({required this.label, this.value, this.delay = true, super.key});
 
   /// What is under way: `Copying notes`.
   final String label;
@@ -94,16 +101,43 @@ class KProgress extends StatelessWidget {
   /// From 0 to 1; null when not known.
   final double? value;
 
+  /// Whether, not known, it waits [KMotion.waitDelay] before it shows.
+  final bool delay;
+
   /// The bar's height, and a dot's side.
   static const thickness = KSpace.s4;
 
   @override
+  State<KProgress> createState() => _KProgressState();
+}
+
+class _KProgressState extends State<KProgress> {
+  Timer? _waiting;
+  bool _waited = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _waiting = Timer(KMotion.waitDelay, () {
+      if (mounted) setState(() => _waited = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _waiting?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = KlakuTheme.of(context).colors;
-    final value = this.value?.clamp(0.0, 1.0);
+    final value = widget.value?.clamp(0.0, 1.0);
+    // Not yet: its place held, nothing in it.
+    if (value == null && widget.delay && !_waited) return const SizedBox(height: KProgress.thickness, width: double.infinity);
     final rtl = Directionality.maybeOf(context) == TextDirection.rtl;
     return Semantics(
-      label: label,
+      label: widget.label,
       value: value == null ? null : '${(value * 100).round()}%',
       child: SizedBox(
         height: KProgress.thickness,

@@ -97,8 +97,9 @@ class KTable<T> extends StatefulWidget {
   /// and what to do.
   final Widget? empty;
 
-  /// Whether its rows are still to come: dots run under its header, in
-  /// place of rows or the empty state.
+  /// Whether its rows are still to come: dots run under its header, once a
+  /// moment has passed ([KProgress.delay]), in place of rows or the empty
+  /// state.
   final bool loading;
 
   /// Each row's name for an agent: see [KPressable.semanticIdentifier].
