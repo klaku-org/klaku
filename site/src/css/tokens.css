@@ -6,8 +6,10 @@
   --k-font-mono: "Geist Mono", ui-monospace, monospace;
   --k-type-hero: 300 112px/112px var(--k-font-sans);
   --k-type-display: 300 40px/44px var(--k-font-sans);
+  --k-type-heading: 300 32px/36px var(--k-font-sans);
   --k-type-title: 300 24px/28px var(--k-font-sans);
   --k-type-headline: 600 20px/28px var(--k-font-sans);
+  --k-type-name: 300 18px/24px var(--k-font-sans);
   --k-type-strong: 600 15px/20px var(--k-font-sans);
   --k-type-body: 400 15px/24px var(--k-font-sans);
   --k-type-body-small: 400 13px/20px var(--k-font-sans);

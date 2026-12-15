@@ -58,7 +58,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final context = tester.element(find.byType(HomeView));
-    showKSheet<void>(context: context, title: KLocalizations.of(context).addHere, builder: (_) => AddHereView(folder: 'Documents/Desktop', onNote: () {}, onFolder: () {}, onApp: () {}, onFile: () {}));
+    showKSheet<void>(context: context, title: 'add here', builder: (_) => AddHereView(folder: 'Documents/Desktop', onNote: () {}, onFolder: () {}, onApp: () {}, onFile: () {}));
     await expectScreen(tester, 'add_here', scheme);
   });
 

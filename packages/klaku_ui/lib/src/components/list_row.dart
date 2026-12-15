@@ -12,8 +12,9 @@ import 'tick.dart';
 import 'trail.dart';
 
 /// A row in a list: [leading], then [title] over [subtitle], then [meta] (a
-/// date, a count) and [trailing] (a control). The title is strong and the
-/// subtitle muted, each on one line.
+/// date, a count) and [trailing] (a control), centred on the row. The title
+/// is large and light, as Metro set a list: alone, the title size; over a
+/// subtitle, the name size, the subtitle small and muted. Each on one line.
 ///
 /// Plain, a row is words on the background: they start on the layout grid's
 /// margin, on the same edge as a [KPageTitle] above, and the hairlines
@@ -100,25 +101,23 @@ class KListRow extends StatelessWidget {
 
     final ink = colors.ink;
     final inkMuted = colors.inkMuted;
-    // One line, the name is the whole row: large and light, as Metro set a
-    // list. Two lines, a strong title over a muted subtitle: weight carries
-    // the order where the type is small.
+    // The name leads, large and light, as Metro set a list: alone it is the
+    // whole row; over a line about it, a size down, the line small and
+    // muted under it, so size and ink carry the order, not weight. Two lines
+    // sit closer than one: the pair is the row's height.
     final oneLine = subtitle == null;
-    final vertical = oneLine ? KSpace.s8 : density.rowPadding;
+    final vertical = oneLine ? KSpace.s8 : density.rowPadding / 2;
 
     final content = Row(
-      crossAxisAlignment: subtitle == null ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       children: [
         if (checked case final checked?) ...[
-          Padding(padding: EdgeInsets.only(top: oneLine ? 0 : 2), child: Tick(checked: checked)),
+          Tick(checked: checked),
           const SizedBox(width: KSpace.s12),
         ],
         if (leading case final leading?) ...[
-          Padding(
-            padding: EdgeInsets.only(top: oneLine ? 0 : 3),
-            // An icon grows with a large name, so the two keep in proportion.
-            child: IconTheme.merge(data: IconThemeData(size: density.iconSize + (oneLine ? KSpace.s4 : 0)), child: leading),
-          ),
+          // An icon grows with a large name, so the two keep in proportion;
+          // centred on the name and its line, which it marks together.
+          IconTheme.merge(data: IconThemeData(size: density.iconSize + (oneLine ? KSpace.s4 : 0)), child: leading),
           const SizedBox(width: KSpace.s12),
         ],
         Expanded(
@@ -132,7 +131,7 @@ class KListRow extends StatelessWidget {
                 children: [
                   Expanded(
                     child: DefaultTextStyle(
-                      style: (oneLine ? typography.title : typography.strong).copyWith(color: ink),
+                      style: (oneLine ? typography.title : typography.name).copyWith(color: ink),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       child: title,
@@ -146,7 +145,7 @@ class KListRow extends StatelessWidget {
               ),
               if (subtitle case final subtitle?) ...[
                 DefaultTextStyle(
-                  style: typography.bodySmall.copyWith(color: inkMuted),
+                  style: typography.caption.copyWith(color: inkMuted),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   child: subtitle,

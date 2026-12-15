@@ -364,8 +364,10 @@ class _Type extends StatelessWidget {
         children: [
           row('hero', t.hero, '07:52'),
           row('display', t.display, 'notes'),
+          row('heading', t.heading, 'add here'),
           row('title', t.title, 'Groceries'),
           row('headline', t.headline, 'Delete this note?'),
+          row('name', t.name, 'Lease 2026.pdf'),
           row('strong', t.strong, 'Ideas for the site'),
           row('body', t.body, 'Each note is a plain text file, yours to open in anything.'),
           row('bodySmall', t.bodySmall, 'Reopens the notes you left open'),

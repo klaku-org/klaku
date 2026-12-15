@@ -12,7 +12,8 @@ import '../theme/theme.dart';
 /// is on or off is a [KListRow] with a [KSwitch], the whole row pressed.
 ///
 /// On the margin, as every row's words are; [description] under the title
-/// where the title does not say it all.
+/// where the title does not say it all, both set as a [KListRow]'s name and
+/// line are, so a setting and a row beside it read as one list.
 class KSetting extends StatelessWidget {
   const KSetting({required this.title, required this.child, this.description, super.key});
 
@@ -31,8 +32,8 @@ class KSetting extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: theme.typography.strong.copyWith(color: colors.ink)),
-            if (description case final description?) Text(description, style: theme.typography.bodySmall.copyWith(color: colors.inkMuted)),
+            Text(title, style: theme.typography.name.copyWith(color: colors.ink)),
+            if (description case final description?) Text(description, style: theme.typography.caption.copyWith(color: colors.inkMuted)),
             const SizedBox(height: KSpace.s8),
             child,
           ],

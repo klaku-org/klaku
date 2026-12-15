@@ -18,7 +18,9 @@ import '../theme/tone.dart';
 /// [context]'s widget, as a menu is by its anchor: below it, above where
 /// there is no room, closed by Escape or a press outside.
 ///
-/// [label] names it for a screen reader where there is no [title].
+/// [title] heads it large and light (the heading style), a size under a
+/// page's title, lower case as chrome's words are. [label] names it for a
+/// screen reader where there is no [title].
 Future<T?> showKSheet<T>({required BuildContext context, required WidgetBuilder builder, String? title, String? label}) {
   final theme = KlakuTheme.of(context);
   final navigator = Navigator.of(context);
@@ -198,7 +200,7 @@ class _Sheet extends StatelessWidget {
       if (title case final title?)
         Padding(
           padding: EdgeInsets.fromLTRB(gutter, rising ? 0 : gutter, gutter, KSpace.s8),
-          child: Semantics(header: true, child: Text(title, style: theme.typography.title.copyWith(color: colors.ink))),
+          child: Semantics(header: true, child: Text(title, style: theme.typography.heading.copyWith(color: colors.ink))),
         ),
     ];
     return Semantics(

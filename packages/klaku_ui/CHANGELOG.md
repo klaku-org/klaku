@@ -3,6 +3,18 @@
 What changed in the design system, for the apps that draw with it. Newest
 first.
 
+## A name leads its row
+
+- **A two-line `KListRow` sets its name large and light**, the new
+  **`name`** style (18px, weight 300), over its line in `caption`, rather
+  than a strong title over a subtitle: size and ink carry the order, as in
+  Metro's lists. Two lines sit closer (half the row padding) and
+  everything in the row is centred on it. **`KSetting`** sets its name and
+  description the same way, so a settings screen reads as one list.
+- **`showKSheet`'s title** is the new **`heading`** style (32px, weight
+  300), a size under a page's title, as large and light as a sheet's
+  head should be.
+
 ## The time, and app tiles chosen
 
 - **`KToday`**: the time as large as type is set and the day under it,

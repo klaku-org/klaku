@@ -58,8 +58,9 @@ After Metro, with what has been learned since.
   corners, as keys, app tiles and a coloured note's row are. Hairlines are
   for plain rows of words, and what is pressed among them is a patch inset
   from the edges, as a menu's items are. A row of one line, a name alone,
-  sets it large and light, as Metro set a list; a row of two keeps a strong
-  title over a muted subtitle, the weight carrying the order. `KList` sets
+  sets it large and light, as Metro set a list; a row of two keeps it light
+  a size down (`name`) over a small muted line, size and ink carrying the
+  order rather than weight. `KList` sets
   rows either way: tiles
   a gutter apart inside a margin all round, plain rows ruled from the
   header down. No screen spaces its own rows.

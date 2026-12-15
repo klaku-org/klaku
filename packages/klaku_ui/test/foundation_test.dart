@@ -22,8 +22,10 @@ void main() {
     for (final (name, style) in [
       ('hero', type.hero),
       ('display', type.display),
+      ('heading', type.heading),
       ('title', type.title),
       ('headline', type.headline),
+      ('name', type.name),
       ('strong', type.strong),
       ('body', type.body),
       ('bodySmall', type.bodySmall),

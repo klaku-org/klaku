@@ -33,6 +33,22 @@
         "lineHeight": 1.1
       }
     },
+    "heading": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Hanken Grotesk",
+        "fontSize": {
+          "value": 32.0,
+          "unit": "px"
+        },
+        "fontWeight": 300,
+        "letterSpacing": {
+          "value": -1.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.125
+      }
+    },
     "title": {
       "$type": "typography",
       "$value": {
@@ -63,6 +79,22 @@
           "unit": "px"
         },
         "lineHeight": 1.4
+      }
+    },
+    "name": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Hanken Grotesk",
+        "fontSize": {
+          "value": 18.0,
+          "unit": "px"
+        },
+        "fontWeight": 300,
+        "letterSpacing": {
+          "value": -0.2,
+          "unit": "px"
+        },
+        "lineHeight": 1.3333333333333333
       }
     },
     "strong": {
