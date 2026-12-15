@@ -34,6 +34,18 @@ no services, so it has no Environment; Notes on a phone, a different app
   its own (`test/layering_test.dart` holds that): its window is
   `klaku_window`'s `AppWindow`, frameless on Linux.
   Run with `klaku-calculator-run`; open work in `apps/calculator/todo.md`.
+- `apps/files`: **Klaku Files**, a file manager of tiles that is also a
+  phone's home: the desktop is a folder (`Documents/Desktop` on Android,
+  `~/Desktop` on Linux), its files the tiles, apps among them as files that
+  open them. So far its views alone, drawn from values in the Widgetbook:
+  `FolderView` (a folder on a phone, its trail small over its name, tiles
+  or a list, things chosen), `HomeView` (the desktop folder as home: the
+  time, the tiles low, search and every app at the foot), `AddHereView`
+  (what an empty cell held adds) and `FilesWindowView` (a window on the
+  desktop: places down the side, a table to sort). `lib/src/domain` has
+  `Entry`, what is in a folder, and `Place` and `Crumb`. The folders they
+  are read from, and the pages over them, come next; open work in
+  `apps/files/todo.md`. The design is the canvas "Klaku Files as home".
 - `apps/keyboard`: **Klaku Keyboard**, an Android keyboard after Metro's:
   `klaku_ui`'s `KKeys`, words suggested from `assets/words/en.txt` (AOSP's
   English list, Apache 2.0, made by `tool/words.dart`) and from the

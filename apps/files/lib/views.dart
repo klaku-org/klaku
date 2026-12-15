@@ -1,0 +1,12 @@
+/// Klaku Files' screens drawn from values alone, with the things in a
+/// folder to make them from: what the Widgetbook shows them by.
+library;
+
+export 'src/domain/entry.dart';
+export 'src/domain/place.dart';
+export 'src/ui/folder/entries.dart' show EntrySort, FolderLook;
+export 'src/ui/folder/folder_state.dart';
+export 'src/ui/folder/folder_view.dart' show FolderView;
+export 'src/ui/add/add_here_view.dart';
+export 'src/ui/home/home_view.dart';
+export 'src/ui/window/files_window_view.dart';

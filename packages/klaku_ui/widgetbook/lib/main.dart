@@ -8,6 +8,7 @@ import 'package:klaku_ui/klaku_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 import 'apps/calculator.dart';
+import 'apps/files.dart';
 import 'apps/keyboard.dart';
 import 'apps/launcher.dart';
 import 'apps/notes.dart';
@@ -53,6 +54,7 @@ class KlakuWidgetbook extends StatelessWidget {
             _all('Dialogs', const _Dialogs()),
             _all('Feedback', const _Feedback()),
             _all('Containers', const _Containers()),
+            WidgetbookComponent(name: 'KToday', useCases: [WidgetbookUseCase(name: 'now', builder: (_) => _page(const KToday()))]),
           ]),
           WidgetbookCategory(name: 'Files and places', children: [
             WidgetbookComponent(name: 'KTrail', useCases: [WidgetbookUseCase(name: 'a folder in folders', builder: _trail)]),
@@ -63,7 +65,7 @@ class KlakuWidgetbook extends StatelessWidget {
             WidgetbookComponent(name: 'Together', useCases: [WidgetbookUseCase(name: 'choosing and dragging and a sheet', builder: (_) => _page(const _Files()))]),
           ]),
           // Each app's screens, drawn by its views from values alone.
-          WidgetbookCategory(name: 'Apps', children: [calculator, keyboard, launcher, notes]),
+          WidgetbookCategory(name: 'Apps', children: [calculator, files, keyboard, launcher, notes]),
         ],
       );
 }
