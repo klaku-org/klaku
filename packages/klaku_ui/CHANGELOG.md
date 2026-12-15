@@ -3,6 +3,17 @@
 What changed in the design system, for the apps that draw with it. Newest
 first.
 
+## Choosing, finished
+
+- **`KTable.onCheckAll`**: a box in the header ticks every row, shows a
+  dash when some are ticked, and ticks them all then, as Material's
+  DataTable does. **`empty`** shows under the header with no rows, and
+  **`loading`** runs dots there instead.
+- **`KSelectionBar`**: F6 moves the keyboard into it and back (the key
+  that moves between a window's parts; Ctrl+B, Bitwarden's, is bold in an
+  editor), and a screen reader hears "Selection cleared" as it goes.
+- The tick has a third state, a dash, for some ticked.
+
 ## A long trail keeps its ends
 
 - **`KTrail` collapses its middle** where it does not fit: the first step

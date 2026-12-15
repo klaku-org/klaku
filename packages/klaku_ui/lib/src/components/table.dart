@@ -8,6 +8,8 @@ import '../foundation/icons.g.dart';
 import '../foundation/metrics.dart';
 import '../interaction/roving.dart';
 import '../theme/theme.dart';
+import '../interaction/pressable.dart';
+import 'feedback.dart';
 import 'surface.dart';
 import 'tick.dart';
 
@@ -59,6 +61,9 @@ class KTable<T> extends StatefulWidget {
     this.onContextMenu,
     this.selectedOf,
     this.checkedOf,
+    this.onCheckAll,
+    this.empty,
+    this.loading = false,
     this.identifierOf,
     super.key,
   });
@@ -82,6 +87,19 @@ class KTable<T> extends StatefulWidget {
 
   /// See [KSelection.checkedOf].
   final bool? Function(T row)? checkedOf;
+
+  /// The box in the header, while things are being chosen: ticked when every
+  /// row is, a dash when some are, and pressed it ticks them all, or, all
+  /// ticked, none, as Material's DataTable does. No box when null.
+  final ValueChanged<bool>? onCheckAll;
+
+  /// What it shows with no rows, under its header: a [KEmpty], saying why
+  /// and what to do.
+  final Widget? empty;
+
+  /// Whether its rows are still to come: dots run under its header, in
+  /// place of rows or the empty state.
+  final bool loading;
 
   /// Each row's name for an agent: see [KPressable.semanticIdentifier].
   final String Function(T row)? identifierOf;
@@ -123,6 +141,14 @@ class _KTableState<T> extends State<KTable<T>> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Header<T>(table: widget, widths: widths, box: box, onResize: _resize),
+          if (widget.loading)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: grid.margin, vertical: KSpace.s16),
+              child: KProgress(label: KLocalizations.of(context).loading),
+            )
+          else if (widget.rows.isEmpty && widget.empty != null)
+            Expanded(child: SingleChildScrollView(child: widget.empty!))
+          else
           Expanded(
             child: KRovingGroup(
               length: widget.rows.length,
@@ -155,8 +181,9 @@ class _Header<T> extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: colors.rule))),
       child: Padding(
-        padding: EdgeInsetsDirectional.only(start: grid.margin + box, end: grid.margin),
+        padding: EdgeInsetsDirectional.only(start: grid.margin + (box > 0 && table.onCheckAll != null ? 0 : box), end: grid.margin),
         child: Row(children: [
+          if (box > 0 && table.onCheckAll != null) SizedBox(width: box, child: Align(alignment: AlignmentDirectional.centerStart, child: _TickAll<T>(table: table))),
           for (final (i, column) in table.columns.indexed) ...[
             SizedBox(
               width: widths[i],
@@ -320,6 +347,28 @@ class _Row<T> extends StatelessWidget {
           ]),
         ),
       ),
+    );
+  }
+}
+
+/// The header's box, which ticks every row, or none.
+class _TickAll<T> extends StatelessWidget {
+  const _TickAll({required this.table});
+
+  final KTable<T> table;
+
+  @override
+  Widget build(BuildContext context) {
+    final states = [for (final row in table.rows) table.checkedOf?.call(row)];
+    final all = states.isNotEmpty && states.every((s) => s == true);
+    final some = states.any((s) => s == true);
+    return KPressable(
+      // Some ticked, it ticks them all, as Material's DataTable does.
+      onPressed: () => table.onCheckAll!(!all),
+      semanticsButton: false,
+      semanticsChecked: all,
+      semanticLabel: KLocalizations.of(context).selectAll,
+      builder: (context, states) => KFocusRing(visible: states.isFocused, child: Tick(checked: all ? true : (some ? null : false))),
     );
   }
 }

@@ -155,17 +155,19 @@ Widget _fileTile(BuildContext context) {
 Widget _table(BuildContext context) {
   final count = context.knobs.int.slider(label: 'rows', initialValue: 6, min: 0, max: 40);
   final choosing = context.knobs.boolean(label: 'choosing');
+  final loading = context.knobs.boolean(label: 'loading');
   const kinds = [('Note', 'md'), ('Sheet', 'ods'), ('PDF', 'pdf'), ('Picture', 'jpg')];
   final rows = [for (var i = 0; i < count; i++) ('File ${i + 1}.${kinds[i % 4].$2}', kinds[i % 4].$1, '${(i % 28) + 1} Nov')];
-  return _SortedTable(rows: rows, choosing: choosing);
+  return _SortedTable(rows: rows, choosing: choosing, loading: loading);
 }
 
 /// A table that sorts as its headers are pressed.
 class _SortedTable extends StatefulWidget {
-  const _SortedTable({required this.rows, required this.choosing});
+  const _SortedTable({required this.rows, required this.choosing, required this.loading});
 
   final List<(String, String, String)> rows;
   final bool choosing;
+  final bool loading;
 
   @override
   State<_SortedTable> createState() => _SortedTableState();
@@ -195,6 +197,9 @@ class _SortedTableState extends State<_SortedTable> {
       }),
       onPressed: (f) => setState(() => _ticked.contains(f.$1) ? _ticked.remove(f.$1) : _ticked.add(f.$1)),
       checkedOf: (f) => widget.choosing ? _ticked.contains(f.$1) : null,
+      onCheckAll: (all) => setState(() => all ? _ticked.addAll(rows.map((f) => f.$1)) : _ticked.clear()),
+      loading: widget.loading,
+      empty: const KEmpty(title: 'no files here', message: 'What you put in this folder shows here.'),
     );
   }
 }

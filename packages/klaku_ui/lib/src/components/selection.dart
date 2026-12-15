@@ -1,3 +1,5 @@
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../app/localizations.dart';
@@ -67,8 +69,11 @@ class KSelection<T> extends ChangeNotifier {
 /// ([KCommandButton]s), along the foot as a command bar is. Nothing while
 /// nothing is being chosen, so it can stay where it goes.
 ///
-/// A screen reader hears the count as it changes.
-class KSelectionBar extends StatelessWidget {
+/// A screen reader hears the count as it changes, and hears it cleared as
+/// it goes. While it shows, F6 moves the keyboard into it, to its way out,
+/// and F6 again back to where it was: the key that moves between the parts
+/// of a window.
+class KSelectionBar extends StatefulWidget {
   const KSelectionBar({required this.selection, required this.actions, this.semanticIdentifier, super.key});
 
   final KSelection<Object?> selection;
@@ -77,10 +82,81 @@ class KSelectionBar extends StatelessWidget {
   /// See [KPressable.semanticIdentifier]: its way out's.
   final String? semanticIdentifier;
 
+  /// The key that moves the keyboard into it and back.
+  static const jump = SingleActivator(LogicalKeyboardKey.f6);
+
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-        listenable: selection,
-        builder: (context, _) {
+  State<KSelectionBar> createState() => _KSelectionBarState();
+}
+
+class _KSelectionBarState extends State<KSelectionBar> {
+  final _out = FocusNode(debugLabel: 'KSelectionBar');
+  FocusNode? _back;
+  bool _active = false;
+
+  KSelection<Object?> get selection => widget.selection;
+
+  @override
+  void initState() {
+    super.initState();
+    selection.addListener(_changed);
+    _active = selection.active;
+    if (_active) HardwareKeyboard.instance.addHandler(_key);
+  }
+
+  @override
+  void didUpdateWidget(KSelectionBar old) {
+    super.didUpdateWidget(old);
+    if (old.selection != selection) {
+      old.selection.removeListener(_changed);
+      selection.addListener(_changed);
+      _changed();
+    }
+  }
+
+  @override
+  void dispose() {
+    selection.removeListener(_changed);
+    HardwareKeyboard.instance.removeHandler(_key);
+    _out.dispose();
+    super.dispose();
+  }
+
+  void _changed() {
+    final active = selection.active;
+    if (active != _active) {
+      if (active) {
+        HardwareKeyboard.instance.addHandler(_key);
+      } else {
+        HardwareKeyboard.instance.removeHandler(_key);
+        // Gone from the screen: heard going, as nothing else says so.
+        SemanticsService.sendAnnouncement(View.of(context), KLocalizations.of(context).selectionCleared, Directionality.of(context));
+        final back = _back;
+        _back = null;
+        if (_out.hasFocus && back != null && back.context != null) back.requestFocus();
+      }
+      _active = active;
+    }
+    setState(() {});
+  }
+
+  bool _key(KeyEvent event) {
+    if (event is! KeyDownEvent || !KSelectionBar.jump.accepts(event, HardwareKeyboard.instance)) return false;
+    final inside = _out.hasFocus || (FocusManager.instance.primaryFocus?.context?.findAncestorStateOfType<_KSelectionBarState>() == this);
+    if (inside) {
+      final back = _back;
+      _back = null;
+      if (back != null && back.context != null) back.requestFocus();
+    } else {
+      _back = FocusManager.instance.primaryFocus;
+      _out.requestFocus();
+    }
+    return true;
+  }
+
+  @override
+  Widget build(BuildContext context) => Builder(
+        builder: (context) {
           if (!selection.active) return const SizedBox.shrink();
           final theme = KlakuTheme.of(context);
           final words = KLocalizations.of(context);
@@ -89,7 +165,7 @@ class KSelectionBar extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: KSpace.s8, vertical: KSpace.s4),
               child: Row(children: [
-                KIconButton(icon: KIcons.x, tooltip: words.clearSelection, semanticIdentifier: semanticIdentifier, onPressed: selection.clear),
+                KIconButton(icon: KIcons.x, tooltip: words.clearSelection, focusNode: _out, semanticIdentifier: widget.semanticIdentifier, onPressed: selection.clear),
                 const SizedBox(width: KSpace.s8),
                 Semantics(
                   liveRegion: true,
@@ -100,7 +176,7 @@ class KSelectionBar extends StatelessWidget {
                   child: LayoutBuilder(
                     builder: (context, constraints) => Row(
                       mainAxisAlignment: MainAxisAlignment.end,
-                      children: foldCommands(context, actions, constraints.maxWidth),
+                      children: foldCommands(context, widget.actions, constraints.maxWidth),
                     ),
                   ),
                 ),

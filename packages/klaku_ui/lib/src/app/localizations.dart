@@ -121,6 +121,13 @@ abstract class KLocalizations {
   /// Leave choosing things to act on.
   String get clearSelection;
 
+  /// What a screen reader hears as choosing ends.
+  String get selectionCleared;
+
+  /// Something not yet there, being fetched or read: a screen reader's
+  /// name for the dots running meanwhile.
+  String get loading;
+
   /// A column's header, as a screen reader hears what pressing it does.
   String sortBy(String column);
 
@@ -273,6 +280,10 @@ class KLocalizationsEn extends KLocalizations {
   @override
   String get clearSelection => 'Clear selection';
   @override
+  String get selectionCleared => 'Selection cleared';
+  @override
+  String get loading => 'Loading';
+  @override
   String sortBy(String column) => 'Sort by $column';
   @override
   String get ascending => 'ascending';
@@ -391,6 +402,10 @@ class KLocalizationsDe extends KLocalizations {
   String selectedCount(int count) => '$count ausgewählt';
   @override
   String get clearSelection => 'Auswahl aufheben';
+  @override
+  String get selectionCleared => 'Auswahl aufgehoben';
+  @override
+  String get loading => 'Wird geladen';
   @override
   String sortBy(String column) => 'Nach $column sortieren';
   @override
