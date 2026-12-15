@@ -1,0 +1,106 @@
+import 'package:flutter/widgets.dart';
+import 'package:klaku_keyboard/views.dart';
+import 'package:widgetbook/widgetbook.dart' hide Field;
+
+import 'frame.dart';
+
+/// Klaku Keyboard: the keyboard on each of its pages, and the app that sets
+/// it up.
+final keyboard = WidgetbookFolder(name: 'Keyboard', children: [
+  WidgetbookComponent(name: 'KeyboardView', useCases: [
+    WidgetbookUseCase(name: 'each page', builder: (context) => _keyboard(_paged(context))),
+    WidgetbookUseCase(
+      name: 'words suggested',
+      builder: (context) => _keyboard(const KeyboardState(suggestions: ['Lisbon', 'list', 'listen', 'lit'], own: {'Lisbon'})),
+    ),
+    WidgetbookUseCase(
+      name: 'asked whether to forget a word',
+      builder: (context) => _keyboard(const KeyboardState(suggestions: ['Lisbon', 'list'], own: {'Lisbon'}, forgetting: 'Lisbon')),
+    ),
+    WidgetbookUseCase(
+      name: 'emoji',
+      builder: (context) => _keyboard(KeyboardState(page: KeyPage.emoji, emoji: _emoji, recent: [_waving.tones[2], _emoji.first.emoji[3]])),
+    ),
+  ]),
+  WidgetbookComponent(name: 'SetupView', useCases: [
+    WidgetbookUseCase(
+      name: 'each step',
+      builder: (context) {
+        final step = context.knobs.object.dropdown<SetupStep>(
+          label: 'where it stands',
+          options: SetupStep.values,
+          initialOption: SetupStep.off,
+          labelBuilder: (s) => s.name,
+        );
+        final words = context.knobs.boolean(label: 'words learned', initialValue: true);
+        return framed(
+          phone,
+          SetupView(
+            step: step,
+            words: words ? const ['Atlanta', 'Klaku', 'Lisbon'] : const [],
+            onTurnOn: ignore,
+            onChoose: ignore,
+            onAdd: (_) => true,
+            onForget: ignore,
+          ),
+        );
+      },
+    ),
+  ]),
+]);
+
+/// The keyboard as the knobs set it: its page, shift, and the field's enter.
+KeyboardState _paged(BuildContext context) {
+  final page = context.knobs.object.dropdown<KeyPage>(
+    label: 'page',
+    options: const [KeyPage.letters, KeyPage.symbols, KeyPage.more],
+    initialOption: KeyPage.letters,
+    labelBuilder: (p) => p.name,
+  );
+  final shift = context.knobs.object.dropdown<ShiftState>(label: 'shift', options: ShiftState.values, initialOption: ShiftState.off, labelBuilder: (s) => s.name);
+  final enter = context.knobs.object.dropdown<Enter>(label: 'enter', options: Enter.values, initialOption: Enter.newline, labelBuilder: (e) => e.name);
+  return KeyboardState(page: page, shift: shift, field: Field(caps: Caps.sentences, enter: enter));
+}
+
+Widget _keyboard(KeyboardState state) => framed(
+      Size(phone.width, KeyboardView.heightOf(4)),
+      KeyboardView(
+        state: state,
+        onType: ignore,
+        onSpace: ignore,
+        onBackspace: ignore,
+        onEnter: ignore,
+        onShift: ignore,
+        onTurnTo: ignore,
+        onEmoji: ignore,
+        onChoose: ignore,
+        onAskToForget: ignore,
+        onAnswerForget: ignore,
+        onChooseKeyboard: ignore,
+      ),
+    );
+
+const _tones = ['🏻', '🏼', '🏽', '🏾', '🏿'];
+const _toneNames = ['light', 'medium-light', 'medium', 'medium-dark', 'dark'];
+
+Emoji _toned(String text, String name) => Emoji(text, name, tones: [
+      for (final (i, tone) in _tones.indexed) Emoji('$text$tone', '$name, ${_toneNames[i]} skin tone'),
+    ]);
+
+final _waving = _toned('👋', 'waving hand');
+
+final _emoji = [
+  const EmojiGroup('Smileys & Emotion', [
+    Emoji('😀', 'grinning face'),
+    Emoji('😂', 'face with tears of joy'),
+    Emoji('🙂', 'slightly smiling face'),
+    Emoji('😍', 'smiling face with heart-eyes'),
+    Emoji('🤔', 'thinking face'),
+    Emoji('😴', 'sleeping face'),
+    Emoji('😭', 'loudly crying face'),
+    Emoji('😡', 'enraged face'),
+  ]),
+  EmojiGroup('People & Body', [_waving, _toned('👍', 'thumbs up'), _toned('👏', 'clapping hands'), _toned('🙏', 'folded hands')]),
+  const EmojiGroup('Animals & Nature', [Emoji('🐶', 'dog face'), Emoji('🐱', 'cat face'), Emoji('🌻', 'sunflower'), Emoji('🌳', 'deciduous tree')]),
+  const EmojiGroup('Food & Drink', [Emoji('🍋', 'lemon'), Emoji('🍞', 'bread'), Emoji('☕', 'hot beverage')]),
+];

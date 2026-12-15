@@ -1,8 +1,10 @@
 # The design system's Widgetbook: every component, in every state, under
-# the theme, density, language, direction and text size chosen in its bar.
+# the theme, density, language, direction and text size chosen in its bar;
+# and, in a folder for each app, its screens, drawn from values by the
+# views each app gives in its `views.dart`.
 # `flutter run -d linux` or `-d chrome` from here.
 name: klaku_widgetbook
-description: The Klaku design system's Widgetbook.
+description: The Klaku design system's Widgetbook, and the apps' screens in it.
 publish_to: none
 version: 0.1.0
 
@@ -14,6 +16,10 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
+  klaku_calculator: any
+  klaku_keyboard: any
+  klaku_launcher: any
+  klaku_notes: any
   klaku_ui: any
   widgetbook: ^3.25.0
 

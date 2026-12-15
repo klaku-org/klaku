@@ -7,11 +7,16 @@ import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
+import 'apps/calculator.dart';
+import 'apps/keyboard.dart';
+import 'apps/launcher.dart';
+import 'apps/notes.dart';
 import 'klaku_addon.dart';
 
-/// The design system's Widgetbook: every component in every state, each
-/// drawn in a [KApp] under the theme, contrast, density, accent, language,
-/// direction and text size chosen in the bar ([KlakuAddon]).
+/// The design system's Widgetbook: every component in every state, and each
+/// app's screens, each drawn in a [KApp] under the theme, contrast,
+/// density, accent, language, direction and text size chosen in the bar
+/// ([KlakuAddon]).
 void main() => runApp(const KlakuWidgetbook());
 
 class KlakuWidgetbook extends StatelessWidget {
@@ -57,6 +62,8 @@ class KlakuWidgetbook extends StatelessWidget {
             WidgetbookComponent(name: 'KTileBoard', useCases: [WidgetbookUseCase(name: 'arranged and an empty cell held', builder: (_) => _page(const _Board()))]),
             WidgetbookComponent(name: 'Together', useCases: [WidgetbookUseCase(name: 'choosing and dragging and a sheet', builder: (_) => _page(const _Files()))]),
           ]),
+          // Each app's screens, drawn by its views from values alone.
+          WidgetbookCategory(name: 'Apps', children: [calculator, keyboard, launcher, notes]),
         ],
       );
 }
