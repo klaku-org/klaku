@@ -92,6 +92,33 @@ abstract class KLocalizations {
   String get doneArranging;
   String get unpin;
 
+  /// What a trail of the places above a screen is called: a screen
+  /// reader's name for it.
+  String get path;
+
+  /// The menu of what is in a place, opened from its step in a trail: a
+  /// screen reader's name for its button.
+  String contentsOf(String place);
+
+  /// What holding an empty spot on a board offers.
+  String get addHere;
+
+  /// How many things are chosen to act on together: `3 selected`.
+  String selectedCount(int count);
+
+  /// Leave choosing things to act on.
+  String get clearSelection;
+
+  /// A column's header, as a screen reader hears what pressing it does.
+  String sortBy(String column);
+
+  /// Which way a column is sorted, as a screen reader hears it.
+  String get ascending;
+  String get descending;
+
+  /// The edge of a column's header that is dragged to make it wider.
+  String widthOf(String column);
+
   /// A tile with [count] new things: `Messages, 2 new`.
   String withNew(String label, int count);
 
@@ -153,6 +180,24 @@ class KLocalizationsEn extends KLocalizations {
   String get doneArranging => 'Done arranging';
   @override
   String get unpin => 'Unpin';
+  @override
+  String get path => 'Path';
+  @override
+  String contentsOf(String place) => 'What is in $place';
+  @override
+  String get addHere => 'Add here';
+  @override
+  String selectedCount(int count) => '$count selected';
+  @override
+  String get clearSelection => 'Clear selection';
+  @override
+  String sortBy(String column) => 'Sort by $column';
+  @override
+  String get ascending => 'ascending';
+  @override
+  String get descending => 'descending';
+  @override
+  String widthOf(String column) => 'Width of $column';
 
   @override
   String withNew(String label, int count) => '$label, $count new';
@@ -219,6 +264,24 @@ class KLocalizationsDe extends KLocalizations {
   String get doneArranging => 'Anordnen beenden';
   @override
   String get unpin => 'Lösen';
+  @override
+  String get path => 'Pfad';
+  @override
+  String contentsOf(String place) => 'Inhalt von $place';
+  @override
+  String get addHere => 'Hier hinzufügen';
+  @override
+  String selectedCount(int count) => '$count ausgewählt';
+  @override
+  String get clearSelection => 'Auswahl aufheben';
+  @override
+  String sortBy(String column) => 'Nach $column sortieren';
+  @override
+  String get ascending => 'aufsteigend';
+  @override
+  String get descending => 'absteigend';
+  @override
+  String widthOf(String column) => 'Breite von $column';
 
   @override
   String withNew(String label, int count) => '$label, $count neu';

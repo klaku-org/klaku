@@ -11,6 +11,8 @@ void main() {
         words.minimize, words.maximize, words.cut, words.copy, words.paste, words.selectAll, words.delete, words.lookUp,
         words.searchWeb, words.share, words.scanText, words.moveUp, words.moveDown, words.moveLeft, words.moveRight,
         words.doneArranging, words.unpin, words.withNew('Messages', 2),
+        words.path, words.contentsOf('Trips'), words.addHere, words.selectedCount(3), words.clearSelection,
+        words.sortBy('Name'), words.ascending, words.descending, words.widthOf('Name'),
         for (final ago in [const KJustNow(), const KYesterday(), for (final unit in KAgoUnit.values) ...[KAgoCount(1, unit), KAgoCount(3, unit)]]) words.ago(ago),
       ];
       expect(all.where((w) => w.trim().isEmpty), isEmpty, reason: '$words');

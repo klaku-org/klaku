@@ -48,6 +48,7 @@ final List<_Section> _sections = [
   (name: 'Inputs', build: (_) => const _Inputs()),
   (name: 'Feedback', build: (_) => const _Feedback()),
   (name: 'Containers', build: (_) => const _Containers()),
+  (name: 'Files', build: (_) => const _Files()),
 ];
 
 class _Shell extends StatefulWidget {
@@ -805,6 +806,16 @@ class _BoardState extends State<_Board> {
                 _said = 'Unpinned $id.';
               }),
               onMenu: (id, at) => _menu.openAt(at),
+              onHoldHole: (column, row, _) => showKSheet<void>(
+                context: context,
+                title: 'add here',
+                builder: (context) => KListRow(
+                  leading: const KFileIcon(swatch: KSwatchName.butter, icon: KIcons.stickyNote),
+                  title: const Text('New note'),
+                  subtitle: Text('In column $column, row $row'),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ),
               tileBuilder: (context, id) {
                 final (icon, swatch) = _apps[id]!;
                 return KAppTile(
@@ -966,4 +977,154 @@ class _ContainersState extends State<_Containers> {
           ),
         ],
       );
+}
+
+/// What a file manager and a desktop of files are made of.
+class _Files extends StatefulWidget {
+  const _Files();
+
+  @override
+  State<_Files> createState() => _FilesState();
+}
+
+class _FilesState extends State<_Files> {
+  final _selection = KSelection<String>();
+  var _sortBy = 0;
+  var _ascending = true;
+  var _place = 'Desktop';
+  String? _said;
+
+  static const _files = [('Groceries.md', 'Note', 'Today'), ('Taxes.ods', 'Sheet', '20 Nov'), ('Lease 2026.pdf', 'PDF', '28 Nov'), ('Trips', 'Folder', '30 Nov')];
+
+  @override
+  void dispose() {
+    _selection.dispose();
+    super.dispose();
+  }
+
+  void _say(String said) => setState(() => _said = said);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    final rows = [..._files]..sort((a, b) {
+        final key = switch (_sortBy) { 1 => (a.$2, b.$2), 2 => (a.$3, b.$3), _ => (a.$1, b.$1) };
+        return _ascending ? key.$1.compareTo(key.$2) : key.$2.compareTo(key.$1);
+      });
+    KMenuItem folder(String name) => KMenuItem(label: name, icon: KIcons.folder, onPressed: () => _say('Went to $name.'));
+    return ListenableBuilder(
+      listenable: _selection,
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Specimen(
+            'KPageTitle with a trail: each step goes back, its chevron opens what is in it',
+            KPageTitle(title: 'Lisbon', meta: '28', trail: [
+              KCrumb(label: 'Desktop', onPressed: () => _say('Went to Desktop.'), items: [folder('Trips'), folder('Letters'), folder('Recipes')]),
+              KCrumb(label: 'Trips', onPressed: () => _say('Went to Trips.'), onDrop: (f) => _say('Moved $f to Trips.'), items: [folder('Lisbon'), folder('Porto 2024'), folder('Skye')]),
+            ]),
+          ),
+          _Specimen(
+            'KFileTile: a text, a folder, a document; KFileIcon, a file\'s mark',
+            KSpan(
+              columns: 4,
+              child: KGrid(children: [
+                KFileTile.text(name: 'Groceries.md', title: 'Groceries', excerpt: 'Oat milk, lemons, rice, something for Friday', checked: _selection.checkedOf('Groceries.md'), onPressed: () => _press('Groceries.md'), onContextMenu: (_) => _selection.toggle('Groceries.md')),
+                KFileTile.folder(
+                  name: 'Trips',
+                  count: 7,
+                  checked: _selection.checkedOf('Trips'),
+                  contents: const [KFileIcon(swatch: KSwatchName.sky, icon: KIcons.image), KFileIcon(swatch: KSwatchName.butter, icon: KIcons.stickyNote), KFileIcon(type: 'PDF')],
+                  onPressed: () => _press('Trips'),
+                  onContextMenu: (_) => _selection.toggle('Trips'),
+                ),
+                KFileTile.document(name: 'Lease 2026', type: 'PDF', detail: '3 pages · 28 Nov', checked: _selection.checkedOf('Lease 2026.pdf'), onPressed: () => _press('Lease 2026.pdf'), onContextMenu: (_) => _selection.toggle('Lease 2026.pdf')),
+                KFileTile.folder(name: 'Letters', size: KTileSize.small, onPressed: () => _press('Letters')),
+                KFileTile.text(name: 'Ideas.md', excerpt: '', size: KTileSize.small, onPressed: () => _press('Ideas.md')),
+              ]),
+            ),
+          ),
+          _Specimen(
+            'KTable: press a header to sort, drag its end to widen; hold or right-click a tile above to choose',
+            SizedBox(
+              height: 200,
+              child: KTable<(String, String, String)>(
+                columns: [
+                  KColumn(label: 'Name', cell: (_, f) => Text(f.$1)),
+                  KColumn(label: 'Kind', width: 100, muted: true, cell: (_, f) => Text(f.$2)),
+                  KColumn(label: 'Modified', width: 100, muted: true, cell: (_, f) => Text(f.$3)),
+                ],
+                rows: rows,
+                sortColumn: _sortBy,
+                ascending: _ascending,
+                onSort: (column, ascending) => setState(() {
+                  _sortBy = column;
+                  _ascending = ascending;
+                }),
+                onPressed: (f) => _press(f.$1),
+                onContextMenu: (f, _) => _selection.toggle(f.$1),
+                checkedOf: (f) => _selection.checkedOf(f.$1),
+              ),
+            ),
+          ),
+          KSelectionBar(selection: _selection, actions: [
+            KCommandButton(icon: KIcons.folderInput, label: 'move', onPressed: () => _say('Moved ${_selection.length}.')),
+            KCommandButton(icon: KIcons.trash2, label: 'delete', onPressed: _selection.clear),
+          ]),
+          _Specimen(
+            'KSidebar: one Tab stop, the arrows through it; narrow, icons. KDraggable onto a place or a step',
+            SizedBox(
+              height: 260,
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                SizedBox(
+                  width: 200,
+                  child: KSidebar(label: 'Places', sections: [
+                    KSidebarSection(items: [
+                      for (final (name, icon) in [('Desktop', KIcons.layoutGrid), ('Documents', KIcons.fileText), ('Downloads', KIcons.download)])
+                        KSidebarItem(label: name, icon: icon, selected: _place == name, onPressed: () => setState(() => _place = name), onDrop: (f) => _say('Moved $f to $name.')),
+                    ]),
+                    KSidebarSection(title: 'devices', items: [
+                      KSidebarItem(label: 'Sandisk 32 GB', icon: KIcons.usb, trailing: KIconButton(icon: KIcons.eject, tooltip: 'Eject', onPressed: () => _say('Ejected.')), onPressed: () => setState(() => _place = 'Sandisk 32 GB')),
+                    ]),
+                  ]),
+                ),
+                const SizedBox(width: KSpace.s16),
+                Align(
+                  alignment: Alignment.topLeft,
+                  child: SizedBox(width: 120, height: 120, child: KDraggable<String>(data: 'Harbour.jpg', child: KFileTile.document(name: 'Harbour.jpg', type: 'JPG', detail: 'drag me', onPressed: () {}))),
+                ),
+              ]),
+            ),
+          ),
+          _Specimen(
+            'KFootBar: search, and a way to all apps, within a thumb\'s reach',
+            KFootBar(actions: [KIconButton(icon: KIcons.layoutGrid, tooltip: 'All apps', onPressed: () => _say('All apps.'))], child: const KSearchField()),
+          ),
+          _Specimen(
+            'showKSheet: rises from the foot under a finger, by its opener under a mouse',
+            Row(children: [
+              Builder(
+                builder: (context) => KButton(
+                  label: 'add here',
+                  onPressed: () => showKSheet<void>(
+                    context: context,
+                    title: 'add here',
+                    builder: (context) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      KListRow(leading: const KFileIcon(swatch: KSwatchName.butter, icon: KIcons.stickyNote), title: const Text('New note'), subtitle: const Text('Untitled.md'), onPressed: () => Navigator.pop(context)),
+                      KListRow(leading: const KFileIcon(swatch: KSwatchName.sky, icon: KIcons.folderPlus), title: const Text('New folder'), subtitle: const Text('Opens in place'), onPressed: () => Navigator.pop(context)),
+                    ]),
+                  ),
+                ),
+              ),
+            ]),
+          ),
+          if (_said case final said?)
+            Padding(padding: const EdgeInsets.only(top: KSpace.s12), child: Text(said, style: theme.typography.bodySmall.copyWith(color: theme.colors.inkMuted))),
+        ],
+      ),
+    );
+  }
+
+  /// A press opens, unless things are being chosen: then it ticks.
+  void _press(String name) => _selection.active ? _selection.toggle(name) : _say('Opened $name.');
 }

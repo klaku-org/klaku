@@ -70,6 +70,7 @@ class KSurface extends StatelessWidget {
     this.semanticIdentifier,
     this.semanticsButton = true,
     this.semanticsToggled,
+    this.semanticsChecked,
     this.semanticsRole,
     this.enlargeHitArea = true,
     super.key,
@@ -110,6 +111,7 @@ class KSurface extends StatelessWidget {
         semanticIdentifier = null,
         semanticsButton = false,
         semanticsToggled = null,
+        semanticsChecked = null,
         semanticsRole = null,
         enlargeHitArea = false;
 
@@ -184,6 +186,10 @@ class KSurface extends StatelessWidget {
 
   final bool semanticsButton;
   final bool? semanticsToggled;
+
+  /// Whether it is ticked, as a screen reader hears it: a thing chosen to
+  /// act on with others.
+  final bool? semanticsChecked;
   final SemanticsRole? semanticsRole;
 
   /// Whether to grow to the density's least hit size; see [KPressable].
@@ -207,6 +213,7 @@ class KSurface extends StatelessWidget {
       semanticIdentifier: semanticIdentifier,
       semanticsButton: semanticsButton,
       semanticsToggled: semanticsToggled,
+      semanticsChecked: semanticsChecked,
       semanticsRole: semanticsRole,
       enlargeHitArea: enlargeHitArea,
       builder: _face,

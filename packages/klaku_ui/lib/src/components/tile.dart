@@ -7,6 +7,7 @@ import '../theme/theme.dart';
 import '../theme/tone.dart';
 import 'grid.dart';
 import 'surface.dart';
+import 'tick.dart';
 
 /// How much of a [KGrid] a tile spans, in its cells: Metro's four
 /// sizes. A medium tile is two cells square, and four small ones fill the
@@ -47,6 +48,7 @@ class KTile extends StatelessWidget implements KGridItem {
     this.onLongPress,
     this.onContextMenu,
     this.selected = false,
+    this.checked,
     this.focusNode,
     super.key,
   });
@@ -83,6 +85,12 @@ class KTile extends StatelessWidget implements KGridItem {
   final ValueChanged<Offset>? onContextMenu;
 
   final bool selected;
+
+  /// Whether it is ticked, while things are being chosen to act on
+  /// together: a box in its top corner, empty or ticked. No box when null,
+  /// as when nothing is being chosen.
+  final bool? checked;
+
   final FocusNode? focusNode;
 
   @override
@@ -94,7 +102,7 @@ class KTile extends StatelessWidget implements KGridItem {
   Widget _face(BuildContext context) {
     final theme = KlakuTheme.of(context);
     final ink = theme.colors.ink;
-    return KSurface(
+    final face = KSurface(
       color: theme.colors.background,
       onPressed: onPressed,
       onLongPress: onLongPress,
@@ -104,6 +112,7 @@ class KTile extends StatelessWidget implements KGridItem {
       focusNode: focusNode,
       semanticLabel: label,
       semanticIdentifier: semanticIdentifier,
+      semanticsChecked: this.checked,
       enlargeHitArea: false,
       padding: padding,
       pressScale: 0.97,
@@ -112,6 +121,13 @@ class KTile extends StatelessWidget implements KGridItem {
         child: IconTheme.merge(data: IconThemeData(size: theme.density.iconSize), child: child),
       ),
     );
+    final checked = this.checked;
+    if (checked == null) return face;
+    // In the tile's top corner, over what it shows, on the tile's own ground.
+    return Stack(children: [
+      Positioned.fill(child: face),
+      PositionedDirectional(top: KSpace.s8, end: KSpace.s8, child: IgnorePointer(child: Tick(checked: checked))),
+    ]);
   }
 }
 

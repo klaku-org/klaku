@@ -3,6 +3,21 @@
 What changed in the design system, for the apps that draw with it. Newest
 first.
 
+## Files and places
+
+- **New**: `KPageTitle(trail:)` with `KCrumb` and `KTrail`; `KSidebar`
+  with `KSidebarSection` and `KSidebarItem`; `KFileTile` (`.picture`,
+  `.text`, `.folder`, `.document`) and `KFileIcon`; `KTable` with
+  `KColumn`; `KSelection` and `KSelectionBar`; `KDraggable` and
+  `KDropTarget`; `showKSheet`; `KFootBar`; `KTileBoard.onHoldHole`.
+- **`KTile` and `KListRow` take `checked`**: a box to tick while things
+  are chosen; `KSurface` takes `semanticsChecked`.
+- **Fixed**: in a `KRovingGroup` with a chosen item, Tab after the arrows
+  had moved on went back to the chosen one instead of leaving; the Tab
+  stop now follows the focus while it is in the group.
+- **Words**: `path`, `contentsOf`, `addHere`, `selectedCount`,
+  `clearSelection`, `sortBy`, `ascending`, `descending`, `widthOf`.
+
 ## The rebuild (plan.md)
 
 - **Colour is worked out, not written down.** Grounds by lightness in

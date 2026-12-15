@@ -36,13 +36,19 @@ void main() {
     'KSelect': KSelect<int>(label: 'Size', values: const [1, 2], selected: 1, labelOf: (v) => '$v', semanticIdentifier: 'it', onChanged: (_) {}),
     'KSearchField': const KSearchField(semanticIdentifier: 'it'),
     'KLink': KLink('klaku.org', semanticIdentifier: 'it', onPressed: () {}),
+    'KCrumb': KPageTitle(title: 'Lisbon', trail: [KCrumb(label: 'Trips', semanticIdentifier: 'it', onPressed: () {})]),
+    'KCrumb menu': KPageTitle(title: 'Lisbon', trail: [KCrumb(label: 'Trips', semanticIdentifier: 'trips', items: const [], onPressed: () {})]),
+    'KSidebarItem': KSidebar(label: 'Places', sections: [KSidebarSection(items: [KSidebarItem(label: 'Desktop', icon: KIcons.layoutGrid, semanticIdentifier: 'it', onPressed: () {})])]),
+    'KFileTile': SizedBox(width: 120, height: 120, child: KFileTile.folder(name: 'Trips', semanticIdentifier: 'it', onPressed: () {})),
+    'KTable': SizedBox(width: 400, height: 120, child: KTable<String>(columns: [KColumn(label: 'Name', cell: (_, r) => Text(r))], rows: const ['Taxes.ods'], identifierOf: (_) => 'it', onPressed: (_) {})),
+    'KSelectionBar': KSelectionBar(selection: KSelection<String>()..start('a'), semanticIdentifier: 'it', actions: const []),
   };
 
   for (final MapEntry(key: name, value: component) in components.entries) {
     testWidgets('$name is named on the node that is acted on', (tester) async {
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(KApp(home: Center(child: SizedBox(width: 400, height: 200, child: Center(child: component)))));
-      final node = tester.getSemantics(find.bySemanticsIdentifier('it'));
+      final node = tester.getSemantics(find.bySemanticsIdentifier(name == 'KCrumb menu' ? 'trips.menu' : 'it'));
       final data = node.getSemanticsData();
       final acts = [SemanticsAction.tap, SemanticsAction.focus, SemanticsAction.increase, SemanticsAction.longPress].any(data.hasAction);
       expect(acts, isTrue, reason: '$name: #it is on a node with nothing to do');

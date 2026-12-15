@@ -1,0 +1,178 @@
+import 'package:flutter/widgets.dart';
+
+import '../foundation/metrics.dart';
+import '../interaction/roving.dart';
+import '../theme/theme.dart';
+import '../theme/tone.dart';
+import 'drag.dart';
+import 'list_row.dart';
+import 'menu.dart';
+import 'surface.dart';
+import 'tooltip.dart';
+
+/// A place in a [KSidebar]: a folder, a drive, somewhere to go.
+@immutable
+class KSidebarItem {
+  const KSidebarItem({
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+    this.selected = false,
+    this.trailing,
+    this.onContextMenu,
+    this.onDrop,
+    this.semanticIdentifier,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback? onPressed;
+
+  /// Whether it is where the window is: one in a sidebar, or none.
+  final bool selected;
+
+  /// After the name: a count, or an icon button that acts on the place, as
+  /// a drive's eject does.
+  final Widget? trailing;
+
+  /// A right click or long press; where, in global coordinates.
+  final ValueChanged<Offset>? onContextMenu;
+
+  /// What is dropped on it from a [KDraggable], such as files moved into
+  /// the place; it takes nothing when null.
+  final ValueChanged<Object>? onDrop;
+
+  /// See [KPressable.semanticIdentifier].
+  final String? semanticIdentifier;
+}
+
+/// A group of a [KSidebar]'s places under a small heading: places, kept,
+/// devices.
+@immutable
+class KSidebarSection {
+  const KSidebarSection({required this.items, this.title});
+
+  /// None for the first group, which needs no heading.
+  final String? title;
+  final List<KSidebarItem> items;
+}
+
+/// The places a window goes between, down its side, as a file manager's
+/// are: a line each, an icon and a name, the one the window is in marked,
+/// in groups under small headings, on the sunken ground.
+///
+/// It is one Tab stop, on the place the window is in; the arrows move
+/// through it ([KRovingGroup]) and Enter goes. Narrower than a name needs,
+/// as when its [KSplitView] pane is dragged in, it is a column of icons,
+/// each named by its tooltip. A screen reader hears it as one group, named
+/// [label].
+///
+/// For a window with room beside its content; on a phone a screen's
+/// [KTrail] and its first screen do this.
+class KSidebar extends StatelessWidget {
+  const KSidebar({required this.sections, required this.label, this.semanticIdentifier, super.key});
+
+  final List<KSidebarSection> sections;
+
+  /// What a screen reader calls it: `Places`.
+  final String label;
+
+  /// See [KPressable.semanticIdentifier]: the group's.
+  final String? semanticIdentifier;
+
+  /// Under this width, names give way to icons alone.
+  static const iconsOnlyBelow = 120.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = [for (final section in sections) ...section.items];
+    final selected = items.indexWhere((item) => item.selected);
+    return KTone.sunken(
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        label: label,
+        identifier: semanticIdentifier,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final iconsOnly = constraints.maxWidth < iconsOnlyBelow;
+            return KRovingGroup(
+              length: items.length,
+              active: selected < 0 ? null : selected,
+              builder: (context, focusNodeFor) {
+                var index = 0;
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: KSpace.s4, vertical: KSpace.s8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, section) in sections.indexed) ...[
+                        if (section.title case final title? when !iconsOnly)
+                          KSectionLabel(title, padding: EdgeInsets.fromLTRB(KSpace.s12, i == 0 ? KSpace.s8 : KSpace.s20, KSpace.s12, KSpace.s4))
+                        else if (i > 0)
+                          const Padding(padding: EdgeInsets.symmetric(vertical: KSpace.s8), child: KDivider(indent: KSpace.s8)),
+                        for (final item in section.items) _Place(item: item, iconsOnly: iconsOnly, focusNode: focusNodeFor(index++)),
+                      ],
+                    ],
+                  ),
+                );
+              },
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _Place extends StatelessWidget {
+  const _Place({required this.item, required this.iconsOnly, required this.focusNode});
+
+  final KSidebarItem item;
+  final bool iconsOnly;
+  final FocusNode focusNode;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    final colors = theme.colors;
+    final density = theme.density;
+    final place = KSurface(
+      onPressed: item.onPressed,
+      onContextMenu: item.onContextMenu,
+      selected: item.selected,
+      selectedColor: colors.accentSubtle,
+      focusNode: focusNode,
+      semanticIdentifier: item.semanticIdentifier,
+      semanticLabel: iconsOnly ? item.label : null,
+      enlargeHitArea: false,
+      focusInset: true,
+      height: KMenuSizes.itemHeight(density),
+      padding: const EdgeInsets.symmetric(horizontal: KSpace.s8),
+      child: Row(
+        mainAxisAlignment: iconsOnly ? MainAxisAlignment.center : MainAxisAlignment.start,
+        children: [
+          Icon(item.icon, size: density.iconSize, color: item.selected ? colors.ink : colors.inkMuted),
+          if (!iconsOnly) ...[
+            const SizedBox(width: KSpace.s12),
+            Expanded(
+              child: Text(
+                item.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: (item.selected ? theme.typography.label : theme.typography.item).copyWith(color: colors.ink),
+              ),
+            ),
+            if (item.trailing case final trailing?)
+              DefaultTextStyle(style: theme.typography.caption.copyWith(color: colors.inkMuted), child: trailing),
+          ],
+        ],
+      ),
+    );
+    final named = iconsOnly ? KTooltip(message: item.label, child: place) : place;
+    return switch (item.onDrop) {
+      null => named,
+      final drop => KDropTarget<Object>(onAccept: drop, child: named),
+    };
+  }
+}

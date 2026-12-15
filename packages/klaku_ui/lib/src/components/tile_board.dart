@@ -86,6 +86,7 @@ class KTileBoard extends StatefulWidget {
     this.onResize,
     this.onRemove,
     this.onMenu,
+    this.onHoldHole,
     this.sizes = KTileSize.values,
     super.key,
   });
@@ -111,6 +112,12 @@ class KTileBoard extends StatefulWidget {
   /// A tile's menu, asked for while arranging; where, in global
   /// coordinates.
   final void Function(String id, Offset position)? onMenu;
+
+  /// An empty cell held, at [column] and [row]: what to put there, as a
+  /// sheet of what can be added. The cell is marked until what this returns
+  /// is done. A screen reader is offered "Add here" on the board, which asks
+  /// for the first cell of a new row. Nothing when null.
+  final Future<void> Function(int column, int row, Offset position)? onHoldHole;
 
   /// The sizes the resize corner steps through, in order.
   final List<KTileSize> sizes;
@@ -147,6 +154,17 @@ class _Cells {
     return Offset(rtl ? this.width - start - span(width) : start, p.row * pitch);
   }
 
+  /// The cell under [local], from the board's top-left, whichever way the
+  /// columns run; null in a gutter.
+  (int, int)? cellAt(Offset local) {
+    final across = (local.dx / pitch).floor();
+    final row = (local.dy / pitch).floor();
+    if (local.dx - across * pitch > cell || local.dy - row * pitch > cell) return null;
+    final column = rtl ? columns - 1 - across : across;
+    if (column < 0 || column >= columns || row < 0) return null;
+    return (column, row);
+  }
+
   /// The column and row nearest a tile [width] wide drawn at [topLeft].
   (int, int) nearest(Offset topLeft, int width, {required int maxRow}) {
     final across = (topLeft.dx / pitch).round();
@@ -175,6 +193,9 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
   (int, int)? _target;
   KTileLayout? _preview;
   Timer? _dwell;
+
+  // An empty cell held, marked while what was asked of it is done.
+  (int, int)? _hole;
 
   // A press while arranging, not yet a drag.
   String? _pressed;
@@ -347,6 +368,29 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
     _follow();
   }
 
+  /// Whether a tile covers [column] and [row].
+  bool _covered(KTileLayout layout, int column, int row) => layout.places.values.any((p) {
+        final width = layout.widthOf(p.size);
+        return column >= p.column && column < p.column + width && row >= p.row && row < p.row + p.size.rows;
+      });
+
+  /// An empty cell held: marked, and asked of [KTileBoard.onHoldHole].
+  void _holdHole(Offset global) {
+    final ask = widget.onHoldHole, cells = _cells, layout = _layout, box = _box;
+    if (ask == null || cells == null || layout == null || box == null || _controller.editing) return;
+    final cell = cells.cellAt(box.globalToLocal(global));
+    if (cell == null || _covered(layout, cell.$1, cell.$2)) return;
+    _ask(cell, global);
+  }
+
+  void _ask((int, int) cell, Offset global) {
+    HapticFeedback.selectionClick();
+    setState(() => _hole = cell);
+    widget.onHoldHole!(cell.$1, cell.$2, global).whenComplete(() {
+      if (mounted && _hole == cell) setState(() => _hole = null);
+    });
+  }
+
   /// [id] moved a cell, by the keyboard or a screen reader: [across] in the
   /// way the columns run.
   void _step(String id, int across, int down) {
@@ -413,6 +457,8 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
         final editing = _controller.editing;
         final picked = layout.places.containsKey(_controller.picked) ? _controller.picked : null;
         final rows = shown.rows;
+        final hole = _hole;
+        final colors = KlakuTheme.of(context).colors;
         // Drawn in reading order, the one picked up or held last, over the rest.
         final order = [...shown.readingOrder];
         for (final top in [picked, _held]) {
@@ -428,6 +474,31 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
             child: Stack(
               clipBehavior: Clip.none,
               children: [
+                // Under the tiles, so only what they leave empty is held here.
+                if (widget.onHoldHole != null && !editing)
+                  Positioned.fill(
+                    child: Semantics(
+                      customSemanticsActions: {
+                        CustomSemanticsAction(label: KLocalizations.of(context).addHere): () {
+                          final box = _box;
+                          if (box != null) _ask((0, rows), box.localToGlobal(box.size.bottomLeft(Offset.zero)));
+                        },
+                      },
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        excludeFromSemantics: true,
+                        onLongPressStart: (d) => _holdHole(d.globalPosition),
+                      ),
+                    ),
+                  ),
+                if (hole != null)
+                  Positioned(
+                    left: cells.topLeft(KTilePlace(KTileSize.small, hole.$1, hole.$2), 1).dx,
+                    top: cells.topLeft(KTilePlace(KTileSize.small, hole.$1, hole.$2), 1).dy,
+                    width: cells.cell,
+                    height: cells.cell,
+                    child: IgnorePointer(child: CustomPaint(painter: _HolePainter(fill: colors.accentSubtle, edge: colors.accent))),
+                  ),
                 if (editing)
                   // Said, as the way to be done for a screen reader or an
                   // agent, which have no Back to press.
@@ -662,4 +733,41 @@ class _CellsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CellsPainter old) => old.rows != rows || old.color != color || old.cells.cell != cells.cell || old.cells.columns != cells.columns;
+}
+
+/// An empty cell held: tinted, and edged in dashes, as a place something
+/// is about to go.
+class _HolePainter extends CustomPainter {
+  const _HolePainter({required this.fill, required this.edge});
+
+  final Color fill;
+  final Color edge;
+
+  static const _dash = KSpace.s4;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = fill);
+    final paint = Paint()
+      ..color = edge
+      ..strokeWidth = KStroke.control;
+    const inset = KStroke.control / 2;
+    final corners = [
+      const Offset(inset, inset),
+      Offset(size.width - inset, inset),
+      Offset(size.width - inset, size.height - inset),
+      Offset(inset, size.height - inset),
+    ];
+    for (var i = 0; i < 4; i++) {
+      final from = corners[i], to = corners[(i + 1) % 4];
+      final length = (to - from).distance;
+      final step = (to - from) / length;
+      for (var d = 0.0; d < length; d += _dash * 2) {
+        canvas.drawLine(from + step * d, from + step * (d + _dash).clamp(0, length), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_HolePainter old) => old.fill != fill || old.edge != edge;
 }

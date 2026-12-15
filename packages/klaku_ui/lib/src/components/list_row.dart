@@ -7,6 +7,8 @@ import '../theme/theme.dart';
 import '../theme/tone.dart';
 import 'button.dart';
 import 'surface.dart';
+import 'tick.dart';
+import 'trail.dart';
 
 /// A row in a list: [leading], then [title] over [subtitle], then [meta] (a
 /// date, a count) and [trailing] (a control). The title is strong and the
@@ -39,6 +41,7 @@ class KListRow extends StatelessWidget {
     this.accent,
     this.swatch,
     this.selected = false,
+    this.checked,
     this.divider = true,
     this.focusNode,
     this.semanticsToggled,
@@ -67,6 +70,11 @@ class KListRow extends StatelessWidget {
   final KSwatchName? swatch;
 
   final bool selected;
+
+  /// Whether it is ticked, while things are being chosen to act on
+  /// together: a box at its start, empty or ticked. No box when null, as
+  /// when nothing is being chosen.
+  final bool? checked;
 
   /// Whether a hairline closes the row.
   final bool divider;
@@ -100,6 +108,10 @@ class KListRow extends StatelessWidget {
     final content = Row(
       crossAxisAlignment: subtitle == null ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       children: [
+        if (checked case final checked?) ...[
+          Padding(padding: EdgeInsets.only(top: oneLine ? 0 : 2), child: Tick(checked: checked)),
+          const SizedBox(width: KSpace.s12),
+        ],
         if (leading case final leading?) ...[
           Padding(
             padding: EdgeInsets.only(top: oneLine ? 0 : 3),
@@ -161,6 +173,7 @@ class KListRow extends StatelessWidget {
           enlargeHitArea: false,
           semanticsButton: semanticsToggled == null,
           semanticsToggled: semanticsToggled,
+          semanticsChecked: checked,
           color: color,
           ink: ink,
           selectedColor: selectedColor,
@@ -222,10 +235,17 @@ class KListRow extends StatelessWidget {
 /// the rows below do. Nothing hangs in a bar of its own above the title.
 /// See https://primer.style/product/components/dialog/guidelines.
 ///
+/// With a [trail], the places above this one are set small over the title,
+/// each one to go back to and its chevron opening what is in it
+/// ([KTrail]): a folder inside folders. The title is still the screen's,
+/// large, and not repeated in the trail; it heads the screen at the top, in
+/// the same place from one place to the next, as every file manager pins
+/// its path.
+///
 /// The words let presses through, so what is behind them can be a strip
 /// that moves a window.
 class KPageTitle extends StatelessWidget {
-  const KPageTitle({required this.title, this.meta, this.actions = const [], super.key});
+  const KPageTitle({required this.title, this.meta, this.actions = const [], this.trail = const [], super.key});
 
   final String title;
   final String? meta;
@@ -234,8 +254,30 @@ class KPageTitle extends StatelessWidget {
   /// last. Named by their tooltips; a header has no labelled buttons.
   final List<Widget> actions;
 
+  /// The places above this one, the farthest first.
+  final List<KCrumb> trail;
+
   @override
   Widget build(BuildContext context) {
+    final header = _header(context);
+    if (trail.isEmpty) return header;
+    final gutter = KLayoutGrid.of(context).margin;
+    // The trail's words start on the title's edge; its steps' own padding
+    // hangs out past it, as an icon button's does.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(gutter - KSpace.s4, KSpace.s8, gutter, 0),
+          child: Align(alignment: AlignmentDirectional.centerStart, child: KTrail(crumbs: trail)),
+        ),
+        _header(context, under: true),
+      ],
+    );
+  }
+
+  Widget _header(BuildContext context, {bool under = false}) {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
     final gutter = KLayoutGrid.of(context).margin;
@@ -250,7 +292,7 @@ class KPageTitle extends StatelessWidget {
     final band = theme.density == KDensity.compact ? KSpace.s8 : KSpace.s4;
     return Padding(
       padding: actions.isEmpty
-          ? EdgeInsets.fromLTRB(gutter, gutter, gutter, KSpace.s16)
+          ? EdgeInsets.fromLTRB(gutter, under ? 0 : gutter, gutter, KSpace.s16)
           : EdgeInsets.fromLTRB(gutter, band, gutter - hang, band),
       child: Row(
         children: [

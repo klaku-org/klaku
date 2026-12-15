@@ -39,6 +39,9 @@ class _KRovingGroupState extends State<KRovingGroup> {
   int _last = 0;
 
   int get _stop {
+    // Where the focus is, while it is in the group: Tab leaves from there.
+    final focused = _nodes.indexWhere((n) => n.hasFocus);
+    if (focused >= 0) return focused;
     final active = widget.active;
     if (active != null && active >= 0 && active < widget.length) return active;
     return _last.clamp(0, widget.length - 1 < 0 ? 0 : widget.length - 1);
@@ -49,7 +52,12 @@ class _KRovingGroupState extends State<KRovingGroup> {
       final index = _nodes.length;
       _nodes.add(FocusNode(debugLabel: 'KRovingGroup item $index')
         ..addListener(() {
-          if (index < _nodes.length && _nodes[index].hasFocus && widget.active == null) setState(() => _last = index);
+          if (!mounted || index >= _nodes.length) return;
+          // The Tab stop follows the focus, and goes back to the chosen one
+          // when the focus leaves.
+          setState(() {
+            if (_nodes[index].hasFocus) _last = index;
+          });
         }));
     }
     while (_nodes.length > widget.length) {

@@ -92,6 +92,13 @@ After Metro, with what has been learned since.
   keys presses the nearest, one sliding presses the next, a key is pressed
   as it lifts, and a pressed key fills with the accent, as Metro's did.
   Keys never take the focus from the field typed into.
+- **Where you are, at the top.** A screen inside others, a folder in
+  folders, keeps its title large and sets the places above it small over
+  it (`KPageTitle(trail:)`), in the same place from one to the next, as
+  every file manager pins its path. Each step goes back; the chevron after
+  it opens what is in it, to go sideways. Names people gave keep their
+  case: only chrome is lower case. On a desktop, places go down a window's
+  side (`KSidebar`); on a phone, the trail and a first screen do that.
 - **Pivots for views of one thing.** `KPivot` sets views side by side under
   large, light, lower-case headers that run off the window's edge, the
   shown one in the ink and underlined, as Metro's pivot did; a swipe, a
@@ -135,7 +142,16 @@ known), `KEmpty`, `KBadge`, each of a `KIntent` (neutral, accent, danger)
 where it has one. Inputs: `KRadioGroup` (its mark round, the
 one thing that is not square: a square one reads as a checkbox),
 `KSlider`, `KSelect`, `KSearchField`, `KLink`. Containers: `KToolbar` (one Tab stop),
-`KPopover`, `KSplitView` (its rule dragged, or moved by the arrows).
+`KPopover`, `KSplitView` (its rule dragged, or moved by the arrows),
+`KSheet` by `showKSheet` (rising from the foot under a finger, by its opener
+under a mouse). Files and places: `KPageTitle(trail:)` with `KCrumb`s
+(`KTrail`: the places above, each a way back, its chevron a menu of what is
+in it), `KSidebar` (places down a window's side, one Tab stop, icons when
+narrow), `KFileTile` (a picture, a text, a folder, a document) and
+`KFileIcon`, `KTable` (columns sorted and widened), `KSelection` with
+`KSelectionBar` (things chosen to act on together; `KTile` and `KListRow`
+take `checked`), `KDraggable` and `KDropTarget`, `KFootBar` (search and a
+button within a thumb's reach), and `KTileBoard(onHoldHole:)`.
 
 **Patterns** (`lib/src/patterns`), what apps were each building for
 themselves: `KSetting` (a setting whose control goes under its name),
@@ -293,6 +309,10 @@ made finer in a font.
 
 - Components not yet built: a date picker, a tree, a menubar. They are in
   `plan.md`, phase 5.
+- The files components are drawn and tested but no app uses them yet:
+  dragging onto a folder tile on a `KTileBoard`, reordering a sidebar's
+  section, and resizing a table's column from the keyboard are still to
+  come.
 - `KPivot` has been used with one view; with several, try how the headers
   scroll and where a swipe past the last one goes.
 - `KTextField`'s selection handles and toolbar on a phone are not yet
