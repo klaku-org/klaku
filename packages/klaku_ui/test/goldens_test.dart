@@ -1,4 +1,5 @@
 import 'package:clock/clock.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_ui/klaku_ui.dart';
@@ -137,7 +138,7 @@ class _Specimen extends StatelessWidget {
                       KMenuSection(child: Text('Colour', style: theme.typography.caption.copyWith(color: theme.colors.inkMuted))),
                       const KMenuDivider(),
                       KMenuItem(label: 'Notes list', icon: KIcons.list, onPressed: () {}),
-                      KMenuItem(label: 'Settings…', icon: KIcons.settings2, shortcut: 'Ctrl ,', onPressed: () {}),
+                      KMenuItem(label: 'Settings…', icon: KIcons.settings2, shortcut: const SingleActivator(LogicalKeyboardKey.comma, control: true), onPressed: () {}),
                       KMenuItem(label: 'Delete note', icon: KIcons.trash2, danger: true, onPressed: () {}),
                     ],
                     builder: (context, controller, _) => KCommandButton(icon: KIcons.ellipsis, label: 'more', selected: true, onPressed: () {}),

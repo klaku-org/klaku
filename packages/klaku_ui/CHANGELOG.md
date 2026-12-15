@@ -3,6 +3,16 @@
 What changed in the design system, for the apps that draw with it. Newest
 first.
 
+## Shortcuts in the app's language
+
+- **`shortcut:` is a `SingleActivator`**, not a string, on `KIconButton`,
+  `KCommandButton`, `KTool`, `KMenuItem` and `KTooltip`: the design system
+  writes it in the app's language (`Ctrl+Shift+N`, `Strg+Umschalt+N`) and
+  with the Mac's symbols there (`⌃ ⇧ N`), after Material's menu labels.
+  `KLocalizations.shortcut` does it; the key names are words, in both
+  languages. Shown only: the app binds the keys. *Replace `'Ctrl N'`
+  with `SingleActivator(LogicalKeyboardKey.keyN, control: true)`.*
+
 ## Busy buttons
 
 - **A press can take a while**: `KButton`, `KIconButton` and

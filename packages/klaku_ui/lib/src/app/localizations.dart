@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 /// How long ago something was, counted, before it is put into words: what
@@ -122,6 +123,70 @@ abstract class KLocalizations {
   /// The edge of a column's header that is dragged to make it wider.
   String widthOf(String column);
 
+  /// The names of keys, as this language prints them on a keyboard: for a
+  /// shortcut's label ([shortcut]).
+  String get keyControl;
+  String get keyShift;
+  String get keyAlt;
+  String get keySuper;
+  String get keyEscape;
+  String get keyDelete;
+  String get keyBackspace;
+  String get keySpace;
+  String get keyTab;
+  String get keyHome;
+  String get keyEnd;
+  String get keyPageUp;
+  String get keyPageDown;
+  String get keyInsert;
+
+  /// A shortcut as it is shown beside what it does: `Ctrl+Shift+N`, and
+  /// `Strg+Umschalt+N` in German; on a Mac `⌃ ⇧ N`, its modifiers'
+  /// symbols. After Material's menu shortcut labels.
+  String shortcut(SingleActivator activator, {TargetPlatform? platform}) {
+    final mac = switch (platform ?? defaultTargetPlatform) {
+      TargetPlatform.macOS || TargetPlatform.iOS => true,
+      _ => false,
+    };
+    final key = activator.trigger;
+    final named = switch (key) {
+      LogicalKeyboardKey.arrowLeft => '←',
+      LogicalKeyboardKey.arrowRight => '→',
+      LogicalKeyboardKey.arrowUp => '↑',
+      LogicalKeyboardKey.arrowDown => '↓',
+      LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter => '↵',
+      LogicalKeyboardKey.escape => keyEscape,
+      LogicalKeyboardKey.delete => keyDelete,
+      LogicalKeyboardKey.backspace => keyBackspace,
+      LogicalKeyboardKey.space => keySpace,
+      LogicalKeyboardKey.tab => keyTab,
+      LogicalKeyboardKey.home => keyHome,
+      LogicalKeyboardKey.end => keyEnd,
+      LogicalKeyboardKey.pageUp => keyPageUp,
+      LogicalKeyboardKey.pageDown => keyPageDown,
+      LogicalKeyboardKey.insert => keyInsert,
+      // A key that types a character is named by it.
+      _ when key.keyId & LogicalKeyboardKey.planeMask == 0 => String.fromCharCode(key.keyId & LogicalKeyboardKey.valueMask).toUpperCase(),
+      _ => key.keyLabel,
+    };
+    if (mac) {
+      return [
+        if (activator.control) '⌃',
+        if (activator.alt) '⌥',
+        if (activator.shift) '⇧',
+        if (activator.meta) '⌘',
+        named,
+      ].join(' ');
+    }
+    return [
+      if (activator.control) keyControl,
+      if (activator.alt) keyAlt,
+      if (activator.shift) keyShift,
+      if (activator.meta) keySuper,
+      named,
+    ].join('+');
+  }
+
   /// A tile with [count] new things: `Messages, 2 new`.
   String withNew(String label, int count);
 
@@ -203,6 +268,35 @@ class KLocalizationsEn extends KLocalizations {
   String get descending => 'descending';
   @override
   String widthOf(String column) => 'Width of $column';
+
+  @override
+  String get keyControl => 'Ctrl';
+  @override
+  String get keyShift => 'Shift';
+  @override
+  String get keyAlt => 'Alt';
+  @override
+  String get keySuper => 'Super';
+  @override
+  String get keyEscape => 'Esc';
+  @override
+  String get keyDelete => 'Del';
+  @override
+  String get keyBackspace => 'Backspace';
+  @override
+  String get keySpace => 'Space';
+  @override
+  String get keyTab => 'Tab';
+  @override
+  String get keyHome => 'Home';
+  @override
+  String get keyEnd => 'End';
+  @override
+  String get keyPageUp => 'PgUp';
+  @override
+  String get keyPageDown => 'PgDn';
+  @override
+  String get keyInsert => 'Ins';
 
   @override
   String withNew(String label, int count) => '$label, $count new';
@@ -289,6 +383,35 @@ class KLocalizationsDe extends KLocalizations {
   String get descending => 'absteigend';
   @override
   String widthOf(String column) => 'Breite von $column';
+
+  @override
+  String get keyControl => 'Strg';
+  @override
+  String get keyShift => 'Umschalt';
+  @override
+  String get keyAlt => 'Alt';
+  @override
+  String get keySuper => 'Super';
+  @override
+  String get keyEscape => 'Esc';
+  @override
+  String get keyDelete => 'Entf';
+  @override
+  String get keyBackspace => 'Rücktaste';
+  @override
+  String get keySpace => 'Leertaste';
+  @override
+  String get keyTab => 'Tab';
+  @override
+  String get keyHome => 'Pos1';
+  @override
+  String get keyEnd => 'Ende';
+  @override
+  String get keyPageUp => 'Bild↑';
+  @override
+  String get keyPageDown => 'Bild↓';
+  @override
+  String get keyInsert => 'Einfg';
 
   @override
   String withNew(String label, int count) => '$label, $count neu';

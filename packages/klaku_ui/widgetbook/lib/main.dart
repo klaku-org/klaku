@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
@@ -436,7 +437,7 @@ class _Buttons extends StatelessWidget {
           _Specimen(
             'KIconButton',
             Row(children: [
-              KIconButton(icon: KIcons.plus, tooltip: 'New', shortcut: 'Ctrl N', onPressed: () {}),
+              KIconButton(icon: KIcons.plus, tooltip: 'New', shortcut: const SingleActivator(LogicalKeyboardKey.keyN, control: true), onPressed: () {}),
               KIconButton(icon: KIcons.ellipsis, tooltip: 'Selected', selected: true, onPressed: () {}),
               const KIconButton(icon: KIcons.x, tooltip: 'Disabled', onPressed: null),
             ]),
@@ -727,7 +728,7 @@ class _MenusState extends State<_Menus> {
 
   List<Widget> _items() => [
         KMenuItem(icon: KIcons.externalLink, label: 'Open', onPressed: () => setState(() => _last = 'Open')),
-        KMenuItem(icon: KIcons.settings2, label: 'Settings…', shortcut: 'Ctrl ,', onPressed: () => setState(() => _last = 'Settings')),
+        KMenuItem(icon: KIcons.settings2, label: 'Settings…', shortcut: const SingleActivator(LogicalKeyboardKey.comma, control: true), onPressed: () => setState(() => _last = 'Settings')),
         const KMenuDivider(),
         KMenuItem(icon: KIcons.trash2, label: 'Delete', danger: true, onPressed: () => setState(() => _last = 'Delete')),
       ];
@@ -768,7 +769,7 @@ class _MenusState extends State<_Menus> {
         ),
         _gap,
         Text('Last chosen: $_last', style: theme.typography.caption.copyWith(color: theme.colors.inkMuted)),
-        _Specimen('KTooltip', KTooltip(message: 'A tooltip', shortcut: 'Ctrl T', child: KButton(label: 'Hover me', onPressed: () {}))),
+        _Specimen('KTooltip', KTooltip(message: 'A tooltip', shortcut: const SingleActivator(LogicalKeyboardKey.keyT, control: true), child: KButton(label: 'Hover me', onPressed: () {}))),
       ],
     );
   }
@@ -1010,8 +1011,8 @@ class _ContainersState extends State<_Containers> {
             'KToolbar: one Tab stop, the arrows along it',
             Row(children: [
               KToolbar(label: 'Text', tools: [
-                KTool(icon: KIcons.bold, tooltip: 'Bold', shortcut: 'Ctrl B', selected: _bold, onPressed: () => setState(() => _bold = !_bold)),
-                KTool(icon: KIcons.italic, tooltip: 'Italic', shortcut: 'Ctrl I', onPressed: () {}),
+                KTool(icon: KIcons.bold, tooltip: 'Bold', shortcut: const SingleActivator(LogicalKeyboardKey.keyB, control: true), selected: _bold, onPressed: () => setState(() => _bold = !_bold)),
+                KTool(icon: KIcons.italic, tooltip: 'Italic', shortcut: const SingleActivator(LogicalKeyboardKey.keyI, control: true), onPressed: () {}),
                 KTool(icon: KIcons.strikethrough, tooltip: 'Strikethrough', onPressed: () {}),
               ]),
             ]),

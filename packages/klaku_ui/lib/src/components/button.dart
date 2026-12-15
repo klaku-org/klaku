@@ -122,8 +122,8 @@ class KIconButton extends StatelessWidget {
   final IconData icon;
   final String tooltip;
 
-  /// Shown in the tooltip: `Ctrl N`.
-  final String? shortcut;
+  /// Shown in the tooltip, in the app's language: `Ctrl+N`, `Strg+N`.
+  final SingleActivator? shortcut;
 
   /// Null disables it. See [KButton.onPressed] for one that takes a while.
   final KPressCallback? onPressed;

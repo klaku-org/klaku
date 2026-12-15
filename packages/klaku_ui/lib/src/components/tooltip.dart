@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../app/localizations.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 import '../theme/tone.dart';
@@ -14,8 +15,8 @@ class KTooltip extends StatelessWidget {
 
   final String message;
 
-  /// Shown after [message], fainter: `Ctrl N`.
-  final String? shortcut;
+  /// Shown after [message], fainter, in the app's language: `Ctrl+N`.
+  final SingleActivator? shortcut;
 
   final Widget child;
 
@@ -36,7 +37,7 @@ class _Label extends StatelessWidget {
   const _Label({required this.message, required this.shortcut});
 
   final String message;
-  final String? shortcut;
+  final SingleActivator? shortcut;
 
   // In the opposite brightness of the page, whatever it names.
   @override
@@ -53,7 +54,7 @@ class _Label extends StatelessWidget {
         TextSpan(
           children: [
             TextSpan(text: message),
-            if (shortcut case final shortcut?) TextSpan(text: '  $shortcut', style: TextStyle(color: colors.inkMuted)),
+            if (shortcut case final shortcut?) TextSpan(text: '  ${KLocalizations.of(context).shortcut(shortcut)}', style: TextStyle(color: colors.inkMuted)),
           ],
         ),
         style: style,

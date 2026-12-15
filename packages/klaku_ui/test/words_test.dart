@@ -1,4 +1,5 @@
 import 'package:clock/clock.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_ui/klaku_ui.dart';
@@ -13,10 +14,22 @@ void main() {
         words.doneArranging, words.unpin, words.withNew('Messages', 2),
         words.path, words.contentsOf('Trips'), words.addHere, words.selectedCount(3), words.clearSelection,
         words.sortBy('Name'), words.ascending, words.descending, words.widthOf('Name'),
+        words.keyControl, words.keyShift, words.keyAlt, words.keySuper, words.keyEscape, words.keyDelete, words.keyBackspace,
+        words.keySpace, words.keyTab, words.keyHome, words.keyEnd, words.keyPageUp, words.keyPageDown, words.keyInsert,
         for (final ago in [const KJustNow(), const KYesterday(), for (final unit in KAgoUnit.values) ...[KAgoCount(1, unit), KAgoCount(3, unit)]]) words.ago(ago),
       ];
       expect(all.where((w) => w.trim().isEmpty), isEmpty, reason: '$words');
     }
+  });
+
+  test('a shortcut is shown in the language and the way of the platform', () {
+    const newWindow = SingleActivator(LogicalKeyboardKey.keyN, control: true, shift: true);
+    expect(const KLocalizationsEn().shortcut(newWindow, platform: TargetPlatform.linux), 'Ctrl+Shift+N');
+    expect(const KLocalizationsDe().shortcut(newWindow, platform: TargetPlatform.linux), 'Strg+Umschalt+N');
+    expect(const KLocalizationsEn().shortcut(newWindow, platform: TargetPlatform.macOS), '⌃ ⇧ N');
+    expect(const KLocalizationsDe().shortcut(const SingleActivator(LogicalKeyboardKey.delete), platform: TargetPlatform.linux), 'Entf');
+    expect(const KLocalizationsEn().shortcut(const SingleActivator(LogicalKeyboardKey.comma, control: true), platform: TargetPlatform.linux), 'Ctrl+,');
+    expect(const KLocalizationsEn().shortcut(const SingleActivator(LogicalKeyboardKey.arrowUp, alt: true), platform: TargetPlatform.linux), 'Alt+↑');
   });
 
   test('a time gone by, in German, counts as German does', () {

@@ -59,8 +59,8 @@ class KCommandButton extends StatelessWidget {
   /// Says more than the label, on hover and to a screen reader: `New note`.
   final String? tooltip;
 
-  /// Shown in the tooltip: `Ctrl N`.
-  final String? shortcut;
+  /// Shown in the tooltip, in the app's language: `Ctrl+N`, `Strg+N`.
+  final SingleActivator? shortcut;
 
   /// Null disables it. See [KButton.onPressed] for one that takes a while:
   /// dots run in place of its icon.

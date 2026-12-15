@@ -16,7 +16,7 @@ class KTool {
   final IconData icon;
   final String tooltip;
   final VoidCallback? onPressed;
-  final String? shortcut;
+  final SingleActivator? shortcut;
   final bool selected;
 
   /// See [KPressable.semanticIdentifier].

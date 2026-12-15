@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../app/localizations.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 import '../theme/tone.dart';
@@ -275,8 +276,9 @@ class KMenuItem extends StatelessWidget {
 
   final IconData? icon;
 
-  /// The keys that do it too: `Ctrl ,`.
-  final String? shortcut;
+  /// The keys that do it too, shown in the app's language: `Ctrl+,`. Only
+  /// shown: the app binds them, as it binds every shortcut.
+  final SingleActivator? shortcut;
 
   final bool danger;
 
@@ -316,7 +318,7 @@ class KMenuItem extends StatelessWidget {
             ),
             if (shortcut case final shortcut?) ...[
               const SizedBox(width: KSpace.s24),
-              Text(shortcut, style: theme.typography.caption.copyWith(color: colors.inkMuted)),
+              Text(KLocalizations.of(context).shortcut(shortcut), style: theme.typography.caption.copyWith(color: colors.inkMuted)),
             ],
           ],
         ),
