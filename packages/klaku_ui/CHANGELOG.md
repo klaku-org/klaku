@@ -3,6 +3,13 @@
 What changed in the design system, for the apps that draw with it. Newest
 first.
 
+## Names cut in the middle
+
+- **`KMiddleText`**: a name on one line, cut in the middle where it does
+  not fit, keeping its start and its extension (`Letter to the c…ncil.odt`),
+  heard whole. Flutter's ellipsis cuts only the end. `KFileTile`'s names
+  use it.
+
 ## Shortcuts in the app's language
 
 - **`shortcut:` is a `SingleActivator`**, not a string, on `KIconButton`,

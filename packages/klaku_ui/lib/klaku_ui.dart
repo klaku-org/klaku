@@ -21,6 +21,7 @@ export 'src/components/keys.dart';
 export 'src/components/list.dart';
 export 'src/components/list_row.dart';
 export 'src/components/menu.dart';
+export 'src/components/middle_text.dart';
 export 'src/components/page.dart';
 export 'src/components/pivot.dart';
 export 'src/components/selection.dart';

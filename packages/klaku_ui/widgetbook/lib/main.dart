@@ -131,12 +131,13 @@ Widget _fileTile(BuildContext context) {
   final choosing = context.knobs.boolean(label: 'choosing');
   final ticked = context.knobs.boolean(label: 'ticked', initialValue: true);
   final selected = context.knobs.boolean(label: 'selected');
+  final long = context.knobs.boolean(label: 'long names');
   final checked = choosing ? ticked : null;
   return _page(KSpan(
     columns: 4,
     child: KGrid(children: [
-      KFileTile.text(name: 'Groceries.md', title: 'Groceries', excerpt: 'Oat milk, lemons, rice, something for Friday', size: size, checked: checked, selected: selected, onPressed: () {}),
-      KFileTile.picture(name: 'Allotment.jpg', image: _picture, size: size, checked: checked, selected: selected, onPressed: () {}),
+      KFileTile.text(name: long ? 'Groceries for the week after the trip to Lisbon.md' : 'Groceries.md', title: 'Groceries', excerpt: 'Oat milk, lemons, rice, something for Friday', size: size, checked: checked, selected: selected, onPressed: () {}),
+      KFileTile.picture(name: long ? 'Allotment in the spring, from the shed.jpg' : 'Allotment.jpg', image: _picture, size: size, checked: checked, selected: selected, onPressed: () {}),
       KFileTile.folder(
         name: 'Trips',
         count: 7,
@@ -146,7 +147,7 @@ Widget _fileTile(BuildContext context) {
         contents: const [KFileIcon(swatch: KSwatchName.sky, icon: KIcons.image), KFileIcon(swatch: KSwatchName.butter, icon: KIcons.stickyNote), KFileIcon(type: 'PDF')],
         onPressed: () {},
       ),
-      KFileTile.document(name: 'Lease 2026', type: 'PDF', detail: '3 pages · 28 Nov', size: size, checked: checked, selected: selected, onPressed: () {}),
+      KFileTile.document(name: long ? 'Lease for the flat on the corner 2026.pdf' : 'Lease 2026', type: 'PDF', detail: '3 pages · 28 Nov', size: size, checked: checked, selected: selected, onPressed: () {}),
     ]),
   ));
 }

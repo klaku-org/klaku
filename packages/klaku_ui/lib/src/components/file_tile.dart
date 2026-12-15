@@ -6,6 +6,7 @@ import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 import '../theme/tone.dart';
 import 'grid.dart';
+import 'middle_text.dart';
 import 'tile.dart';
 
 /// A file's mark, small and square, for where the file is a row, a menu
@@ -244,8 +245,8 @@ class KFileTile extends StatelessWidget implements KGridItem {
     ]);
   }
 
-  Text _name(KlakuThemeData theme, {Color? color}) =>
-      Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.typography.label.copyWith(color: color ?? theme.colors.ink));
+  /// Its name, cut in the middle where it is long, so its end shows.
+  Widget _name(KlakuThemeData theme, {TextStyle? style}) => KMiddleText(name, style: style ?? theme.typography.label.copyWith(color: theme.colors.ink));
 
   Widget _face(BuildContext context) {
     final theme = KlakuTheme.of(context);
@@ -281,7 +282,7 @@ class KFileTile extends StatelessWidget implements KGridItem {
           ),
           if (title != null) ...[
             const SizedBox(height: KSpace.s4),
-            Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.caption.copyWith(color: colors.inkMuted)),
+            _name(theme, style: typography.caption.copyWith(color: colors.inkMuted)),
           ],
         ]);
       case _Kind.folder:
@@ -295,7 +296,7 @@ class KFileTile extends StatelessWidget implements KGridItem {
             ),
           const Spacer(),
           Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-            Expanded(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.strong.copyWith(color: colors.ink))),
+            Expanded(child: _name(theme, style: typography.strong.copyWith(color: colors.ink))),
             if (count case final count?) ...[
               const SizedBox(width: KSpace.s8),
               Text('$count', style: typography.title.copyWith(color: colors.ink, height: 1)),
@@ -317,7 +318,7 @@ class KFileTile extends StatelessWidget implements KGridItem {
             ),
           ),
           const Spacer(),
-          Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: typography.strong.copyWith(color: colors.ink)),
+          _name(theme, style: typography.strong.copyWith(color: colors.ink)),
           if (detail case final detail?)
             Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.caption.copyWith(color: colors.inkMuted)),
         ]);
