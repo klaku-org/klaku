@@ -6,6 +6,7 @@ import '../app/localizations.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 import '../interaction/async_press.dart';
+import 'disabled.dart';
 import 'running_dots.dart';
 import 'surface.dart';
 import 'tooltip.dart';
@@ -30,6 +31,7 @@ class KButton extends StatelessWidget {
   const KButton({
     required this.label,
     required this.onPressed,
+    this.disabledReason,
     this.variant = KButtonVariant.secondary,
     this.icon,
     this.focusNode,
@@ -45,6 +47,12 @@ class KButton extends StatelessWidget {
   /// completes: another press does nothing, and past [KMotion.busyDelay]
   /// running dots stand in for its words ([KAsyncPress]).
   final KPressCallback? onPressed;
+
+  /// Why it is disabled, while [onPressed] is null: its tooltip, so a
+  /// pointer, a long press and a screen reader find it, and it stays a Tab
+  /// stop to be found by the keyboard ([KPressable.focusableWhenDisabled]).
+  /// A disabled control that cannot say why leaves a person guessing.
+  final String? disabledReason;
 
   final KButtonVariant variant;
   final IconData? icon;
@@ -81,19 +89,24 @@ class KButton extends StatelessWidget {
     );
     return KAsyncPress(
       onPressed: onPressed,
-      builder: (context, onPressed, busy) => KSurface(
-        onPressed: onPressed,
-        focusNode: focusNode,
-        autofocus: autofocus,
-        takesFocus: takesFocus,
-        semanticIdentifier: semanticIdentifier,
-        semanticsValue: busy ? KLocalizations.of(context).working : null,
-        color: fill,
-        ink: ink,
-        border: edge == null ? null : Border.all(color: edge),
-        height: density.controlHeight,
-        padding: EdgeInsets.symmetric(horizontal: density == KDensity.compact ? KSpace.s12 : KSpace.s16),
-        child: busy ? busyOver(content, ink) : content,
+      builder: (context, onPressed, busy) => whyDisabled(
+        onPressed == null ? disabledReason : null,
+        KSurface(
+          onPressed: onPressed,
+          focusNode: focusNode,
+          autofocus: autofocus,
+          takesFocus: takesFocus,
+          focusableWhenDisabled: disabledReason != null,
+          semanticsHint: onPressed == null ? disabledReason : null,
+          semanticIdentifier: semanticIdentifier,
+          semanticsValue: busy ? KLocalizations.of(context).working : null,
+          color: fill,
+          ink: ink,
+          border: edge == null ? null : Border.all(color: edge),
+          height: density.controlHeight,
+          padding: EdgeInsets.symmetric(horizontal: density == KDensity.compact ? KSpace.s12 : KSpace.s16),
+          child: busy ? busyOver(content, ink) : content,
+        ),
       ),
     );
   }
@@ -111,6 +124,7 @@ class KIconButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onPressed,
+    this.disabledReason,
     this.shortcut,
     this.selected = false,
     this.focusNode,
@@ -127,6 +141,10 @@ class KIconButton extends StatelessWidget {
 
   /// Null disables it. See [KButton.onPressed] for one that takes a while.
   final KPressCallback? onPressed;
+
+  /// Why it is disabled, while [onPressed] is null: shown in its tooltip
+  /// in place of its name. See [KButton.disabledReason].
+  final String? disabledReason;
   final bool selected;
   final FocusNode? focusNode;
   final bool autofocus;
@@ -161,10 +179,12 @@ class KIconButton extends StatelessWidget {
     return KAsyncPress(
       onPressed: onPressed,
       builder: (context, onPressed, busy) => KTooltip(
-        message: tooltip,
-        shortcut: shortcut,
+        message: onPressed == null ? disabledReason ?? tooltip : tooltip,
+        shortcut: onPressed == null && disabledReason != null ? null : shortcut,
         child: KSurface(
           onPressed: onPressed,
+          focusableWhenDisabled: disabledReason != null,
+          semanticsHint: onPressed == null ? disabledReason : null,
           selected: selected,
           focusNode: focusNode,
           autofocus: autofocus,

@@ -424,6 +424,7 @@ class _Buttons extends StatelessWidget {
               KButton(label: 'Ghost', variant: KButtonVariant.ghost, onPressed: () {}),
               KButton(label: 'Danger', icon: KIcons.trash2, variant: KButtonVariant.danger, onPressed: () {}),
               const KButton(label: 'Disabled', onPressed: null),
+              const KButton(label: 'Sync', onPressed: null, disabledReason: 'No network, so nothing to sync with'),
             ]),
           ),
           _Specimen(
@@ -441,6 +442,7 @@ class _Buttons extends StatelessWidget {
               KIconButton(icon: KIcons.plus, tooltip: 'New', shortcut: const SingleActivator(LogicalKeyboardKey.keyN, control: true), onPressed: () {}),
               KIconButton(icon: KIcons.ellipsis, tooltip: 'Selected', selected: true, onPressed: () {}),
               const KIconButton(icon: KIcons.x, tooltip: 'Disabled', onPressed: null),
+              const KIconButton(icon: KIcons.refreshCw, tooltip: 'Sync', onPressed: null, disabledReason: 'No network'),
             ]),
           ),
           _Specimen(

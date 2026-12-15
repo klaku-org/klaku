@@ -5,6 +5,7 @@ import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 import '../interaction/async_press.dart';
 import 'button.dart';
+import 'disabled.dart';
 import 'running_dots.dart';
 import 'surface.dart';
 import 'tooltip.dart';
@@ -42,6 +43,7 @@ class KCommandButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.disabledReason,
     this.tooltip,
     this.shortcut,
     this.selected = false,
@@ -65,6 +67,11 @@ class KCommandButton extends StatelessWidget {
   /// Null disables it. See [KButton.onPressed] for one that takes a while:
   /// dots run in place of its icon.
   final KPressCallback? onPressed;
+
+  /// Why it is disabled, while [onPressed] is null. See
+  /// [KButton.disabledReason].
+  final String? disabledReason;
+
   final bool selected;
   final FocusNode? focusNode;
 
@@ -80,6 +87,8 @@ class KCommandButton extends StatelessWidget {
           semanticIdentifier: semanticIdentifier,
           semanticsValue: busy ? KLocalizations.of(context).working : null,
           onPressed: onPressed,
+          focusableWhenDisabled: disabledReason != null,
+          semanticsHint: onPressed == null ? disabledReason : null,
           selected: selected,
           focusNode: focusNode,
           semanticLabel: tooltip,
@@ -96,6 +105,7 @@ class KCommandButton extends StatelessWidget {
             ],
           ),
         );
+        if (onPressed == null && disabledReason != null) return whyDisabled(disabledReason, button);
         return tooltip == null ? button : KTooltip(message: tooltip!, shortcut: shortcut, child: button);
       },
     );

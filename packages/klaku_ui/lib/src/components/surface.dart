@@ -73,6 +73,8 @@ class KSurface extends StatelessWidget {
     this.semanticsChecked,
     this.semanticsRole,
     this.semanticsValue,
+    this.focusableWhenDisabled = false,
+    this.semanticsHint,
     this.enlargeHitArea = true,
     super.key,
   });
@@ -115,6 +117,8 @@ class KSurface extends StatelessWidget {
         semanticsChecked = null,
         semanticsRole = null,
         semanticsValue = null,
+        focusableWhenDisabled = false,
+        semanticsHint = null,
         enlargeHitArea = false;
 
   final Widget child;
@@ -197,6 +201,12 @@ class KSurface extends StatelessWidget {
   /// See [KPressable.semanticsValue].
   final String? semanticsValue;
 
+  /// See [KPressable.focusableWhenDisabled].
+  final bool focusableWhenDisabled;
+
+  /// See [KPressable.semanticsHint].
+  final String? semanticsHint;
+
   /// Whether to grow to the density's least hit size; see [KPressable].
   final bool enlargeHitArea;
 
@@ -221,6 +231,8 @@ class KSurface extends StatelessWidget {
       semanticsChecked: semanticsChecked,
       semanticsRole: semanticsRole,
       semanticsValue: semanticsValue,
+      focusableWhenDisabled: focusableWhenDisabled,
+      semanticsHint: semanticsHint,
       enlargeHitArea: enlargeHitArea,
       builder: _face,
     );

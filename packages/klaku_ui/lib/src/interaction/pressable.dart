@@ -39,6 +39,8 @@ class KPressable extends StatefulWidget {
     this.semanticsLink = false,
     this.semanticsRole,
     this.semanticsValue,
+    this.focusableWhenDisabled = false,
+    this.semanticsHint,
     this.mouseCursor,
     this.enlargeHitArea = true,
     super.key,
@@ -87,6 +89,15 @@ class KPressable extends StatefulWidget {
 
   /// What a screen reader hears it is at: `Working`, while a press runs.
   final String? semanticsValue;
+
+  /// Whether it is still reached by Tab while disabled, pressing it doing
+  /// nothing: for a control that says why it is disabled, which the
+  /// keyboard must reach to hear, as WAI-ARIA's aria-disabled is.
+  final bool focusableWhenDisabled;
+
+  /// More about it, which a screen reader reads after its name: why it is
+  /// disabled.
+  final String? semanticsHint;
 
   /// The pointer over it; a click pointer when enabled, by default.
   final MouseCursor? mouseCursor;
@@ -153,7 +164,7 @@ class _KPressableState extends State<KPressable> {
     if (!_enabled) WidgetState.disabled,
     if (_enabled && _hovered) WidgetState.hovered,
     if (_enabled && _pressed) WidgetState.pressed,
-    if (_enabled && _showsFocus) WidgetState.focused,
+    if ((_enabled || widget.focusableWhenDisabled) && _showsFocus) WidgetState.focused,
     if (widget.selected) WidgetState.selected,
   };
 
@@ -188,11 +199,12 @@ class _KPressableState extends State<KPressable> {
       toggled: widget.semanticsToggled,
       label: widget.semanticLabel,
       value: widget.semanticsValue,
+      hint: widget.semanticsHint,
       identifier: widget.semanticIdentifier,
       onTap: widget.onPressed,
       onLongPress: widget.onLongPress,
       child: FocusableActionDetector(
-        enabled: _enabled,
+        enabled: _enabled || widget.focusableWhenDisabled,
         focusNode: _focusNode,
         autofocus: widget.autofocus,
         actions: _actions,

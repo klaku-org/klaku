@@ -3,6 +3,15 @@
 What changed in the design system, for the apps that draw with it. Newest
 first.
 
+## Disabled, and why
+
+- **`disabledReason`** on `KButton`, `KIconButton`, `KCommandButton` and
+  `KMenuItem`: while disabled, it is the tooltip and what a screen reader
+  hears after the name, and the control stays a Tab stop that does nothing
+  (`KPressable.focusableWhenDisabled`, after WAI-ARIA's aria-disabled),
+  so a keyboard reaches it. Material has `DropdownButton.disabledHint`
+  and no more. `KPressable` and `KSurface` take `semanticsHint`.
+
 ## Names cut in the middle
 
 - **`KMiddleText`**: a name on one line, cut in the middle where it does

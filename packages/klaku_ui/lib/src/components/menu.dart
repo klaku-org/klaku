@@ -7,6 +7,7 @@ import '../app/localizations.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 import '../theme/tone.dart';
+import 'disabled.dart';
 import 'surface.dart';
 
 /// A [MenuController] that can also open its menu where a pointer is, for a
@@ -264,7 +265,7 @@ class _MenuLayout extends SingleChildLayoutDelegate {
 /// for a command that destroys. Under the keyboard, focus washes it as hover
 /// does, rather than ringing it.
 class KMenuItem extends StatelessWidget {
-  const KMenuItem({required this.label, required this.onPressed, this.icon, this.shortcut, this.danger = false, this.semanticIdentifier, super.key});
+  const KMenuItem({required this.label, required this.onPressed, this.icon, this.shortcut, this.danger = false, this.disabledReason, this.semanticIdentifier, super.key});
 
   /// See [KPressable.semanticIdentifier].
   final String? semanticIdentifier;
@@ -273,6 +274,10 @@ class KMenuItem extends StatelessWidget {
 
   /// Null disables it.
   final VoidCallback? onPressed;
+
+  /// Why it is disabled, while [onPressed] is null: its tooltip, and it is
+  /// still reached by the arrows. See [KButton.disabledReason].
+  final String? disabledReason;
 
   final IconData? icon;
 
@@ -289,38 +294,43 @@ class KMenuItem extends StatelessWidget {
     final density = theme.density;
     final ink = danger ? colors.dangerInk : colors.ink;
     final onPressed = this.onPressed;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: KSpace.s4),
-      child: KSurface(
-        semanticIdentifier: semanticIdentifier,
-        onPressed: onPressed == null
-            ? null
-            : () {
-                MenuController.maybeOf(context)?.close();
-                onPressed();
-              },
-        enlargeHitArea: false,
-        // The arrow keys move a light through the items; there is no ring.
-        focusAsHighlight: true,
-        // The wash is the ink's, even on a danger item.
-        fillFor: (states) => colors.stateLayer(states, on: colors.ink),
-        ink: ink,
-        height: KMenuSizes.itemHeight(density),
-        padding: const EdgeInsets.symmetric(horizontal: KSpace.s8),
-        child: Row(
-          children: [
-            if (icon case final icon?) ...[
-              Icon(icon, size: density.iconSize, color: danger ? ink : colors.inkMuted),
-              const SizedBox(width: KSpace.s12),
+    return whyDisabled(
+      onPressed == null ? disabledReason : null,
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: KSpace.s4),
+        child: KSurface(
+          focusableWhenDisabled: disabledReason != null,
+          semanticsHint: onPressed == null ? disabledReason : null,
+          semanticIdentifier: semanticIdentifier,
+          onPressed: onPressed == null
+              ? null
+              : () {
+                  MenuController.maybeOf(context)?.close();
+                  onPressed();
+                },
+          enlargeHitArea: false,
+          // The arrow keys move a light through the items; there is no ring.
+          focusAsHighlight: true,
+          // The wash is the ink's, even on a danger item.
+          fillFor: (states) => colors.stateLayer(states, on: colors.ink),
+          ink: ink,
+          height: KMenuSizes.itemHeight(density),
+          padding: const EdgeInsets.symmetric(horizontal: KSpace.s8),
+          child: Row(
+            children: [
+              if (icon case final icon?) ...[
+                Icon(icon, size: density.iconSize, color: danger ? ink : colors.inkMuted),
+                const SizedBox(width: KSpace.s12),
+              ],
+              Expanded(
+                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.typography.item.copyWith(color: ink)),
+              ),
+              if (shortcut case final shortcut?) ...[
+                const SizedBox(width: KSpace.s24),
+                Text(KLocalizations.of(context).shortcut(shortcut), style: theme.typography.caption.copyWith(color: colors.inkMuted)),
+              ],
             ],
-            Expanded(
-              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.typography.item.copyWith(color: ink)),
-            ),
-            if (shortcut case final shortcut?) ...[
-              const SizedBox(width: KSpace.s24),
-              Text(KLocalizations.of(context).shortcut(shortcut), style: theme.typography.caption.copyWith(color: colors.inkMuted)),
-            ],
-          ],
+          ),
         ),
       ),
     );
