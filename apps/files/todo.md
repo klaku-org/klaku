@@ -2,9 +2,6 @@
 
 ## First version
 
-- **Where tiles sit**, kept in a hidden `.layout.json` in each folder, so
-  the arrangement travels with the files; for each count of columns, as
-  the launcher's start keeps it. Tiles are packed in order until then.
 - **Moving things**: there is no move yet (`onMove` is left out). Drag a
   tile or a row onto a folder, a step of the trail or a place in the
   sidebar (`KDraggable`, `KDropTarget`); a tile held lifts to be

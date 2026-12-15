@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../data/repositories/folder_store.dart';
 import '../../data/services/environment.dart';
@@ -71,6 +72,7 @@ class FolderViewModel extends ChangeNotifier {
       entries: shown,
       total: store.entries.length,
       look: _look,
+      layoutOf: (columns) => store.layoutFor(columns, [for (final e in shown) (e.name, FolderState.sizeOf(e))]),
       loading: store.loading,
       query: _query,
       sortBy: _sortBy,
@@ -136,6 +138,14 @@ class FolderViewModel extends ChangeNotifier {
       _tell(FilesNotice('Could not open ${entry.name}: $e'));
     }
   }
+
+  /// Keeps the tiles where they were put, at the board's width.
+  Future<void> arrange(KTileLayout layout) => store.arrange(layout);
+
+  /// Makes [name]'s tile [size], the rest making way.
+  Future<void> resize(String name, KTileSize size) => store.resize(name, size, [for (final e in state.entries) (e.name, FolderState.sizeOf(e))]);
+
+  Future<void> recolour(String name, KSwatchName swatch) => store.recolour(name, swatch);
 
   void search(String query) {
     _query = query;

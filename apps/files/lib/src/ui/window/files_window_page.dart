@@ -91,6 +91,8 @@ class _FilesWindowPageState extends State<FilesWindowPage> {
             onSearch: vm.search,
             onLook: vm.showAs,
             onSort: vm.sort,
+            onArrange: vm.arrange,
+            onResize: vm.resize,
             onAdd: _add,
             onRename: (entry) => showNameDialog(context, title: 'Rename', action: 'Rename', initial: entry.name, onName: (name) => vm.rename(entry, name)),
             onTrash: vm.trash,

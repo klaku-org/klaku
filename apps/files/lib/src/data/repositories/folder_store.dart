@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:file/file.dart' show FileSystemException;
 import 'package:flutter/foundation.dart';
+import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/entry.dart';
+import '../../domain/folder_layout.dart';
 import '../../domain/place.dart';
 import '../services/folder_files.dart';
 
@@ -26,6 +29,7 @@ class FolderStore extends ChangeNotifier {
 
   String? _path;
   var _entries = const <Entry>[];
+  var _layout = const FolderLayout();
   var _trail = const <Crumb>[];
   var _loading = false;
   StreamSubscription<void>? _watch;
@@ -35,8 +39,12 @@ class FolderStore extends ChangeNotifier {
   /// The folder open; none until [open].
   String? get path => _path;
 
-  /// What is in it, as it was last read, in no order.
+  /// What is in it, as it was last read, in no order, each in the colour
+  /// its tile was given.
   List<Entry> get entries => _entries;
+
+  /// How its tiles are arranged.
+  FolderLayout get layout => _layout;
 
   /// The folders above it, the farthest first.
   List<Crumb> get trail => _trail;
@@ -76,10 +84,11 @@ class FolderStore extends ChangeNotifier {
     final path = _path;
     if (path == null) return;
     final reading = ++_reading;
-    final entries = await files.list(path);
+    final (entries, layout) = await (files.list(path), files.readLayout(path)).wait;
     // A later read, or another folder opened since, has the last word.
     if (reading != _reading || path != _path) return;
-    _entries = entries;
+    _layout = layout;
+    _entries = [for (final e in entries) layout.swatches[e.name] == null ? e : e.withSwatch(layout.swatches[e.name])];
     _loading = false;
     notifyListeners();
   }
@@ -125,7 +134,41 @@ class FolderStore extends ChangeNotifier {
   /// Makes an empty note here; its name.
   Future<String> newNote() => _changing(() => files.newNote(_path!));
 
-  Future<void> rename(String from, String to) => _changing(() => files.rename(_path!, from, to));
+  /// Renames [from] to [to], its tile kept where it was.
+  Future<void> rename(String from, String to) => _changing(() async {
+        await files.rename(_path!, from, to);
+        await reload();
+        if (_layout.sizes.containsKey(from) || _layout.swatches.containsKey(from) || _layout.places.values.any((p) => p.containsKey(from))) {
+          await _keep(_layout.renamed(from, to));
+        }
+      });
+
+  /// Where its tiles are on a board [columns] wide, [shown] in the order
+  /// they go in where it has not been arranged, each at the size it starts.
+  KTileLayout layoutFor(int columns, List<(String, KTileSize)> shown) => _layout.layoutFor(columns, shown);
+
+  /// Keeps [layout] as the folder arranged at its width.
+  Future<void> arrange(KTileLayout layout) => _keep(_layout.arranged(layout));
+
+  /// Makes [name]'s tile [size], at each width arranged on.
+  Future<void> resize(String name, KTileSize size, List<(String, KTileSize)> shown) => _keep(_layout.resized(name, size, shown));
+
+  Future<void> recolour(String name, KSwatchName swatch) => _keep(_layout.recoloured(name, swatch));
+
+  /// [layout] kept, without what has gone from the folder, and shown at
+  /// once; written in the folder, where a folder that cannot be written
+  /// to keeps it until it is left.
+  Future<void> _keep(FolderLayout layout) async {
+    final path = _path!;
+    _layout = layout.keeping({for (final e in _entries) e.name});
+    _entries = [for (final e in _entries) e.withSwatch(_layout.swatches[e.name] ?? e.swatch)];
+    notifyListeners();
+    try {
+      await files.writeLayout(path, _layout);
+    } on FileSystemException {
+      // Not written: kept here alone, as long as the folder is open.
+    }
+  }
 
   /// Moves [names] from here into the folder at [to].
   Future<void> move(Iterable<String> names, String to) => _changing(() => files.move(_path!, names, to));

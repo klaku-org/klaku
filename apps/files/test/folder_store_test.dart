@@ -9,6 +9,7 @@ import 'package:klaku_files/src/data/services/folder_files.dart';
 import 'package:klaku_files/src/data/services/places.dart';
 import 'package:klaku_files/src/data/services/sample_home.dart';
 import 'package:klaku_files/src/domain/place.dart';
+import 'package:klaku_ui/klaku_ui.dart';
 
 void main() {
   const home = '/home/you';
@@ -51,6 +52,23 @@ void main() {
     expect(store.entries.map((e) => e.name), contains(name));
     await store.rename('Groceries.md', 'Shopping.md');
     expect(store.entries.map((e) => e.name), containsAll(['Shopping.md', 'New folder']));
+  });
+
+  test('an arrangement is kept in the folder, and read back with it', () async {
+    await store.open('$home/Desktop');
+    final shown = [for (final e in store.entries) (e.name, KTileSize.small)];
+    await store.arrange(KTileLayout.packed(4, [for (final (name, size) in shown.reversed) (name, size)]));
+    await store.recolour('Trips', KSwatchName.rose);
+    expect(await fs.file('$home/Desktop/.layout.json').exists(), isTrue);
+
+    final again = FolderStore(files: FolderFiles(fs), home: home);
+    addTearDown(again.dispose);
+    await again.open('$home/Desktop');
+    expect(again.layoutFor(4, shown).readingOrder, [for (final (name, _) in shown.reversed) name]);
+    expect(again.entries.firstWhere((e) => e.name == 'Trips').swatch, KSwatchName.rose);
+
+    await again.rename('Trips', 'Travel');
+    expect(again.layout.swatches, {'Travel': KSwatchName.rose});
   });
 
   test('the places are the home\'s own folders, the trash and what is mounted', () async {

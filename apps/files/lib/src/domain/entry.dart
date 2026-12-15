@@ -20,6 +20,9 @@ sealed class Entry {
   /// What kind of thing it is, in a word: a table's kind column.
   String get kind;
 
+  /// The same thing in [swatch], as the folder's layout colours it.
+  Entry withSwatch(KSwatchName? swatch);
+
   /// Its name without the extension: `Lease 2026` for `Lease 2026.pdf`. A
   /// name that starts with its only dot is all name.
   String get stem {
@@ -47,6 +50,9 @@ final class FolderEntry extends Entry {
 
   @override
   String get kind => 'Folder';
+
+  @override
+  FolderEntry withSwatch(KSwatchName? swatch) => FolderEntry(name: name, count: count, contents: contents, modified: modified, swatch: swatch);
 }
 
 /// Words a person wrote: a note, a text file.
@@ -61,6 +67,9 @@ final class TextEntry extends Entry {
 
   @override
   String get kind => 'Note';
+
+  @override
+  TextEntry withSwatch(KSwatchName? swatch) => TextEntry(name: name, title: title, excerpt: excerpt, modified: modified, swatch: swatch);
 }
 
 /// A picture: a photo, an image.
@@ -72,6 +81,9 @@ final class PictureEntry extends Entry {
 
   @override
   String get kind => 'Picture';
+
+  @override
+  PictureEntry withSwatch(KSwatchName? swatch) => PictureEntry(name: name, image: image, modified: modified, swatch: swatch);
 }
 
 /// A file of pages, or of anything else Files cannot show the inside of:
@@ -84,6 +96,9 @@ final class DocumentEntry extends Entry {
 
   @override
   String get kind => extension.isEmpty ? 'File' : extension;
+
+  @override
+  DocumentEntry withSwatch(KSwatchName? swatch) => DocumentEntry(name: name, detail: detail, modified: modified, swatch: swatch);
 }
 
 /// An app, put in a folder as a file that opens it: a `.desktop` file, as
@@ -107,6 +122,9 @@ final class AppEntry extends Entry {
 
   @override
   String get kind => 'App';
+
+  @override
+  AppEntry withSwatch(KSwatchName? swatch) => AppEntry(name: name, label: label, icon: icon, image: image, count: count, modified: modified, swatch: swatch);
 }
 
 /// What a folder's tile shows of each of the first things in it.

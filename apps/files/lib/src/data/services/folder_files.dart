@@ -5,6 +5,7 @@ import 'package:flutter/painting.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/entry.dart';
+import '../../domain/folder_layout.dart';
 import 'desktop_file.dart';
 import 'file_image.dart';
 
@@ -203,6 +204,29 @@ class FolderFiles {
   }
 
   FileSystemEntity _entity(String path) => fs.isDirectorySync(path) ? fs.directory(path) : fs.file(path);
+
+  /// The hidden file a folder keeps its arrangement in.
+  static const layoutName = '.layout.json';
+
+  /// How [folder]'s tiles are arranged; as none is, where it has not been,
+  /// or its file cannot be read.
+  Future<FolderLayout> readLayout(String folder) async {
+    try {
+      return FolderLayout.fromJson(jsonDecode(await fs.file(fs.path.join(folder, layoutName)).readAsString()));
+    } on FileSystemException {
+      return const FolderLayout();
+    } on FormatException {
+      return const FolderLayout();
+    }
+  }
+
+  /// Keeps [layout] in [folder], written beside its file and moved over, so
+  /// a write cut short leaves the last one whole.
+  Future<void> writeLayout(String folder, FolderLayout layout) async {
+    final temp = fs.file(fs.path.join(folder, '.tmp'));
+    await temp.writeAsString(const JsonEncoder.withIndent('  ').convert(layout.toJson()), flush: true);
+    await temp.rename(fs.path.join(folder, layoutName));
+  }
 
   /// That something in [path] changed: made, written, renamed, deleted. A
   /// file system that cannot watch says nothing, as when nothing changes.
