@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:clock/clock.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
@@ -189,7 +188,7 @@ class _StartState extends State<_Start> {
           children: [
             // The day at the top, to read; the tiles at the foot, within reach,
             // the room left over between them.
-            Padding(padding: EdgeInsets.fromLTRB(grid.margin, grid.margin, grid.margin, 0), child: const _Today()),
+            Padding(padding: EdgeInsets.fromLTRB(grid.margin, grid.margin, grid.margin, 0), child: const KToday()),
             Expanded(
               child: KReachScroll(
                 padding: EdgeInsets.fromLTRB(grid.margin, grid.margin, grid.margin, 0),
@@ -284,56 +283,6 @@ KAppTile _tileFor(LaunchableApp app, StartTile tile, KSwatchName swatch, {requir
     onPressed: onPressed,
     onContextMenu: onContextMenu,
   );
-}
-
-/// The time, as large as type is set, and the day under it, kept current.
-class _Today extends StatefulWidget {
-  const _Today();
-
-  @override
-  State<_Today> createState() => _TodayState();
-}
-
-class _TodayState extends State<_Today> {
-  Timer? _tick;
-
-  @override
-  void initState() {
-    super.initState();
-    // klaku: how often the clock looks at the time, not a motion.
-    _tick = Timer.periodic(const Duration(seconds: 15), (_) => setState(() {}));
-  }
-
-  @override
-  void dispose() {
-    _tick?.cancel();
-    super.dispose();
-  }
-
-  static const _days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-  static const _months = [
-    'January', 'February', 'March', 'April', 'May', 'June', //
-    'July', 'August', 'September', 'October', 'November', 'December',
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = KlakuTheme.of(context);
-    final now = clock.now();
-    String two(int n) => n.toString().padLeft(2, '0');
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('${two(now.hour)}:${two(now.minute)}', style: theme.typography.hero.copyWith(color: theme.colors.ink)),
-        // Lower case, as chrome's words are: the day is the screen's, not a
-        // thing someone wrote.
-        Text(
-          '${_days[now.weekday - 1]} ${now.day} ${_months[now.month - 1]}'.toLowerCase(),
-          style: theme.typography.title.copyWith(color: theme.colors.ink),
-        ),
-      ],
-    );
-  }
 }
 
 /// Every app by name, a search above them.

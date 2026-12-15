@@ -13,7 +13,7 @@ void main() {
         words.searchWeb, words.share, words.scanText, words.moveUp, words.moveDown, words.moveLeft, words.moveRight,
         words.doneArranging, words.unpin, words.withNew('Messages', 2),
         words.path, words.contentsOf('Trips'), words.placesBetween, words.addHere, words.selectedCount(3), words.clearSelection, words.selectionCleared, words.loading,
-        words.sortBy('Name'), words.ascending, words.descending, words.widthOf('Name'),
+        words.sortBy('Name'), words.ascending, words.descending, words.widthOf('Name'), words.day(DateTime(2026, 12, 14)),
         words.keyControl, words.keyShift, words.keyAlt, words.keySuper, words.keyEscape, words.keyDelete, words.keyBackspace,
         words.keySpace, words.keyTab, words.keyHome, words.keyEnd, words.keyPageUp, words.keyPageDown, words.keyInsert,
         for (final ago in [const KJustNow(), const KYesterday(), for (final unit in KAgoUnit.values) ...[KAgoCount(1, unit), KAgoCount(3, unit)]]) words.ago(ago),
@@ -38,6 +38,24 @@ void main() {
     expect(de.ago(const KAgoCount(1, KAgoUnit.day)), 'vor 1 Tag');
     expect(de.ago(const KAgoCount(3, KAgoUnit.day)), 'vor 3 Tagen');
     expect(de.ago(const KYesterday()), 'Gestern');
+  });
+
+  test('a day under the time, in each language', () {
+    final monday = DateTime(2026, 12, 14);
+    expect(const KLocalizationsEn().day(monday), 'monday 14 december');
+    expect(const KLocalizationsDe().day(monday), 'Montag, 14. Dezember');
+  });
+
+  testWidgets('today shows the time and the day, and keeps them current', (tester) async {
+    var now = DateTime(2026, 12, 14, 7, 52, 50);
+    await withClock(Clock(() => now), () async {
+      await tester.pumpWidget(const KApp(home: KToday()));
+      expect(find.text('07:52'), findsOneWidget);
+      expect(find.text('monday 14 december'), findsOneWidget);
+      now = DateTime(2026, 12, 14, 7, 53, 5);
+      await tester.pump(KToday.tick);
+      expect(find.text('07:53'), findsOneWidget);
+    });
   });
 
   testWidgets('an app in German has the design system\'s words in German', (tester) async {

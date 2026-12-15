@@ -207,6 +207,10 @@ abstract class KLocalizations {
 
   /// [ago] in words: `5 minutes ago`.
   String ago(KAgo ago);
+
+  /// A day as a home screen shows it under the time, its weekday and
+  /// date: `monday 14 december`, lower case in English.
+  String day(DateTime day);
 }
 
 /// English.
@@ -330,6 +334,15 @@ class KLocalizationsEn extends KLocalizations {
         KYesterday() => 'Yesterday',
         KAgoCount(:final count, :final unit) => count == 1 ? '1 ${unit.name} ago' : '$count ${unit.name}s ago',
       };
+
+  @override
+  String day(DateTime day) => '${_weekdays[day.weekday - 1]} ${day.day} ${_months[day.month - 1]}';
+
+  static const _weekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+  static const _months = [
+    'january', 'february', 'march', 'april', 'may', 'june', //
+    'july', 'august', 'september', 'october', 'november', 'december',
+  ];
 }
 
 /// German.
@@ -453,6 +466,16 @@ class KLocalizationsDe extends KLocalizations {
         KYesterday() => 'Gestern',
         KAgoCount(:final count, :final unit) => 'vor $count ${_unit(unit, count == 1)}',
       };
+
+  // Weekdays and months are nouns, written with a capital.
+  @override
+  String day(DateTime day) => '${_weekdays[day.weekday - 1]}, ${day.day}. ${_months[day.month - 1]}';
+
+  static const _weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+  static const _months = [
+    'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', //
+    'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember',
+  ];
 
   // In the dative, after "vor".
   static String _unit(KAgoUnit unit, bool one) => switch (unit) {

@@ -138,7 +138,9 @@ picture tinted or as it ships), `KTileBoard` (with `KTileBoardController`,
 over a `KTileLayout` of `KTilePlace`s), `KPivot`,
 `KMenuAnchor` (with `KMenuItem`, `KMenuDivider`, `KMenuSection`,
 `KMenuController`), `KTooltip`, `KDialog` with `showKDialog` and
-`showKConfirm`, `KPage`, `KNarrowest`, `KReachScroll`, `KList`, `KTimeAgo`;
+`showKConfirm`, `KPage`, `KNarrowest`, `KReachScroll`, `KList`, `KTimeAgo`,
+`KToday` (the time large and the day under it, for a home screen or a
+desktop);
 feedback: `KToast` (with `showKToast`, one at a time in `KToasts`, the
 layer over the navigator that `KApp` sets, so a toast is over a dialog),
 `KMessage`, `KProgress` (Metro's running dots where how far is not
@@ -153,8 +155,8 @@ under a mouse). Files and places: `KPageTitle(trail:)` with `KCrumb`s
 in it), `KSidebar` (places down a window's side, one Tab stop, icons when
 narrow), `KFileTile` (a picture, a text, a folder, a document) and
 `KFileIcon`, `KTable` (columns sorted and widened), `KSelection` with
-`KSelectionBar` (things chosen to act on together; `KTile` and `KListRow`
-take `checked`), `KDraggable` and `KDropTarget`, `KFootBar` (search and a
+`KSelectionBar` (things chosen to act on together; `KTile`, `KAppTile` and
+`KListRow` take `checked`), `KDraggable` and `KDropTarget`, `KFootBar` (search and a
 button within a thumb's reach), and `KTileBoard(onHoldHole:)`.
 
 **Patterns** (`lib/src/patterns`), what apps were each building for

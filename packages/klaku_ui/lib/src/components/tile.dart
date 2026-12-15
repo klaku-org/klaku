@@ -158,6 +158,7 @@ class KAppTile extends StatelessWidget implements KGridItem {
     this.onPressed,
     this.onContextMenu,
     this.selected = false,
+    this.checked,
     this.focusNode,
     this.semanticIdentifier,
     super.key,
@@ -197,6 +198,10 @@ class KAppTile extends StatelessWidget implements KGridItem {
   final ValueChanged<Offset>? onContextMenu;
 
   final bool selected;
+
+  /// See [KTile.checked].
+  final bool? checked;
+
   final FocusNode? focusNode;
 
   /// The icon's size for a tile of [size]: large enough to read across a
@@ -214,7 +219,8 @@ class KAppTile extends StatelessWidget implements KGridItem {
     final typography = theme.typography;
     final ink = theme.swatches[swatch].ink;
     final small = size == KTileSize.small;
-    final count = (this.count ?? 0) > 0 ? this.count : null;
+    // While being chosen the tick has the count's corner.
+    final count = checked == null && (this.count ?? 0) > 0 ? this.count : null;
     final live = small ? null : child;
     final foot = (typography.label.fontSize ?? 14) * (typography.label.height ?? 1.25) + KSpace.s8;
     // A small tile's mark sits at its top start, over its name; a bigger
@@ -232,6 +238,7 @@ class KAppTile extends StatelessWidget implements KGridItem {
       onPressed: onPressed,
       onContextMenu: onContextMenu,
       selected: selected,
+      checked: checked,
       focusNode: focusNode,
       child: IconTheme.merge(
         data: IconThemeData(size: iconSizeFor(size)),

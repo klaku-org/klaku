@@ -3,6 +3,15 @@
 What changed in the design system, for the apps that draw with it. Newest
 first.
 
+## The time, and app tiles chosen
+
+- **`KToday`**: the time as large as type is set and the day under it,
+  kept current, for the top of a home screen or a desktop; the launcher's,
+  made the design system's for Files' home. The day is
+  **`KLocalizations.day`**: `monday 14 december`, `Montag, 14. Dezember`.
+- **`KAppTile.checked`**: an app's tile is ticked as a file's is, among
+  things chosen; its count gives the tick its corner while it is.
+
 ## Loading waits a moment
 
 - **`KProgress` not known waits `KMotion.waitDelay`** (a second) before

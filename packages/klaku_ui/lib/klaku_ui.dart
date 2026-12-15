@@ -36,6 +36,7 @@ export 'src/components/tile.dart';
 export 'src/components/tile_board.dart';
 export 'src/components/tile_layout.dart';
 export 'src/components/toast.dart';
+export 'src/components/today.dart';
 export 'src/components/toggles.dart';
 export 'src/components/tooltip.dart';
 export 'src/components/trail.dart';
