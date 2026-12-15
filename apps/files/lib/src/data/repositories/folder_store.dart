@@ -1,0 +1,147 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../../domain/entry.dart';
+import '../../domain/place.dart';
+import '../services/folder_files.dart';
+
+/// The folder open, and what is in it, kept as the folder is: read again
+/// when anything in it changes, by Files or anything else, a moment after
+/// the changes stop. The folders above it make its trail, from [home] or,
+/// outside it, from the root.
+///
+/// What [named] names is a place of its own, called that and with no trail
+/// above it: the trash, whose folder is deep in the home.
+class FolderStore extends ChangeNotifier {
+  FolderStore({required this.files, required this.home, this.named = const {}, this.settle = const Duration(milliseconds: 150)});
+
+  final FolderFiles files;
+  final String home;
+  final Map<String, String> named;
+
+  /// How long the folder is left to settle after a change before it is
+  /// read again, so a copy of many files reads once.
+  final Duration settle;
+
+  String? _path;
+  var _entries = const <Entry>[];
+  var _trail = const <Crumb>[];
+  var _loading = false;
+  StreamSubscription<void>? _watch;
+  Timer? _settling;
+  var _reading = 0;
+
+  /// The folder open; none until [open].
+  String? get path => _path;
+
+  /// What is in it, as it was last read, in no order.
+  List<Entry> get entries => _entries;
+
+  /// The folders above it, the farthest first.
+  List<Crumb> get trail => _trail;
+
+  /// Being read for the first time: nothing to show yet.
+  bool get loading => _loading;
+
+  /// The folder's name, as its title: a place's own, `Home`, or its last
+  /// part.
+  String get name {
+    final path = _path;
+    if (path == null) return '';
+    if (named[path] case final name?) return name;
+    if (_same(path, home)) return 'Home';
+    if (path == '/') return 'Computer';
+    return files.fs.path.basename(path);
+  }
+
+  /// Opens the folder at [path]: reads it and its trail, and watches it.
+  Future<void> open(String path) async {
+    final absolute = files.fs.path.normalize(files.fs.path.absolute(path));
+    if (absolute == _path) return reload();
+    _path = absolute;
+    _entries = const [];
+    _trail = const [];
+    _loading = true;
+    await _watch?.cancel();
+    _watch = files.watch(absolute).listen((_) => _changed());
+    notifyListeners();
+    await Future.wait([reload(), _readTrail(absolute)]);
+  }
+
+  /// Reads the folder again, now.
+  Future<void> reload() async {
+    final path = _path;
+    if (path == null) return;
+    final reading = ++_reading;
+    final entries = await files.list(path);
+    // A later read, or another folder opened since, has the last word.
+    if (reading != _reading || path != _path) return;
+    _entries = entries;
+    _loading = false;
+    notifyListeners();
+  }
+
+  void _changed() {
+    _settling?.cancel();
+    _settling = Timer(settle, reload);
+  }
+
+  Future<void> _readTrail(String path) async {
+    final p = files.fs.path;
+    final steps = <String>[];
+    if (!named.containsKey(path)) {
+      final root = p.isWithin(home, path) ? home : (p.equals(path, home) ? null : '/');
+      if (root != null) {
+        for (var at = p.dirname(path); ; at = p.dirname(at)) {
+          steps.insert(0, at);
+          if (p.equals(at, root) || at == p.dirname(at)) break;
+        }
+      }
+    }
+    final trail = [
+      for (final step in steps)
+        Crumb(
+          name: _same(step, home) ? 'Home' : (step == '/' ? 'Computer' : p.basename(step)),
+          path: step,
+          folders: await files.folders(step),
+        ),
+    ];
+    if (path != _path) return;
+    _trail = trail;
+    notifyListeners();
+  }
+
+  bool _same(String a, String b) => files.fs.path.equals(a, b);
+
+  /// The path of [name] in the folder open.
+  String pathOf(String name) => files.fs.path.join(_path!, name);
+
+  /// Makes a folder here; its name.
+  Future<String> newFolder([String name = 'New folder']) => _changing(() => files.newFolder(_path!, name));
+
+  /// Makes an empty note here; its name.
+  Future<String> newNote() => _changing(() => files.newNote(_path!));
+
+  Future<void> rename(String from, String to) => _changing(() => files.rename(_path!, from, to));
+
+  /// Moves [names] from here into the folder at [to].
+  Future<void> move(Iterable<String> names, String to) => _changing(() => files.move(_path!, names, to));
+
+  /// A change, then the folder read at once: a file system that cannot
+  /// watch would not say, and one that can says later.
+  Future<T> _changing<T>(Future<T> Function() change) async {
+    try {
+      return await change();
+    } finally {
+      await reload();
+    }
+  }
+
+  @override
+  void dispose() {
+    _watch?.cancel();
+    _settling?.cancel();
+    super.dispose();
+  }
+}

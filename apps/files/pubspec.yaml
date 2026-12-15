@@ -14,6 +14,7 @@ dependencies:
     sdk: flutter
 
   klaku_app: any
+  file: ^7.0.1
   clock: any
   klaku_ui: any
   klaku_window: any
