@@ -2,8 +2,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import '../app/localizations.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
+import '../interaction/async_press.dart';
+import 'running_dots.dart';
 import 'surface.dart';
 import 'tooltip.dart';
 
@@ -38,8 +41,10 @@ class KButton extends StatelessWidget {
 
   final String label;
 
-  /// Null disables it.
-  final VoidCallback? onPressed;
+  /// Null disables it. A future returned keeps the button busy until it
+  /// completes: another press does nothing, and past [KMotion.busyDelay]
+  /// running dots stand in for its words ([KAsyncPress]).
+  final KPressCallback? onPressed;
 
   final KButtonVariant variant;
   final IconData? icon;
@@ -63,27 +68,32 @@ class KButton extends StatelessWidget {
       KButtonVariant.secondary => (const Color(0x00000000), colors.ink, colors.ruleStrong),
       KButtonVariant.ghost => (const Color(0x00000000), colors.ink, null),
     };
-    return KSurface(
-      onPressed: onPressed,
-      focusNode: focusNode,
-      autofocus: autofocus,
-      takesFocus: takesFocus,
-      semanticIdentifier: semanticIdentifier,
-      color: fill,
-      ink: ink,
-      border: edge == null ? null : Border.all(color: edge),
-      height: density.controlHeight,
-      padding: EdgeInsets.symmetric(horizontal: density == KDensity.compact ? KSpace.s12 : KSpace.s16),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (icon case final icon?) ...[
-            Icon(icon, color: ink, size: density.iconSize),
-            const SizedBox(width: KSpace.s8),
-          ],
-          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.typography.label.copyWith(color: ink)),
+    final content = Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (icon case final icon?) ...[
+          Icon(icon, color: ink, size: density.iconSize),
+          const SizedBox(width: KSpace.s8),
         ],
+        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.typography.label.copyWith(color: ink)),
+      ],
+    );
+    return KAsyncPress(
+      onPressed: onPressed,
+      builder: (context, onPressed, busy) => KSurface(
+        onPressed: onPressed,
+        focusNode: focusNode,
+        autofocus: autofocus,
+        takesFocus: takesFocus,
+        semanticIdentifier: semanticIdentifier,
+        semanticsValue: busy ? KLocalizations.of(context).working : null,
+        color: fill,
+        ink: ink,
+        border: edge == null ? null : Border.all(color: edge),
+        height: density.controlHeight,
+        padding: EdgeInsets.symmetric(horizontal: density == KDensity.compact ? KSpace.s12 : KSpace.s16),
+        child: busy ? busyOver(content, ink) : content,
       ),
     );
   }
@@ -115,7 +125,8 @@ class KIconButton extends StatelessWidget {
   /// Shown in the tooltip: `Ctrl N`.
   final String? shortcut;
 
-  final VoidCallback? onPressed;
+  /// Null disables it. See [KButton.onPressed] for one that takes a while.
+  final KPressCallback? onPressed;
   final bool selected;
   final FocusNode? focusNode;
   final bool autofocus;
@@ -146,20 +157,25 @@ class KIconButton extends StatelessWidget {
     final colors = theme.colors;
     final density = theme.density;
     final ink = colors.ink;
-    return KTooltip(
-      message: tooltip,
-      shortcut: shortcut,
-      child: KSurface(
-        onPressed: onPressed,
-        selected: selected,
-        focusNode: focusNode,
-        autofocus: autofocus,
-        semanticLabel: tooltip,
-        semanticIdentifier: semanticIdentifier,
-        ink: ink,
-        width: _width(density),
-        height: density.iconButtonSize,
-        child: Icon(icon, color: ink, size: density.iconSize),
+    final icon = Icon(this.icon, color: ink, size: density.iconSize);
+    return KAsyncPress(
+      onPressed: onPressed,
+      builder: (context, onPressed, busy) => KTooltip(
+        message: tooltip,
+        shortcut: shortcut,
+        child: KSurface(
+          onPressed: onPressed,
+          selected: selected,
+          focusNode: focusNode,
+          autofocus: autofocus,
+          semanticLabel: tooltip,
+          semanticIdentifier: semanticIdentifier,
+          semanticsValue: busy ? KLocalizations.of(context).working : null,
+          ink: ink,
+          width: _width(density),
+          height: density.iconButtonSize,
+          child: busy ? busyOver(icon, ink) : icon,
+        ),
       ),
     );
   }

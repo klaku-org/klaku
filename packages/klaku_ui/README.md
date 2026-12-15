@@ -246,6 +246,11 @@ There are no component tokens; a component reads roles. Read them with
 
 ## Writing a component
 
+1. A press that may take a while returns its future from `onPressed`
+   (`KPressCallback`): `KButton`, `KIconButton` and `KCommandButton` take
+   no second press while it runs, show running dots past
+   `KMotion.busyDelay`, and are heard as working. A control of its own does
+   this with `KAsyncPress`.
 1. Build anything pressed that is a patch of colour on `KSurface`: a fill
    and an ink, washed when hovered or pressed, tinted when selected, ringed
    for the keyboard, faded when disabled. `KButton`, `KIconButton`,

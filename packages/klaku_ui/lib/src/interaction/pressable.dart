@@ -38,6 +38,7 @@ class KPressable extends StatefulWidget {
     this.semanticsInGroup = false,
     this.semanticsLink = false,
     this.semanticsRole,
+    this.semanticsValue,
     this.mouseCursor,
     this.enlargeHitArea = true,
     super.key,
@@ -83,6 +84,9 @@ class KPressable extends StatefulWidget {
   /// What a screen reader calls it, where a button is not it: a tab. A tab
   /// says whether it is [selected] either way.
   final SemanticsRole? semanticsRole;
+
+  /// What a screen reader hears it is at: `Working`, while a press runs.
+  final String? semanticsValue;
 
   /// The pointer over it; a click pointer when enabled, by default.
   final MouseCursor? mouseCursor;
@@ -183,6 +187,7 @@ class _KPressableState extends State<KPressable> {
       link: widget.semanticsLink ? true : null,
       toggled: widget.semanticsToggled,
       label: widget.semanticLabel,
+      value: widget.semanticsValue,
       identifier: widget.semanticIdentifier,
       onTap: widget.onPressed,
       onLongPress: widget.onLongPress,

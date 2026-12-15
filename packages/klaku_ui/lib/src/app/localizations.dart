@@ -48,6 +48,9 @@ abstract class KLocalizations {
   /// as in a test with no app.
   static KLocalizations of(BuildContext context) => Localizations.of<KLocalizations>(context, KLocalizations) ?? const KLocalizationsEn();
 
+  /// A button whose action is under way, as a screen reader hears it.
+  String get working;
+
   /// Close a window, a dialog, a panel.
   String get close;
 
@@ -130,6 +133,8 @@ abstract class KLocalizations {
 class KLocalizationsEn extends KLocalizations {
   const KLocalizationsEn();
 
+  @override
+  String get working => 'Working';
   @override
   String get close => 'Close';
   @override
@@ -214,6 +219,8 @@ class KLocalizationsEn extends KLocalizations {
 class KLocalizationsDe extends KLocalizations {
   const KLocalizationsDe();
 
+  @override
+  String get working => 'In Arbeit';
   @override
   String get close => 'Schließen';
   @override

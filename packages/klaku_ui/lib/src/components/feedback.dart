@@ -1,10 +1,9 @@
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
 
 import '../foundation/grid.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
+import 'running_dots.dart';
 
 /// What something is about, which sets its colour: the shared vocabulary of
 /// what a message, a badge or a count means. Never the only sign of it:
@@ -86,7 +85,7 @@ class KMessage extends StatelessWidget {
 /// Metro's did. A screen reader hears [label] and how far.
 ///
 /// With reduced motion the dots stand still and pulse in place.
-class KProgress extends StatefulWidget {
+class KProgress extends StatelessWidget {
   const KProgress({required this.label, this.value, super.key});
 
   /// What is under way: `Copying notes`.
@@ -99,56 +98,19 @@ class KProgress extends StatefulWidget {
   static const thickness = KSpace.s4;
 
   @override
-  State<KProgress> createState() => _KProgressState();
-}
-
-class _KProgressState extends State<KProgress> with SingleTickerProviderStateMixin {
-  late final _running = AnimationController(vsync: this, duration: const Duration(milliseconds: 2200));
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _sync();
-  }
-
-  @override
-  void didUpdateWidget(KProgress oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _sync();
-  }
-
-  void _sync() {
-    if (widget.value == null) {
-      if (!_running.isAnimating) _running.repeat();
-    } else {
-      _running.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _running.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final colors = KlakuTheme.of(context).colors;
-    final value = widget.value?.clamp(0.0, 1.0);
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final value = this.value?.clamp(0.0, 1.0);
     final rtl = Directionality.maybeOf(context) == TextDirection.rtl;
     return Semantics(
-      label: widget.label,
+      label: label,
       value: value == null ? null : '${(value * 100).round()}%',
       child: SizedBox(
         height: KProgress.thickness,
         width: double.infinity,
         child: value != null
             ? CustomPaint(painter: _Bar(value, rtl: rtl, track: colors.rule, fill: colors.accent))
-            : AnimatedBuilder(
-                animation: _running,
-                builder: (context, _) => CustomPaint(painter: _Dots(_running.value, rtl: rtl, still: still, color: colors.accent)),
-              ),
+            : RunningDots(color: colors.accent),
       ),
     );
   }
@@ -172,46 +134,6 @@ class _Bar extends CustomPainter {
 
   @override
   bool shouldRepaint(_Bar old) => old.value != value || old.rtl != rtl || old.track != track || old.fill != fill;
-}
-
-/// Five dots that run in from the start, gather slowly in the middle and
-/// run out at the end, one after another: Metro's.
-class _Dots extends CustomPainter {
-  _Dots(this.t, {required this.rtl, required this.still, required this.color});
-
-  final double t;
-  final bool rtl;
-  final bool still;
-  final Color color;
-
-  static const count = 5;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final side = size.height;
-    final paint = Paint()..color = color;
-    if (still) {
-      // At rest in the middle, breathing.
-      final alpha = 0.4 + 0.6 * (0.5 + 0.5 * math.sin(t * 2 * math.pi));
-      paint.color = color.withValues(alpha: color.a * alpha);
-      for (var i = 0; i < count; i++) {
-        canvas.drawRect(Rect.fromLTWH(size.width / 2 + (i - count / 2) * side * 2, 0, side, side), paint);
-      }
-      return;
-    }
-    for (var i = 0; i < count; i++) {
-      // Each a little behind the one before.
-      final local = (t * 1.6 - i * 0.07);
-      if (local < 0 || local > 1) continue;
-      // Fast, slow through the middle, fast again.
-      final x = 0.5 + (local - 0.5) * (local - 0.5) * (local - 0.5) * 4 + (local - 0.5) * 0.3;
-      final along = x.clamp(0.0, 1.0) * (size.width - side);
-      canvas.drawRect(Rect.fromLTWH(rtl ? size.width - side - along : along, 0, side, side), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Dots old) => old.t != t || old.rtl != rtl || old.still != still || old.color != color;
 }
 
 /// What a screen with nothing on it says: a large, light [title] (`no notes

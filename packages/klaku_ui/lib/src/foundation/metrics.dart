@@ -85,6 +85,10 @@ class KMotion {
   /// How long the pointer rests on something before its tooltip shows.
   static const hoverDelay = Duration(milliseconds: 500);
 
+  /// How long something a press started runs before the button shows it is
+  /// busy: under this, it never shows, so a quick save does not flicker.
+  static const busyDelay = Duration(milliseconds: 75);
+
   static KMotion of(BuildContext context) => MediaQuery.maybeDisableAnimationsOf(context) ?? false ? none : normal;
 }
 

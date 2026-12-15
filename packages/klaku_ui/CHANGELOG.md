@@ -3,6 +3,17 @@
 What changed in the design system, for the apps that draw with it. Newest
 first.
 
+## Busy buttons
+
+- **A press can take a while**: `KButton`, `KIconButton` and
+  `KCommandButton` take a `KPressCallback`, which may return a future.
+  While it runs a second press does nothing; past `KMotion.busyDelay`
+  (75ms) running dots stand in for the content and a screen reader hears
+  "Working". While a dialog it opened is over it, it shows nothing, so a
+  press awaiting a confirmation is not busy behind it. What it throws is
+  reported. `KAsyncPress` is the behaviour
+  alone; `KPressable` and `KSurface` take `semanticsValue`.
+
 ## The Widgetbook
 
 - **`widgetbook/` in place of `example/`**: every component in every state

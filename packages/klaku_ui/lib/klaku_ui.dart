@@ -43,6 +43,7 @@ export 'src/foundation/grid.dart';
 export 'src/foundation/icons.g.dart';
 export 'src/foundation/metrics.dart';
 export 'src/foundation/typography.dart';
+export 'src/interaction/async_press.dart';
 export 'src/interaction/pressable.dart';
 export 'src/interaction/roving.dart';
 export 'src/patterns/patterns.dart';

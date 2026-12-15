@@ -425,6 +425,15 @@ class _Buttons extends StatelessWidget {
             ]),
           ),
           _Specimen(
+            'A press that takes a while: busy past a moment, a second press ignored',
+            Wrap(spacing: KSpace.s8, runSpacing: KSpace.s8, children: [
+              KButton(label: 'Save', variant: KButtonVariant.primary, onPressed: () => Future<void>.delayed(const Duration(seconds: 2))),
+              KButton(label: 'Quick', onPressed: () => Future<void>.delayed(const Duration(milliseconds: 40))),
+              KIconButton(icon: KIcons.refreshCw, tooltip: 'Refresh', onPressed: () => Future<void>.delayed(const Duration(seconds: 2))),
+              KCommandButton(icon: KIcons.download, label: 'fetch', onPressed: () => Future<void>.delayed(const Duration(seconds: 2))),
+            ]),
+          ),
+          _Specimen(
             'KIconButton',
             Row(children: [
               KIconButton(icon: KIcons.plus, tooltip: 'New', shortcut: 'Ctrl N', onPressed: () {}),

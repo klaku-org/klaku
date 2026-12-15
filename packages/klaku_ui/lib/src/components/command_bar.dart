@@ -1,7 +1,11 @@
 import 'package:flutter/widgets.dart';
 
+import '../app/localizations.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
+import '../interaction/async_press.dart';
+import 'button.dart';
+import 'running_dots.dart';
 import 'surface.dart';
 import 'tooltip.dart';
 
@@ -58,7 +62,9 @@ class KCommandButton extends StatelessWidget {
   /// Shown in the tooltip: `Ctrl N`.
   final String? shortcut;
 
-  final VoidCallback? onPressed;
+  /// Null disables it. See [KButton.onPressed] for one that takes a while:
+  /// dots run in place of its icon.
+  final KPressCallback? onPressed;
   final bool selected;
   final FocusNode? focusNode;
 
@@ -66,26 +72,33 @@ class KCommandButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
-    final button = KSurface(
-      semanticIdentifier: semanticIdentifier,
+    final icon = Icon(this.icon, size: theme.density.iconSize, color: colors.ink);
+    return KAsyncPress(
       onPressed: onPressed,
-      selected: selected,
-      focusNode: focusNode,
-      semanticLabel: tooltip,
-      constraints: BoxConstraints(minWidth: KCommandSizes.minWidth(theme.density)),
-      height: KCommandSizes.height(theme.density),
-      padding: const EdgeInsets.symmetric(horizontal: KSpace.s8),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: theme.density.iconSize, color: colors.ink),
-          const SizedBox(height: KSpace.s4),
-          Text(label, maxLines: 1, style: theme.typography.micro.copyWith(color: colors.ink)),
-        ],
-      ),
+      builder: (context, onPressed, busy) {
+        final button = KSurface(
+          semanticIdentifier: semanticIdentifier,
+          semanticsValue: busy ? KLocalizations.of(context).working : null,
+          onPressed: onPressed,
+          selected: selected,
+          focusNode: focusNode,
+          semanticLabel: tooltip,
+          constraints: BoxConstraints(minWidth: KCommandSizes.minWidth(theme.density)),
+          height: KCommandSizes.height(theme.density),
+          padding: const EdgeInsets.symmetric(horizontal: KSpace.s8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              busy ? busyOver(icon, colors.ink) : icon,
+              const SizedBox(height: KSpace.s4),
+              Text(label, maxLines: 1, style: theme.typography.micro.copyWith(color: colors.ink)),
+            ],
+          ),
+        );
+        return tooltip == null ? button : KTooltip(message: tooltip!, shortcut: shortcut, child: button);
+      },
     );
-    return tooltip == null ? button : KTooltip(message: tooltip!, shortcut: shortcut, child: button);
   }
 }
 

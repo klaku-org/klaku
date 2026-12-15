@@ -62,7 +62,7 @@ void main() {
       final source = file.readAsStringSync();
       for (final match in RegExp(r'^class (K\w+)[^{]*\{(.*?)^\}', multiLine: true, dotAll: true).allMatches(source)) {
         final (name, body) = (match[1]!, match[2]!);
-        final acts = RegExp(r'final (VoidCallback|ValueChanged<[^>]+>)\?? (onPressed|onChanged|onSelected);').hasMatch(body);
+        final acts = RegExp(r'final (VoidCallback|KPressCallback|ValueChanged<[^>]+>)\?? (onPressed|onChanged|onSelected);').hasMatch(body);
         final named = body.contains('semanticIdentifier') || body.contains('identifierOf');
         if (acts && !named) missing.add('$name (${file.path})');
       }
