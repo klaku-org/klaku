@@ -16,6 +16,10 @@ class _Board {
   final removed = <String>[];
   final resized = <(String, KTileSize)>[];
 
+  /// Whether C takes a tile let go over it, as a folder takes a file.
+  bool cTakes = false;
+  final into = <(String, String)>[];
+
   Future<void> pump(WidgetTester tester) => tester.pumpWidget(
         KApp(
           themeMode: KThemeMode.light,
@@ -38,6 +42,8 @@ class _Board {
                     setState(() => layout = layout.resized(id, size));
                   },
                   onMenu: (id, _) => menus.add(id),
+                  onDropInto: cTakes ? (id, other) => into.add((id, other)) : null,
+                  canDropInto: (id, other) => other == 'C',
                   tileBuilder: (context, id) => KAppTile(
                     label: id,
                     size: layout.places[id]!.size,
@@ -102,6 +108,34 @@ void main() {
     expect(board.layout.places['b'], const KTilePlace(KTileSize.small, 1, 1));
     expect(board.opened, isEmpty);
     expect(board.controller.editing, isTrue);
+  });
+
+  testWidgets('held over a tile that takes it, nothing makes way, and let go it goes in', (tester) async {
+    board.cTakes = true;
+    await board.pump(tester);
+    final gesture = await tester.startGesture(tester.getCenter(tile('a')));
+    await tester.pump(KTileBoard.hold + const Duration(milliseconds: 50));
+    await gesture.moveTo(tester.getCenter(tile('C')));
+    await tester.pump(KTileBoard.settle);
+    await tester.pumpAndSettle();
+    expect(at(tester, 'C'), const Offset(178, 89), reason: 'it stays to be dropped on');
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(board.into, [('a', 'C')]);
+    expect(board.layout.places['a'], const KTilePlace(KTileSize.small, 0, 0), reason: 'not arranged');
+
+    // Over b, which takes nothing, it is arranged as ever.
+    board.controller.done();
+    await tester.pumpAndSettle();
+    final again = await tester.startGesture(tester.getCenter(tile('a')));
+    await tester.pump(KTileBoard.hold + const Duration(milliseconds: 50));
+    await again.moveBy(const Offset(89, 0));
+    await tester.pump(KTileBoard.settle);
+    await tester.pumpAndSettle();
+    await again.up();
+    await tester.pumpAndSettle();
+    expect(board.into, hasLength(1));
+    expect(board.layout.places['a'], const KTilePlace(KTileSize.small, 1, 0));
   });
 
   testWidgets('a tile taken past another, not resting on it, leaves it be', (tester) async {

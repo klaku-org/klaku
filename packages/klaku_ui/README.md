@@ -324,9 +324,10 @@ made finer in a font.
 - Components not yet built: a date picker, a tree, a menubar. They are in
   `plan.md`, phase 5.
 - The files components are used by Klaku Files; still to come are
-  dragging onto a folder tile on a `KTileBoard` (a tile held is arranged),
-  reordering a sidebar's section, and resizing a table's column from the
-  keyboard.
+  reordering a sidebar's section and resizing a table's column from the
+  keyboard. A tile let go into another (`KTileBoard.onDropInto`) is not
+  dragged again while arranging, until held again; in Files it has left the
+  board.
 - `KPivot` has been used with one view; with several, try how the headers
   scroll and where a swipe past the last one goes.
 - `KTextField`'s selection handles and toolbar on a phone are not yet

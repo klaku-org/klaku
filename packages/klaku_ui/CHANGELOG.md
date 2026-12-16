@@ -3,6 +3,13 @@
 What changed in the design system, for the apps that draw with it. Newest
 first.
 
+## A tile into a folder
+
+- **`KTileBoard.onDropInto`** and **`canDropInto`**: a tile held over one
+  that takes it, as a folder's tile takes a file's, rings it in the accent
+  while nothing else makes way; let go, it goes in rather than being
+  arranged.
+
 ## Asking leave
 
 - **`KAsk`**, a pattern: a screen asking leave before an app can work,

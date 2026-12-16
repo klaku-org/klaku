@@ -87,6 +87,8 @@ class KTileBoard extends StatefulWidget {
     this.onRemove,
     this.onMenu,
     this.onHoldHole,
+    this.onDropInto,
+    this.canDropInto,
     this.sizes = KTileSize.values,
     super.key,
   });
@@ -118,6 +120,15 @@ class KTileBoard extends StatefulWidget {
   /// is done. A screen reader is offered "Add here" on the board, which asks
   /// for the first cell of a new row. Nothing when null.
   final Future<void> Function(int column, int row, Offset position)? onHoldHole;
+
+  /// A tile let go over another that takes it ([canDropInto]): a file onto
+  /// a folder. While it is over one, that tile is ringed in the accent and
+  /// the others stay where they are; let go, it goes into it rather than
+  /// being arranged. No tile takes another when null.
+  final void Function(String id, String into)? onDropInto;
+
+  /// Whether the tile [into] takes [id]; every tile, when null.
+  final bool Function(String id, String into)? canDropInto;
 
   /// The sizes the resize corner steps through, in order.
   final List<KTileSize> sizes;
@@ -192,6 +203,8 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
   Offset? _finger;
   (int, int)? _target;
   KTileLayout? _preview;
+  // The tile the held one is over that takes it, if any.
+  String? _into;
   Timer? _dwell;
 
   // An empty cell held, marked while what was asked of it is done.
@@ -266,6 +279,22 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
     final place = layout?.places[id];
     if (id == null || cells == null || layout == null || box == null || finger == null || place == null) return;
     final heldAt = box.globalToLocal(finger) - _grab;
+    // Over a tile that takes it, nothing makes way: it goes in, not between.
+    final into = _tileThatTakes(id, box.globalToLocal(finger), _preview ?? layout, cells);
+    if (into != _into) {
+      _dwell?.cancel();
+      setState(() {
+        _into = into;
+        if (into != null) {
+          _preview = null;
+          _target = null;
+        }
+      });
+    }
+    if (into != null) {
+      setState(() => _heldAt = heldAt);
+      return;
+    }
     final target = cells.nearest(heldAt, layout.widthOf(place.size), maxRow: layout.rows);
     if (target != _target) {
       _target = target;
@@ -279,13 +308,15 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
   }
 
   void _drop() {
-    final id = _held, target = _target, layout = _layout;
+    final id = _held, target = _target, layout = _layout, into = _into;
     _dwell?.cancel();
     _scroller.stop();
     setState(() {
       _held = null;
       _preview = null;
+      _into = null;
     });
+    if (id != null && into != null) return widget.onDropInto?.call(id, into);
     if (id == null || target == null || layout == null) return;
     final arranged = layout.moved(id, target.$1, target.$2);
     if (arranged == layout) return;
@@ -300,7 +331,21 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
     _scroller.stop();
     _held = null;
     _preview = null;
+    _into = null;
     _pressed = null;
+  }
+
+  /// The tile at [at], on the board, that takes [id] where it is let go;
+  /// none where there is none, or none take anything.
+  String? _tileThatTakes(String id, Offset at, KTileLayout layout, _Cells cells) {
+    if (widget.onDropInto == null) return null;
+    for (final MapEntry(key: other, value: place) in layout.places.entries) {
+      if (other == id) continue;
+      final width = layout.widthOf(place.size);
+      final rect = cells.topLeft(place, width) & Size(cells.span(width), cells.span(place.size.rows));
+      if (rect.contains(at)) return (widget.canDropInto?.call(id, other) ?? true) ? other : null;
+    }
+    return null;
   }
 
   void _press(String id, Offset global) {
@@ -552,6 +597,19 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
         child: tile,
       ),
     );
+    // The tile the held one would go into, ringed as a drop target is.
+    if (id == _into) {
+      final colors = KlakuTheme.of(context).colors;
+      tile = DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          color: colors.stateLayer(const {WidgetState.hovered}, on: colors.accent),
+          border: Border.all(color: colors.accent, width: KStroke.focus),
+          borderRadius: const BorderRadius.all(KRadius.control),
+        ),
+        child: tile,
+      );
+    }
     final corners = editing && picked && !held;
     final next = widget.sizes.isEmpty ? null : widget.sizes[(widget.sizes.indexOf(place.size) + 1) % widget.sizes.length];
     tile = Stack(
