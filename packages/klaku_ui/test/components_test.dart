@@ -284,6 +284,27 @@ void main() {
       final panel = tester.getRect(find.ancestor(of: find.text('Open'), matching: find.byType(IntrinsicWidth)).first);
       expect(panel.topLeft, const Offset(100, 120));
     });
+
+    testWidgets('back closes a menu open, and only then leaves the page', (tester) async {
+      final controller = KMenuController();
+      final navigator = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(KApp(navigatorKey: navigator, home: const Text('first')));
+      navigator.currentState!.push(KPageRoute<void>(
+        builder: (_) => KMenuAnchor(controller: controller, items: [KMenuItem(label: 'Open', onPressed: () {})], child: const Text('second')),
+      ));
+      await tester.pumpAndSettle();
+      controller.openAt(const Offset(100, 120));
+      await tester.pumpAndSettle();
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Open'), findsNothing);
+      expect(find.text('second'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('first'), findsOneWidget);
+    });
   });
 
   group('dialogs', () {

@@ -25,5 +25,3 @@
   `.desktop` file?).
 - Whether every app is a pivot of home, or a folder of `.desktop` files.
 - Taking a thing off the desktop: where does the file go?
-- A menu stays open when back is pressed (it is not a route); back should
-  close it first.

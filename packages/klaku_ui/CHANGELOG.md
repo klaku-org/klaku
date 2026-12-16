@@ -5,6 +5,9 @@ first.
 
 ## Rows dragged
 
+- **Back closes a menu open** (`KMenuAnchor`), as Escape does, and only
+  then leaves the page: a menu is not a route, and back used to leave the
+  page under it.
 - **`KSelection.extendTo`** chooses everything from the last thing ticked
   to the one pressed, as Shift with a click does.
 - **`KTable.dragDataOf`** picks a row up as a `KDraggable`, to drop on a

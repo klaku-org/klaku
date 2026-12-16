@@ -82,6 +82,9 @@ class _KMenuAnchorState extends State<KMenuAnchor> {
   /// Where focus was when the keyboard opened the menu, to go back to.
   FocusNode? _returnFocus;
 
+  /// Whether the menu is open: back closes it then, before the page.
+  bool _open = false;
+
   @override
   void dispose() {
     _anchorScope.dispose();
@@ -89,12 +92,14 @@ class _KMenuAnchorState extends State<KMenuAnchor> {
   }
 
   void _handleOpen() {
+    setState(() => _open = true);
     final byKeyboard = _anchorScope.hasFocus && FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
     _returnFocus = byKeyboard ? FocusManager.instance.primaryFocus : null;
     widget.onOpen?.call();
   }
 
   void _handleClose() {
+    if (mounted) setState(() => _open = false);
     final back = _returnFocus;
     _returnFocus = null;
     if (back != null && back.context != null) back.requestFocus();
@@ -117,9 +122,17 @@ class _KMenuAnchorState extends State<KMenuAnchor> {
         close: controller.close,
         items: widget.items,
       ),
-      builder: (context, controller, child) => Focus(
-        focusNode: _anchorScope,
-        child: widget.builder?.call(context, controller, child) ?? child!,
+      // A menu is not a route, so back would leave the page under it: while
+      // it is open, back closes it, as Escape does.
+      builder: (context, controller, child) => PopScope(
+        canPop: !_open,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && _open) controller.close();
+        },
+        child: Focus(
+          focusNode: _anchorScope,
+          child: widget.builder?.call(context, controller, child) ?? child!,
+        ),
       ),
       child: widget.child,
     );
