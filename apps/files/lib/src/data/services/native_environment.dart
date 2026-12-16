@@ -2,6 +2,7 @@ import 'dart:io' show Platform;
 
 import 'package:file/local.dart';
 
+import 'android_storage.dart';
 import 'app_icons.dart';
 import 'environment.dart';
 import 'folder_files.dart';
@@ -30,5 +31,23 @@ FilesEnvironment desktopEnvironment() {
     settings: SettingsFile(fs.file('${env['XDG_CONFIG_HOME'] ?? '$home/.config'}/klaku/files/settings.json')),
     opener: XdgOpener(fs),
     ejector: const UdisksEjector(),
+  );
+}
+
+/// Android's: shared storage as the home, which [storage] has leave to use;
+/// a trash kept by the same spec in its hidden `.Trash`; the phone's own
+/// folders as the places; settings in the app's own folder; and files
+/// opened in the app Android picks.
+FilesEnvironment androidEnvironment(AndroidStorage storage) {
+  const fs = LocalFileSystem();
+  final home = storage.sharedDir.path;
+  final trash = Trash(fs: fs, root: '$home/.Trash');
+  return FilesEnvironment(
+    home: home,
+    files: FolderFiles(fs),
+    trash: trash,
+    places: XdgPlaces(fs: fs, home: home, trash: trash.files, folders: XdgPlaces.androidFolders),
+    settings: SettingsFile(fs.file('${storage.appDir.path}/config/klaku/files/settings.json')),
+    opener: storage,
   );
 }

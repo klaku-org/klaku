@@ -7,8 +7,9 @@
   let go over a folder's tile could go into it (`KTileBoard`). On a
   phone, a list's row is held for its menu, so moving there is "Move
   to…" alone.
-- **The phone's pages**: a folder a route, gone into and back out of,
-  over `FolderView`; all-files access asked for as Notes asks.
+- **On the phone**: try it on the G7 (all-files access, opening files in
+  other apps through `OpenProvider`, the trash in `.Trash`); kept places
+  and "Keep in the sidebar" have no place on a phone yet.
 - **Home on Android**: Files chosen as the home app, `HomeView` over
   `Documents/Desktop`; apps listed and opened as the launcher does
   (`LauncherApps`), then the launcher retired.

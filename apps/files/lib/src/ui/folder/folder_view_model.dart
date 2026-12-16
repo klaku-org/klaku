@@ -103,10 +103,14 @@ class FolderViewModel extends ChangeNotifier {
   static int _byName(Entry a, Entry b) => a.name.toLowerCase().compareTo(b.name.toLowerCase());
 
   /// Reads the settings and the places, and opens the home.
-  Future<void> start() async {
+  Future<void> start() => startAt(environment.home);
+
+  /// Reads the settings and the places, and opens the folder at [path]: a
+  /// phone's page of one folder.
+  Future<void> startAt(String path) async {
     _settings = await environment.settings.read();
     _look = _settings.tiles ? FolderLook.tiles : FolderLook.list;
-    await Future.wait([store.open(environment.home), _readPlaces()]);
+    await Future.wait([store.open(path), _readPlaces()]);
   }
 
   /// The home's own folders and the trash, then the folders kept, then

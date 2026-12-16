@@ -41,6 +41,7 @@ void main() {
     'apps/files/homeview/a-new-desktop',
     'apps/files/homeview/nothing-on-it',
     'apps/files/addhereview/what-can-be-added',
+    'apps/files/storageaccessview/asking-leave',
     'apps/files/fileswindowview/the-desktop-folder',
     'apps/files/fileswindowview/a-folder-on-the-desktop',
     'apps/files/fileswindowview/nothing-in-it',

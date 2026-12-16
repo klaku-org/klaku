@@ -6,7 +6,7 @@ import '../../domain/place.dart';
 /// `user-dirs.dirs` (`~/Desktop`, `~/Documents`, …), the trash, and what is
 /// mounted under [media]: a stick, a card.
 class XdgPlaces {
-  XdgPlaces({required this.fs, required this.home, required this.trash, this.media});
+  XdgPlaces({required this.fs, required this.home, required this.trash, this.media, this.folders = desktopFolders});
 
   final FileSystem fs;
   final String home;
@@ -17,7 +17,12 @@ class XdgPlaces {
   /// Where removable things are mounted for this person: `/run/media/me`.
   final String? media;
 
-  static const _dirs = [
+  /// A home's own folders, by the key `user-dirs.dirs` names each by and
+  /// the folder it is where it names none.
+  final List<(String, String, PlaceKind)> folders;
+
+  /// The desktop's, as XDG has them.
+  static const desktopFolders = [
     ('XDG_DESKTOP_DIR', 'Desktop', PlaceKind.desktop),
     ('XDG_DOCUMENTS_DIR', 'Documents', PlaceKind.documents),
     ('XDG_PICTURES_DIR', 'Pictures', PlaceKind.pictures),
@@ -26,12 +31,24 @@ class XdgPlaces {
     ('XDG_DOWNLOAD_DIR', 'Downloads', PlaceKind.downloads),
   ];
 
+  /// A phone's, as Android names them in shared storage, the desktop
+  /// folder first, as Files makes it the home screen's.
+  static const androidFolders = [
+    ('', 'Documents/Desktop', PlaceKind.desktop),
+    ('', 'Documents', PlaceKind.documents),
+    ('', 'Pictures', PlaceKind.pictures),
+    ('', 'DCIM', PlaceKind.pictures),
+    ('', 'Music', PlaceKind.music),
+    ('', 'Movies', PlaceKind.videos),
+    ('', 'Download', PlaceKind.downloads),
+  ];
+
   /// Every place there is now: the home's folders that are there, the
   /// trash, and each device mounted.
   Future<List<Place>> read() async {
     final named = await _userDirs();
     final places = <Place>[];
-    for (final (key, fallback, kind) in _dirs) {
+    for (final (key, fallback, kind) in folders) {
       final path = named[key] ?? fs.path.join(home, fallback);
       // A folder set to the home itself means there is none.
       if (fs.path.equals(path, home) || !await fs.isDirectory(path)) continue;

@@ -10,3 +10,4 @@ export 'src/ui/folder/folder_view.dart' show FolderView;
 export 'src/ui/add/add_here_view.dart';
 export 'src/ui/home/home_view.dart';
 export 'src/ui/window/files_window_view.dart';
+export 'src/ui/access/storage_access_view.dart';

@@ -45,6 +45,9 @@ final files = WidgetbookFolder(name: 'Files', children: [
       ),
     ),
   ]),
+  WidgetbookComponent(name: 'StorageAccessView', useCases: [
+    WidgetbookUseCase(name: 'asking leave', builder: (context) => framed(phone, const StorageAccessView(onAllow: ignore))),
+  ]),
   WidgetbookComponent(name: 'FilesWindowView', useCases: [
     WidgetbookUseCase(name: 'the desktop folder', builder: (context) => _window(context, _desktopFolder)),
     WidgetbookUseCase(name: 'a folder on the desktop', builder: (context) => _window(context, (look) => _trips(look))),
