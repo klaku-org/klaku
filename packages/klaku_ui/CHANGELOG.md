@@ -3,6 +3,12 @@
 What changed in the design system, for the apps that draw with it. Newest
 first.
 
+## Asking leave
+
+- **`KAsk`**, a pattern: a screen asking leave before an app can work,
+  its question large and light, the reason under it, one primary button.
+  Notes asks for storage with it, and Files does.
+
 ## Rows dragged
 
 - **Back closes a menu open** (`KMenuAnchor`), as Escape does, and only

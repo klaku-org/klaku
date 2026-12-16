@@ -3,6 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 void main() {
+  testWidgets('an ask is heard as a heading, and its one button says yes', (tester) async {
+    final semantics = tester.ensureSemantics();
+    var allowed = 0;
+    await tester.pumpWidget(KApp(home: KAsk(title: 'Your files are yours', reason: 'Files needs your leave.', action: 'Allow access', onAction: () => allowed++)));
+    expect(tester.getSemantics(find.text('Your files are yours')).flagsCollection.isHeader, isTrue);
+    await tester.tap(find.bySemanticsIdentifier('ask.allow'));
+    expect(allowed, 1);
+    semantics.dispose();
+  });
+
   testWidgets('a step is heard as one line, done or not', (tester) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(KApp(home: ListView(children: [KStep(number: 1, title: 'turn it on', done: true, action: KButton(label: 'turn on', onPressed: () {}))])));

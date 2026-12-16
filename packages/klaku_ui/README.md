@@ -165,7 +165,8 @@ button within a thumb's reach), and `KTileBoard(onHoldHole:)`.
 themselves: `KSetting` (a setting whose control goes under its name),
 `KStep` (a step of setting something up, numbered, done or not),
 `KConfirmInline` (a question asked in place, where a dialog is too
-much), `KField` (a label over a control, help or an error under it). Undo
+much), `KField` (a label over a control, help or an error under it), `KAsk`
+(a screen asking leave before an app can work: storage, for files). Undo
 is a `KToast` with an action; an empty screen a `KEmpty`; one waiting a
 `KProgress`; one that failed a `KMessage` of danger.
 

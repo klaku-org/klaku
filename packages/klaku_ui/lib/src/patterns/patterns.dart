@@ -2,7 +2,9 @@ import 'package:flutter/widgets.dart';
 
 import '../app/localizations.dart';
 import '../components/button.dart';
+import '../components/page.dart';
 import '../foundation/grid.dart';
+import '../interaction/async_press.dart';
 import '../foundation/icons.g.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
@@ -184,6 +186,46 @@ class KField extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// A screen that asks leave before an app can do its work: what it needs,
+/// why, and the one way to say yes, as an app that keeps its files where
+/// other apps can reach them asks for storage. The question is the
+/// screen's: [title] large and light, [reason] under it, muted, and
+/// [action] the primary button, all centred in the room.
+class KAsk extends StatelessWidget {
+  const KAsk({required this.title, required this.reason, required this.action, required this.onAction, super.key});
+
+  final String title;
+  final String reason;
+
+  /// The button's words: `Allow access`.
+  final String action;
+  final KPressCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    return KPage(
+      child: Padding(
+        padding: const EdgeInsets.all(KSpace.s24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Semantics(header: true, child: Text(title, style: theme.typography.title.copyWith(color: theme.colors.ink))),
+            const SizedBox(height: KSpace.s12),
+            Text(reason, style: theme.typography.body.copyWith(color: theme.colors.inkMuted)),
+            const SizedBox(height: KSpace.s24),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: KButton(label: action, variant: KButtonVariant.primary, semanticIdentifier: 'ask.allow', onPressed: onAction),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

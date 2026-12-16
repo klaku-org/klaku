@@ -12,31 +12,12 @@ class StorageAccessView extends StatelessWidget {
   final VoidCallback onAllow;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = KlakuTheme.of(context);
-    return KPage(
-      child: Padding(
-        padding: const EdgeInsets.all(KSpace.s24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text('Your notes are files', style: theme.typography.title.copyWith(color: theme.colors.ink)),
-            const SizedBox(height: KSpace.s12),
-            Text(
-              'Klaku Notes keeps each note as a text file in $notesFolder, where you can '
-              'open them in other apps and sync them with your computer, so it needs your '
-              'leave to use your storage.',
-              style: theme.typography.body.copyWith(color: theme.colors.inkMuted),
-            ),
-            const SizedBox(height: KSpace.s24),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: KButton(label: 'Allow access', variant: KButtonVariant.primary, onPressed: onAllow),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => KAsk(
+        title: 'Your notes are files',
+        reason: 'Klaku Notes keeps each note as a text file in $notesFolder, where you can '
+            'open them in other apps and sync them with your computer, so it needs your '
+            'leave to use your storage.',
+        action: 'Allow access',
+        onAction: onAllow,
+      );
 }
