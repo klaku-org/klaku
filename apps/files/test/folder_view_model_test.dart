@@ -22,7 +22,7 @@ void main() {
   setUp(() async {
     final sample = await FilesEnvironment.sample();
     opener = _Opener();
-    environment = FilesEnvironment(home: sample.home, files: sample.files, trash: sample.trash, places: sample.places, opener: opener);
+    environment = FilesEnvironment(home: sample.home, files: sample.files, trash: sample.trash, places: sample.places, settings: sample.settings, opener: opener);
     vm = FolderViewModel(environment);
     await vm.start();
   });
@@ -116,5 +116,21 @@ void main() {
     await vm.go('$home/Desktop/Trips');
     expect(vm.destinationsFor({'Packing.md'}).map((d) => d.name), ['Desktop', 'Home', 'Lisbon', 'Documents', 'Pictures', 'Music', 'Downloads']);
     expect(vm.destinationsFor({'Lisbon'}).map((d) => d.name), isNot(contains('Lisbon')));
+  });
+
+  test('a folder kept in the sidebar stays there, and so does how folders show', () async {
+    await vm.go('$home/Desktop');
+    await vm.keep(vm.state.entries.firstWhere((e) => e.name == 'Trips'));
+    vm.showAs(FolderLook.tiles);
+    await pumpEventQueue();
+    expect(vm.places.where((p) => p.isKept).map((p) => p.name), ['Trips']);
+
+    final again = FolderViewModel(environment);
+    addTearDown(again.dispose);
+    await again.start();
+    expect(again.places.where((p) => p.isKept).map((p) => p.path), ['$home/Desktop/Trips']);
+    expect(again.state.look, FolderLook.tiles);
+    await again.unkeep(again.places.firstWhere((p) => p.isKept));
+    expect(again.places.where((p) => p.isKept), isEmpty);
   });
 }

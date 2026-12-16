@@ -107,6 +107,8 @@ class _FilesWindowPageState extends State<FilesWindowPage> {
             onMoveTo: vm.moveTo,
             onMoveInto: vm.moveInto,
             onTrash: vm.trash,
+            onKeep: vm.keep,
+            onUnkeep: vm.unkeep,
             onClose: frameless ? window.close : null,
             onBeginMove: frameless ? window.beginMove : null,
             onBeginResize: frameless ? window.beginResize : null,

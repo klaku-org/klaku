@@ -12,7 +12,6 @@
 - **Home on Android**: Files chosen as the home app, `HomeView` over
   `Documents/Desktop`; apps listed and opened as the launcher does
   (`LauncherApps`), then the launcher retired.
-- **Kept places**: folders pinned to the sidebar, in a settings file.
 - **Devices**: eject (`udisksctl unmount`); a device's own icon.
 - **Icons as SVG**: the icon theme's scalable icons are not drawn yet,
   only its PNGs, so many apps show the generic mark.

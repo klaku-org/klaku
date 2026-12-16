@@ -238,6 +238,8 @@ class _SortedWindowState extends State<_SortedWindow> {
       onMoveInto: ignore,
       onTrash: ignore,
       onEject: ignore,
+      onKeep: ignore,
+      onUnkeep: ignore,
       onClose: widget.frameless ? ignore : null,
       onBeginMove: widget.frameless ? ignore : null,
       onBeginResize: widget.frameless ? ignore : null,

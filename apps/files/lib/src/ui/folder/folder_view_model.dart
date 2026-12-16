@@ -9,6 +9,7 @@ import '../../data/services/folder_files.dart';
 import '../../data/services/trash.dart';
 import '../../domain/entry.dart';
 import '../../domain/place.dart';
+import '../../domain/settings.dart';
 import 'entries.dart';
 import 'folder_state.dart';
 
@@ -44,6 +45,7 @@ class FolderViewModel extends ChangeNotifier {
   final _notices = StreamController<FilesNotice>.broadcast();
   final _back = <String>[];
   var _places = const <Place>[];
+  var _settings = const FilesSettings();
   var _look = FolderLook.list;
   var _sortBy = EntrySort.name;
   var _ascending = true;
@@ -100,12 +102,51 @@ class FolderViewModel extends ChangeNotifier {
 
   static int _byName(Entry a, Entry b) => a.name.toLowerCase().compareTo(b.name.toLowerCase());
 
-  /// Opens the home, and reads the places.
-  Future<void> start() => Future.wait([store.open(environment.home), _readPlaces()]);
+  /// Reads the settings and the places, and opens the home.
+  Future<void> start() async {
+    _settings = await environment.settings.read();
+    _look = _settings.tiles ? FolderLook.tiles : FolderLook.list;
+    await Future.wait([store.open(environment.home), _readPlaces()]);
+  }
 
+  /// The home's own folders and the trash, then the folders kept, then
+  /// the devices, as the sidebar has them.
   Future<void> _readPlaces() async {
-    _places = await environment.places.read();
+    final fs = environment.files.fs;
+    final read = await environment.places.read();
+    _places = [
+      ...read.where((p) => !p.isDevice),
+      for (final path in _settings.kept)
+        if (await fs.isDirectory(path)) Place(name: fs.path.basename(path), path: path, kind: PlaceKind.folder),
+      ...read.where((p) => p.isDevice),
+    ];
     notifyListeners();
+  }
+
+  /// Whether the folder at [path] is kept in the sidebar.
+  bool isKept(String path) => _settings.kept.contains(path);
+
+  /// Keeps the folder [entry], in the folder open, in the sidebar.
+  Future<void> keep(Entry entry) async {
+    final path = store.pathOf(entry.name);
+    if (entry is! FolderEntry || isKept(path)) return;
+    await _saveSettings(_settings.copyWith(kept: [..._settings.kept, path]));
+    await _readPlaces();
+  }
+
+  /// Takes [place] out of the sidebar; the folder stays where it is.
+  Future<void> unkeep(Place place) async {
+    await _saveSettings(_settings.copyWith(kept: [for (final p in _settings.kept) if (p != place.path) p]));
+    await _readPlaces();
+  }
+
+  Future<void> _saveSettings(FilesSettings settings) async {
+    _settings = settings;
+    try {
+      await environment.settings.write(settings);
+    } on Exception catch (e) {
+      _tell(FilesNotice('Could not keep the settings: $e'));
+    }
   }
 
   /// Opens the folder at [path], the one open now kept to go back to.
@@ -155,6 +196,7 @@ class FolderViewModel extends ChangeNotifier {
   void showAs(FolderLook look) {
     _look = look;
     notifyListeners();
+    _saveSettings(_settings.copyWith(tiles: look == FolderLook.tiles));
   }
 
   void sort(EntrySort by, bool ascending) {

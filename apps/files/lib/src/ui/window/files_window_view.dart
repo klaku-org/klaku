@@ -34,6 +34,8 @@ class FilesWindowView extends StatefulWidget {
     this.onMoveTo,
     this.onMoveInto,
     this.onTrash,
+    this.onKeep,
+    this.onUnkeep,
     this.onEject,
     this.onClose,
     this.onBeginMove,
@@ -75,6 +77,12 @@ class FilesWindowView extends StatefulWidget {
   final MoveInto? onMoveInto;
   final ValueChanged<Set<String>>? onTrash;
 
+  /// A folder to keep in the sidebar.
+  final ValueChanged<Entry>? onKeep;
+
+  /// A folder kept in the sidebar to take out of it.
+  final ValueChanged<Place>? onUnkeep;
+
   /// A device to be ejected.
   final ValueChanged<Place>? onEject;
 
@@ -100,6 +108,8 @@ class _FilesWindowViewState extends State<FilesWindowView> {
   KSelection<String>? _ownSelection;
   final _board = KTileBoardController();
   final _menu = KMenuController();
+  final _placeMenu = KMenuController();
+  Place? _placeMenuFor;
   late final _search = TextEditingController(text: widget.folder.query);
   String? _menuFor;
 
@@ -195,6 +205,7 @@ class _FilesWindowViewState extends State<FilesWindowView> {
                         onArrange: folder.look == FolderLook.tiles && view.onArrange != null ? (entry) => _board.edit(entry.name) : null,
                         onRename: view.onRename,
                         onMove: view.onMove == null ? null : (entry) => view.onMove!({entry.name}),
+                        onKeep: view.onKeep,
                         onTrash: view.onTrash == null ? null : (entry) => view.onTrash!({entry.name}),
                         child: _body(context),
                       ),
@@ -225,17 +236,32 @@ class _FilesWindowViewState extends State<FilesWindowView> {
                   ? null
                   : Text('${place.count}'),
           semanticIdentifier: 'place.${place.name}',
+          onContextMenu: place.isKept && view.onUnkeep != null
+              ? (at) {
+                  setState(() => _placeMenuFor = place);
+                  _placeMenu.openAt(at);
+                }
+              : null,
           onPressed: () => view.onGo(place.path),
           onDrop: view.onMoveTo == null ? null : (data) {
             if (data is Dragged) view.onMoveTo!(data.names, place.path);
           },
         );
     final places = view.places;
-    return KSidebar(label: 'Places', semanticIdentifier: 'places', sections: [
-      KSidebarSection(items: [for (final place in places.where((p) => !p.isKept && !p.isDevice)) item(place)]),
-      if (places.any((p) => p.isKept)) KSidebarSection(title: 'kept', items: [for (final place in places.where((p) => p.isKept)) item(place)]),
-      if (places.any((p) => p.isDevice)) KSidebarSection(title: 'devices', items: [for (final place in places.where((p) => p.isDevice)) item(place)]),
-    ]);
+    final unkeep = view.onUnkeep;
+    final placeMenuFor = _placeMenuFor;
+    return KMenuAnchor(
+      controller: _placeMenu,
+      items: [
+        if (placeMenuFor != null && unkeep != null)
+          KMenuItem(label: 'Remove from the sidebar', icon: KIcons.pinOff, semanticIdentifier: 'menu.unkeep', onPressed: () => unkeep(placeMenuFor)),
+      ],
+      child: KSidebar(label: 'Places', semanticIdentifier: 'places', sections: [
+        KSidebarSection(items: [for (final place in places.where((p) => !p.isKept && !p.isDevice)) item(place)]),
+        if (places.any((p) => p.isKept)) KSidebarSection(title: 'kept', items: [for (final place in places.where((p) => p.isKept)) item(place)]),
+        if (places.any((p) => p.isDevice)) KSidebarSection(title: 'devices', items: [for (final place in places.where((p) => p.isDevice)) item(place)]),
+      ]),
+    );
   }
 
   /// Whether [place] is the folder open: the last step of the trail's path

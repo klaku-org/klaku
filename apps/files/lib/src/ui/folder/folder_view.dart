@@ -299,6 +299,7 @@ class EntryMenu extends StatelessWidget {
     this.onArrange,
     this.onRename,
     this.onMove,
+    this.onKeep,
     this.onTrash,
     super.key,
   });
@@ -313,6 +314,9 @@ class EntryMenu extends StatelessWidget {
   final ValueChanged<Entry>? onRename;
   final ValueChanged<Entry>? onMove;
   final ValueChanged<Entry>? onTrash;
+
+  /// A folder to keep in the sidebar.
+  final ValueChanged<Entry>? onKeep;
   final Widget child;
 
   @override
@@ -327,6 +331,7 @@ class EntryMenu extends StatelessWidget {
           if (onArrange case final onArrange?) KMenuItem(label: 'Arrange', icon: KIcons.move, semanticIdentifier: 'menu.arrange', onPressed: () => onArrange(entry)),
           if (onRename case final onRename?) KMenuItem(label: 'Rename', icon: KIcons.pencil, semanticIdentifier: 'menu.rename', onPressed: () => onRename(entry)),
           if (onMove case final onMove?) KMenuItem(label: 'Move to…', icon: KIcons.folderInput, semanticIdentifier: 'menu.move', onPressed: () => onMove(entry)),
+          if (onKeep case final onKeep? when entry is FolderEntry) KMenuItem(label: 'Keep in the sidebar', icon: KIcons.pin, semanticIdentifier: 'menu.keep', onPressed: () => onKeep(entry)),
           if (onTrash case final onTrash?) ...[
             const KMenuDivider(),
             KMenuItem(label: 'Move to trash', icon: KIcons.trash2, danger: true, semanticIdentifier: 'menu.trash', onPressed: () => onTrash(entry)),
