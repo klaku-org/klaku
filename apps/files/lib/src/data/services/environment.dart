@@ -1,5 +1,6 @@
 import 'package:file/memory.dart';
 
+import 'ejector.dart';
 import 'folder_files.dart';
 import 'opener.dart';
 import 'places.dart';
@@ -13,7 +14,7 @@ import 'trash.dart';
 /// memory by [FilesEnvironment.sample]. A service added here is one every
 /// platform has to say how it gives.
 class FilesEnvironment {
-  const FilesEnvironment({required this.home, required this.files, required this.trash, required this.places, required this.settings, this.opener = const NoOpener()});
+  const FilesEnvironment({required this.home, required this.files, required this.trash, required this.places, required this.settings, this.opener = const NoOpener(), this.ejector = const NoEjector()});
 
   /// A home in memory, with a few things in it, which nothing opens: the
   /// web demo and tests.
@@ -41,4 +42,7 @@ class FilesEnvironment {
   /// What Files keeps between runs.
   final SettingsFile settings;
   final Opener opener;
+
+  /// What takes a device out.
+  final Ejector ejector;
 }

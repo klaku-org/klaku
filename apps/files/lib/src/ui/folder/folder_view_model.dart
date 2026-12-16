@@ -123,6 +123,20 @@ class FolderViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Ejects [place], a device; where a folder on it is open, the home
+  /// opens first, so nothing of it is in use.
+  Future<void> eject(Place place) async {
+    final p = environment.files.fs.path;
+    if (store.path case final here? when p.equals(here, place.path) || p.isWithin(place.path, here)) await go(environment.home);
+    try {
+      await environment.ejector.eject(place.path);
+      _tell(FilesNotice('${place.name} can be taken out'));
+    } on Exception catch (e) {
+      _tell(FilesNotice('Could not eject ${place.name}: $e'));
+    }
+    await _readPlaces();
+  }
+
   /// Whether the folder at [path] is kept in the sidebar.
   bool isKept(String path) => _settings.kept.contains(path);
 

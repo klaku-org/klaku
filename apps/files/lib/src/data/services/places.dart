@@ -41,7 +41,7 @@ class XdgPlaces {
     if (media case final media?) {
       try {
         await for (final device in fs.directory(media).list()) {
-          if (device is Directory) places.add(Place(name: device.basename, path: device.path, kind: PlaceKind.device));
+          if (device is Directory) places.add(Place(name: device.basename, path: device.path, kind: PlaceKind.device, removable: true));
         }
       } on FileSystemException {
         // Nothing mounted.

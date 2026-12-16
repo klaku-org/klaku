@@ -1,9 +1,19 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:klaku_files/src/data/services/ejector.dart';
 import 'package:klaku_files/src/data/services/environment.dart';
 import 'package:klaku_files/src/data/services/opener.dart';
 import 'package:klaku_files/src/ui/folder/entries.dart';
 import 'package:klaku_files/src/ui/folder/folder_view_model.dart';
 import 'package:klaku_files/src/domain/entry.dart';
+import 'package:klaku_files/src/domain/place.dart';
+
+/// Ejects nothing, and keeps what it was asked to eject.
+class _Ejector implements Ejector {
+  final ejected = <String>[];
+
+  @override
+  Future<void> eject(String path) async => ejected.add(path);
+}
 
 /// Opens nothing, and keeps what it was asked to open.
 class _Opener implements Opener {
@@ -16,13 +26,15 @@ class _Opener implements Opener {
 void main() {
   late FilesEnvironment environment;
   late _Opener opener;
+  late _Ejector ejector;
   late FolderViewModel vm;
   const home = '/home/you';
 
   setUp(() async {
     final sample = await FilesEnvironment.sample();
     opener = _Opener();
-    environment = FilesEnvironment(home: sample.home, files: sample.files, trash: sample.trash, places: sample.places, settings: sample.settings, opener: opener);
+    ejector = _Ejector();
+    environment = FilesEnvironment(home: sample.home, files: sample.files, trash: sample.trash, places: sample.places, settings: sample.settings, opener: opener, ejector: ejector);
     vm = FolderViewModel(environment);
     await vm.start();
   });
@@ -132,5 +144,13 @@ void main() {
     expect(again.state.look, FolderLook.tiles);
     await again.unkeep(again.places.firstWhere((p) => p.isKept));
     expect(again.places.where((p) => p.isKept), isEmpty);
+  });
+
+  test('a device ejected from inside it opens the home first', () async {
+    await environment.files.fs.directory('/run/media/you/Stick/Photos').create(recursive: true);
+    await vm.go('/run/media/you/Stick/Photos');
+    await vm.eject(const Place(name: 'Stick', path: '/run/media/you/Stick', kind: PlaceKind.device, removable: true));
+    expect(ejector.ejected, ['/run/media/you/Stick']);
+    expect(vm.state.name, 'Home');
   });
 }
