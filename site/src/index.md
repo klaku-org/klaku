@@ -11,6 +11,7 @@ No accounts. Works offline. Open source.
 
 - [Notes](/notes/)
 - [Calculator](/calculator/)
+- [Files](/files/)
 - [Launcher](/launcher/)
 - [Keyboard](/keyboard/)
 

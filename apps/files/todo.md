@@ -16,9 +16,6 @@
 - **Devices**: eject (`udisksctl unmount`); a device's own icon.
 - **Icons as SVG**: the icon theme's scalable icons are not drawn yet,
   only its PNGs, so many apps show the generic mark.
-- **A web demo** (`main_web.dart`) over the sample home, as the other apps
-  have: `main.dart` imports the desktop's environment, which the web cannot
-  compile.
 
 ## Open questions
 

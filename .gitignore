@@ -59,6 +59,7 @@ site/_site/
 # The web demos, built by `npm run demo` (Flutter builds, not kept).
 site/src/notes/demo/
 site/src/calculator/demo/
+site/src/files/demo/
 site/src/launcher/demo/
 site/src/keyboard/demo/
 site/src/design/demo/

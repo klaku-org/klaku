@@ -38,8 +38,8 @@ no services, so it has no Environment; Notes on a phone, a different app
   phone's home: the desktop is a folder (`Documents/Desktop` on Android,
   `~/Desktop` on Linux), its files the tiles, apps among them as files that
   open them. On Linux it is a frameless window over the home
-  (`FilesWindowPage`, `FolderViewModel`); on a phone and the web, so far,
-  the same window over a home kept in memory. Its views are drawn from
+  (`FilesWindowPage`, `FolderViewModel`); on a phone, so far, the same
+  window over a home kept in memory, as the web demo is (`main_web.dart`). Its views are drawn from
   values in the Widgetbook: `FolderView` (a folder on a phone, its trail
   small over its name, tiles or a list, things chosen), `HomeView` (the desktop folder as home: the
   time, the tiles low, search and every app at the foot), `AddHereView`
