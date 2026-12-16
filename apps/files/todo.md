@@ -5,12 +5,21 @@
 - **Dragging on a phone's list**: a row is held for its menu, so moving
   there is "Move to…" alone; tiles go into a folder's tile, and rows in
   the window onto a folder, the trail or a place.
-- **On the phone**: try it on the G7 (all-files access, opening files in
-  other apps through `OpenProvider`, the trash in `.Trash`); kept places
-  and "Keep in the sidebar" have no place on a phone yet.
+- **On the phone**: not yet run on a phone. Try it on the G7 (`adb install
+  -r`; all-files access, opening files in other apps through
+  `OpenProvider`, the trash in `.Trash`).
+- **Places on a phone**: the phone has no sidebar, so its places, the
+  trash among them, and kept folders cannot be reached; only the trail up
+  from where it opens. A places page, or the trail's first step as a menu
+  of them.
+- **A tile's colour and size from its menu**: the view model can recolour
+  and resize (`FolderViewModel.recolour`, `resize`), but only the board's
+  resize corner while arranging reaches it; `HomeView`'s menu has both, and
+  the folder's menu should too.
 - **Home on Android**: Files chosen as the home app, `HomeView` over
-  `Documents/Desktop`; apps listed and opened as the launcher does
-  (`LauncherApps`), then the launcher retired.
+  `Documents/Desktop` (drawn and in the Widgetbook, not yet run over
+  anything); apps listed and opened as the launcher does (`LauncherApps`),
+  then the launcher retired. Waits on how an Android app is a file, below.
 - **Devices**: a device's own icon (a card, a phone, a disk).
 - **Icons as SVG**: the icon theme's scalable icons are not drawn yet,
   only its PNGs, so many apps show the generic mark.
