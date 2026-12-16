@@ -116,6 +116,7 @@ class _FolderPageState extends State<FolderPage> {
           onRename: (entry) => showNameDialog(context, title: 'Rename', action: 'Rename', initial: entry.name, onName: (name) => _vm.rename(entry, name)),
           onMove: _move,
           onMoveTo: _vm.moveTo,
+          onMoveInto: _vm.moveInto,
           onTrash: _vm.trash,
         ),
       );

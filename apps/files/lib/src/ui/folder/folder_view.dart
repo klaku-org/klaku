@@ -201,6 +201,12 @@ class _FolderViewState extends State<FolderView> {
             onArrange: view.onArrange,
             onResize: view.onResize,
             onAdd: view.onAdd,
+            onDropInto: view.onMoveInto == null
+                ? null
+                : (name, folder) {
+                    final entry = view.state.entry(name);
+                    if (entry != null) view.onMoveInto!(Dragged.of(entry, _selection).names, folder);
+                  },
           ),
         );
       case FolderLook.list:
@@ -234,6 +240,7 @@ class EntryBoard extends StatefulWidget {
     this.onResize,
     this.onAdd,
     this.onLaidOut,
+    this.onDropInto,
     super.key,
   });
 
@@ -248,6 +255,10 @@ class EntryBoard extends StatefulWidget {
 
   /// The layout the tiles were last laid out by, for what shows their sizes.
   final ValueChanged<KTileLayout>? onLaidOut;
+
+  /// A tile let go over a folder's tile: the name of what was held and
+  /// of the folder. No tile goes into another when null.
+  final void Function(String name, String folder)? onDropInto;
 
   @override
   State<EntryBoard> createState() => _EntryBoardState();
@@ -271,6 +282,8 @@ class _EntryBoardState extends State<EntryBoard> {
       onResize: board.onResize,
       onMenu: board.onMenu,
       onHoldHole: board.onAdd == null ? null : (column, row, _) => board.onAdd!(context, (column, row)),
+      onDropInto: board.onDropInto,
+      canDropInto: (name, into) => board.state.entry(into) is FolderEntry,
       tileBuilder: (context, name) {
         final entry = board.state.entry(name);
         if (entry == null) return const SizedBox.shrink();

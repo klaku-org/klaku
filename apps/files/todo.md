@@ -2,11 +2,9 @@
 
 ## First version
 
-- **Dragging tiles**: a table's rows drag onto a folder, the trail and
-  the sidebar; tiles do not, as a tile held lifts to be arranged. A tile
-  let go over a folder's tile could go into it (`KTileBoard`). On a
-  phone, a list's row is held for its menu, so moving there is "Move
-  to…" alone.
+- **Dragging on a phone's list**: a row is held for its menu, so moving
+  there is "Move to…" alone; tiles go into a folder's tile, and rows in
+  the window onto a folder, the trail or a place.
 - **On the phone**: try it on the G7 (all-files access, opening files in
   other apps through `OpenProvider`, the trash in `.Trash`); kept places
   and "Keep in the sidebar" have no place on a phone yet.

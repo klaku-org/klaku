@@ -44,6 +44,22 @@ void main() {
     expect(Navigator.of(tester.element(find.text('Documents'))).canPop(), isFalse, reason: 'home is the first page again');
   });
 
+  testWidgets('a tile held and let go on a folder\'s tile moves into it', (tester) async {
+    final environment = await show(tester);
+    await tester.tap(find.bySemanticsIdentifier('entry.Desktop'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('tiles'));
+    await tester.pumpAndSettle();
+    final gesture = await tester.startGesture(tester.getCenter(find.bySemanticsIdentifier('entry.Groceries.md')));
+    await tester.pump(KTileBoard.hold + const Duration(milliseconds: 50));
+    await gesture.moveTo(tester.getCenter(find.bySemanticsIdentifier('entry.Trips')));
+    await tester.pump(KTileBoard.settle);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(await tester.runAsync(() => environment.files.fs.file('${environment.home}/Desktop/Trips/Groceries.md').exists()), isTrue);
+    expect(find.text('Groceries.md moved to Trips'), findsOneWidget);
+  });
+
   testWidgets('usable by an agent, and so is the ask for storage', (tester) async {
     await show(tester);
     await expectAgentReady(tester);

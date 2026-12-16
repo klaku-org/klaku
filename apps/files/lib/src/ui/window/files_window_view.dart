@@ -291,6 +291,12 @@ class _FilesWindowViewState extends State<FilesWindowView> {
             onArrange: view.onArrange,
             onResize: view.onResize,
             onAdd: view.onAdd,
+            onDropInto: view.onMoveInto == null
+                ? null
+                : (name, folder) {
+                    final entry = view.folder.entry(name);
+                    if (entry != null) view.onMoveInto!(Dragged.of(entry, _selection).names, folder);
+                  },
           ),
         );
       case FolderLook.list:
