@@ -131,12 +131,15 @@ After Metro, with what has been learned since.
   it drifts by their `position`. Where the picture comes from is the app's,
   by platform: on Android, the system's wallpaper.
 - **A window can be see-through.** `KApp`'s `seeThrough` says the window
-  is clear where nothing is drawn (`AppWindow.seeThrough`, a runner that
-  asked for it on a compositor that draws it); then the window is not
-  filled, and `KFrosted` over no picture lets the desktop through under
-  more of its colour. Flutter cannot see behind its window, so the blur is
-  the compositor's, where it does one. A `KSidebar` is frosted so, on its
-  sunken ground; the rest of the page stays solid.
+  is clear where nothing is drawn; then it is not filled, and `KFrosted`
+  over no picture lets the desktop through under more of its colour.
+  Flutter cannot see behind its window, so the blur is the compositor's:
+  `KlakuApp(seeThrough: true)` asks `klaku_window` for it
+  (`AppWindow.makeSeeThrough`), which makes the window clear only where
+  the compositor blurs (Wayland's ext-background-effect-v1; not GNOME),
+  and leaves it opaque elsewhere. A `KSidebar` is frosted so, on its
+  sunken ground; `KSidebarPage` lays a window out with one, clear behind
+  the sidebar alone and solid beside it.
 - **Transparency is the person's.** `KTransparency`, which `KApp` sets
   from its `transparency`, says whether surfaces may be see-through, as
   Windows' "Transparency effects" and Apple's "Reduce transparency" do;

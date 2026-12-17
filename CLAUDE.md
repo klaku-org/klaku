@@ -96,7 +96,10 @@ no services, so it has no Environment; Notes on a phone, a different app
   one window of an app that has one (frameless on Linux, where its runner
   opens it undecorated), in `klaku_window.dart`, which runs anywhere; and
   `gtk.dart`, the GTK calls behind them over `dart:ffi`, for the desktop
-  alone.
+  alone. On Linux it is an FFI plugin too: `linux/see_through.cc` makes a
+  window see-through where the compositor blurs behind it (Wayland's
+  ext-background-effect-v1, its client code `wayland-scanner`'s), for
+  `KlakuApp(seeThrough: true)`, a sidebar frosted over the desktop.
 - `packages/klaku_app`: **`KlakuApp`**, every app's root: the design
   system's `KApp`, open to agents by its `id`, in the system's accent and
   contrast (the XDG portal over D-Bus on Linux, the palette on Android, by

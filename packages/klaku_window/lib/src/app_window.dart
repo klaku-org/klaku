@@ -19,11 +19,11 @@ abstract interface class AppWindow {
   /// own: a [WindowTitle] to move and close it by, a [ResizeFrame].
   bool get frameless;
 
-  /// Whether the window is clear where the app draws nothing, the desktop
-  /// behind it showing there: one its runner made so, as Klaku Files' does
-  /// where the compositor blurs what is behind it. Klaku's
-  /// `KApp.seeThrough`.
-  bool get seeThrough;
+  /// Makes the window clear where the app draws nothing, the desktop behind
+  /// it showing there, blurred by the compositor; where it does not blur
+  /// (GNOME, X11), the window is left opaque. Says whether it is clear:
+  /// what `KApp.seeThrough` is to be. Asked again, the same answer.
+  bool makeSeeThrough();
 
   /// Hands the window to the window manager to follow the pointer. Call on
   /// pointer down.
@@ -45,7 +45,7 @@ class FramedWindow implements AppWindow {
   bool get frameless => false;
 
   @override
-  bool get seeThrough => false;
+  bool makeSeeThrough() => false;
 
   @override
   void beginMove() {}

@@ -20,6 +20,8 @@ dependencies:
   dbus: ^0.8.1
   klaku_agent: any
   klaku_ui: any
+  # The window, made see-through for a sidebar to be frosted.
+  klaku_window: any
 
 dev_dependencies:
   flutter_test:

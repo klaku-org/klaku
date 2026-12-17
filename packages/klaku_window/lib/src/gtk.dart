@@ -83,21 +83,20 @@ abstract final class Gtk {
     }
   }
 
-  static final _getData = _lib.lookupFunction<ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>, ffi.Pointer<Utf8>),
-      ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>, ffi.Pointer<Utf8>)>('g_object_get_data');
+  /// klaku_window's own native code (`linux/see_through.cc`), bundled with
+  /// the app.
+  static final _own = ffi.DynamicLibrary.open('libklaku_window.so');
 
-  /// Whether [window] is clear where nothing is drawn, as its runner marks
-  /// it (`klaku-see-through`) once the compositor has said it will blur
-  /// what is behind. Not the window's visual: on Wayland every one has an
-  /// alpha channel, and is filled black under the app all the same.
-  static bool isClear(ffi.Pointer<ffi.Void> window) {
-    final key = 'klaku-see-through'.toNativeUtf8(allocator: calloc);
-    try {
-      return _getData(window, key) != ffi.nullptr;
-    } finally {
-      calloc.free(key);
-    }
-  }
+  static final _seeThrough = _own.lookupFunction<ffi.Int Function(ffi.Pointer<ffi.Void>),
+      int Function(ffi.Pointer<ffi.Void>)>('klaku_window_see_through');
+
+  /// Makes [window] see-through where the app draws nothing, if the
+  /// compositor blurs what is behind it (Wayland's
+  /// ext-background-effect-v1: KDE's, not GNOME's); says whether it is.
+  /// Asked again, the same answer. Not the window's visual: on Wayland
+  /// every window has an alpha channel, and is filled black under the app
+  /// all the same.
+  static bool seeThrough(ffi.Pointer<ffi.Void> window) => _seeThrough(window) != 0;
 
   /// Whether GTK is talking X11 (including XWayland) rather than Wayland.
   ///

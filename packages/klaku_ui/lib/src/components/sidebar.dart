@@ -7,6 +7,7 @@ import '../theme/tone.dart';
 import 'drag.dart';
 import 'list_row.dart';
 import 'menu.dart';
+import 'page.dart';
 import 'surface.dart';
 import 'wallpaper.dart';
 import 'tooltip.dart';
@@ -181,4 +182,31 @@ class _Place extends StatelessWidget {
       final drop => KDropTarget<Object>(onAccept: drop, child: named),
     };
   }
+}
+
+/// A window's page with a [KSidebar] down its side, [sidebar], [width]
+/// wide, and [child] beside it on the page's ground. Where the window is
+/// see-through (`KApp.seeThrough`), the page is clear behind the sidebar
+/// alone, so it is frosted and what is beside it solid.
+class KSidebarPage extends StatelessWidget {
+  const KSidebarPage({required this.sidebar, required this.child, this.width = defaultWidth, super.key});
+
+  final Widget sidebar;
+  final Widget child;
+  final double width;
+
+  /// How wide the sidebar is, unless [width] says otherwise.
+  static const defaultWidth = 220.0;
+
+  @override
+  Widget build(BuildContext context) => KPage(
+        background: const Color(0x00000000),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(width: width, child: sidebar),
+            Expanded(child: ColoredBox(color: KlakuTheme.of(context).colors.background, child: child)),
+          ],
+        ),
+      );
 }

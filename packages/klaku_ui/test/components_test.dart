@@ -771,6 +771,20 @@ void main() {
     expect((await fills(seeThrough: false)).map((c) => c.a), [1.0, 1.0], reason: 'a window filled, and solid on it');
   });
 
+  testWidgets('a sidebar page in a see-through window is clear behind the sidebar alone', (tester) async {
+    await tester.pumpWidget(KApp(
+      seeThrough: true,
+      home: KSidebarPage(
+        sidebar: KSidebar(label: 'Places', sections: [KSidebarSection(items: [KSidebarItem(label: 'Desktop', icon: KIcons.layoutGrid, onPressed: () {})])]),
+        child: const Text('folder'),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    double alphaUnder(String text) => tester.widget<ColoredBox>(find.ancestor(of: find.text(text), matching: find.byType(ColoredBox)).first).color.a;
+    expect(alphaUnder('Desktop'), closeTo(KFrosted.windowTint, 0.01), reason: 'the sidebar frosted');
+    expect(alphaUnder('folder'), 1.0, reason: 'what is beside it solid');
+  });
+
   testWidgets('a tile over a picture is stained glass, and its swatch, solid, where transparency is off', (tester) async {
     final picture = MemoryImage(Uint8List(1));
     Future<bool> glass({ImageProvider? image, bool transparency = true}) async {

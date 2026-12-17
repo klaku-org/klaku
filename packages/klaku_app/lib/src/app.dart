@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_agent/klaku_agent.dart';
 import 'package:klaku_ui/klaku_ui.dart';
+import 'package:klaku_window/klaku_window.dart';
 
 import 'appearance.dart';
 import 'settings.dart';
@@ -53,8 +54,10 @@ class KlakuApp extends StatefulWidget {
   /// the app. Null follows the system, or Klaku blue.
   final Color? accent;
 
-  /// Whether the window is clear where nothing is drawn: see
-  /// [KApp.seeThrough].
+  /// Whether the app's window is to be clear where nothing is drawn, for
+  /// its frosted surfaces, a [KSidebar], to let the desktop through: where
+  /// the compositor blurs what is behind ([AppWindow.makeSeeThrough]); an
+  /// opaque window elsewhere. See [KApp.seeThrough].
   final bool seeThrough;
 
   /// Wraps what the app shows, under the theme: for what every page needs,
@@ -84,6 +87,9 @@ class _KlakuAppState extends State<KlakuApp> {
   StreamSubscription<KlakuSettings>? _following;
   var _system = SystemAppearance.none;
   var _settings = KlakuSettings.defaults;
+
+  /// Whether the window was made see-through: asked once, as it is made so.
+  late final _seeThrough = widget.seeThrough && AppWindow.current.makeSeeThrough();
 
   @override
   void initState() {
@@ -136,7 +142,7 @@ class _KlakuAppState extends State<KlakuApp> {
         // High where the portal asks; otherwise KApp asks Flutter.
         contrast: _system.highContrast ? KContrast.high : null,
         transparency: _settings.transparency,
-        seeThrough: widget.seeThrough,
+        seeThrough: _seeThrough,
         builder: widget.builder,
         navigatorKey: widget.navigatorKey,
         onGenerateRoute: widget.onGenerateRoute,
