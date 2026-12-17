@@ -276,7 +276,7 @@ class _FilesWindowViewState extends State<FilesWindowView> {
     final view = widget;
     final folder = view.folder;
     if (folder.loading) return Center(child: KProgress(label: 'Reading ${folder.name}'));
-    if (folder.entries.isEmpty) return EmptyFolder(state: folder, onAdd: view.onAdd);
+    if (folder.entries.isEmpty && folder.query.isNotEmpty) return NothingFound(state: folder);
     final grid = KLayoutGrid.of(context);
     switch (folder.look) {
       case FolderLook.tiles:

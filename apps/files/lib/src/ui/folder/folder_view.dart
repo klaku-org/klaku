@@ -192,7 +192,7 @@ class _FolderViewState extends State<FolderView> {
     final view = widget;
     final state = view.state;
     if (state.loading) return Center(child: KProgress(label: 'Reading ${state.name}'));
-    if (state.entries.isEmpty) return EmptyFolder(state: state, onAdd: view.onAdd);
+    if (state.entries.isEmpty && state.query.isNotEmpty) return NothingFound(state: state);
     final grid = KLayoutGrid.of(context);
     switch (state.look) {
       case FolderLook.tiles:
@@ -422,25 +422,14 @@ class LookChoice extends StatelessWidget {
   }
 }
 
-/// A folder with nothing in it, or a search that finds nothing.
-class EmptyFolder extends StatelessWidget {
-  const EmptyFolder({required this.state, this.onAdd, super.key});
+/// A search that finds nothing. A folder with nothing in it shows nothing:
+/// it is empty, as its count says, and that is all.
+class NothingFound extends StatelessWidget {
+  const NothingFound({required this.state, super.key});
 
   final FolderState state;
-  final AddHere? onAdd;
 
   @override
-  Widget build(BuildContext context) {
-    if (state.query.isNotEmpty) {
-      return KEmpty(title: 'nothing found', message: 'Nothing in ${state.name} is called “${state.query}”.');
-    }
-    return KEmpty(
-      title: 'nothing here',
-      message: 'What you put in ${state.name} shows here.',
-      action: switch (onAdd) {
-        null => null,
-        final onAdd => Builder(builder: (context) => KButton(label: 'add here', icon: KIcons.plus, semanticIdentifier: 'empty.add', onPressed: () => onAdd(context, null))),
-      },
-    );
-  }
+  Widget build(BuildContext context) =>
+      KEmpty(title: 'nothing found', message: 'Nothing in ${state.name} is called “${state.query}”.');
 }

@@ -340,7 +340,7 @@ class _AppsState extends State<_Apps> {
                 KMenuItem(label: 'Pin to home', icon: KIcons.pin, semanticIdentifier: 'menu.pin', onPressed: () => onPin(app)),
             ],
             child: apps.isEmpty
-                ? KEmpty(title: 'no apps', message: view.state.query.isEmpty ? 'The apps on this phone show here.' : 'No app is called “${view.state.query}”.')
+                ? (view.state.query.isEmpty ? const SizedBox.shrink() : KEmpty(title: 'nothing found', message: 'No app is called “${view.state.query}”.'))
                 : KList(
                     itemCount: apps.length,
                     itemBuilder: (context, i) {
