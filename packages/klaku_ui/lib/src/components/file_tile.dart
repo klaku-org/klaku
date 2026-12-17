@@ -241,7 +241,7 @@ class KFileTile extends StatelessWidget implements KGridItem {
     final theme = KlakuTheme.of(context);
     return Stack(children: [
       PositionedDirectional(top: 0, start: 0, child: Icon(_glyph, size: KAppTile.iconSizeFor(KTileSize.small))),
-      PositionedDirectional(start: 0, end: 0, bottom: 0, child: _name(theme)),
+      PositionedDirectional(start: 0, end: 0, bottom: 0, child: _name(theme, style: KAppTile.smallName(theme.typography).copyWith(color: theme.colors.ink))),
     ]);
   }
 

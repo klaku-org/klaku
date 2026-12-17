@@ -55,8 +55,8 @@ class KTileBoardController extends ChangeNotifier {
 /// Tiles where someone put them, and the arranging of them: a start
 /// screen, as Metro's was.
 ///
-/// It lays out [layoutOf] for as many columns as the layout grid gives its
-/// width, in square cells, holes and all, and draws each tile with
+/// It lays out [layoutOf] for as many columns of [cell] as its width has
+/// room for, in square cells, holes and all, and draws each tile with
 /// [tileBuilder]. Tiles open as they do anywhere until one is held: then
 /// the board is being arranged ([KTileBoardController.editing]). The tiles
 /// step back, the held one comes forward and follows the finger, and the
@@ -136,6 +136,19 @@ class KTileBoard extends StatefulWidget {
   /// How long a tile is held before it lifts: a little less than a long
   /// press, so it lifts rather than opening the tile's menu.
   static const hold = KMotion.hold;
+
+  /// A cell's least side: a small tile's on a phone. A wider board has more
+  /// columns, as Metro's start did, rather than smaller tiles: a small one
+  /// keeps the room for its name at any width.
+  static const cell = 88.0;
+
+  /// How many columns of [cell] a board [width] wide has, with [gap]
+  /// between them: an even count, so medium tiles pair, and never fewer
+  /// than a phone's four, which a narrow phone squeezes a little.
+  static int columnsFor(double width, double gap) {
+    final fit = ((width + gap) / (cell + gap)).floor();
+    return math.max(4, fit - fit % 2);
+  }
 
   /// How long a held tile rests over a cell before the others make way.
   static const settle = Duration(milliseconds: 120);
@@ -486,12 +499,13 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final grid = KLayoutGrid.forContent(constraints.maxWidth);
         final width = constraints.maxWidth;
+        final gap = KLayoutGrid.forContent(width).gutter;
+        final columns = KTileBoard.columnsFor(width, gap);
         final cells = _cells = _Cells(
-          columns: grid.columns,
-          cell: (width - grid.gutter * (grid.columns - 1)) / grid.columns,
-          gap: grid.gutter,
+          columns: columns,
+          cell: (width - gap * (columns - 1)) / columns,
+          gap: gap,
           width: width,
           rtl: rtl,
         );

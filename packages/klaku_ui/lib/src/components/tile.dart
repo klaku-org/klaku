@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../app/localizations.dart';
 import '../foundation/metrics.dart';
 import '../foundation/colors.dart';
+import '../foundation/typography.dart';
 import '../theme/theme.dart';
 import '../theme/tone.dart';
 import 'grid.dart';
@@ -144,7 +145,8 @@ class KTile extends StatelessWidget implements KGridItem {
 /// has been learned since.
 ///
 /// [label] sits at its foot, on the left, as Metro set it, on every size: a
-/// small tile's [icon] moves to its top corner to leave the room, where
+/// small tile's [icon] moves to its top corner to leave the room, and its
+/// name is a size smaller, on two lines where it has two words, where
 /// Metro's small tiles had no name and left it to be guessed.
 ///
 /// [icon], or [image] for another app's, sits in the middle of the tile.
@@ -222,6 +224,10 @@ class KAppTile extends StatelessWidget implements KGridItem {
         KTileSize.large => 40,
       };
 
+  /// A small tile's name: the caption's size at the label's weight, so it
+  /// holds on stained glass.
+  static TextStyle smallName(KTypography typography) => typography.caption.copyWith(fontWeight: typography.label.fontWeight);
+
   @override
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
@@ -269,7 +275,7 @@ class KAppTile extends StatelessWidget implements KGridItem {
               start: 0,
               end: 0,
               bottom: 0,
-              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.label.copyWith(color: ink)),
+              child: Text(label, maxLines: small ? 2 : 1, overflow: TextOverflow.ellipsis, style: (small ? smallName(typography) : typography.label).copyWith(color: ink)),
             ),
           ],
         ),

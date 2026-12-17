@@ -85,6 +85,8 @@ After Metro, with what has been learned since.
   cells for a start screen, in rows of a set height for a keypad.
   A start screen is a `KTileBoard`: tiles where they were put, holes and
   all (`KTileLayout`, one per count of columns), arranged as Metro's was.
+  Its cells keep a phone's size (`KTileBoard.cell`): a wider board has
+  more columns of them, not smaller ones, so a small tile's name fits.
   Held, a tile lifts; set down on others, it pushes them down; a row left
   empty closes up, and nothing else moves to fill a hole.
   A tile shows something live only where the app has it to show, and

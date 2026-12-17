@@ -75,6 +75,13 @@ void main() {
     }));
   });
 
+  test('a wider board has more columns, not smaller cells: an even count, and four at least', () {
+    expect(KTileBoard.columnsFor(328, 8), 4); // a narrow phone, squeezed
+    expect(KTileBoard.columnsFor(379, 8), 4);
+    expect(KTileBoard.columnsFor(740, 16), 6); // seven would fit
+    expect(KTileBoard.columnsFor(1240, 16), 12);
+  });
+
   testWidgets('tiles are where they were put, holes and all; a tap opens one', (tester) async {
     await board.pump(tester);
     expect(at(tester, 'b'), const Offset(89, 0));
