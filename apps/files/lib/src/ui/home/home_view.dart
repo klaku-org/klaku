@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -157,9 +158,16 @@ class HomeViewState extends State<HomeView> {
                 },
                 onAllApps: () => show(HomeView.appsPage),
               ),
-              ColoredBox(
-                color: KlakuTheme.of(context).colors.background,
-                child: KPivot(items: [KPivotItem(label: 'apps', semanticIdentifier: 'pivot.apps', builder: (_) => _Apps(view: widget, search: _search))]),
+              // The picture frosted behind every app, blurred live,
+              // and the page's colour over it, to read.
+              ClipRect(
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                  child: ColoredBox(
+                    color: KlakuTheme.of(context).colors.background.withValues(alpha: widget.state.wallpaper == null ? 1 : 0.6),
+                    child: KPivot(items: [KPivotItem(label: 'apps', semanticIdentifier: 'pivot.apps', builder: (_) => _Apps(view: widget, search: _search))]),
+                  ),
+                ),
               ),
             ],
           ),
