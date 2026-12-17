@@ -165,9 +165,10 @@ Paths below are in `apps/notes`.
   or `flutter build web -t lib/main_web.dart` into `build/web`: the desktop
   app on a desk in the page, over sample notes kept in memory.
 - Android: `flutter run` from `apps/notes` with a phone on USB (debugging
-  on). The flake brings the SDK, NDK and JDK. Notes are files in
-  `Documents/Notes` in shared storage, which takes all-files access (the
-  storage permission before Android 11), asked for on first start.
+  on). The flake brings the SDK, NDK and JDK, and `scrcpy`, the phone in
+  a window. Notes are files in `Documents/Notes` in shared storage, which
+  takes all-files access (the storage permission before Android 11), asked
+  for on first start.
 - `klaku-notes --new` starts a note and `klaku-notes path/to/Note.md` opens
   one; a second launch hands its requests to the app already running over
   the same folder. `linux/org.klaku.Notes.desktop` declares both for a

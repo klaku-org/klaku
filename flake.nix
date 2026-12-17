@@ -85,7 +85,8 @@
             # Node is for the website in site/ (11ty).
             nativeBuildInputs = [ flutter pkgs.nodejs agentCli ]
               ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ nixGLIntel (appRun "notes") (appRun "calculator") (appRun "keyboard") (appRun "files") ]
-              ++ lib.optionals withAndroid [ android.platform-tools pkgs.jdk21 ];
+              # scrcpy shows the phone in a window, to watch and tap it from here.
+              ++ lib.optionals withAndroid [ android.platform-tools pkgs.jdk21 pkgs.scrcpy ];
 
             # Plain `dart` finds the Flutter SDK only through this.
             FLUTTER_ROOT = "${flutter}";
@@ -98,6 +99,9 @@
             ANDROID_HOME = androidSdk;
             ANDROID_SDK_ROOT = androidSdk;
             JAVA_HOME = pkgs.jdk21.home;
+            # scrcpy brings an adb of its own; two versions kill each other's
+            # server, and with it `flutter run`'s. It takes the SDK's from here.
+            ADB = "${android.platform-tools}/bin/adb";
             # Gradle's own aapt2 comes from Maven, built for a usual Linux
             # that NixOS is not; the SDK's runs.
             GRADLE_OPTS = "-Dorg.gradle.project.android.aapt2FromMavenOverride=${androidSdk}/build-tools/36.0.0/aapt2";
