@@ -1,4 +1,4 @@
-import 'dart:ui' show Tristate;
+import 'dart:ui' show SemanticsAction, Tristate;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -699,6 +699,43 @@ void main() {
       ));
       expect(find.byType(KDivider), findsOneWidget);
     });
+  });
+
+  testWidgets('a pager builds the next page before a swipe, and keeps each page built', (tester) async {
+    final built = <String>[];
+    final pager = KPagerController();
+    final scroll = ScrollController();
+    Widget page(String name) => Builder(builder: (context) {
+          built.add(name);
+          return ListView(controller: name == 'one' ? scroll : null, children: [for (var i = 0; i < 40; i++) SizedBox(height: 50, child: Text('$name $i'))]);
+        });
+    await tester.pumpWidget(KApp(home: KPager(controller: pager, children: [page('one'), page('two'), page('three')])));
+    expect(built, ['one', 'two'], reason: 'the page beside the shown one is ready');
+
+    scroll.jumpTo(300);
+    built.clear();
+    pager.show(2);
+    await tester.pumpAndSettle();
+    pager.show(0);
+    await tester.pumpAndSettle();
+    expect(built, ['three'], reason: 'only the page never yet near is built');
+    expect(scroll.offset, 300, reason: 'a page out of view keeps where it was');
+  });
+
+  testWidgets('a pager is scrolled a page by an agent, by its name', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final shown = <int>[];
+    await tester.pumpWidget(KApp(home: KPager(semanticIdentifier: 'pages', onChanged: shown.add, children: const [Text('one'), Text('two')])));
+    final pages = tester.getSemantics(find.bySemanticsIdentifier('pages'));
+    pages.owner!.performAction(pages.id, SemanticsAction.scrollLeft);
+    await tester.pumpAndSettle();
+    pages.owner!.performAction(pages.id, SemanticsAction.scrollLeft);
+    await tester.pumpAndSettle();
+    expect(shown, [1], reason: 'on to the next, and no further than the last');
+    pages.owner!.performAction(pages.id, SemanticsAction.scrollRight);
+    await tester.pumpAndSettle();
+    expect(shown, [1, 0]);
+    semantics.dispose();
   });
 
   group('KPivot', () {

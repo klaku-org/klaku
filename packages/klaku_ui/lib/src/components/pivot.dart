@@ -7,6 +7,7 @@ import '../foundation/grid.dart';
 import '../foundation/metrics.dart';
 import '../interaction/pressable.dart';
 import '../theme/theme.dart';
+import 'pager.dart';
 import 'surface.dart';
 
 /// One view of a [KPivot]: its [label], lower case as chrome's words are,
@@ -49,7 +50,7 @@ class KPivot extends StatefulWidget {
 
 class _KPivotState extends State<KPivot> {
   late int _shown = widget.initial;
-  late final PageController _pages = PageController(initialPage: widget.initial);
+  late final _pages = KPagerController(initialPage: widget.initial);
   late List<GlobalKey> _headers = _keys();
 
   List<GlobalKey> _keys() => [for (final _ in widget.items) GlobalKey()];
@@ -68,15 +69,9 @@ class _KPivotState extends State<KPivot> {
 
   void _show(int index, {required bool move}) {
     if (index < 0 || index >= widget.items.length) return;
-    final motion = KMotion.of(context);
-    if (move) {
-      if (motion.slow == Duration.zero) {
-        _pages.jumpToPage(index);
-      } else {
-        _pages.animateToPage(index, duration: motion.slow, curve: KMotion.enter);
-      }
-    }
+    if (move) _pages.show(index);
     if (index == _shown) return;
+    final motion = KMotion.of(context);
     setState(() => _shown = index);
     widget.onChanged?.call(index);
     if (_headers[index].currentContext case final header?) {
@@ -141,9 +136,9 @@ class _KPivotState extends State<KPivot> {
           ),
         ),
         Expanded(
-          child: PageView(
+          child: KPager(
             controller: _pages,
-            onPageChanged: (i) => _show(i, move: false),
+            onChanged: (i) => _show(i, move: false),
             children: [
               for (final item in widget.items) Semantics(role: SemanticsRole.tabPanel, child: Builder(builder: item.builder)),
             ],

@@ -83,7 +83,7 @@ class HomeView extends StatefulWidget {
 
 /// [HomeView]'s own: which page shows, and what is arranged.
 class HomeViewState extends State<HomeView> {
-  late final _pages = PageController(initialPage: widget.initialPage);
+  late final _pages = KPagerController(initialPage: widget.initialPage);
   final _search = FocusNode(debugLabel: 'search apps');
   final _board = KTileBoardController();
   late int _page = widget.initialPage;
@@ -111,14 +111,7 @@ class HomeViewState extends State<HomeView> {
   }
 
   /// Shows the desktop, page 0, or every app, [HomeView.appsPage].
-  void show(int page) {
-    final motion = KMotion.of(context);
-    if (motion.slow == Duration.zero) {
-      _pages.jumpToPage(page);
-    } else {
-      _pages.animateToPage(page, duration: motion.slow, curve: KMotion.enter);
-    }
-  }
+  void show(int page) => _pages.show(page);
 
   @override
   Widget build(BuildContext context) {
@@ -132,28 +125,28 @@ class HomeViewState extends State<HomeView> {
         }
       },
       child: KPage(
-        child: ListenableBuilder(
-          listenable: _board,
-          builder: (context, _) => PageView(
-            controller: _pages,
-            onPageChanged: (page) {
-              setState(() => _page = page);
-              if (page == 0) _search.unfocus();
-              _board.done();
-            },
-            children: [
-              _Desktop(
-                view: widget,
-                board: _board,
-                onSearch: () {
-                  show(HomeView.appsPage);
-                  _search.requestFocus();
-                },
-                onAllApps: () => show(HomeView.appsPage),
-              ),
-              KPivot(items: [KPivotItem(label: 'apps', semanticIdentifier: 'pivot.apps', builder: (_) => _Apps(view: widget, search: _search))]),
-            ],
-          ),
+        child: KPager(
+          controller: _pages,
+          semanticIdentifier: 'home.pages',
+          // Halfway through a swipe: nothing is drawn by which page it is,
+          // so nothing is built again.
+          onChanged: (page) {
+            _page = page;
+            if (page == 0) _search.unfocus();
+            _board.done();
+          },
+          children: [
+            _Desktop(
+              view: widget,
+              board: _board,
+              onSearch: () {
+                show(HomeView.appsPage);
+                _search.requestFocus();
+              },
+              onAllApps: () => show(HomeView.appsPage),
+            ),
+            KPivot(items: [KPivotItem(label: 'apps', semanticIdentifier: 'pivot.apps', builder: (_) => _Apps(view: widget, search: _search))]),
+          ],
         ),
       ),
     );
@@ -184,8 +177,11 @@ class _DesktopState extends State<_Desktop> {
     _menu.openAt(at);
   }
 
+  // Arranging redraws the desktop alone, not the pages beside it.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(listenable: widget.board, builder: (context, _) => _desktop(context));
+
+  Widget _desktop(BuildContext context) {
     final view = widget.view;
     final board = widget.board;
     final grid = KLayoutGrid.of(context);

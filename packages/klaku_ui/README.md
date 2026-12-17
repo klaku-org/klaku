@@ -109,6 +109,12 @@ After Metro, with what has been learned since.
   shown one in the ink and underlined, as Metro's pivot did; a swipe, a
   header pressed or the arrow keys move between them, and a screen reader
   hears tabs.
+- **Pages a swipe apart.** `KPager` is what is under a pivot, and under any
+  few pages swiped between (a home's desktop and its apps): the pages
+  beside the one shown are built before a swipe reaches them, and every
+  page is kept once built, so a swipe only moves them and each keeps its
+  scroll. `KPagerController.show` goes to a page as the system moves. Use
+  it rather than a `PageView`.
 - **Window controls:** `KCaptionButton`, Windows' 46×32 caption buttons, is
   for a title bar that draws window controls in the Windows way; a window
   headed by a `KPageTitle` closes from its header instead.
@@ -136,7 +142,8 @@ Lucide, as `KIcons`.
 `KTextField`, `KListRow`, `KPageTitle`, `KSectionLabel`, `KDivider`,
 `KGrid`, `KGridCell`, `KSpan`, `KGridOverlay`, `KKeys` with `KKey`, `KTile`, `KAppTile` and `KAppIcon` (an icon, or a
 picture tinted or as it ships), `KTileBoard` (with `KTileBoardController`,
-over a `KTileLayout` of `KTilePlace`s), `KPivot`,
+over a `KTileLayout` of `KTilePlace`s), `KPivot` over `KPager` (with
+`KPagerController`),
 `KMenuAnchor` (with `KMenuItem`, `KMenuDivider`, `KMenuSection`,
 `KMenuController`), `KTooltip`, `KDialog` with `showKDialog` and
 `showKConfirm`, `KPage`, `KNarrowest`, `KReachScroll`, `KList`, `KTimeAgo`,
