@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,6 +38,46 @@ void main() {
     await tester.tapAt(const Offset(700, 500));
     await tester.pumpAndSettle();
     expect(find.text('one'), findsNothing);
+  });
+
+  testWidgets('an open menu holds the pointer: a press under it only closes it, and nothing scrolls', (tester) async {
+    final menu = KMenuController();
+    final pressed = <int>[];
+    final scroll = ScrollController();
+    // A context menu's anchor is the whole list, as in Files.
+    await tester.pumpWidget(KApp(
+      home: KMenuAnchor(
+        controller: menu,
+        items: [KMenuItem(label: 'one', onPressed: () {})],
+        child: ListView(controller: scroll, children: [
+          for (var i = 0; i < 40; i++) GestureDetector(onTap: () => pressed.add(i), child: SizedBox(height: 50, child: Text('row $i'))),
+        ]),
+      ),
+    ));
+    Future<void> open() async {
+      menu.openAt(const Offset(20, 20));
+      await tester.pumpAndSettle();
+      expect(find.text('one'), findsOneWidget);
+    }
+
+    await open();
+    await tester.sendEventToBinding(const PointerScrollEvent(position: Offset(400, 400), scrollDelta: Offset(0, 200)));
+    await tester.pumpAndSettle();
+    expect(scroll.offset, 0, reason: 'the wheel does not scroll under it');
+    expect(find.text('one'), findsOneWidget, reason: 'nor close it');
+
+    await tester.drag(find.text('row 6'), const Offset(0, -200), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(scroll.offset, 0, reason: 'a drag only closes it');
+    expect(find.text('one'), findsNothing);
+
+    await open();
+    await tester.tap(find.text('row 8'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.text('one'), findsNothing);
+    expect(pressed, isEmpty, reason: 'a press only closes it');
+    await tester.tap(find.text('row 8'));
+    expect(pressed, [8], reason: 'closed, the list is pressed again');
   });
 
   group('a popover', () {

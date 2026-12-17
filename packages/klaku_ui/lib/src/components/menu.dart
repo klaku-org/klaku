@@ -193,7 +193,7 @@ class _MenuPanelState extends State<_MenuPanel> {
     }
 
     return Positioned.fill(
-      child: CustomSingleChildLayout(
+      child: _OverPage(child: CustomSingleChildLayout(
         delegate: _MenuLayout(anchor: info.anchorRect, at: at, alignEnd: widget.alignEnd),
         child: TapRegion(
           groupId: info.tapRegionGroupId,
@@ -228,9 +228,26 @@ class _MenuPanelState extends State<_MenuPanel> {
             ),
           ),
         ),
-      ),
+      )),
     );
   }
+}
+
+/// A menu or popover over a pane the size of the window, which holds the
+/// pointer while it is open: a press outside only closes it, and nothing
+/// under it is pressed, hovered or scrolled, whatever its anchor wraps. (A
+/// context menu's anchor is often the whole list it opens on, and presses on
+/// the anchor count as the menu's own.)
+class _OverPage extends StatelessWidget {
+  const _OverPage({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(children: [
+        const Positioned.fill(child: Listener(behavior: HitTestBehavior.opaque)),
+        Positioned.fill(child: child),
+      ]);
 }
 
 /// Below the anchor or at a point, flipped above or to the left where it
@@ -463,7 +480,7 @@ class _PopoverPanelState extends State<_PopoverPanel> {
     final info = widget.info;
     final popover = widget.popover;
     return Positioned.fill(
-      child: CustomSingleChildLayout(
+      child: _OverPage(child: CustomSingleChildLayout(
         delegate: _MenuLayout(anchor: info.anchorRect, at: null, alignEnd: popover.alignEnd),
         child: TapRegion(
           groupId: info.tapRegionGroupId,
@@ -508,7 +525,7 @@ class _PopoverPanelState extends State<_PopoverPanel> {
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 }
