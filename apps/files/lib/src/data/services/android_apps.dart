@@ -34,6 +34,10 @@ class AndroidApps implements AppSource {
           label: row['label']! as String,
           image: MemoryImage(row['icon']! as Uint8List),
           tinted: row['themed']! as bool,
+          colourImage: switch (row['colour']) {
+            final Uint8List colour => MemoryImage(colour),
+            _ => null,
+          },
         ),
     ];
     _known = {for (final app in apps) app.id: app};

@@ -81,8 +81,11 @@ After Metro, with what has been learned since.
   paper (or a fill from the theme) to press, with no layout of its own: a
   key, a folder, anything tiled. `KAppTile` is Metro's tile on it, for what
   opens: its name at its foot on the left, an icon or something live, a
-  count. Both are set on `KGrid`, in Metro's four sizes, in square
-  cells for a start screen, in rows of a set height for a keypad.
+  count; given no swatch, it takes the one nearest its icon's colour
+  (`KPictureSwatch`), so another app's tile is coloured as its icon is,
+  still one of the swatches. Both are set on `KGrid`, in Metro's four
+  sizes, in square cells for a start screen, in rows of a set height for a
+  keypad.
   A start screen is a `KTileBoard`: tiles where they were put, holes and
   all (`KTileLayout`, one per count of columns), arranged as Metro's was.
   Its cells keep a phone's size (`KTileBoard.cell`): a wider board has

@@ -24,6 +24,7 @@ export 'src/components/menu.dart';
 export 'src/components/middle_text.dart';
 export 'src/components/page.dart';
 export 'src/components/pager.dart';
+export 'src/components/picture_swatch.dart';
 export 'src/components/pivot.dart';
 export 'src/components/selection.dart';
 export 'src/components/sheet.dart';

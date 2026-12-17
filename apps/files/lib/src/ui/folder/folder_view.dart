@@ -52,7 +52,7 @@ class FolderView extends StatefulWidget {
   /// The tiles arranged as they are to be kept, at the board's width.
   final ValueChanged<KTileLayout>? onArrange;
   final void Function(String name, KTileSize size)? onResize;
-  final void Function(String name, KSwatchName swatch)? onRecolour;
+  final void Function(String name, KSwatchName? swatch)? onRecolour;
 
   /// Something to be added: a note, a folder, an app; see [AddHere].
   final AddHere? onAdd;
@@ -333,7 +333,7 @@ class EntryMenu extends StatelessWidget {
   /// The size [entry]'s tile is, to tick in the menu.
   final KTileSize? size;
   final void Function(String name, KTileSize size)? onResize;
-  final void Function(String name, KSwatchName swatch)? onRecolour;
+  final void Function(String name, KSwatchName? swatch)? onRecolour;
 
   final KMenuController controller;
 
@@ -364,11 +364,21 @@ class EntryMenu extends StatelessWidget {
           if (onResize case final onResize?)
             for (final (size, label) in sizes)
               KMenuItem(label: label, icon: this.size == size ? KIcons.check : null, semanticIdentifier: 'menu.size.${size.name}', onPressed: () => onResize(entry.name, size)),
+          if (onResize != null && onRecolour != null) const KMenuDivider(),
+          // An app's tile is its icon's colour till one is chosen, and can
+          // be again.
+          if (onRecolour case final onRecolour? when entry is AppEntry)
+            KMenuItem(
+              label: "Icon's colour",
+              icon: entry.swatch == null ? KIcons.check : null,
+              semanticIdentifier: 'menu.colour.icon',
+              onPressed: () => onRecolour(entry.name, null),
+            ),
           if (onRecolour case final onRecolour?)
             KMenuSection(
               child: KSwatchPicker<KSwatch>(
                 values: swatches.all,
-                selected: swatches[swatchOf(entry)],
+                selected: entry is AppEntry && entry.swatch == null ? null : swatches[swatchOf(entry)],
                 onSelected: (s) => onRecolour(entry.name, s.name),
                 colorOf: (s) => s.paper,
                 labelOf: (s) => s.name.name,

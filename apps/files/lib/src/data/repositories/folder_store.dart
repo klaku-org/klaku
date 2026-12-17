@@ -157,7 +157,7 @@ class FolderStore extends ChangeNotifier {
   /// Makes [name]'s tile [size], at each width arranged on.
   Future<void> resize(String name, KTileSize size, List<(String, KTileSize)> shown) => _keep(_layout.resized(name, size, shown));
 
-  Future<void> recolour(String name, KSwatchName swatch) => _keep(_layout.recoloured(name, swatch));
+  Future<void> recolour(String name, KSwatchName? swatch) => _keep(_layout.recoloured(name, swatch));
 
   /// [layout] kept, without what has gone from the folder, and shown at
   /// once; written in the folder, where a folder that cannot be written

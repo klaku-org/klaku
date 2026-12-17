@@ -254,10 +254,12 @@ class KSegmented<T> extends StatelessWidget {
   }
 }
 
-/// A row of colours to choose one of, the chosen one ticked and ringed:
-/// [values] drawn by [colorOf], named by [labelOf] for a screen reader. The
-/// keyboard reaches it as one ([KRovingGroup]): Tab to the chosen one, the
-/// arrows to choose another.
+/// A row of colours to choose one of, the chosen one ticked and ringed;
+/// none is while [selected] is null, a colour taken from something rather
+/// than chosen, as an app tile's from its icon. [values] are drawn by
+/// [colorOf], named by [labelOf] for a screen reader. The keyboard reaches
+/// it as one ([KRovingGroup]): Tab to the chosen one, the arrows to choose
+/// another.
 class KSwatchPicker<T> extends StatelessWidget {
   const KSwatchPicker({
     required this.values,
@@ -272,7 +274,7 @@ class KSwatchPicker<T> extends StatelessWidget {
   });
 
   final List<T> values;
-  final T selected;
+  final T? selected;
   final ValueChanged<T> onSelected;
   final Color Function(T value) colorOf;
   final String Function(T value) labelOf;
@@ -291,7 +293,8 @@ class KSwatchPicker<T> extends StatelessWidget {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
     final side = theme.density == KDensity.compact ? KSpace.s24 : KSpace.s32;
-    final chosen = values.indexOf(selected);
+    final selected = this.selected;
+    final chosen = selected == null ? -1 : values.indexOf(selected);
     return Semantics(
       container: true,
       explicitChildNodes: true,

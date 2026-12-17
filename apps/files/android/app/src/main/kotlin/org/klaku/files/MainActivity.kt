@@ -175,8 +175,9 @@ open class MainActivity : FlutterActivity() {
 
     /** Every app with an activity to start, the file manager among them: its
      *  name, what starts it, and its icon as a PNG, the one-colour layer
-     *  where it has one. */
-    private fun apps(): List<Map<String, Any>> {
+     *  where it has one, and then the icon in colour too, small, for the
+     *  colour of its tile. */
+    private fun apps(): List<Map<String, Any?>> {
         val launcher = getSystemService(LauncherApps::class.java)
         val metrics = resources.displayMetrics
         val side = (ICON_DP * metrics.density).toInt()
@@ -189,6 +190,7 @@ open class MainActivity : FlutterActivity() {
                     "label" to info.label.toString(),
                     "icon" to png(monochrome ?: icon, side, layer = monochrome != null),
                     "themed" to (monochrome != null),
+                    "colour" to monochrome?.let { png(icon, side / 2, layer = false) },
                 )
             }
     }

@@ -204,7 +204,8 @@ class FolderViewModel extends ChangeNotifier {
   /// Makes [name]'s tile [size], the rest making way.
   Future<void> resize(String name, KTileSize size) => store.resize(name, size, [for (final e in state.entries) (e.name, FolderState.sizeOf(e))]);
 
-  Future<void> recolour(String name, KSwatchName swatch) => store.recolour(name, swatch);
+  /// [name] coloured [swatch]; its own colour again where null.
+  Future<void> recolour(String name, KSwatchName? swatch) => store.recolour(name, swatch);
 
   void search(String query) {
     _query = query;

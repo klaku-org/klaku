@@ -57,7 +57,10 @@ class FolderLayout {
     return FolderLayout(sizes: {...sizes, name: size}, swatches: swatches, places: all);
   }
 
-  FolderLayout recoloured(String name, KSwatchName swatch) => FolderLayout(sizes: sizes, swatches: {...swatches, name: swatch}, places: places);
+  /// [name] coloured [swatch]; its own colour again, its kind's or its
+  /// icon's, where null.
+  FolderLayout recoloured(String name, KSwatchName? swatch) =>
+      FolderLayout(sizes: sizes, swatches: swatch == null ? ({...swatches}..remove(name)) : {...swatches, name: swatch}, places: places);
 
   /// [from]'s size, colour and places given to [to]: a rename keeps its
   /// tile where it was.

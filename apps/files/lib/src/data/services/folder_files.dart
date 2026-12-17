@@ -128,6 +128,7 @@ class FolderFiles {
       icon: image == null ? KIcons.appWindow : null,
       image: image,
       tinted: android?.tinted ?? true,
+      colourImage: android?.colourImage,
       android: entry.android,
       modified: modified,
     );

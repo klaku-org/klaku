@@ -104,7 +104,7 @@ final class DocumentEntry extends Entry {
 /// An app, put in a folder as a file that opens it: a `.desktop` file, as
 /// the desktop keeps them.
 final class AppEntry extends Entry {
-  const AppEntry({required super.name, required this.label, this.icon, this.image, this.tinted = true, this.android, this.count, super.modified, super.swatch})
+  const AppEntry({required super.name, required this.label, this.icon, this.image, this.tinted = true, this.colourImage, this.android, this.count, super.modified, super.swatch})
       : assert(icon != null || image != null, 'An app needs an icon or a picture of one.');
 
   /// What it is called, which is not its file's name.
@@ -125,6 +125,10 @@ final class AppEntry extends Entry {
   /// system's.
   final ImageProvider? image;
 
+  /// The icon in colour where [image] is one colour: what its tile takes its
+  /// colour from, where none was chosen ([swatch]). [image] when null.
+  final ImageProvider? colourImage;
+
   /// How many new things it has: messages unread.
   final int? count;
 
@@ -133,7 +137,7 @@ final class AppEntry extends Entry {
 
   @override
   AppEntry withSwatch(KSwatchName? swatch) =>
-      AppEntry(name: name, label: label, icon: icon, image: image, tinted: tinted, android: android, count: count, modified: modified, swatch: swatch);
+      AppEntry(name: name, label: label, icon: icon, image: image, tinted: tinted, colourImage: colourImage, android: android, count: count, modified: modified, swatch: swatch);
 }
 
 /// What a folder's tile shows of each of the first things in it.

@@ -59,7 +59,7 @@ class HomeView extends StatefulWidget {
 
   final ValueChanged<KTileLayout>? onArrange;
   final void Function(String name, KTileSize size)? onResize;
-  final void Function(String name, KSwatchName swatch)? onRecolour;
+  final void Function(String name, KSwatchName? swatch)? onRecolour;
   final ValueChanged<Entry>? onRename;
 
   /// A thing on the desktop to be moved to a folder asked for.
@@ -362,7 +362,7 @@ class _AppsState extends State<_Apps> {
                     itemBuilder: (context, i) {
                       final app = apps[i];
                       return KListRow(
-                        leading: KAppIcon(swatch: KSwatchName.stone, icon: app.image == null ? KIcons.appWindow : null, image: app.image, tintImage: app.tinted),
+                        leading: KAppIcon(icon: app.image == null ? KIcons.appWindow : null, image: app.image, tintImage: app.tinted, colourImage: app.colourImage),
                         title: Text(app.label),
                         divider: false,
                         semanticIdentifier: 'app.${app.label}',

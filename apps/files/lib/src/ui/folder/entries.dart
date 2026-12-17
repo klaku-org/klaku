@@ -18,13 +18,18 @@ enum EntrySort { name, kind, modified }
 /// How many things there are, in words: the meta by a folder's name.
 String thingsCount(int count) => count == 1 ? '1 thing' : '$count things';
 
-/// An entry's tile colour: the one chosen for it, or its kind's.
+/// An entry's tile colour: the one chosen for it, or its kind's; an app's,
+/// its icon's, as far as that is known yet.
 KSwatchName swatchOf(Entry entry) =>
     entry.swatch ??
     switch (entry) {
       FolderEntry() => KSwatchName.sky,
       TextEntry() => KSwatchName.butter,
-      PictureEntry() || DocumentEntry() || AppEntry() => KSwatchName.stone,
+      AppEntry(:final colourImage, :final image) => switch (colourImage ?? image) {
+          final picture? => KPictureSwatch.known(picture) ?? KSwatchName.stone,
+          null => KSwatchName.stone,
+        },
+      PictureEntry() || DocumentEntry() => KSwatchName.stone,
     };
 
 /// An entry as a tile, as a folder or the desktop shows it: what is in it
@@ -82,13 +87,15 @@ Widget entryTile(
         onContextMenu: onContextMenu,
         semanticIdentifier: id,
       ),
-    AppEntry(:final label, :final icon, :final image, :final tinted, :final count) => KAppTile(
+    // Its icon's colour, once it is known, where none was chosen.
+    AppEntry(:final label, :final icon, :final image, :final tinted, :final colourImage, :final count) => KAppTile(
         label: label,
         icon: icon,
         image: image,
         tintImage: tinted,
+        colourImage: colourImage,
         count: count,
-        swatch: swatch,
+        swatch: entry.swatch,
         size: size,
         checked: checked,
         onPressed: onPressed,
@@ -100,7 +107,7 @@ Widget entryTile(
 
 /// An entry's small mark, for a row.
 Widget entryIcon(Entry entry) => switch (entry) {
-      AppEntry(:final icon, :final image, :final tinted) => KAppIcon(swatch: swatchOf(entry), icon: icon, image: image, tintImage: tinted),
+      AppEntry(:final icon, :final image, :final tinted, :final colourImage) => KAppIcon(swatch: entry.swatch, icon: icon, image: image, tintImage: tinted, colourImage: colourImage),
       PictureEntry(:final image?) => KFileIcon(image: image),
       FolderEntry() => KFileIcon(swatch: swatchOf(entry), icon: KIcons.folder),
       TextEntry() => KFileIcon(swatch: swatchOf(entry), icon: KIcons.stickyNote),

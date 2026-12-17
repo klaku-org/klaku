@@ -7,6 +7,7 @@ import '../foundation/typography.dart';
 import '../theme/theme.dart';
 import '../theme/tone.dart';
 import 'grid.dart';
+import 'picture_swatch.dart';
 import 'surface.dart';
 import 'tick.dart';
 import 'wallpaper.dart';
@@ -159,11 +160,12 @@ class KTile extends StatelessWidget implements KGridItem {
 class KAppTile extends StatelessWidget implements KGridItem {
   const KAppTile({
     required this.label,
-    required this.swatch,
+    this.swatch,
     this.size = KTileSize.medium,
     this.icon,
     this.image,
     this.tintImage = true,
+    this.colourImage,
     this.count,
     this.child,
     this.onPressed,
@@ -179,7 +181,11 @@ class KAppTile extends StatelessWidget implements KGridItem {
   final String? semanticIdentifier;
 
   final String label;
-  final KSwatchName swatch;
+
+  /// Its colour; where null, the swatch nearest its icon's colour
+  /// ([KPictureSwatch]), stone till that is known and where it has no
+  /// picture.
+  final KSwatchName? swatch;
 
   final KTileSize size;
 
@@ -196,6 +202,10 @@ class KAppTile extends StatelessWidget implements KGridItem {
   /// tile's ink, so it joins the family; off, it is shown as it ships.
   final ImageProvider? image;
   final bool tintImage;
+
+  /// The picture its colour is taken from where it has no [swatch]: [image]
+  /// when null. Where [image] is a one-colour layer, the icon in colour.
+  final ImageProvider? colourImage;
 
   /// A number of new things, such as unread messages; none when null or zero.
   final int? count;
@@ -229,7 +239,12 @@ class KAppTile extends StatelessWidget implements KGridItem {
   static TextStyle smallName(KTypography typography) => typography.caption.copyWith(fontWeight: typography.label.fontWeight);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => switch (swatch) {
+        final swatch? => _tile(context, swatch),
+        null => KPictureSwatchBuilder(picture: colourImage ?? image, builder: _tile),
+      };
+
+  Widget _tile(BuildContext context, KSwatchName swatch) {
     final theme = KlakuTheme.of(context);
     final typography = theme.typography;
     final ink = theme.swatches[swatch].ink;
@@ -296,19 +311,28 @@ class KAppTile extends StatelessWidget implements KGridItem {
 /// row rather than a tile: a list of apps, a search result. The glyph or
 /// picture is drawn as [KAppTile] draws it.
 class KAppIcon extends StatelessWidget {
-  const KAppIcon({required this.swatch, this.icon, this.image, this.tintImage = true, super.key})
+  const KAppIcon({this.swatch, this.icon, this.image, this.tintImage = true, this.colourImage, super.key})
       : assert(icon != null || image != null, 'An app icon needs an icon or a picture.');
 
-  final KSwatchName swatch;
+  /// See [KAppTile.swatch].
+  final KSwatchName? swatch;
   final IconData? icon;
   final ImageProvider? image;
   final bool tintImage;
 
+  /// See [KAppTile.colourImage].
+  final ImageProvider? colourImage;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => switch (swatch) {
+        final swatch? => _icon(context, swatch),
+        null => KPictureSwatchBuilder(picture: colourImage ?? image, builder: _icon),
+      };
+
+  Widget _icon(BuildContext context, KSwatchName name) {
     final theme = KlakuTheme.of(context);
     final density = theme.density;
-    final swatch = theme.swatches[this.swatch];
+    final swatch = theme.swatches[name];
     // Twice its glyph, which a row sets: a control's height beside a name
     // in a row of two lines, larger beside a large one.
     final glyph = IconTheme.of(context).size ?? density.iconSize;

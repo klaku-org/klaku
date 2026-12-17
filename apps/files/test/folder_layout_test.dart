@@ -44,6 +44,11 @@ void main() {
     expect(layout.keeping({}).places[4], isEmpty);
   });
 
+  test('a colour chosen can be forgotten, for the tile\'s own again', () {
+    final layout = const FolderLayout().recoloured('a', KSwatchName.rose).recoloured('b', KSwatchName.sky);
+    expect(layout.recoloured('a', null).swatches, {'b': KSwatchName.sky});
+  });
+
   test('what this version cannot read is left out', () {
     final layout = FolderLayout.fromJson({
       'sizes': {'a': 'huge', 'b': 'small'},
