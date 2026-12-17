@@ -5,6 +5,7 @@ import '../foundation/colors.dart';
 import '../foundation/grid.dart';
 import '../foundation/metrics.dart';
 import '../foundation/typography.dart';
+import '../theme/clear_window.dart';
 import '../theme/theme.dart';
 import '../theme/transparency.dart';
 import '../components/toast.dart';
@@ -36,6 +37,7 @@ class KApp extends StatelessWidget {
     this.accent,
     this.contrast,
     this.transparency = true,
+    this.seeThrough = false,
     this.builder,
     this.navigatorKey,
     this.onGenerateRoute,
@@ -65,6 +67,13 @@ class KApp extends StatelessWidget {
   /// Whether surfaces may be frosted, see-through: the person's choice;
   /// off in high contrast whatever it says. See [KTransparency].
   final bool transparency;
+
+  /// Whether the window is clear where nothing is drawn, so the desktop
+  /// behind it shows there: one its runner opened so, on a compositor that
+  /// draws it so (`AppWindow.seeThrough`). Then the window is not filled
+  /// with the background, and a [KFrosted] lets what is behind through,
+  /// tinted, for the compositor to blur if it does.
+  final bool seeThrough;
 
   /// Wraps what the app shows, under the theme: for what every page needs,
   /// such as a text scale.
@@ -111,12 +120,17 @@ class KApp extends StatelessWidget {
           duration: KMotion.of(context).slow,
           child: KTransparency(
             enabled: transparency,
-            child: KlakuDefaults(child: KToasts(child: builder?.call(context, child) ?? child ?? const SizedBox.shrink())),
+            child: KlakuDefaults(
+              fill: !seeThrough,
+              child: KToasts(child: _clear(builder?.call(context, child) ?? child ?? const SizedBox.shrink())),
+            ),
           ),
         );
       },
     );
   }
+
+  Widget _clear(Widget child) => seeThrough ? ClearWindow(child: child) : child;
 }
 
 /// The defaults a [KApp] sets under its theme, for a subtree that has a

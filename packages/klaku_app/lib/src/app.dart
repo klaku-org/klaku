@@ -22,6 +22,7 @@ class KlakuApp extends StatefulWidget {
     this.themeMode = KThemeMode.system,
     this.density,
     this.accent,
+    this.seeThrough = false,
     this.builder,
     this.navigatorKey,
     this.onGenerateRoute,
@@ -51,6 +52,10 @@ class KlakuApp extends StatefulWidget {
   /// An accent of the app's own, over the system's: one the person chose in
   /// the app. Null follows the system, or Klaku blue.
   final Color? accent;
+
+  /// Whether the window is clear where nothing is drawn: see
+  /// [KApp.seeThrough].
+  final bool seeThrough;
 
   /// Wraps what the app shows, under the theme: for what every page needs,
   /// such as a text scale.
@@ -131,6 +136,7 @@ class _KlakuAppState extends State<KlakuApp> {
         // High where the portal asks; otherwise KApp asks Flutter.
         contrast: _system.highContrast ? KContrast.high : null,
         transparency: _settings.transparency,
+        seeThrough: widget.seeThrough,
         builder: widget.builder,
         navigatorKey: widget.navigatorKey,
         onGenerateRoute: widget.onGenerateRoute,

@@ -8,6 +8,7 @@ import 'drag.dart';
 import 'list_row.dart';
 import 'menu.dart';
 import 'surface.dart';
+import 'wallpaper.dart';
 import 'tooltip.dart';
 
 /// A place in a [KSidebar]: a folder, a drive, somewhere to go.
@@ -59,7 +60,8 @@ class KSidebarSection {
 
 /// The places a window goes between, down its side, as a file manager's
 /// are: a line each, an icon and a name, the one the window is in marked,
-/// in groups under small headings, on the sunken ground.
+/// in groups under small headings, on the sunken ground, frosted where
+/// the window lets what is behind it through ([KFrosted]).
 ///
 /// It is one Tab stop, on the place the window is in; the arrows move
 /// through it ([KRovingGroup]) and Enter goes. Narrower than a name needs,
@@ -87,38 +89,42 @@ class KSidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = [for (final section in sections) ...section.items];
     final selected = items.indexWhere((item) => item.selected);
+    // Frosted where the window behind lets it be, on the sunken ground.
     return KTone.sunken(
-      child: Semantics(
-        container: true,
-        explicitChildNodes: true,
-        label: label,
-        identifier: semanticIdentifier,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final iconsOnly = constraints.maxWidth < iconsOnlyBelow;
-            return KRovingGroup(
-              length: items.length,
-              active: selected < 0 ? null : selected,
-              builder: (context, focusNodeFor) {
-                var index = 0;
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: KSpace.s4, vertical: KSpace.s8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final (i, section) in sections.indexed) ...[
-                        if (section.title case final title? when !iconsOnly)
-                          KSectionLabel(title, padding: EdgeInsets.fromLTRB(KSpace.s12, i == 0 ? KSpace.s8 : KSpace.s20, KSpace.s12, KSpace.s4))
-                        else if (i > 0)
-                          const Padding(padding: EdgeInsets.symmetric(vertical: KSpace.s8), child: KDivider(indent: KSpace.s8)),
-                        for (final item in section.items) _Place(item: item, iconsOnly: iconsOnly, focusNode: focusNodeFor(index++)),
+      fill: false,
+      child: KFrosted(
+        child: Semantics(
+          container: true,
+          explicitChildNodes: true,
+          label: label,
+          identifier: semanticIdentifier,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final iconsOnly = constraints.maxWidth < iconsOnlyBelow;
+              return KRovingGroup(
+                length: items.length,
+                active: selected < 0 ? null : selected,
+                builder: (context, focusNodeFor) {
+                  var index = 0;
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(horizontal: KSpace.s4, vertical: KSpace.s8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final (i, section) in sections.indexed) ...[
+                          if (section.title case final title? when !iconsOnly)
+                            KSectionLabel(title, padding: EdgeInsets.fromLTRB(KSpace.s12, i == 0 ? KSpace.s8 : KSpace.s20, KSpace.s12, KSpace.s4))
+                          else if (i > 0)
+                            const Padding(padding: EdgeInsets.symmetric(vertical: KSpace.s8), child: KDivider(indent: KSpace.s8)),
+                          for (final item in section.items) _Place(item: item, iconsOnly: iconsOnly, focusNode: focusNodeFor(index++)),
+                        ],
                       ],
-                    ],
-                  ),
-                );
-              },
-            );
-          },
+                    ),
+                  );
+                },
+              );
+            },
+          ),
         ),
       ),
     );

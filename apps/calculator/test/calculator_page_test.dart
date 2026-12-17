@@ -125,6 +125,9 @@ class _FakeWindow implements AppWindow {
   bool get frameless => true;
 
   @override
+  bool get seeThrough => false;
+
+  @override
   void beginMove() => calls.add('move');
 
   @override

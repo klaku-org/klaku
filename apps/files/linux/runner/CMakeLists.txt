@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.13)
-project(runner LANGUAGES CXX)
+project(runner LANGUAGES C CXX)
 
 # Define the application target. To change its name, change BINARY_NAME in the
 # top-level CMakeLists.txt, not the value here, or `flutter run` will no longer
@@ -9,6 +9,9 @@ project(runner LANGUAGES CXX)
 add_executable(${BINARY_NAME}
   "main.cc"
   "my_application.cc"
+  "background_blur.cc"
+  # wayland-scanner's, from wayland-protocols' staging/ext-background-effect.
+  "ext-background-effect-v1-protocol.c"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
 )
 
@@ -22,5 +25,16 @@ add_definitions(-DAPPLICATION_ID="${APPLICATION_ID}")
 # Add dependency libraries. Add any application-specific dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter)
 target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::GTK)
+# Wayland's, for the compositor's blur behind the window (background_blur.cc).
+pkg_check_modules(WAYLAND_CLIENT REQUIRED IMPORTED_TARGET wayland-client)
+target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::WAYLAND_CLIENT)
+# Found where it was built against, as GTK's libraries are: under Nix the
+# loader looks nowhere else.
+get_target_property(RUNNER_RPATH ${BINARY_NAME} INSTALL_RPATH)
+if(NOT RUNNER_RPATH)
+  set(RUNNER_RPATH "${CMAKE_INSTALL_RPATH}")
+endif()
+set_target_properties(${BINARY_NAME} PROPERTIES
+  INSTALL_RPATH "${RUNNER_RPATH};${WAYLAND_CLIENT_LIBRARY_DIRS}")
 
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")

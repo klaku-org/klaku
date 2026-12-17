@@ -148,7 +148,10 @@ class _FilesWindowViewState extends State<FilesWindowView> {
     return ResizeFrame(
       enabled: view.onBeginResize != null,
       onResize: view.onBeginResize ?? (_) {},
+      // Clear behind the places, which are frosted where the window lets
+      // the desktop through; the folder on the page's colour.
       child: KPage(
+        background: const Color(0x00000000),
         child: ListenableBuilder(
           listenable: Listenable.merge([_selection, _board]),
           builder: (context, _) => Row(
@@ -156,65 +159,68 @@ class _FilesWindowViewState extends State<FilesWindowView> {
             children: [
               SizedBox(width: FilesWindowView.sideWidth, child: _places()),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    WindowBar(
-                      onDragStart: view.onBeginMove,
-                      children: [
-                        const Spacer(),
-                        if (view.onAdd case final onAdd?) Builder(builder: (context) => KIconButton(icon: KIcons.plus, tooltip: 'Add here', semanticIdentifier: 'add', onPressed: () => onAdd(context, null))),
-                        if (view.onClose case final onClose?) KIconButton(icon: KIcons.x, tooltip: 'Close', semanticIdentifier: 'close', onPressed: onClose),
-                      ],
-                    ),
-                    KPageTitle(
-                      title: folder.name,
-                      meta: folder.loading ? null : thingsCount(folder.total ?? folder.entries.length),
-                      trail: [
-                        for (final crumb in folder.trail)
-                          KCrumb(
-                            label: crumb.name,
-                            onPressed: () => view.onGo(crumb.path),
-                            onDrop: view.onMoveTo == null ? null : (data) {
-                              if (data is Dragged) view.onMoveTo!(data.names, crumb.path);
-                            },
-                            semanticIdentifier: 'trail.${crumb.name}',
-                            items: [
-                              for (final name in crumb.folders) KMenuItem(label: name, icon: KIcons.folder, onPressed: () => view.onGo('${crumb.path}/$name')),
-                            ],
-                          ),
-                      ],
-                    ),
-                    if (view.onLook != null || view.onSearch != null)
-                      LookChoice(
-                        look: folder.look,
-                        onLook: view.onLook,
-                        leading: view.onSearch == null
-                            ? null
-                            : SizedBox(
-                                width: FilesWindowView.searchWidth,
-                                child: KSearchField(controller: _search, placeholder: 'Search ${folder.name}', onChanged: view.onSearch, semanticIdentifier: 'search'),
-                              ),
+                child: ColoredBox(
+                  color: KlakuTheme.of(context).colors.background,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      WindowBar(
+                        onDragStart: view.onBeginMove,
+                        children: [
+                          const Spacer(),
+                          if (view.onAdd case final onAdd?) Builder(builder: (context) => KIconButton(icon: KIcons.plus, tooltip: 'Add here', semanticIdentifier: 'add', onPressed: () => onAdd(context, null))),
+                          if (view.onClose case final onClose?) KIconButton(icon: KIcons.x, tooltip: 'Close', semanticIdentifier: 'close', onPressed: onClose),
+                        ],
                       ),
-                    Expanded(
-                      child: EntryMenu(
-                        controller: _menu,
-                        entry: _menuFor == null ? null : folder.entry(_menuFor!),
-                        onOpen: view.onOpen,
-                        onChoose: (entry) => _selection.toggle(entry.name),
-                        onArrange: folder.look == FolderLook.tiles && view.onArrange != null ? (entry) => _board.edit(entry.name) : null,
-                        onRename: view.onRename,
-                        onMove: view.onMove == null ? null : (entry) => view.onMove!({entry.name}),
-                        onKeep: view.onKeep,
-                        onTrash: view.onTrash == null ? null : (entry) => view.onTrash!({entry.name}),
-                        child: _body(context),
+                      KPageTitle(
+                        title: folder.name,
+                        meta: folder.loading ? null : thingsCount(folder.total ?? folder.entries.length),
+                        trail: [
+                          for (final crumb in folder.trail)
+                            KCrumb(
+                              label: crumb.name,
+                              onPressed: () => view.onGo(crumb.path),
+                              onDrop: view.onMoveTo == null ? null : (data) {
+                                if (data is Dragged) view.onMoveTo!(data.names, crumb.path);
+                              },
+                              semanticIdentifier: 'trail.${crumb.name}',
+                              items: [
+                                for (final name in crumb.folders) KMenuItem(label: name, icon: KIcons.folder, onPressed: () => view.onGo('${crumb.path}/$name')),
+                              ],
+                            ),
+                        ],
                       ),
-                    ),
-                    KSelectionBar(selection: _selection, semanticIdentifier: 'selection.clear', actions: [
-                      if (view.onMove case final onMove?) KCommandButton(icon: KIcons.folderInput, label: 'move', semanticIdentifier: 'selection.move', onPressed: () => onMove(_selection.chosen)),
-                      if (view.onTrash case final onTrash?) KCommandButton(icon: KIcons.trash2, label: 'trash', semanticIdentifier: 'selection.trash', onPressed: () => onTrash(_selection.chosen)),
-                    ]),
-                  ],
+                      if (view.onLook != null || view.onSearch != null)
+                        LookChoice(
+                          look: folder.look,
+                          onLook: view.onLook,
+                          leading: view.onSearch == null
+                              ? null
+                              : SizedBox(
+                                  width: FilesWindowView.searchWidth,
+                                  child: KSearchField(controller: _search, placeholder: 'Search ${folder.name}', onChanged: view.onSearch, semanticIdentifier: 'search'),
+                                ),
+                        ),
+                      Expanded(
+                        child: EntryMenu(
+                          controller: _menu,
+                          entry: _menuFor == null ? null : folder.entry(_menuFor!),
+                          onOpen: view.onOpen,
+                          onChoose: (entry) => _selection.toggle(entry.name),
+                          onArrange: folder.look == FolderLook.tiles && view.onArrange != null ? (entry) => _board.edit(entry.name) : null,
+                          onRename: view.onRename,
+                          onMove: view.onMove == null ? null : (entry) => view.onMove!({entry.name}),
+                          onKeep: view.onKeep,
+                          onTrash: view.onTrash == null ? null : (entry) => view.onTrash!({entry.name}),
+                          child: _body(context),
+                        ),
+                      ),
+                      KSelectionBar(selection: _selection, semanticIdentifier: 'selection.clear', actions: [
+                        if (view.onMove case final onMove?) KCommandButton(icon: KIcons.folderInput, label: 'move', semanticIdentifier: 'selection.move', onPressed: () => onMove(_selection.chosen)),
+                        if (view.onTrash case final onTrash?) KCommandButton(icon: KIcons.trash2, label: 'trash', semanticIdentifier: 'selection.trash', onPressed: () => onTrash(_selection.chosen)),
+                      ]),
+                    ],
+                  ),
                 ),
               ),
             ],

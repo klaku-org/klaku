@@ -37,7 +37,8 @@ Future<void> main() async {
     });
   }
   final viewModel = FolderViewModel(desktopEnvironment());
-  runApp(KlakuApp(id: 'files', title: 'Klaku Files', home: FilesWindowPage(viewModel: viewModel, window: AppWindow.current)));
+  final window = AppWindow.current;
+  runApp(KlakuApp(id: 'files', title: 'Klaku Files', seeThrough: window.seeThrough, home: FilesWindowPage(viewModel: viewModel, window: window)));
   await viewModel.start();
 }
 

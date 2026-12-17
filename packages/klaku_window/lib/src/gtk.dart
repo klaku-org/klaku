@@ -83,6 +83,22 @@ abstract final class Gtk {
     }
   }
 
+  static final _getData = _lib.lookupFunction<ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>, ffi.Pointer<Utf8>),
+      ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>, ffi.Pointer<Utf8>)>('g_object_get_data');
+
+  /// Whether [window] is clear where nothing is drawn, as its runner marks
+  /// it (`klaku-see-through`) once the compositor has said it will blur
+  /// what is behind. Not the window's visual: on Wayland every one has an
+  /// alpha channel, and is filled black under the app all the same.
+  static bool isClear(ffi.Pointer<ffi.Void> window) {
+    final key = 'klaku-see-through'.toNativeUtf8(allocator: calloc);
+    try {
+      return _getData(window, key) != ffi.nullptr;
+    } finally {
+      calloc.free(key);
+    }
+  }
+
   /// Whether GTK is talking X11 (including XWayland) rather than Wayland.
   ///
   /// Read from the environment GTK chose its backend from. Under Wayland

@@ -16,6 +16,12 @@ class _GtkAppWindow implements AppWindow {
   bool get frameless => true;
 
   @override
+  bool get seeThrough {
+    final window = Gtk.applicationWindow();
+    return window != null && Gtk.isClear(window);
+  }
+
+  @override
   void beginMove() {
     if (Gtk.applicationWindow() case final window?) Gtk.beginMove(window);
   }

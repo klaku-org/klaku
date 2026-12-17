@@ -758,6 +758,19 @@ void main() {
     expect(find.byType(BackdropFilter), findsNothing, reason: 'no wallpaper at all');
   });
 
+  testWidgets('in a see-through window a frosted surface lets the desktop through, and the window is not filled', (tester) async {
+    Future<List<Color>> fills({bool seeThrough = true, bool transparency = true}) async {
+      await tester.pumpWidget(KApp(seeThrough: seeThrough, transparency: transparency, home: const KFrosted(child: Text('places'))));
+      await tester.pumpAndSettle();
+      return [for (final box in tester.widgetList<ColoredBox>(find.ancestor(of: find.text('places'), matching: find.byType(ColoredBox)))) box.color];
+    }
+
+    expect((await fills()).map((c) => c.a), [closeTo(KFrosted.windowTint, 0.01)], reason: 'the tint alone, nothing under it');
+    expect(find.byType(BackdropFilter), findsNothing, reason: 'the compositor blurs, if it does');
+    expect((await fills(transparency: false)).map((c) => c.a), [1.0], reason: 'solid where transparency is off');
+    expect((await fills(seeThrough: false)).map((c) => c.a), [1.0, 1.0], reason: 'a window filled, and solid on it');
+  });
+
   testWidgets('a tile over a picture is stained glass, and its swatch, solid, where transparency is off', (tester) async {
     final picture = MemoryImage(Uint8List(1));
     Future<bool> glass({ImageProvider? image, bool transparency = true}) async {

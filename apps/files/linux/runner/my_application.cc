@@ -4,6 +4,8 @@
 
 #include "flutter/generated_plugin_registrant.h"
 
+#include "background_blur.h"
+
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
@@ -30,15 +32,28 @@ static void my_application_activate(GApplication* application) {
 
   gtk_window_set_default_size(window, 1024, 720);
 
+  // See-through where the app draws nothing, so its frosted sidebar lets
+  // the desktop through, only where the compositor blurs what is behind
+  // (klaku_window's AppWindow.seeThrough); elsewhere opaque.
+  const gboolean see_through = background_blur_available();
+  if (see_through) {
+    gtk_widget_set_visual(
+        GTK_WIDGET(window),
+        gdk_screen_get_rgba_visual(gtk_window_get_screen(window)));
+    gtk_widget_set_app_paintable(GTK_WIDGET(window), TRUE);
+    background_blur_request(window);
+    // What klaku_window's AppWindow.seeThrough reads.
+    g_object_set_data(G_OBJECT(window), "klaku-see-through", GINT_TO_POINTER(1));
+  }
+
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
       project, self->dart_entrypoint_arguments);
 
   FlView* view = fl_view_new(project);
   GdkRGBA background_color;
-  // Background defaults to black, override it here if necessary, e.g. #00000000
-  // for transparent.
-  gdk_rgba_parse(&background_color, "#000000");
+  // Clear, for a window to be seen through; the app fills what it draws.
+  gdk_rgba_parse(&background_color, see_through ? "#00000000" : "#000000");
   fl_view_set_background_color(view, &background_color);
   gtk_widget_show(GTK_WIDGET(view));
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));

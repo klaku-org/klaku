@@ -3,6 +3,8 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
+import '../app/app.dart';
+import '../theme/clear_window.dart';
 import '../theme/theme.dart';
 import '../theme/transparency.dart';
 
@@ -120,9 +122,15 @@ class _Picture extends InheritedWidget {
 /// behind it, and the page's colour over that so words on it read, after
 /// Fluent's acrylic; a page to read, such as every app on a home.
 ///
-/// Solid, the page's colour, where there is no picture behind it, or
+/// In a window that is clear ([KApp.seeThrough]) and over no picture, it
+/// lets the desktop behind the window through instead, more of the page's
+/// colour over it: Flutter cannot see behind the window to blur it, so that
+/// is the compositor's to do, and not every compositor does.
+///
+/// Solid, the page's colour, where there is nothing behind it to show, or
 /// where surfaces may not be see-through ([KTransparency]): the person's
-/// choice, and high contrast.
+/// choice, and high contrast. Its colour is the ground it is on: in a
+/// [KTone], that tone's.
 ///
 /// The blur is worked out again each frame what is behind moves, as the
 /// picture does while pages are swiped: real work for a phone's GPU.
@@ -137,11 +145,16 @@ class KFrosted extends StatelessWidget {
   /// How much of the page's colour lies over the blurred picture.
   static const tint = 0.6;
 
+  /// How much of the page's colour lies over the desktop behind a clear
+  /// window, which may not be blurred at all.
+  static const windowTint = 0.8;
+
   @override
   Widget build(BuildContext context) {
     final background = KlakuTheme.of(context).colors.background;
-    if (!KWallpaper.showsThrough(context)) return ColoredBox(color: background, child: child);
-    return glass(child: ColoredBox(color: background.withValues(alpha: tint), child: child));
+    if (KWallpaper.showsThrough(context)) return glass(child: ColoredBox(color: background.withValues(alpha: tint), child: child));
+    if (ClearWindow.of(context) && KTransparency.of(context)) return ColoredBox(color: background.withValues(alpha: windowTint), child: child);
+    return ColoredBox(color: background, child: child);
   }
 
   /// [child], a see-through fill and what is on it, over the picture behind
