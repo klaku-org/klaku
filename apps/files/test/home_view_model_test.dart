@@ -36,8 +36,17 @@ class _Apps implements AppSource {
   }
 }
 
+/// What hands a file to another app, kept here: what was handed.
+class _Files implements Opener {
+  final opened = <String>[];
+
+  @override
+  Future<void> open(String path) async => opened.add(path);
+}
+
 void main() {
   late _Apps apps;
+  late _Files files;
   late StreamController<void> home;
   late FilesEnvironment environment;
   late HomeViewModel vm;
@@ -45,6 +54,7 @@ void main() {
 
   setUp(() async {
     apps = _Apps();
+    files = _Files();
     home = StreamController<void>();
     final sample = await FilesEnvironment.sample();
     environment = FilesEnvironment(
@@ -53,7 +63,7 @@ void main() {
       trash: sample.trash,
       places: sample.places,
       settings: sample.settings,
-      opener: AndroidOpener(fs: sample.files.fs, files: const NoOpener(), apps: apps),
+      opener: AndroidOpener(fs: sample.files.fs, files: files, apps: apps),
       desktop: '${sample.home}/Documents/Desktop',
       apps: apps,
       homePresses: home.stream,
@@ -97,6 +107,14 @@ void main() {
     await pumpEventQueue();
     expect(apps.started, isEmpty);
     expect(notices.last.message, contains('Could not open Maps.desktop'));
+  });
+
+  test('a folder on home opens in the file manager, not over home', () async {
+    await vm.desktop.newFolder('Photos');
+    final folder = vm.state.desktop.entries.single;
+    await vm.open(folder);
+    expect(files.opened, ['${environment.desktop}/Photos']);
+    expect(vm.desktop.store.path, environment.desktop);
   });
 
   test('apps changing are read again', () async {

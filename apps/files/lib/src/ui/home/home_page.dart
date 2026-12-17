@@ -7,7 +7,6 @@ import '../../domain/entry.dart';
 import '../add/add_here_view.dart';
 import '../core/move_dialog.dart';
 import '../core/name_dialog.dart';
-import '../folder/folder_page.dart';
 import 'home_view.dart';
 import 'home_view_model.dart';
 
@@ -36,7 +35,7 @@ class _HomePageState extends State<HomePage> {
     _notices = _vm.notices.listen((n) {
       if (mounted) showKToast(context, KToast(message: n.message, action: n.action, onAction: n.onAction));
     });
-    // Home pressed: whatever is open over home closes.
+    // Home pressed: whatever is open over home, a sheet or a dialog, closes.
     _toDesktop = _vm.toDesktop.listen((_) {
       if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
     });
@@ -47,14 +46,6 @@ class _HomePageState extends State<HomePage> {
     _notices?.cancel();
     _toDesktop?.cancel();
     super.dispose();
-  }
-
-  void _open(Entry entry) {
-    if (entry is FolderEntry) {
-      Navigator.of(context).push(FolderPage.route(_vm.environment, _vm.desktop.store.pathOf(entry.name)));
-    } else {
-      _vm.desktop.open(entry);
-    }
   }
 
   Future<void> _add(BuildContext anchor, (int, int)? cell) => showKSheet<void>(
@@ -90,7 +81,7 @@ class _HomePageState extends State<HomePage> {
         builder: (context, _) => HomeView(
           key: _view,
           state: _vm.state,
-          onOpen: _open,
+          onOpen: _vm.open,
           onLaunch: _vm.launch,
           onSearch: _vm.search,
           onPin: _vm.pin,

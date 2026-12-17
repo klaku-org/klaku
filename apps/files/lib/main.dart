@@ -20,13 +20,19 @@ import 'src/ui/window/files_window_page.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (defaultTargetPlatform == TargetPlatform.android) {
-    return _runAndroid((environment) async {
+    return _runAndroid((environment, storage) async {
+      // At the folder opened from home, if it was; a folder opened from
+      // home after takes the place of the pages open.
+      final first = await storage.folder() ?? environment.home;
+      final navigator = GlobalKey<NavigatorState>();
+      storage.folders.listen((path) => navigator.currentState?.pushAndRemoveUntil(FolderPage.route(environment, path), (_) => false));
       runApp(KlakuApp(
         id: 'files',
         title: 'Klaku Files',
         density: KDensity.comfortable,
+        navigatorKey: navigator,
         // A folder's page first, as each after it is, so the trail finds it.
-        onGenerateRoute: (_) => FolderPage.route(environment, environment.home),
+        onGenerateRoute: (_) => FolderPage.route(environment, first),
       ));
     });
   }
@@ -40,7 +46,7 @@ Future<void> main() async {
 @pragma('vm:entry-point')
 Future<void> homeMain() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await _runAndroid((environment) async {
+  await _runAndroid((environment, _) async {
     final home = HomeViewModel(environment);
     runApp(KlakuApp(id: 'files', title: 'Klaku Files', density: KDensity.comfortable, home: HomePage(viewModel: home)));
     await home.start();
@@ -48,9 +54,9 @@ Future<void> homeMain() async {
 }
 
 /// [run] over shared storage, once Android allows it, asked for first.
-Future<void> _runAndroid(Future<void> Function(FilesEnvironment environment) run) async {
+Future<void> _runAndroid(Future<void> Function(FilesEnvironment environment, AndroidStorage storage) run) async {
   final storage = await AndroidStorage.connect();
   final environment = androidEnvironment(storage);
-  if (await storage.hasAccess()) return run(environment);
-  runApp(KlakuApp(id: 'files', title: 'Klaku Files', home: StorageAccessPage(hasAccess: storage.hasAccess, askForAccess: storage.askForAccess, onGranted: () => run(environment))));
+  if (await storage.hasAccess()) return run(environment, storage);
+  runApp(KlakuApp(id: 'files', title: 'Klaku Files', home: StorageAccessPage(hasAccess: storage.hasAccess, askForAccess: storage.askForAccess, onGranted: () => run(environment, storage))));
 }

@@ -28,7 +28,8 @@ import java.util.concurrent.Executors
 
 /** The file manager, and the little of Android it needs that Dart cannot
  *  reach: where its folders are, the user's leave to use shared storage,
- *  and handing a file to the app made for it; and, for [HomeActivity], the
+ *  handing a file to the app made for it (a folder's being this one), and
+ *  the folder it was opened at; and, for [HomeActivity], the
  *  apps there are to start and their icons, starting one, word when they
  *  change, and the Home button pressed while home. */
 open class MainActivity : FlutterActivity() {
@@ -40,6 +41,9 @@ open class MainActivity : FlutterActivity() {
 
     /** To tell Dart of a Home press. */
     private var home: MethodChannel? = null
+
+    /** To tell Dart of a folder to open, the file manager already running. */
+    private var folders: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -59,6 +63,7 @@ open class MainActivity : FlutterActivity() {
                     "hasAllFilesAccess" -> result.success(hasAccess())
                     "askAllFilesAccess" -> ask(result)
                     "open" -> open(call.argument<String>("path")!!, result)
+                    "folder" -> result.success(intent?.getStringExtra(FOLDER))
                     else -> result.notImplemented()
                 }
             }
@@ -74,20 +79,34 @@ open class MainActivity : FlutterActivity() {
                 }
             }
         home = MethodChannel(messenger, "org.klaku.files/home")
+        folders = MethodChannel(messenger, "org.klaku.files/folders")
         EventChannel(messenger, "org.klaku.files/apps/changes").setStreamHandler(Changes())
     }
 
     /** Home pressed with home already showing comes as a new intent; Dart
-     *  goes back to the desktop. */
+     *  goes back to the desktop. A folder opened with the file manager
+     *  running comes as one too; Dart opens it in place of what was. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_HOME)) home?.invokeMethod("pressed", null)
+        intent.getStringExtra(FOLDER)?.let { folders?.invokeMethod("open", it) }
     }
 
     /** Hands the file at [path] to the app made for it, through
-     *  [OpenProvider], which lets that app read it alone. */
+     *  [OpenProvider], which lets that app read it alone; a folder to the
+     *  file manager, in its own task, opened at it. */
     private fun open(path: String, result: MethodChannel.Result) {
         val file = File(path)
+        if (file.isDirectory) {
+            startActivity(
+                Intent(this, MainActivity::class.java)
+                    .putExtra(FOLDER, path)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            )
+            result.success(null)
+            return
+        }
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(OpenProvider.uriFor(file), OpenProvider.typeOf(file))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -202,5 +221,8 @@ open class MainActivity : FlutterActivity() {
 
         /** An icon's side: the largest a tile draws one, 40px, and some over. */
         const val ICON_DP = 48
+
+        /** The extra naming the folder the file manager opens at. */
+        const val FOLDER = "org.klaku.files.FOLDER"
     }
 }

@@ -6,6 +6,7 @@ import '../../data/repositories/app_catalog.dart';
 import '../../data/services/desktop_file.dart';
 import '../../data/services/environment.dart';
 import '../../domain/app.dart';
+import '../../domain/entry.dart';
 import '../folder/folder_view_model.dart';
 import 'home_state.dart';
 
@@ -74,6 +75,17 @@ class HomeViewModel extends ChangeNotifier {
   void search(String query) {
     _query = query;
     notifyListeners();
+  }
+
+  /// Opens what is on the desktop in the app made for it: a folder too, in
+  /// the file manager, as Files from the apps opens, not over home.
+  Future<void> open(Entry entry) async {
+    if (entry is! FolderEntry) return desktop.open(entry);
+    try {
+      await environment.opener.open(desktop.store.pathOf(entry.name));
+    } on Exception catch (e) {
+      _tell(FilesNotice('Could not open ${entry.name}: $e'));
+    }
   }
 
   Future<void> launch(InstalledApp app) async {
