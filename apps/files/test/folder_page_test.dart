@@ -13,7 +13,9 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final environment = await tester.runAsync(FilesEnvironment.sample) as FilesEnvironment;
-    await tester.pumpWidget(KlakuApp(id: 'test', density: KDensity.comfortable, home: FolderPage(environment: environment, path: environment.home)));
+    // The phone's files open over home, as a page from its foot.
+    await tester.pumpWidget(KlakuApp(id: 'test', density: KDensity.comfortable, home: const SizedBox.expand(key: Key('home'))));
+    Navigator.of(tester.element(find.byKey(const Key('home')))).push(FolderPage.route(environment, environment.home));
     await tester.pumpAndSettle();
     return environment;
   }
@@ -41,7 +43,7 @@ void main() {
     await tester.tap(find.bySemanticsIdentifier('trail.Home'));
     await tester.pumpAndSettle();
     expect(find.text('Documents'), findsOneWidget);
-    expect(Navigator.of(tester.element(find.text('Documents'))).canPop(), isFalse, reason: 'home is the first page again');
+    expect(find.byType(FolderPage, skipOffstage: false), findsOneWidget, reason: 'the storage is the only folder open again');
   });
 
   testWidgets('a tile held and let go on a folder\'s tile moves into it', (tester) async {

@@ -27,6 +27,8 @@ final files = WidgetbookFolder(name: 'Files', children: [
     WidgetbookUseCase(name: 'the desktop lived with', builder: (context) => framed(phone, _home(_desktop))),
     WidgetbookUseCase(name: 'a new desktop', builder: (context) => framed(phone, _home(_desktop.take(4).toList()))),
     WidgetbookUseCase(name: 'nothing on it', builder: (context) => framed(phone, _home(const []))),
+    WidgetbookUseCase(name: 'every app', builder: (context) => framed(phone, _home(_desktop, page: HomeView.appsPage))),
+    WidgetbookUseCase(name: 'an app searched for', builder: (context) => framed(phone, _home(_desktop, page: HomeView.appsPage, query: 'ca'))),
   ]),
   WidgetbookComponent(name: 'AddHereView', useCases: [
     WidgetbookUseCase(
@@ -270,23 +272,49 @@ final _desktop = <Entry>[
   TextEntry(name: 'Groceries.md', title: 'Groceries', excerpt: 'Oat milk, lemons, rice, something for Friday', modified: _ago(const Duration(minutes: 40))),
   PictureEntry(name: 'Allotment.jpg', image: const _Picture.field(), modified: _ago(const Duration(days: 70))),
   const FolderEntry(name: 'Trips', count: 7, contents: [EntryMark.picture, EntryMark.text, EntryMark.document, EntryMark.app, EntryMark.picture, EntryMark.text]),
-  const AppEntry(name: 'Phone.desktop', label: 'Phone', icon: KIcons.phone),
-  const AppEntry(name: 'Messages.desktop', label: 'Messages', icon: KIcons.messageSquare, count: 2, swatch: KSwatchName.rose),
-  const AppEntry(name: 'Camera.desktop', label: 'Camera', icon: KIcons.camera, swatch: KSwatchName.lilac),
+  const AppEntry(name: 'Phone.desktop', label: 'Phone', icon: KIcons.phone, android: 'org.example.phone/.Phone'),
+  const AppEntry(name: 'Messages.desktop', label: 'Messages', icon: KIcons.messageSquare, android: 'org.example.messages/.Messages', count: 2, swatch: KSwatchName.rose),
+  const AppEntry(name: 'Camera.desktop', label: 'Camera', icon: KIcons.camera, android: 'org.example.camera/.Camera', swatch: KSwatchName.lilac),
   const AppEntry(name: 'Notes.desktop', label: 'Notes', icon: KIcons.stickyNote, swatch: KSwatchName.butter),
   DocumentEntry(name: 'Lease 2026.pdf', detail: '3 pages', modified: _ago(const Duration(days: 17))),
 ];
 
 FolderState _desktopFolder(FolderLook look) => FolderState(name: 'Desktop', trail: _homeTrail, entries: _desktop, look: look);
 
-Widget _home(List<Entry> entries) => HomeView(
-      desktop: FolderState(name: 'Desktop', entries: entries),
+/// The apps on the phone, by name; Phone, Messages and Camera are on the
+/// desktop already.
+const _apps = [
+  InstalledApp(id: 'org.example.calculator/.Calculator', label: 'Calculator'),
+  InstalledApp(id: 'org.example.calendar/.Calendar', label: 'Calendar'),
+  InstalledApp(id: 'org.example.camera/.Camera', label: 'Camera'),
+  InstalledApp(id: 'org.example.clock/.Clock', label: 'Clock'),
+  InstalledApp(id: 'org.example.maps/.Maps', label: 'Maps'),
+  InstalledApp(id: 'org.example.messages/.Messages', label: 'Messages'),
+  InstalledApp(id: 'org.example.music/.Music', label: 'Music'),
+  InstalledApp(id: 'org.example.phone/.Phone', label: 'Phone'),
+  InstalledApp(id: 'org.example.podcasts/.Podcasts', label: 'Podcasts'),
+  InstalledApp(id: 'org.example.weather/.Weather', label: 'Weather'),
+];
+
+Widget _home(List<Entry> entries, {int page = 0, String query = ''}) => HomeView(
+      state: HomeState(
+        desktop: FolderState(name: 'Desktop', entries: entries),
+        query: query,
+        apps: [
+          for (final app in _apps)
+            if (app.label.toLowerCase().startsWith(query)) app,
+        ],
+      ),
+      initialPage: page,
       onOpen: ignore,
+      onLaunch: ignore,
       onSearch: ignore,
-      onAllApps: ignore,
+      onPin: ignore,
       onArrange: ignore,
       onResize: ignore,
       onRecolour: ignore,
-      onRemove: ignore,
+      onRename: ignore,
+      onMove: ignore,
+      onTrash: ignore,
       onAdd: (_, _) async {},
     );

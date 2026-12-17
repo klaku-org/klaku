@@ -1,5 +1,6 @@
 import 'package:file/memory.dart';
 
+import 'app_source.dart';
 import 'ejector.dart';
 import 'folder_files.dart';
 import 'opener.dart';
@@ -9,12 +10,24 @@ import 'sample_home.dart';
 import 'trash.dart';
 
 /// Everything Files runs over that differs by platform: the folders, the
-/// trash, the places, the settings and what opens a file. Each platform makes its own in
+/// trash, the places, the settings and what opens a file; on a phone, the
+/// desktop as home and the apps installed. Each platform makes its own in
 /// one place: the desktop's in `native_environment.dart`, a home kept in
 /// memory by [FilesEnvironment.sample]. A service added here is one every
 /// platform has to say how it gives.
 class FilesEnvironment {
-  const FilesEnvironment({required this.home, required this.files, required this.trash, required this.places, required this.settings, this.opener = const NoOpener(), this.ejector = const NoEjector()});
+  const FilesEnvironment({
+    required this.home,
+    required this.files,
+    required this.trash,
+    required this.places,
+    required this.settings,
+    this.opener = const NoOpener(),
+    this.ejector = const NoEjector(),
+    this.desktop,
+    this.apps = const NoApps(),
+    this.homePresses = const Stream.empty(),
+  });
 
   /// A home in memory, with a few things in it, which nothing opens: the
   /// web demo and tests.
@@ -45,4 +58,14 @@ class FilesEnvironment {
 
   /// What takes a device out.
   final Ejector ejector;
+
+  /// The desktop folder, which Files shows as a phone's home screen; none
+  /// where Files is not home.
+  final String? desktop;
+
+  /// The apps installed, which home lists and pins.
+  final AppSource apps;
+
+  /// Presses of the Home button while Files is home already.
+  final Stream<void> homePresses;
 }

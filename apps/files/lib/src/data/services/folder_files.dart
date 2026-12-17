@@ -4,6 +4,7 @@ import 'package:file/file.dart';
 import 'package:flutter/painting.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
+import '../../domain/app.dart';
 import '../../domain/entry.dart';
 import '../../domain/folder_layout.dart';
 import 'desktop_file.dart';
@@ -14,13 +15,17 @@ import 'file_image.dart';
 /// the web demo and tests. Nothing about which folder is open, or how what
 /// is in it is ordered: the repository's.
 class FolderFiles {
-  FolderFiles(this.fs, {this.iconOf});
+  FolderFiles(this.fs, {this.iconOf, this.androidAppOf});
 
   final FileSystem fs;
 
   /// An app's icon as a picture, by the name its `.desktop` file gives;
   /// none where there is no theme to look in, or it has none.
   final ImageProvider? Function(String name)? iconOf;
+
+  /// The Android app a `.desktop` file names by `X-Klaku-Android=`, for its
+  /// icon; none where this is not a phone, or it is not installed.
+  final InstalledApp? Function(String component)? androidAppOf;
 
   /// How much of a text is read for its tile: its title and first lines.
   static const _peek = 2048;
@@ -115,8 +120,17 @@ class FolderFiles {
   Future<AppEntry?> _app(String name, File file, DateTime modified) async {
     final entry = DesktopFile.parse(await file.readAsString());
     if (entry == null || entry.hidden) return null;
-    final image = entry.icon == null ? null : iconOf?.call(entry.icon!);
-    return AppEntry(name: name, label: entry.name, icon: image == null ? KIcons.appWindow : null, image: image, modified: modified);
+    final android = entry.android == null ? null : androidAppOf?.call(entry.android!);
+    final image = android?.image ?? (entry.icon == null ? null : iconOf?.call(entry.icon!));
+    return AppEntry(
+      name: name,
+      label: entry.name,
+      icon: image == null ? KIcons.appWindow : null,
+      image: image,
+      tinted: android?.tinted ?? true,
+      android: entry.android,
+      modified: modified,
+    );
   }
 
   /// A file's mark by its name alone, for a folder's tile.
@@ -180,6 +194,13 @@ class FolderFiles {
   Future<String> newNote(String folder, {String name = 'Untitled.md'}) async {
     final free = await freeName(folder, name);
     await fs.file(fs.path.join(folder, free)).create();
+    return free;
+  }
+
+  /// Puts [app] in [folder] as a `.desktop` file named for it; its name.
+  Future<String> newApp(String folder, DesktopFile app) async {
+    final free = await freeName(folder, '${app.name.replaceAll('/', ' ')}.desktop');
+    await fs.file(fs.path.join(folder, free)).writeAsString(app.text, flush: true);
     return free;
   }
 

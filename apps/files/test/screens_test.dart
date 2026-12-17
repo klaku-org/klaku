@@ -48,7 +48,7 @@ void main() {
     await tester.pumpWidget(KlakuApp(
       id: 'test',
       density: KDensity.comfortable,
-      home: HomeView(desktop: desktop(), onOpen: (_) {}, onSearch: () {}, onAllApps: () {}, onArrange: (_) {}, onResize: (_, _) {}, onRecolour: (_, _) {}, onRemove: (_) {}, onAdd: (_, _) async {}),
+      home: HomeView(state: home(), onOpen: (_) {}, onLaunch: (_) {}, onSearch: (_) {}, onPin: (_) {}, onArrange: (_) {}, onResize: (_, _) {}, onRecolour: (_, _) {}, onRename: (_) {}, onMove: (_) {}, onTrash: (_) {}, onAdd: (_, _) async {}),
     ));
     await expectScreen(tester, 'home', scheme);
 
@@ -60,6 +60,11 @@ void main() {
     final context = tester.element(find.byType(HomeView));
     showKSheet<void>(context: context, title: 'add here', builder: (_) => AddHereView(folder: 'Documents/Desktop', onNote: () {}, onFolder: () {}, onApp: () {}, onFile: () {}));
     await expectScreen(tester, 'add_here', scheme);
+    await tester.tapAt(const Offset(195, 100));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsIdentifier('apps'));
+    await expectScreen(tester, 'home_apps', scheme);
   });
 
   testScreens('files in a window, as a table and as tiles', (tester, scheme) async {

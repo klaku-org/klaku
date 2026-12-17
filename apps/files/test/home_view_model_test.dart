@@ -1,0 +1,116 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:klaku_files/src/data/services/android_opener.dart';
+import 'package:klaku_files/src/data/services/app_source.dart';
+import 'package:klaku_files/src/data/services/environment.dart';
+import 'package:klaku_files/src/data/services/opener.dart';
+import 'package:klaku_files/src/domain/app.dart';
+import 'package:klaku_files/src/domain/entry.dart';
+import 'package:klaku_files/src/ui/folder/folder_view_model.dart';
+import 'package:klaku_files/src/ui/home/home_view_model.dart';
+
+/// A phone's apps, kept here: what was started, and a change to say.
+class _Apps implements AppSource {
+  final installed = <InstalledApp>[
+    const InstalledApp(id: 'org.example.podcasts/.Podcasts', label: 'Podcasts'),
+    const InstalledApp(id: 'org.example.camera/.Camera', label: 'Camera'),
+    const InstalledApp(id: 'org.example.calculator/.Calculator', label: 'Calculator'),
+    const InstalledApp(id: 'org.example.maps/.Maps', label: 'Maps'),
+  ];
+  final started = <String>[];
+  final _changes = StreamController<void>.broadcast();
+
+  void change() => _changes.add(null);
+
+  @override
+  Future<List<InstalledApp>> apps() async => [...installed];
+
+  @override
+  Stream<void> get changes => _changes.stream;
+
+  @override
+  Future<void> launch(String id) async {
+    if (!installed.any((a) => a.id == id)) throw OpenFailure('$id is not installed.');
+    started.add(id);
+  }
+}
+
+void main() {
+  late _Apps apps;
+  late StreamController<void> home;
+  late FilesEnvironment environment;
+  late HomeViewModel vm;
+  late List<FilesNotice> notices;
+
+  setUp(() async {
+    apps = _Apps();
+    home = StreamController<void>();
+    final sample = await FilesEnvironment.sample();
+    environment = FilesEnvironment(
+      home: sample.home,
+      files: sample.files,
+      trash: sample.trash,
+      places: sample.places,
+      settings: sample.settings,
+      opener: AndroidOpener(fs: sample.files.fs, files: const NoOpener(), apps: apps),
+      desktop: '${sample.home}/Documents/Desktop',
+      apps: apps,
+      homePresses: home.stream,
+    );
+    vm = HomeViewModel(environment);
+    notices = [];
+    vm.notices.listen(notices.add);
+    await vm.start();
+  });
+
+  tearDown(() => vm.dispose());
+
+  test('home is the desktop folder, made where there is none, and every app by name', () async {
+    expect(await environment.files.fs.directory(environment.desktop!).exists(), isTrue);
+    expect(vm.state.desktop.entries, isEmpty);
+    expect([for (final a in vm.state.apps) a.label], ['Calculator', 'Camera', 'Maps', 'Podcasts']);
+  });
+
+  test('a search finds the apps with a word that starts with it', () {
+    vm.search('ca');
+    expect([for (final a in vm.state.apps) a.label], ['Calculator', 'Camera']);
+  });
+
+  test('an app pinned is a file on the desktop that starts it, and pinned once', () async {
+    final maps = apps.installed.last;
+    await vm.pin(maps);
+    final entry = vm.state.desktop.entries.single as AppEntry;
+    expect((entry.name, entry.label, entry.android), ('Maps.desktop', 'Maps', maps.id));
+    expect(vm.state.isPinned(maps), isTrue);
+    await pumpEventQueue();
+    expect(notices.last.message, 'Maps is on home');
+
+    await vm.desktop.open(entry);
+    expect(apps.started, [maps.id]);
+  });
+
+  test('an app gone since it was pinned says so when opened', () async {
+    final maps = apps.installed.removeLast();
+    await vm.pin(maps);
+    await vm.desktop.open(vm.state.desktop.entries.single);
+    await pumpEventQueue();
+    expect(apps.started, isEmpty);
+    expect(notices.last.message, contains('Could not open Maps.desktop'));
+  });
+
+  test('apps changing are read again', () async {
+    apps.installed.add(const InstalledApp(id: 'org.example.clock/.Clock', label: 'Clock'));
+    apps.change();
+    await pumpEventQueue();
+    expect([for (final a in vm.state.apps) a.label], contains('Clock'));
+  });
+
+  test('the Home button puts the search away and asks for the desktop', () async {
+    final toDesktop = expectLater(vm.toDesktop, emits(null));
+    vm.search('ca');
+    home.add(null);
+    await toDesktop;
+    expect(vm.state.query, isEmpty);
+  });
+}

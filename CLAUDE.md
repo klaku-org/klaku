@@ -38,8 +38,13 @@ no services, so it has no Environment; Notes on a phone, a different app
   phone's home: the desktop is a folder (`Documents/Desktop` on Android,
   `~/Desktop` on Linux), its files the tiles, apps among them as files that
   open them. On Linux it is a frameless window over the home
-  (`FilesWindowPage`, `FolderViewModel`); on Android a page for each
-  folder over shared storage (`FolderPage`), once all-files access is given
+  (`FilesWindowPage`, `FolderViewModel`); on Android two activities:
+  `HomeActivity` (`homeMain`), the phone's home (`HomePage`,
+  `HomeViewModel`): the desktop, every app a swipe across (`AndroidApps`,
+  Android's `LauncherApps`), an app pinned being a `.desktop` file whose
+  `X-Klaku-Android=` names it; and `MainActivity`, the file manager, an app
+  on it like any other, a page for each folder over shared storage
+  (`FolderPage`), once all-files access is given
   (`AndroidStorage`, `MainActivity`; `OpenProvider` hands a file to the
   app that opens it); the web demo is the window over a home kept in memory
   (`main_web.dart`). Its views are drawn from

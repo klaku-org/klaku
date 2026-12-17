@@ -82,10 +82,11 @@ Widget entryTile(
         onContextMenu: onContextMenu,
         semanticIdentifier: id,
       ),
-    AppEntry(:final label, :final icon, :final image, :final count) => KAppTile(
+    AppEntry(:final label, :final icon, :final image, :final tinted, :final count) => KAppTile(
         label: label,
         icon: icon,
         image: image,
+        tintImage: tinted,
         count: count,
         swatch: swatch,
         size: size,
@@ -99,7 +100,7 @@ Widget entryTile(
 
 /// An entry's small mark, for a row.
 Widget entryIcon(Entry entry) => switch (entry) {
-      AppEntry(:final icon, :final image) => KAppIcon(swatch: swatchOf(entry), icon: icon, image: image),
+      AppEntry(:final icon, :final image, :final tinted) => KAppIcon(swatch: swatchOf(entry), icon: icon, image: image, tintImage: tinted),
       PictureEntry(:final image?) => KFileIcon(image: image),
       FolderEntry() => KFileIcon(swatch: swatchOf(entry), icon: KIcons.folder),
       TextEntry() => KFileIcon(swatch: swatchOf(entry), icon: KIcons.stickyNote),

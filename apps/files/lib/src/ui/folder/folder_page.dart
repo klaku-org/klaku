@@ -26,7 +26,10 @@ class FolderPage extends StatefulWidget {
   /// The page of the folder at [path], named by it, so a step of the trail
   /// finds it.
   static Route<void> route(FilesEnvironment environment, String path) =>
-      KPageRoute<void>(settings: RouteSettings(name: path), builder: (_) => FolderPage(environment: environment, path: path));
+      KPageRoute<void>(settings: RouteSettings(name: path, arguments: _folder), builder: (_) => FolderPage(environment: environment, path: path));
+
+  /// What marks a route as a folder's page, from what is under them.
+  static const _folder = #folder;
 
   @override
   State<FolderPage> createState() => _FolderPageState();
@@ -60,16 +63,18 @@ class _FolderPageState extends State<FolderPage> {
   }
 
   /// Back to the page of [path], where it is under this one; else that
-  /// folder in place of the first page, as it is above where they began.
+  /// folder in place of the folders' pages, as it is above where they
+  /// began. What is under them, not a folder's page, stays: home. The first
+  /// page stays too, as there is nothing to go back to under it.
   void _go(String path) {
     final navigator = Navigator.of(context);
     var found = false;
     navigator.popUntil((route) {
-      final name = route.settings.name ?? (route.isFirst ? widget.environment.home : null);
-      found = name == path;
-      return found || route.isFirst;
+      final folder = route.settings.arguments == FolderPage._folder;
+      found = folder && route.settings.name == path;
+      return found || !folder || route.isFirst;
     });
-    if (!found) navigator.pushReplacement(FolderPage.route(widget.environment, path));
+    if (!found) navigator.push(FolderPage.route(widget.environment, path));
   }
 
   Future<void> _add(BuildContext anchor, (int, int)? cell) => showKSheet<void>(
@@ -112,6 +117,7 @@ class _FolderPageState extends State<FolderPage> {
           onLook: _vm.showAs,
           onArrange: _vm.arrange,
           onResize: _vm.resize,
+          onRecolour: _vm.recolour,
           onAdd: _add,
           onRename: (entry) => showNameDialog(context, title: 'Rename', action: 'Rename', initial: entry.name, onName: (name) => _vm.rename(entry, name)),
           onMove: _move,

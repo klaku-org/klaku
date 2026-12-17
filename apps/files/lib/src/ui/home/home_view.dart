@@ -1,73 +1,183 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
+import '../../domain/app.dart';
 import '../../domain/entry.dart';
 import '../folder/entries.dart';
-import '../folder/folder_state.dart';
 import '../folder/folder_view.dart';
+import 'home_state.dart';
 
-/// The desktop folder as a phone's home screen, drawn from [desktop]
-/// alone: the time and the day, what is on the desktop as tiles low under
-/// them, within reach, and at the foot a search and the way to every app.
-/// No name over it: home is where it is.
+/// The desktop folder as a phone's home screen, drawn from [state] alone:
+/// the time and the day, what is on the desktop as tiles low under them,
+/// within reach, and at the foot a search and every app; and, a swipe
+/// across, every app by name, Files among them. No name over the desktop:
+/// home is where it is.
 ///
-/// A tile opens what it is; its menu sizes it, colours it, arranges the
-/// desktop or takes it off. Held, a tile lifts to be put elsewhere, and an
-/// empty cell held asks what to add there. Back while arranging is done
-/// arranging; back at home does nothing, as home is where back ends.
+/// A tile opens what it is; its menu is a folder's (open, rename, move, to
+/// the trash) with its size and colour. An app is a file on the desktop
+/// like any other: pinned, a `.desktop` file is put there; moved to the
+/// trash, it is gone from home, and the app stays installed. Held, a tile
+/// lifts to be put elsewhere, and an empty cell held asks what to add
+/// there. Back while arranging is done arranging; back from apps comes to
+/// the desktop; back at home does nothing, as home is where back ends.
 class HomeView extends StatefulWidget {
   const HomeView({
-    required this.desktop,
+    required this.state,
     required this.onOpen,
+    required this.onLaunch,
     required this.onSearch,
-    required this.onAllApps,
+    this.onPin,
     this.onArrange,
     this.onResize,
     this.onRecolour,
-    this.onRemove,
+    this.onRename,
+    this.onMove,
+    this.onTrash,
     this.onAdd,
+    this.toDesktop,
+    this.initialPage = 0,
     super.key,
   });
 
-  /// The desktop folder: what is on it and where.
-  final FolderState desktop;
+  final HomeState state;
 
+  /// A thing on the desktop opened: an app started, a file in its app.
   final ValueChanged<Entry> onOpen;
 
-  /// Search opened, from the foot.
-  final VoidCallback onSearch;
+  /// An app started from every app.
+  final ValueChanged<InstalledApp> onLaunch;
 
-  /// Every app, from the foot.
-  final VoidCallback onAllApps;
+  /// What the apps are to be narrowed to, as it is typed.
+  final ValueChanged<String> onSearch;
+
+  /// An app put on the desktop.
+  final ValueChanged<InstalledApp>? onPin;
 
   final ValueChanged<KTileLayout>? onArrange;
   final void Function(String name, KTileSize size)? onResize;
   final void Function(String name, KSwatchName swatch)? onRecolour;
+  final ValueChanged<Entry>? onRename;
 
-  /// A thing to be taken off the desktop.
-  final ValueChanged<String>? onRemove;
+  /// A thing on the desktop to be moved to a folder asked for.
+  final ValueChanged<Entry>? onMove;
+  final ValueChanged<Entry>? onTrash;
 
   /// Something to be added: a note, a folder, an app; see [AddHere].
   final AddHere? onAdd;
 
-  /// The sizes a tile is offered, in its menu and its resize corner.
-  static const sizes = [(KTileSize.small, 'Small'), (KTileSize.medium, 'Medium'), (KTileSize.wide, 'Wide')];
+  /// An event each time home should show the desktop again, with its search
+  /// put away: the Home button pressed while home is showing.
+  final Stream<void>? toDesktop;
+  /// The page shown first: the desktop, 0, or every app, [appsPage].
+  final int initialPage;
+
+  /// The page of every app, for what asks to show it.
+  static const appsPage = 1;
 
   @override
-  State<HomeView> createState() => _HomeViewState();
+  State<HomeView> createState() => HomeViewState();
 }
 
-class _HomeViewState extends State<HomeView> {
+/// [HomeView]'s own: which page shows, and what is arranged.
+class HomeViewState extends State<HomeView> {
+  late final _pages = PageController(initialPage: widget.initialPage);
+  final _search = FocusNode(debugLabel: 'search apps');
   final _board = KTileBoardController();
-  final _menu = KMenuController();
-  String? _menuFor;
-  KTileLayout? _layout;
+  late int _page = widget.initialPage;
+  StreamSubscription<void>? _toDesktop;
+
+  @override
+  void initState() {
+    super.initState();
+    // Home pressed while home is showing: back to the desktop, as a home
+    // screen does.
+    _toDesktop = widget.toDesktop?.listen((_) {
+      _search.unfocus();
+      _board.done();
+      if (_page != 0) show(0);
+    });
+  }
 
   @override
   void dispose() {
+    _toDesktop?.cancel();
+    _pages.dispose();
     _board.dispose();
+    _search.dispose();
     super.dispose();
   }
+
+  /// Shows the desktop, page 0, or every app, [HomeView.appsPage].
+  void show(int page) {
+    final motion = KMotion.of(context);
+    if (motion.slow == Duration.zero) {
+      _pages.jumpToPage(page);
+    } else {
+      _pages.animateToPage(page, duration: motion.slow, curve: KMotion.enter);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (_board.editing) {
+          _board.done();
+        } else if (_page != 0) {
+          show(0);
+        }
+      },
+      child: KPage(
+        child: ListenableBuilder(
+          listenable: _board,
+          builder: (context, _) => PageView(
+            controller: _pages,
+            onPageChanged: (page) {
+              setState(() => _page = page);
+              if (page == 0) _search.unfocus();
+              _board.done();
+            },
+            children: [
+              _Desktop(
+                view: widget,
+                board: _board,
+                onSearch: () {
+                  show(HomeView.appsPage);
+                  _search.requestFocus();
+                },
+                onAllApps: () => show(HomeView.appsPage),
+              ),
+              KPivot(items: [KPivotItem(label: 'apps', semanticIdentifier: 'pivot.apps', builder: (_) => _Apps(view: widget, search: _search))]),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The day and time, the desktop's tiles low under them, and a bar at the
+/// foot to search or go to every app.
+class _Desktop extends StatefulWidget {
+  const _Desktop({required this.view, required this.board, required this.onSearch, required this.onAllApps});
+
+  final HomeView view;
+  final KTileBoardController board;
+  final VoidCallback onSearch;
+  final VoidCallback onAllApps;
+
+  @override
+  State<_Desktop> createState() => _DesktopState();
+}
+
+class _DesktopState extends State<_Desktop> {
+  final _menu = KMenuController();
+  String? _menuFor;
+  KTileLayout? _layout;
 
   void _openMenu(String name, Offset at) {
     setState(() => _menuFor = name);
@@ -76,85 +186,60 @@ class _HomeViewState extends State<HomeView> {
 
   @override
   Widget build(BuildContext context) {
-    final view = widget;
+    final view = widget.view;
+    final board = widget.board;
     final grid = KLayoutGrid.of(context);
-    return ListenableBuilder(
-      listenable: _board,
-      builder: (context, _) => PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) => _board.done(),
-        child: KPage(
-          child: KMenuAnchor(
-            controller: _menu,
-            items: _menuItems(context),
-            // While arranging, a tap anywhere the tiles are not is done.
-            child: GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onTap: _board.editing ? _board.done : null,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+    final desktop = view.state.desktop;
+    final menuFor = _menuFor;
+    return EntryMenu(
+      controller: _menu,
+      entry: menuFor == null ? null : desktop.entry(menuFor),
+      onOpen: view.onOpen,
+      size: menuFor == null ? null : _layout?.places[menuFor]?.size,
+      onResize: view.onResize,
+      onRecolour: view.onRecolour,
+      onArrange: view.onArrange != null && !board.editing ? (entry) => board.edit(entry.name) : null,
+      onRename: view.onRename,
+      onMove: view.onMove,
+      onTrash: view.onTrash,
+      // While arranging, a tap anywhere the tiles are not is done.
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: board.editing ? board.done : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The day at the top, to read; the tiles at the foot, within
+            // reach, the room left over between them.
+            Padding(padding: EdgeInsets.fromLTRB(grid.margin, grid.margin, grid.margin, 0), child: const KToday()),
+            Expanded(
+              child: KReachScroll(
+                padding: EdgeInsets.fromLTRB(grid.margin, grid.margin, grid.margin, grid.gutter),
                 children: [
-                  // The day at the top, to read; the tiles at the foot, within
-                  // reach, the room left over between them.
-                  Padding(padding: EdgeInsets.fromLTRB(grid.margin, grid.margin, grid.margin, 0), child: const KToday()),
-                  Expanded(
-                    child: KReachScroll(
-                      padding: EdgeInsets.fromLTRB(grid.margin, grid.margin, grid.margin, grid.gutter),
-                      children: [
-                        EntryBoard(
-                          state: view.desktop,
-                          controller: _board,
-                          onPressed: view.onOpen,
-                          onMenu: _openMenu,
-                          onArrange: view.onArrange,
-                          onResize: view.onResize,
-                          onAdd: view.onAdd,
-                          onLaidOut: (layout) => _layout = layout,
-                        ),
-                      ],
-                    ),
-                  ),
-                  KFootBar(
-                    actions: [KIconButton(icon: KIcons.layoutGrid, tooltip: 'All apps', semanticIdentifier: 'apps', onPressed: view.onAllApps)],
-                    child: _SearchButton(onPressed: view.onSearch),
+                  EntryBoard(
+                    state: desktop,
+                    controller: board,
+                    onPressed: view.onOpen,
+                    onMenu: _openMenu,
+                    onArrange: view.onArrange,
+                    onResize: view.onResize,
+                    onAdd: view.onAdd,
+                    onLaidOut: (layout) => _layout = layout,
                   ),
                 ],
               ),
             ),
-          ),
+            KFootBar(
+              actions: [
+                KIconButton(icon: KIcons.layoutGrid, tooltip: 'All apps', semanticIdentifier: 'apps', onPressed: widget.onAllApps),
+              ],
+              child: _SearchButton(onPressed: widget.onSearch),
+            ),
+          ],
         ),
       ),
     );
   }
-
-  List<Widget> _menuItems(BuildContext context) {
-    final view = widget;
-    final name = _menuFor;
-    final entry = name == null ? null : view.desktop.entry(name);
-    if (name == null || entry == null) return const [];
-    final swatches = KlakuTheme.of(context).swatches;
-    return [
-      if (view.onResize case final onResize?)
-        for (final (size, label) in HomeView.sizes)
-          KMenuItem(label: label, icon: _sizeOf(name) == size ? KIcons.check : null, onPressed: () => onResize(name, size)),
-      if (view.onRecolour case final onRecolour?)
-        KMenuSection(
-          child: KSwatchPicker<KSwatch>(
-            values: swatches.all,
-            selected: swatches[entry.swatch ?? KSwatchName.stone],
-            onSelected: (s) => onRecolour(name, s.name),
-            colorOf: (s) => s.paper,
-            labelOf: (s) => s.name.name,
-            checkColorOf: (s) => s.ink,
-          ),
-        ),
-      const KMenuDivider(),
-      if (view.onArrange != null && !_board.editing) KMenuItem(label: 'Arrange the desktop', icon: KIcons.move, onPressed: () => _board.edit(name)),
-      if (view.onRemove case final onRemove?) KMenuItem(label: 'Take off the desktop', icon: KIcons.x, onPressed: () => onRemove(name)),
-    ];
-  }
-
-  KTileSize? _sizeOf(String name) => _layout?.places[name]?.size;
 }
 
 /// A search to press, as wide as the foot leaves it.
@@ -169,7 +254,7 @@ class _SearchButton extends StatelessWidget {
     final height = theme.density.minHitSize > 0 ? theme.density.minHitSize : theme.density.controlHeight;
     return KSurface(
       onPressed: onPressed,
-      semanticLabel: 'Search',
+      semanticLabel: 'Search apps',
       semanticIdentifier: 'search',
       ink: theme.colors.inkMuted,
       height: height,
@@ -179,6 +264,100 @@ class _SearchButton extends StatelessWidget {
         const SizedBox(width: KSpace.s8),
         Text(KLocalizations.of(context).search, style: theme.typography.body),
       ]),
+    );
+  }
+}
+
+/// Every app by name, a search above them; one not on the desktop can be
+/// pinned there from its menu.
+class _Apps extends StatefulWidget {
+  const _Apps({required this.view, required this.search});
+
+  final HomeView view;
+
+  /// The search field's focus, which the desktop's search asks for.
+  final FocusNode search;
+
+  @override
+  State<_Apps> createState() => _AppsState();
+}
+
+class _AppsState extends State<_Apps> {
+  late final _search = TextEditingController(text: widget.view.state.query);
+  final _menu = KMenuController();
+  InstalledApp? _menuFor;
+  StreamSubscription<void>? _toDesktop;
+
+  @override
+  void initState() {
+    super.initState();
+    // Back at the desktop, the search is put away with what was typed in it.
+    _toDesktop = widget.view.toDesktop?.listen((_) => _search.clear());
+  }
+
+  @override
+  void dispose() {
+    _toDesktop?.cancel();
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _openMenu(InstalledApp app, Offset at) {
+    if (widget.view.onPin == null || widget.view.state.isPinned(app)) return;
+    setState(() => _menuFor = app);
+    _menu.openAt(at);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final view = widget.view;
+    final grid = KLayoutGrid.of(context);
+    final apps = view.state.apps;
+    final menuFor = _menuFor;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(grid.margin, grid.margin, grid.margin, grid.gutter),
+          child: KTextField(
+            controller: _search,
+            focusNode: widget.search,
+            placeholder: 'Search apps',
+            leading: const Icon(KIcons.search),
+            textInputAction: TextInputAction.search,
+            semanticIdentifier: 'apps.search',
+            onChanged: view.onSearch,
+            onSubmitted: (_) {
+              if (apps.isNotEmpty) view.onLaunch(apps.first);
+            },
+          ),
+        ),
+        Expanded(
+          child: KMenuAnchor(
+            controller: _menu,
+            items: [
+              if ((menuFor, view.onPin) case (final app?, final onPin?))
+                KMenuItem(label: 'Pin to home', icon: KIcons.pin, semanticIdentifier: 'menu.pin', onPressed: () => onPin(app)),
+            ],
+            child: apps.isEmpty
+                ? KEmpty(title: 'no apps', message: view.state.query.isEmpty ? 'The apps on this phone show here.' : 'No app is called “${view.state.query}”.')
+                : KList(
+                    itemCount: apps.length,
+                    itemBuilder: (context, i) {
+                      final app = apps[i];
+                      return KListRow(
+                        leading: KAppIcon(swatch: KSwatchName.stone, icon: app.image == null ? KIcons.appWindow : null, image: app.image, tintImage: app.tinted),
+                        title: Text(app.label),
+                        divider: false,
+                        semanticIdentifier: 'app.${app.label}',
+                        onPressed: () => view.onLaunch(app),
+                        onContextMenu: (at) => _openMenu(app, at),
+                      );
+                    },
+                  ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -1,0 +1,113 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../../data/repositories/app_catalog.dart';
+import '../../data/services/desktop_file.dart';
+import '../../data/services/environment.dart';
+import '../../domain/app.dart';
+import '../folder/folder_view_model.dart';
+import 'home_state.dart';
+
+/// Files as a phone's home: the desktop folder at work, as any folder is,
+/// and the apps installed, which are found by a search, started, and put
+/// on the desktop as files that start them.
+class HomeViewModel extends ChangeNotifier {
+  HomeViewModel(this.environment)
+      : desktop = FolderViewModel(environment),
+        _catalog = AppCatalog(environment.apps) {
+    desktop.addListener(notifyListeners);
+    _catalog.addListener(_appsChanged);
+    _home = environment.homePresses.listen((_) {
+      search('');
+      _toDesktop.add(null);
+    });
+  }
+
+  final FilesEnvironment environment;
+
+  /// The desktop folder, open: what is done to what is on it.
+  final FolderViewModel desktop;
+
+  final AppCatalog _catalog;
+  late final StreamSubscription<void> _home;
+  final _toDesktop = StreamController<void>.broadcast();
+  final _notices = StreamController<FilesNotice>.broadcast();
+  StreamSubscription<FilesNotice>? _desktopNotices;
+  var _query = '';
+
+  /// What to tell the person, as it happens: the desktop's, and home's.
+  Stream<FilesNotice> get notices => _notices.stream;
+
+  /// An event each time home should show the desktop again: the Home
+  /// button pressed while home is showing.
+  Stream<void> get toDesktop => _toDesktop.stream;
+
+  /// The apps with a word in their name that starts with the query, by
+  /// name: "ca" finds Calculator and Camera, not Podcasts.
+  List<InstalledApp> get found {
+    final query = _query.trim().toLowerCase();
+    if (query.isEmpty) return _catalog.apps;
+    return [
+      for (final app in _catalog.apps)
+        if (app.label.toLowerCase().split(RegExp(r'\s+')).any((word) => word.startsWith(query))) app,
+    ];
+  }
+
+  HomeState get state => HomeState(desktop: desktop.state, apps: found, query: _query);
+
+  /// Makes the desktop folder where there is none, opens it, and reads the
+  /// apps.
+  Future<void> start() async {
+    _desktopNotices = desktop.notices.listen(_tell);
+    final path = environment.desktop!;
+    await environment.files.fs.directory(path).create(recursive: true);
+    await Future.wait([desktop.startAt(path), _catalog.load()]);
+  }
+
+  // The apps changed, or were read: the desktop again, for its apps' icons.
+  void _appsChanged() {
+    unawaited(desktop.store.reload());
+    notifyListeners();
+  }
+
+  void search(String query) {
+    _query = query;
+    notifyListeners();
+  }
+
+  Future<void> launch(InstalledApp app) async {
+    try {
+      await _catalog.launch(app);
+    } on Exception catch (e) {
+      _tell(FilesNotice('Could not start ${app.label}: $e'));
+    }
+  }
+
+  /// Puts [app] on the desktop, as a file that starts it.
+  Future<void> pin(InstalledApp app) async {
+    try {
+      await desktop.store.newApp(DesktopFile.forAndroid(name: app.label, component: app.id));
+      _tell(FilesNotice('${app.label} is on home'));
+    } on Exception catch (e) {
+      _tell(FilesNotice('Could not put ${app.label} on home: $e'));
+    }
+  }
+
+  void _tell(FilesNotice notice) {
+    if (!_notices.isClosed) _notices.add(notice);
+  }
+
+  @override
+  void dispose() {
+    desktop.removeListener(notifyListeners);
+    desktop.dispose();
+    _catalog.removeListener(_appsChanged);
+    _catalog.dispose();
+    _desktopNotices?.cancel();
+    _home.cancel();
+    _toDesktop.close();
+    _notices.close();
+    super.dispose();
+  }
+}

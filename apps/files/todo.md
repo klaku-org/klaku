@@ -5,22 +5,23 @@
 - **Dragging on a phone's list**: a row is held for its menu, so moving
   there is "Move to…" alone; tiles go into a folder's tile, and rows in
   the window onto a folder, the trail or a place.
-- **On the phone**: not yet run on a phone. Try it on the G7 (`adb install
-  -r`; all-files access, opening files in other apps through
-  `OpenProvider`, the trash in `.Trash`).
+- **On the phone**: run on the G7 (Android 10): the storage permission,
+  folders, the watch, tiles and list, opening in another app through
+  `OpenProvider`, the trash in `.Trash` and its undo all work. Not yet
+  tried on Android 11 or later, where it asks for all-files access in
+  settings instead.
 - **Places on a phone**: the phone has no sidebar, so its places, the
   trash among them, and kept folders cannot be reached; only the trail up
   from where it opens. A places page, or the trail's first step as a menu
   of them.
-- **A tile's colour and size from its menu**: the view model can recolour
-  and resize (`FolderViewModel.recolour`, `resize`), but only the board's
-  resize corner while arranging reaches it; `HomeView`'s menu has both, and
-  the folder's menu should too.
-- **Home on Android**: Files chosen as the home app, `HomeView` over
-  `Documents/Desktop` (drawn and in the Widgetbook, not yet run over
-  anything); apps listed and opened as the launcher does (`LauncherApps`),
-  then the launcher retired. Waits on how an Android app is a file, below.
+- **Retire the launcher**: Files is home on the G7 (`HomePage`: the desktop
+  in `Documents/Desktop`, every app a swipe across, an app pinned as a
+  `.desktop` file with `X-Klaku-Android=`). Before the launcher goes: the
+  apps kept to draw at once (the launcher's todo has the timings), and a
+  work profile's apps.
 - **Devices**: a device's own icon (a card, a phone, a disk).
+- **An icon of its own**: Files shows Flutter's on the phone, in its apps
+  and pinned.
 - **Icons as SVG**: the icon theme's scalable icons are not drawn yet,
   only its PNGs, so many apps show the generic mark.
 
@@ -28,7 +29,3 @@
 
 - What a widget is as a file (`Weather.widget`, or a `.desktop` with
   `Type=Widget`), and how it draws live on its tile.
-- How an Android app is a file on the desktop (`X-Klaku-Android=` in a
-  `.desktop` file?).
-- Whether every app is a pivot of home, or a folder of `.desktop` files.
-- Taking a thing off the desktop: where does the file go?

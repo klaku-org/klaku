@@ -2,9 +2,18 @@ import 'dart:convert';
 
 /// A `.desktop` file, as the freedesktop.org Desktop Entry spec has it:
 /// the app it names, its icon and how it is started. What a desktop keeps
-/// an app on it as, and Files shows as the app's tile.
+/// an app on it as, and Files shows as the app's tile. One file can start
+/// the app on Linux, by `Exec=`, and on Android, by `X-Klaku-Android=`.
 class DesktopFile {
-  const DesktopFile({required this.name, this.icon, this.exec, this.hidden = false});
+  const DesktopFile({required this.name, this.icon, this.exec, this.android, this.hidden = false});
+
+  /// An Android app's, as pinning it to home writes it: its name and the
+  /// [component] that starts it.
+  const DesktopFile.forAndroid({required this.name, required String component})
+      : android = component,
+        icon = null,
+        exec = null,
+        hidden = false;
 
   /// What it is called: `Name=`, not localized.
   final String name;
@@ -14,6 +23,10 @@ class DesktopFile {
 
   /// The command it runs: `Exec=`, its field codes and all.
   final String? exec;
+
+  /// The Android app it starts, by its activity's component name
+  /// (`com.example/.MainActivity`): `X-Klaku-Android=`, Klaku's own key.
+  final String? android;
 
   /// Whether it is not to be shown: `Hidden=true` or `NoDisplay=true`.
   final bool hidden;
@@ -41,9 +54,22 @@ class DesktopFile {
       name: name,
       icon: keys['Icon'],
       exec: keys['Exec'],
+      android: keys['X-Klaku-Android'],
       hidden: keys['Hidden'] == 'true' || keys['NoDisplay'] == 'true',
     );
   }
+
+  /// It as a file's text: what pinning an app to home writes.
+  String get text => [
+        '[Desktop Entry]',
+        'Type=Application',
+        'Name=$name',
+        if (icon case final icon?) 'Icon=$icon',
+        if (exec case final exec?) 'Exec=$exec',
+        if (hidden) 'NoDisplay=true',
+        if (android case final android?) 'X-Klaku-Android=$android',
+        '',
+      ].join('\n');
 
   /// [exec] as words to run, its field codes taken out (`%f`, `%U`, …) and
   /// its quoting undone, as the spec says; null where there is none.

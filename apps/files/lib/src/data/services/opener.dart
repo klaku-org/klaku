@@ -12,3 +12,13 @@ class NoOpener implements Opener {
   @override
   Future<void> open(String path) async {}
 }
+
+/// Something that could not be opened or started, in words to show.
+class OpenFailure implements Exception {
+  const OpenFailure(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}

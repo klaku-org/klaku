@@ -7,6 +7,7 @@ import 'package:klaku_ui/klaku_ui.dart';
 import '../../domain/entry.dart';
 import '../../domain/folder_layout.dart';
 import '../../domain/place.dart';
+import '../services/desktop_file.dart';
 import '../services/folder_files.dart';
 
 /// The folder open, and what is in it, kept as the folder is: read again
@@ -133,6 +134,9 @@ class FolderStore extends ChangeNotifier {
 
   /// Makes an empty note here; its name.
   Future<String> newNote() => _changing(() => files.newNote(_path!));
+
+  /// Puts [app] here as a `.desktop` file; its name.
+  Future<String> newApp(DesktopFile app) => _changing(() => files.newApp(_path!, app));
 
   /// Renames [from] to [to], its tile kept where it was.
   Future<void> rename(String from, String to) => _changing(() async {

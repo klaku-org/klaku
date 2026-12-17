@@ -104,11 +104,19 @@ final class DocumentEntry extends Entry {
 /// An app, put in a folder as a file that opens it: a `.desktop` file, as
 /// the desktop keeps them.
 final class AppEntry extends Entry {
-  const AppEntry({required super.name, required this.label, this.icon, this.image, this.count, super.modified, super.swatch})
+  const AppEntry({required super.name, required this.label, this.icon, this.image, this.tinted = true, this.android, this.count, super.modified, super.swatch})
       : assert(icon != null || image != null, 'An app needs an icon or a picture of one.');
 
   /// What it is called, which is not its file's name.
   final String label;
+
+  /// The Android app it starts, by its component name, where it names one:
+  /// how home knows an app is pinned.
+  final String? android;
+
+  /// Whether [image] is drawn in the tile's ink, as one colour: an icon
+  /// theme's, and Android's themed icons; not an Android icon in colour.
+  final bool tinted;
 
   /// One of the design system's icons: a Klaku app's.
   final IconData? icon;
@@ -124,7 +132,8 @@ final class AppEntry extends Entry {
   String get kind => 'App';
 
   @override
-  AppEntry withSwatch(KSwatchName? swatch) => AppEntry(name: name, label: label, icon: icon, image: image, count: count, modified: modified, swatch: swatch);
+  AppEntry withSwatch(KSwatchName? swatch) =>
+      AppEntry(name: name, label: label, icon: icon, image: image, tinted: tinted, android: android, count: count, modified: modified, swatch: swatch);
 }
 
 /// What a folder's tile shows of each of the first things in it.

@@ -1,8 +1,11 @@
 import 'package:file/memory.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_files/src/data/services/desktop_file.dart';
 import 'package:klaku_files/src/data/services/folder_files.dart';
 import 'package:klaku_files/src/data/services/sample_home.dart';
+import 'package:klaku_files/src/domain/app.dart';
 import 'package:klaku_files/src/domain/entry.dart';
 
 void main() {
@@ -76,5 +79,21 @@ void main() {
     expect(app.command, ['/opt/my editor/run', '--new']);
     expect(DesktopFile.parse('[Desktop Entry]\nName=Hidden\nNoDisplay=true\n')!.hidden, isTrue);
     expect(DesktopFile.parse('[Other]\nName=No\n'), isNull);
+  });
+
+  test('an Android app is a desktop file too, and pinning one writes it', () async {
+    const maps = 'com.example.maps/.MapsActivity';
+    final name = await files.newApp('$home/Desktop', const DesktopFile.forAndroid(name: 'Maps', component: maps));
+    expect(name, 'Maps.desktop');
+    expect(DesktopFile.parse(await fs.file('$home/Desktop/Maps.desktop').readAsString())!.android, maps);
+    expect(await files.newApp('$home/Desktop', const DesktopFile.forAndroid(name: 'Maps', component: maps)), 'Maps 2.desktop');
+
+    final icon = MemoryImage(Uint8List(1));
+    final onPhone = FolderFiles(fs, androidAppOf: (id) => id == maps ? InstalledApp(id: id, label: 'Maps', image: icon) : null);
+    final app = await onPhone.read(fs.file('$home/Desktop/Maps.desktop')) as AppEntry;
+    expect((app.label, app.android, app.image, app.tinted), ('Maps', maps, icon, false));
+    final gone = await files.read(fs.file('$home/Desktop/Maps.desktop')) as AppEntry;
+    expect(gone.image, isNull, reason: 'not installed here: the mark of an app');
+    expect(gone.icon, isNotNull);
   });
 }

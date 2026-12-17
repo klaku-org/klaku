@@ -24,6 +24,7 @@ class FolderView extends StatefulWidget {
     this.onLook,
     this.onArrange,
     this.onResize,
+    this.onRecolour,
     this.onAdd,
     this.onRename,
     this.onMove,
@@ -51,6 +52,7 @@ class FolderView extends StatefulWidget {
   /// The tiles arranged as they are to be kept, at the board's width.
   final ValueChanged<KTileLayout>? onArrange;
   final void Function(String name, KTileSize size)? onResize;
+  final void Function(String name, KSwatchName swatch)? onRecolour;
 
   /// Something to be added: a note, a folder, an app; see [AddHere].
   final AddHere? onAdd;
@@ -84,6 +86,7 @@ class _FolderViewState extends State<FolderView> {
   final _menu = KMenuController();
   late final _search = TextEditingController(text: widget.state.query);
   String? _menuFor;
+  KTileLayout? _layout;
 
   KSelection<String> get _selection => widget.selection ?? (_ownSelection ??= KSelection<String>());
 
@@ -154,6 +157,9 @@ class _FolderViewState extends State<FolderView> {
                   entry: _menuFor == null ? null : state.entry(_menuFor!),
                   onOpen: view.onOpen,
                   onChoose: (entry) => _selection.toggle(entry.name),
+                  size: _menuFor == null ? null : _layout?.places[_menuFor]?.size,
+                  onResize: state.look == FolderLook.tiles ? view.onResize : null,
+                  onRecolour: state.look == FolderLook.tiles ? view.onRecolour : null,
                   onArrange: state.look == FolderLook.tiles && view.onArrange != null ? (entry) => _board.edit(entry.name) : null,
                   onRename: view.onRename,
                   onMove: view.onMove == null ? null : (entry) => view.onMove!({entry.name}),
@@ -201,6 +207,7 @@ class _FolderViewState extends State<FolderView> {
             onArrange: view.onArrange,
             onResize: view.onResize,
             onAdd: view.onAdd,
+            onLaidOut: (layout) => _layout = layout,
             onDropInto: view.onMoveInto == null
                 ? null
                 : (name, folder) {
@@ -299,9 +306,9 @@ class _EntryBoardState extends State<EntryBoard> {
   }
 }
 
-/// The menu of one thing in a folder: open it, choose it, arrange it,
-/// rename it, move it to another folder, or to the trash. What has no callback is
-/// left out.
+/// The menu of one thing in a folder: open it, choose it, size and colour
+/// its tile, arrange it, rename it, move it to another folder, or to the
+/// trash. What has no callback is left out.
 class EntryMenu extends StatelessWidget {
   const EntryMenu({
     required this.controller,
@@ -309,6 +316,9 @@ class EntryMenu extends StatelessWidget {
     required this.onOpen,
     required this.child,
     this.onChoose,
+    this.size,
+    this.onResize,
+    this.onRecolour,
     this.onArrange,
     this.onRename,
     this.onMove,
@@ -316,6 +326,14 @@ class EntryMenu extends StatelessWidget {
     this.onTrash,
     super.key,
   });
+
+  /// The sizes a tile is offered, in its menu and its resize corner.
+  static const sizes = [(KTileSize.small, 'Small'), (KTileSize.medium, 'Medium'), (KTileSize.wide, 'Wide')];
+
+  /// The size [entry]'s tile is, to tick in the menu.
+  final KTileSize? size;
+  final void Function(String name, KTileSize size)? onResize;
+  final void Function(String name, KSwatchName swatch)? onRecolour;
 
   final KMenuController controller;
 
@@ -335,12 +353,29 @@ class EntryMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final entry = this.entry;
+    final swatches = KlakuTheme.of(context).swatches;
     return KMenuAnchor(
       controller: controller,
       items: [
         if (entry != null) ...[
           KMenuItem(label: 'Open', icon: KIcons.externalLink, semanticIdentifier: 'menu.open', onPressed: () => onOpen(entry)),
           if (onChoose case final onChoose?) KMenuItem(label: 'Choose', icon: KIcons.squareCheck, semanticIdentifier: 'menu.choose', onPressed: () => onChoose(entry)),
+          if (onResize != null || onRecolour != null) const KMenuDivider(),
+          if (onResize case final onResize?)
+            for (final (size, label) in sizes)
+              KMenuItem(label: label, icon: this.size == size ? KIcons.check : null, semanticIdentifier: 'menu.size.${size.name}', onPressed: () => onResize(entry.name, size)),
+          if (onRecolour case final onRecolour?)
+            KMenuSection(
+              child: KSwatchPicker<KSwatch>(
+                values: swatches.all,
+                selected: swatches[swatchOf(entry)],
+                onSelected: (s) => onRecolour(entry.name, s.name),
+                colorOf: (s) => s.paper,
+                labelOf: (s) => s.name.name,
+                checkColorOf: (s) => s.ink,
+              ),
+            ),
+          if (onResize != null || onRecolour != null) const KMenuDivider(),
           if (onArrange case final onArrange?) KMenuItem(label: 'Arrange', icon: KIcons.move, semanticIdentifier: 'menu.arrange', onPressed: () => onArrange(entry)),
           if (onRename case final onRename?) KMenuItem(label: 'Rename', icon: KIcons.pencil, semanticIdentifier: 'menu.rename', onPressed: () => onRename(entry)),
           if (onMove case final onMove?) KMenuItem(label: 'Move to…', icon: KIcons.folderInput, semanticIdentifier: 'menu.move', onPressed: () => onMove(entry)),
