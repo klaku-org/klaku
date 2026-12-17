@@ -1,7 +1,10 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
+import '../theme/transparency.dart';
 
 /// A picture behind a whole screen, as a phone's home or a desktop has:
 /// [image] covering it, under [child], which draws no background of its own
@@ -10,10 +13,12 @@ import '../theme/theme.dart';
 /// The page's colour lies over the picture's top and foot, a sixth of it
 /// each, and fades to nothing a quarter further in, so the words there (a
 /// time, a search) stay readable over any picture; what is in the middle
-/// draws on its own fills, as tiles do. Over pages swiped between, the
-/// picture is a little wider than the screen and moves by [position],
-/// slower than the pages, as Windows Phone's start background and Android's
-/// homes do. With no [image], the page's colour alone.
+/// draws on its own fills: tiles, which turn to stained glass over it where
+/// transparency is on ([KTransparency]), their swatch over the picture
+/// blurred. Over pages swiped between, the picture is a little wider than
+/// the screen and moves by [position], slower than the pages, as Windows
+/// Phone's start background and Android's homes do. With no [image], the
+/// page's colour alone.
 class KWallpaper extends StatelessWidget {
   const KWallpaper({required this.child, this.image, this.position = 0, super.key});
 
@@ -31,6 +36,10 @@ class KWallpaper extends StatelessWidget {
   /// How much of the page's colour lies over the picture at the very top
   /// and foot.
   static const veil = 0.85;
+
+  /// Whether a surface here may let the picture show through: there is one
+  /// behind it, and transparency is on ([KTransparency]).
+  static bool showsThrough(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_Picture>() != null && KTransparency.of(context);
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +76,8 @@ class KWallpaper extends StatelessWidget {
                         excludeFromSemantics: true,
                         // A new picture takes the old one's place, with no gap.
                         gaplessPlayback: true,
+                        // A picture that cannot be read: the page's colour.
+                        errorBuilder: (context, error, stack) => const SizedBox.shrink(),
                         frameBuilder: (context, child, frame, sync) => sync
                             ? child
                             : AnimatedOpacity(opacity: frame == null ? 0 : 1, duration: motion.standard, curve: KMotion.enter, child: child),
@@ -89,9 +100,55 @@ class KWallpaper extends StatelessWidget {
               ),
             ),
           ),
-          child,
+          // Every frosted surface over the picture shares one look at it.
+          _Picture(child: BackdropGroup(child: child)),
         ],
       ),
     );
   }
+}
+
+/// Says a [KWallpaper]'s picture is behind: what a [KFrosted] frosts.
+class _Picture extends InheritedWidget {
+  const _Picture({required super.child});
+
+  @override
+  bool updateShouldNotify(_Picture oldWidget) => false;
+}
+
+/// A surface over a [KWallpaper]'s picture, frosted: the picture blurred
+/// behind it, and the page's colour over that so words on it read, after
+/// Fluent's acrylic; a page to read, such as every app on a home.
+///
+/// Solid, the page's colour, where there is no picture behind it, or
+/// where surfaces may not be see-through ([KTransparency]): the person's
+/// choice, and high contrast.
+///
+/// The blur is worked out again each frame what is behind moves, as the
+/// picture does while pages are swiped: real work for a phone's GPU.
+class KFrosted extends StatelessWidget {
+  const KFrosted({required this.child, super.key});
+
+  final Widget child;
+
+  /// How far the picture is blurred, as a Gaussian's sigma.
+  static const blur = 24.0;
+
+  /// How much of the page's colour lies over the blurred picture.
+  static const tint = 0.6;
+
+  @override
+  Widget build(BuildContext context) {
+    final background = KlakuTheme.of(context).colors.background;
+    if (!KWallpaper.showsThrough(context)) return ColoredBox(color: background, child: child);
+    return glass(child: ColoredBox(color: background.withValues(alpha: tint), child: child));
+  }
+
+  /// [child], a see-through fill and what is on it, over the picture behind
+  /// it blurred, within [borderRadius]: for a surface of its own that lets
+  /// the picture through, as a tile does, where [KWallpaper.showsThrough].
+  static Widget glass({required Widget child, BorderRadius borderRadius = BorderRadius.zero}) => ClipRRect(
+        borderRadius: borderRadius,
+        child: BackdropFilter.grouped(filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur), child: child),
+      );
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:flutter/services.dart' show PlatformException;
 
 import '../../data/repositories/app_catalog.dart';
@@ -39,6 +40,10 @@ class HomeViewModel extends ChangeNotifier {
   var _query = '';
   ImageProvider? _wallpaper;
   StreamSubscription<void>? _wallpaperChanges;
+  StreamSubscription<KlakuSettings>? _klakuChanges;
+  var _klaku = KlakuSettings.defaults;
+
+  SettingsSource get _settings => environment.klaku ?? SettingsSource.platform();
 
   /// What to tell the person, as it happens: the desktop's, and home's.
   Stream<FilesNotice> get notices => _notices.stream;
@@ -58,7 +63,7 @@ class HomeViewModel extends ChangeNotifier {
     ];
   }
 
-  HomeState get state => HomeState(desktop: desktop.state, apps: found, query: _query, wallpaper: _wallpaper);
+  HomeState get state => HomeState(desktop: desktop.state, apps: found, query: _query, wallpaper: _wallpaper, transparency: _klaku.transparency);
 
   /// Makes the desktop folder where there is none, opens it, and reads the
   /// apps.
@@ -67,6 +72,10 @@ class HomeViewModel extends ChangeNotifier {
     final path = environment.desktop!;
     await environment.files.fs.directory(path).create(recursive: true);
     _wallpaperChanges = environment.wallpaper.changes.listen((_) => unawaited(_readWallpaper()));
+    _klakuChanges = _settings.watch().listen((settings) {
+      _klaku = settings;
+      notifyListeners();
+    });
     await Future.wait([desktop.startAt(path), _catalog.load(), _readWallpaper()]);
   }
 
@@ -85,6 +94,9 @@ class HomeViewModel extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  /// Lets surfaces be frosted, or not, in every Klaku app.
+  Future<void> setTransparency(bool on) => _settings.write(_klaku.copyWith(transparency: on));
 
   void search(String query) {
     _query = query;
@@ -133,6 +145,7 @@ class HomeViewModel extends ChangeNotifier {
     _desktopNotices?.cancel();
     _home.cancel();
     _wallpaperChanges?.cancel();
+    _klakuChanges?.cancel();
     _toDesktop.close();
     _notices.close();
     super.dispose();

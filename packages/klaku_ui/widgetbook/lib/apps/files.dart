@@ -48,6 +48,24 @@ final files = WidgetbookFolder(name: 'Files', children: [
       ),
     ),
   ]),
+  WidgetbookComponent(name: 'HomeSettingsView', useCases: [
+    for (final (name, on) in [('transparency on', true), ('transparency off', false)])
+      WidgetbookUseCase(
+        name: name,
+        builder: (context) => framed(
+          phone,
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const Spacer(),
+            KTone.raised(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: KSpace.s16),
+                child: HomeSettingsView(transparency: on, onTransparency: ignore),
+              ),
+            ),
+          ]),
+        ),
+      ),
+  ]),
   WidgetbookComponent(name: 'StorageAccessView', useCases: [
     WidgetbookUseCase(name: 'asking leave', builder: (context) => framed(phone, const StorageAccessView(onAllow: ignore))),
   ]),
@@ -319,4 +337,5 @@ Widget _home(List<Entry> entries, {int page = 0, String query = '', ImageProvide
       onMove: ignore,
       onTrash: ignore,
       onAdd: (_, _) async {},
+      onSettings: ignore,
     );

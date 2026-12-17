@@ -8,7 +8,7 @@ import '../folder/folder_state.dart';
 /// installed that the search finds.
 @immutable
 class HomeState {
-  const HomeState({required this.desktop, this.apps = const [], this.query = '', this.wallpaper});
+  const HomeState({required this.desktop, this.apps = const [], this.query = '', this.wallpaper, this.transparency = true});
 
   /// The desktop folder: what is on it and where.
   final FolderState desktop;
@@ -21,6 +21,10 @@ class HomeState {
 
   /// The picture behind home; the page's colour where there is none.
   final ImageProvider? wallpaper;
+
+  /// Whether the person lets surfaces be frosted, Klaku's setting: what
+  /// home's settings show.
+  final bool transparency;
 
   /// Whether [app] is on the desktop already, as a file that starts it.
   bool isPinned(InstalledApp app) => desktop.entries.any((e) => e is AppEntry && e.android == app.id);

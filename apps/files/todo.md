@@ -40,6 +40,9 @@
   background (GNOME's for now, the Klaku desktop's later), through the same
   `Wallpaper`. A live wallpaper on a phone is not drawn: home shows the
   picture Android hands over instead.
+- **Klaku's settings on a phone** are each app's own, as Android keeps
+  apps apart: transparency turned off on home is not off in Notes. One
+  place for them all (a Klaku settings app, or a provider every app reads).
 - **Live tiles** where home has the data itself: the calendar's next
   thing, what is playing (a media session), notification counts, Klaku's
   own apps.

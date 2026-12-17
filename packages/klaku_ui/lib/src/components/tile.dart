@@ -8,6 +8,7 @@ import '../theme/tone.dart';
 import 'grid.dart';
 import 'surface.dart';
 import 'tick.dart';
+import 'wallpaper.dart';
 
 /// How much of a [KGrid] a tile spans, in its cells: Metro's four
 /// sizes. A medium tile is two cells square, and four small ones fill the
@@ -93,6 +94,9 @@ class KTile extends StatelessWidget implements KGridItem {
 
   final FocusNode? focusNode;
 
+  /// How much of its swatch lies over the picture, as stained glass.
+  static const stained = 0.5;
+
   @override
   Widget build(BuildContext context) => switch (swatch) {
         null => KTone.sunken(fill: false, child: Builder(builder: _face)),
@@ -102,8 +106,12 @@ class KTile extends StatelessWidget implements KGridItem {
   Widget _face(BuildContext context) {
     final theme = KlakuTheme.of(context);
     final ink = theme.colors.ink;
-    final face = KSurface(
-      color: theme.colors.background,
+    // Over a wallpaper, with transparency on, stained glass: its swatch over
+    // the picture blurred, as Windows 10's tiles were over the start
+    // background.
+    final glass = KWallpaper.showsThrough(context);
+    Widget face = KSurface(
+      color: glass ? theme.colors.background.withValues(alpha: stained) : theme.colors.background,
       onPressed: onPressed,
       onLongPress: onLongPress,
       onContextMenu: onContextMenu,
@@ -121,6 +129,7 @@ class KTile extends StatelessWidget implements KGridItem {
         child: IconTheme.merge(data: IconThemeData(size: theme.density.iconSize), child: child),
       ),
     );
+    if (glass) face = KFrosted.glass(borderRadius: const BorderRadius.all(KRadius.control), child: face);
     final checked = this.checked;
     if (checked == null) return face;
     // In the tile's top corner, over what it shows, on the tile's own ground.

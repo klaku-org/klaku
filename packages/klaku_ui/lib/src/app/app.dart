@@ -6,6 +6,7 @@ import '../foundation/grid.dart';
 import '../foundation/metrics.dart';
 import '../foundation/typography.dart';
 import '../theme/theme.dart';
+import '../theme/transparency.dart';
 import '../components/toast.dart';
 import 'localizations.dart';
 import 'page_route.dart';
@@ -34,6 +35,7 @@ class KApp extends StatelessWidget {
     this.density,
     this.accent,
     this.contrast,
+    this.transparency = true,
     this.builder,
     this.navigatorKey,
     this.onGenerateRoute,
@@ -59,6 +61,10 @@ class KApp extends StatelessWidget {
 
   /// The contrast; high when the system asks for more, when null.
   final KContrast? contrast;
+
+  /// Whether surfaces may be frosted, see-through: the person's choice;
+  /// off in high contrast whatever it says. See [KTransparency].
+  final bool transparency;
 
   /// Wraps what the app shows, under the theme: for what every page needs,
   /// such as a text scale.
@@ -103,7 +109,10 @@ class KApp extends StatelessWidget {
         return AnimatedKlakuTheme(
           data: KlakuThemeData.from(scheme, density: density),
           duration: KMotion.of(context).slow,
-          child: KlakuDefaults(child: KToasts(child: builder?.call(context, child) ?? child ?? const SizedBox.shrink())),
+          child: KTransparency(
+            enabled: transparency,
+            child: KlakuDefaults(child: KToasts(child: builder?.call(context, child) ?? child ?? const SizedBox.shrink())),
+          ),
         );
       },
     );

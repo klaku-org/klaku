@@ -4,3 +4,4 @@ library;
 
 export 'src/app.dart';
 export 'src/appearance.dart';
+export 'src/settings.dart' show KlakuSettings, MemorySettings, SettingsSource;

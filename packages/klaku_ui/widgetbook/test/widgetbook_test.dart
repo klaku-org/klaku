@@ -45,6 +45,8 @@ void main() {
     'apps/files/homeview/every-app',
     'apps/files/homeview/an-app-searched-for',
     'apps/files/addhereview/what-can-be-added',
+    'apps/files/homesettingsview/transparency-on',
+    'apps/files/homesettingsview/transparency-off',
     'apps/files/storageaccessview/asking-leave',
     'apps/files/fileswindowview/the-desktop-folder',
     'apps/files/fileswindowview/a-folder-on-the-desktop',

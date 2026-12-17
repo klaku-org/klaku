@@ -100,7 +100,9 @@ no services, so it has no Environment; Notes on a phone, a different app
 - `packages/klaku_app`: **`KlakuApp`**, every app's root: the design
   system's `KApp`, open to agents by its `id`, in the system's accent and
   contrast (the XDG portal over D-Bus on Linux, the palette on Android, by
-  its plugin), followed as they change.
+  its plugin), and as Klaku's own settings say (`KlakuSettings`, in
+  `klaku/settings.json` under `~/.config`, or the app's own files on
+  Android: whether surfaces may be frosted), followed as they change.
 - `packages/klaku_agent`: every app **open to agents**. `KlakuApp`'s
   required `id` (`calculator`) calls `KlakuAgent.listen`, which serves the
   app's semantics tree, what a screen reader reads, over a socket in

@@ -7,6 +7,7 @@ import '../../domain/entry.dart';
 import '../add/add_here_view.dart';
 import '../core/move_dialog.dart';
 import '../core/name_dialog.dart';
+import 'home_settings_view.dart';
 import 'home_view.dart';
 import 'home_view_model.dart';
 
@@ -68,6 +69,16 @@ class _HomePageState extends State<HomePage> {
         ),
       );
 
+  // Read again as the setting changes, from here or another app.
+  Future<void> _settings() => showKSheet<void>(
+        context: context,
+        title: 'settings',
+        builder: (sheet) => ListenableBuilder(
+          listenable: _vm,
+          builder: (context, _) => HomeSettingsView(transparency: _vm.state.transparency, onTransparency: _vm.setTransparency),
+        ),
+      );
+
   Future<void> _move(Entry entry) => showMoveDialog(
         context,
         what: entry.name,
@@ -92,6 +103,7 @@ class _HomePageState extends State<HomePage> {
           onMove: _move,
           onTrash: (entry) => _vm.desktop.trash({entry.name}),
           onAdd: _add,
+          onSettings: _settings,
           toDesktop: _vm.toDesktop,
         ),
       );

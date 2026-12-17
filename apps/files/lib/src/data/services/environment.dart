@@ -1,4 +1,5 @@
 import 'package:file/memory.dart';
+import 'package:klaku_app/klaku_app.dart';
 
 import 'app_source.dart';
 import 'ejector.dart';
@@ -29,6 +30,7 @@ class FilesEnvironment {
     this.apps = const NoApps(),
     this.homePresses = const Stream.empty(),
     this.wallpaper = const NoWallpaper(),
+    this.klaku,
   });
 
   /// A home in memory, with a few things in it, which nothing opens: the
@@ -73,4 +75,8 @@ class FilesEnvironment {
 
   /// The picture behind home.
   final Wallpaper wallpaper;
+
+  /// Klaku's own settings, which every Klaku app shares: the platform's
+  /// where none is given.
+  final SettingsSource? klaku;
 }

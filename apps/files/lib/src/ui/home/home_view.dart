@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -38,6 +37,7 @@ class HomeView extends StatefulWidget {
     this.onMove,
     this.onTrash,
     this.onAdd,
+    this.onSettings,
     this.toDesktop,
     this.initialPage = 0,
     super.key,
@@ -68,6 +68,9 @@ class HomeView extends StatefulWidget {
 
   /// Something to be added: a note, a folder, an app; see [AddHere].
   final AddHere? onAdd;
+
+  /// Home's settings, to be shown: whether surfaces are frosted.
+  final VoidCallback? onSettings;
 
   /// An event each time home should show the desktop again, with its search
   /// put away: the Home button pressed while home is showing.
@@ -158,17 +161,9 @@ class HomeViewState extends State<HomeView> {
                 },
                 onAllApps: () => show(HomeView.appsPage),
               ),
-              // The picture frosted behind every app, blurred live,
-              // and the page's colour over it, to read.
-              ClipRect(
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                  child: ColoredBox(
-                    color: KlakuTheme.of(context).colors.background.withValues(alpha: widget.state.wallpaper == null ? 1 : 0.6),
-                    child: KPivot(items: [KPivotItem(label: 'apps', semanticIdentifier: 'pivot.apps', builder: (_) => _Apps(view: widget, search: _search))]),
-                  ),
-                ),
-              ),
+              // The picture frosted behind every app, to read; solid where
+              // the person turned transparency off.
+              KFrosted(child: KPivot(items: [KPivotItem(label: 'apps', semanticIdentifier: 'pivot.apps', builder: (_) => _Apps(view: widget, search: _search))])),
             ],
           ),
         ),
@@ -251,6 +246,7 @@ class _DesktopState extends State<_Desktop> {
             ),
             KFootBar(
               actions: [
+                if (view.onSettings case final onSettings?) KIconButton(icon: KIcons.settings, tooltip: 'Settings', semanticIdentifier: 'settings', onPressed: onSettings),
                 KIconButton(icon: KIcons.layoutGrid, tooltip: 'All apps', semanticIdentifier: 'apps', onPressed: widget.onAllApps),
               ],
               child: _SearchButton(onPressed: widget.onSearch),

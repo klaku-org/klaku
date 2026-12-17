@@ -1232,8 +1232,8 @@ class _FilesState extends State<_Files> {
 }
 
 /// A picture behind two pages, drifting as they are swiped: the time over
-/// the veil at the top, a tile on its own fill, and a page of words on the
-/// page's colour.
+/// the veil at the top, a tile on its own fill, and a page of words frosted
+/// over it.
 class _Wallpaper extends StatefulWidget {
   const _Wallpaper();
 
@@ -1274,11 +1274,10 @@ class _WallpaperState extends State<_Wallpaper> {
                 SizedBox.square(dimension: 160, child: KAppTile(label: 'Camera', swatch: KSwatchName.stone, icon: KIcons.camera, onPressed: () {})),
               ]),
             ),
-            ColoredBox(
-              color: theme.colors.background,
+            KFrosted(
               child: Padding(
                 padding: EdgeInsets.all(margin),
-                child: Text('Swiped to, a page on its own colour.', style: theme.typography.body.copyWith(color: theme.colors.ink)),
+                child: Text('Swiped to, a page over the picture, frosted.', style: theme.typography.body.copyWith(color: theme.colors.ink)),
               ),
             ),
           ],

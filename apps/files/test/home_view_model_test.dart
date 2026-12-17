@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_files/src/data/services/android_opener.dart';
 import 'package:klaku_files/src/data/services/app_source.dart';
 import 'package:klaku_files/src/data/services/environment.dart';
@@ -68,6 +69,7 @@ void main() {
   late _Apps apps;
   late _Files files;
   late _Wallpaper wallpaper;
+  late MemorySettings klaku;
   late StreamController<void> home;
   late FilesEnvironment environment;
   late HomeViewModel vm;
@@ -77,6 +79,7 @@ void main() {
     apps = _Apps();
     files = _Files();
     wallpaper = _Wallpaper();
+    klaku = MemorySettings();
     home = StreamController<void>();
     final sample = await FilesEnvironment.sample();
     environment = FilesEnvironment(
@@ -90,6 +93,7 @@ void main() {
       apps: apps,
       homePresses: home.stream,
       wallpaper: wallpaper,
+      klaku: klaku,
     );
     vm = HomeViewModel(environment);
     notices = [];
@@ -156,6 +160,15 @@ void main() {
     wallpaper.change(null);
     await pumpEventQueue();
     expect(vm.state.wallpaper, isNull);
+  });
+
+  test('transparency is Klaku\'s setting, turned off and on for every app', () async {
+    await pumpEventQueue();
+    expect(vm.state.transparency, isTrue);
+    await vm.setTransparency(false);
+    await pumpEventQueue();
+    expect(vm.state.transparency, isFalse);
+    expect(await klaku.watch().first, const KlakuSettings(transparency: false));
   });
 
   test('the Home button puts the search away and asks for the desktop', () async {

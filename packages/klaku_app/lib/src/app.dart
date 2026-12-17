@@ -5,10 +5,12 @@ import 'package:klaku_agent/klaku_agent.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 import 'appearance.dart';
+import 'settings.dart';
 
 /// A Klaku app's root: the design system's [KApp], open to agents under
 /// [id], in the accent the person chose for their system and with the
-/// contrast it asks for, followed as they change.
+/// contrast it asks for, and as Klaku's own settings say ([KlakuSettings]),
+/// followed as they change.
 ///
 /// Everything else is [KApp]'s: the theme follows the system's brightness
 /// unless [themeMode] says otherwise, and density the platform.
@@ -27,6 +29,7 @@ class KlakuApp extends StatefulWidget {
     this.localizationsDelegates,
     this.supportedLocales = KLocalizations.supportedLocales,
     this.appearance,
+    this.settings,
     super.key,
   });
 
@@ -63,13 +66,19 @@ class KlakuApp extends StatefulWidget {
   /// test gives its own.
   final AppearanceSource? appearance;
 
+  /// Where Klaku's own settings come from ([KlakuSettings]): the
+  /// platform's, unless a test gives its own.
+  final SettingsSource? settings;
+
   @override
   State<KlakuApp> createState() => _KlakuAppState();
 }
 
 class _KlakuAppState extends State<KlakuApp> {
   StreamSubscription<SystemAppearance>? _watching;
+  StreamSubscription<KlakuSettings>? _following;
   var _system = SystemAppearance.none;
+  var _settings = KlakuSettings.defaults;
 
   @override
   void initState() {
@@ -77,6 +86,7 @@ class _KlakuAppState extends State<KlakuApp> {
     // Once a process, whatever is built again.
     KlakuAgent.listen(widget.id);
     _watch();
+    _follow();
   }
 
   @override
@@ -86,6 +96,10 @@ class _KlakuAppState extends State<KlakuApp> {
       _watching?.cancel();
       _watch();
     }
+    if (oldWidget.settings != widget.settings) {
+      _following?.cancel();
+      _follow();
+    }
   }
 
   void _watch() {
@@ -94,9 +108,16 @@ class _KlakuAppState extends State<KlakuApp> {
     });
   }
 
+  void _follow() {
+    _following = (widget.settings ?? SettingsSource.platform()).watch().listen((settings) {
+      if (mounted && settings != _settings) setState(() => _settings = settings);
+    });
+  }
+
   @override
   void dispose() {
     _watching?.cancel();
+    _following?.cancel();
     super.dispose();
   }
 
@@ -109,6 +130,7 @@ class _KlakuAppState extends State<KlakuApp> {
         accent: widget.accent ?? _system.accent,
         // High where the portal asks; otherwise KApp asks Flutter.
         contrast: _system.highContrast ? KContrast.high : null,
+        transparency: _settings.transparency,
         builder: widget.builder,
         navigatorKey: widget.navigatorKey,
         onGenerateRoute: widget.onGenerateRoute,

@@ -50,11 +50,16 @@ void main() {
   testWidgets('the desktop as home', (tester) async {
     await show(
       tester,
-      HomeView(state: home(), onOpen: (_) {}, onLaunch: (_) {}, onSearch: (_) {}, onPin: (_) {}, onArrange: (_) {}, onResize: (_, _) {}, onRecolour: (_, _) {}, onRename: (_) {}, onMove: (_) {}, onTrash: (_) {}, onAdd: (_, _) async {}),
+      HomeView(state: home(), onOpen: (_) {}, onLaunch: (_) {}, onSearch: (_) {}, onPin: (_) {}, onArrange: (_) {}, onResize: (_, _) {}, onRecolour: (_, _) {}, onRename: (_) {}, onMove: (_) {}, onTrash: (_) {}, onAdd: (_, _) async {}, onSettings: () {}),
     );
     await expectAgentReady(tester);
     await tester.tap(find.bySemanticsIdentifier('apps'));
     await tester.pumpAndSettle();
+    await expectAgentReady(tester);
+  });
+
+  testWidgets('home\'s settings', (tester) async {
+    await show(tester, HomeSettingsView(transparency: true, onTransparency: (_) {}));
     await expectAgentReady(tester);
   });
 

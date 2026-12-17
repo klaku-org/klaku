@@ -53,3 +53,4 @@ export 'src/interaction/roving.dart';
 export 'src/patterns/patterns.dart';
 export 'src/theme/theme.dart';
 export 'src/theme/tone.dart';
+export 'src/theme/transparency.dart';

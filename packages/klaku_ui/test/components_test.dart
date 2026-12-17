@@ -738,6 +738,45 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a frosted surface blurs a picture behind it, and is solid where transparency is off', (tester) async {
+    final picture = MemoryImage(Uint8List(1));
+    Future<bool> frosted({ImageProvider? image, bool transparency = true, KContrast? contrast}) async {
+      await tester.pumpWidget(KApp(
+        transparency: transparency,
+        contrast: contrast,
+        home: KWallpaper(image: image, child: const KFrosted(child: Text('every app'))),
+      ));
+      await tester.pumpAndSettle();
+      return find.byType(BackdropFilter).evaluate().isNotEmpty;
+    }
+
+    expect(await frosted(image: picture), isTrue);
+    expect(await frosted(), isFalse, reason: 'no picture to frost');
+    expect(await frosted(image: picture, transparency: false), isFalse, reason: 'the person turned it off');
+    expect(await frosted(image: picture, contrast: KContrast.high), isFalse, reason: 'high contrast is solid');
+    await tester.pumpWidget(const KApp(home: KFrosted(child: Text('every app'))));
+    expect(find.byType(BackdropFilter), findsNothing, reason: 'no wallpaper at all');
+  });
+
+  testWidgets('a tile over a picture is stained glass, and its swatch, solid, where transparency is off', (tester) async {
+    final picture = MemoryImage(Uint8List(1));
+    Future<bool> glass({ImageProvider? image, bool transparency = true}) async {
+      await tester.pumpWidget(KApp(
+        transparency: transparency,
+        home: KWallpaper(
+          image: image,
+          child: Center(child: SizedBox.square(dimension: 120, child: KAppTile(label: 'Camera', swatch: KSwatchName.sky, icon: KIcons.camera, onPressed: () {}))),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      return find.descendant(of: find.byType(KAppTile), matching: find.byType(BackdropFilter)).evaluate().isNotEmpty;
+    }
+
+    expect(await glass(image: picture), isTrue);
+    expect(await glass(), isFalse, reason: 'nothing behind it to see');
+    expect(await glass(image: picture, transparency: false), isFalse);
+  });
+
   group('KPivot', () {
     Future<void> pumpPivot(WidgetTester tester, {ValueChanged<int>? onChanged}) => tester.pumpWidget(KApp(
           themeMode: KThemeMode.light,

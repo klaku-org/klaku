@@ -118,10 +118,19 @@ After Metro, with what has been learned since.
 - **A picture behind a screen.** `KWallpaper` puts someone's picture
   behind a home or a desktop, its page drawn clear over it (`KPage`'s
   `background`). Words go at the top and foot, where the page's colour lies
-  over the picture; what is between draws on its own fills, as tiles do; a
-  page to read, such as every app, on the page's colour. Over pages, it
-  drifts by their `position`. Where the picture comes from is the app's, by
-  platform: on Android, the system's wallpaper.
+  over the picture; what is between draws on its own fills: tiles, stained
+  glass over it (their swatch at half over the picture blurred), as Windows
+  10's were over the start background; a
+  page to read, such as every app, on `KFrosted`: the picture blurred behind
+  it and the page's colour over that, after Fluent's acrylic. Over pages,
+  it drifts by their `position`. Where the picture comes from is the app's,
+  by platform: on Android, the system's wallpaper.
+- **Transparency is the person's.** `KTransparency`, which `KApp` sets
+  from its `transparency`, says whether surfaces may be see-through, as
+  Windows' "Transparency effects" and Apple's "Reduce transparency" do;
+  high contrast turns it off. Off, `KFrosted` is the page's colour and a
+  tile its swatch, solid.
+  `KlakuApp` sets it from Klaku's own settings, shared by every app.
 - **Window controls:** `KCaptionButton`, Windows' 46×32 caption buttons, is
   for a title bar that draws window controls in the Windows way; a window
   headed by a `KPageTitle` closes from its header instead.
@@ -155,7 +164,8 @@ over a `KTileLayout` of `KTilePlace`s), `KPivot` over `KPager` (with
 `KMenuController`), `KTooltip`, `KDialog` with `showKDialog` and
 `showKConfirm`, `KPage`, `KNarrowest`, `KReachScroll`, `KList`, `KTimeAgo`,
 `KToday` (the time large and the day under it, for a home screen or a
-desktop), `KWallpaper` (a picture behind a whole screen);
+desktop), `KWallpaper` (a picture behind a whole screen) and `KFrosted`
+(a surface over it, frosted, or solid where `KTransparency` is off);
 feedback: `KToast` (with `showKToast`, one at a time in `KToasts`, the
 layer over the navigator that `KApp` sets, so a toast is over a dialog),
 `KMessage`, `KProgress` (Metro's running dots where how far is not
