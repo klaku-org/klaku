@@ -36,6 +36,10 @@
 
 ## Later
 
+- **The wallpaper elsewhere**: on the Linux desktop, the desktop's
+  background (GNOME's for now, the Klaku desktop's later), through the same
+  `Wallpaper`. A live wallpaper on a phone is not drawn: home shows the
+  picture Android hands over instead.
 - **Live tiles** where home has the data itself: the calendar's next
   thing, what is playing (a media session), notification counts, Klaku's
   own apps.

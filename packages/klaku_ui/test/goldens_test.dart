@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:clock/clock.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -50,6 +52,42 @@ void main() {
       await tester.pumpAndSettle();
       await expectLater(find.byType(KApp), matchesGoldenFile('goldens/tile_board_$name.png'));
       await gesture.up();
+    });
+  }
+
+  // A picture behind a phone's screen, across its pages: at the first, half
+  // way, and the last; words at the top and foot over the veil, a tile on
+  // its own fill between.
+  for (final (name, mode) in [('light', KThemeMode.light), ('dark', KThemeMode.dark)]) {
+    testWidgets('wallpaper, $name', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(3 * 360, 780));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final picture = MemoryImage(File('widgetbook/assets/wallpaper.png').readAsBytesSync());
+      Widget phone(double position) => SizedBox(
+            width: 360,
+            child: KWallpaper(
+              image: picture,
+              position: position,
+              child: Builder(builder: (context) {
+                final theme = KlakuTheme.of(context);
+                return Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('10:39', style: theme.typography.display.copyWith(color: theme.colors.ink)),
+                    Text('thursday 17 december', style: theme.typography.title.copyWith(color: theme.colors.ink)),
+                    const Spacer(),
+                    SizedBox.square(dimension: 120, child: KAppTile(label: 'Camera', swatch: KSwatchName.stone, icon: KIcons.camera, onPressed: () {})),
+                    const SizedBox(height: 24),
+                    Text('search', style: theme.typography.body.copyWith(color: theme.colors.inkMuted)),
+                  ]),
+                );
+              }),
+            ),
+          );
+      await tester.pumpWidget(KApp(themeMode: mode, density: KDensity.comfortable, home: Row(children: [phone(0), phone(0.5), phone(1)])));
+      await tester.runAsync(() => precacheImage(picture, tester.element(find.byType(KWallpaper).first)));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(KApp), matchesGoldenFile('goldens/wallpaper_$name.png'));
     });
   }
 }

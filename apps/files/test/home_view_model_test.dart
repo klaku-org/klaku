@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'dart:typed_data';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_files/src/data/services/android_opener.dart';
 import 'package:klaku_files/src/data/services/app_source.dart';
 import 'package:klaku_files/src/data/services/environment.dart';
 import 'package:klaku_files/src/data/services/opener.dart';
+import 'package:klaku_files/src/data/services/wallpaper.dart';
 import 'package:klaku_files/src/domain/app.dart';
 import 'package:klaku_files/src/domain/entry.dart';
 import 'package:klaku_files/src/ui/folder/folder_view_model.dart';
@@ -36,6 +39,23 @@ class _Apps implements AppSource {
   }
 }
 
+/// The phone's wallpaper, kept here: the picture, and a change to say.
+class _Wallpaper implements Wallpaper {
+  ImageProvider? picture = MemoryImage(Uint8List(1));
+  final _changes = StreamController<void>.broadcast();
+
+  void change(ImageProvider? to) {
+    picture = to;
+    _changes.add(null);
+  }
+
+  @override
+  Future<ImageProvider?> read() async => picture;
+
+  @override
+  Stream<void> get changes => _changes.stream;
+}
+
 /// What hands a file to another app, kept here: what was handed.
 class _Files implements Opener {
   final opened = <String>[];
@@ -47,6 +67,7 @@ class _Files implements Opener {
 void main() {
   late _Apps apps;
   late _Files files;
+  late _Wallpaper wallpaper;
   late StreamController<void> home;
   late FilesEnvironment environment;
   late HomeViewModel vm;
@@ -55,6 +76,7 @@ void main() {
   setUp(() async {
     apps = _Apps();
     files = _Files();
+    wallpaper = _Wallpaper();
     home = StreamController<void>();
     final sample = await FilesEnvironment.sample();
     environment = FilesEnvironment(
@@ -67,6 +89,7 @@ void main() {
       desktop: '${sample.home}/Documents/Desktop',
       apps: apps,
       homePresses: home.stream,
+      wallpaper: wallpaper,
     );
     vm = HomeViewModel(environment);
     notices = [];
@@ -122,6 +145,17 @@ void main() {
     apps.change();
     await pumpEventQueue();
     expect([for (final a in vm.state.apps) a.label], contains('Clock'));
+  });
+
+  test('the wallpaper is behind home, and read again as it changes', () async {
+    expect(vm.state.wallpaper, wallpaper.picture);
+    final next = MemoryImage(Uint8List(2));
+    wallpaper.change(next);
+    await pumpEventQueue();
+    expect(vm.state.wallpaper, next);
+    wallpaper.change(null);
+    await pumpEventQueue();
+    expect(vm.state.wallpaper, isNull);
   });
 
   test('the Home button puts the search away and asks for the desktop', () async {

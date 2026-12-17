@@ -5,6 +5,7 @@ import 'package:file/local.dart';
 import 'android_apps.dart';
 import 'android_opener.dart';
 import 'android_storage.dart';
+import 'android_wallpaper.dart';
 import 'app_icons.dart';
 import 'environment.dart';
 import 'folder_files.dart';
@@ -56,5 +57,6 @@ FilesEnvironment androidEnvironment(AndroidStorage storage) {
     desktop: '$home/Documents/Desktop',
     apps: apps,
     homePresses: AndroidApps.homePresses(),
+    wallpaper: AndroidWallpaper(),
   );
 }

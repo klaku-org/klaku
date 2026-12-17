@@ -8,6 +8,7 @@ import 'places.dart';
 import 'settings_file.dart';
 import 'sample_home.dart';
 import 'trash.dart';
+import 'wallpaper.dart';
 
 /// Everything Files runs over that differs by platform: the folders, the
 /// trash, the places, the settings and what opens a file; on a phone, the
@@ -27,6 +28,7 @@ class FilesEnvironment {
     this.desktop,
     this.apps = const NoApps(),
     this.homePresses = const Stream.empty(),
+    this.wallpaper = const NoWallpaper(),
   });
 
   /// A home in memory, with a few things in it, which nothing opens: the
@@ -68,4 +70,7 @@ class FilesEnvironment {
 
   /// Presses of the Home button while Files is home already.
   final Stream<void> homePresses;
+
+  /// The picture behind home.
+  final Wallpaper wallpaper;
 }

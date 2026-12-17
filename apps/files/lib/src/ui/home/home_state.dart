@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../domain/app.dart';
 import '../../domain/entry.dart';
@@ -8,7 +8,7 @@ import '../folder/folder_state.dart';
 /// installed that the search finds.
 @immutable
 class HomeState {
-  const HomeState({required this.desktop, this.apps = const [], this.query = ''});
+  const HomeState({required this.desktop, this.apps = const [], this.query = '', this.wallpaper});
 
   /// The desktop folder: what is on it and where.
   final FolderState desktop;
@@ -18,6 +18,9 @@ class HomeState {
 
   /// What the apps are narrowed to.
   final String query;
+
+  /// The picture behind home; the page's colour where there is none.
+  final ImageProvider? wallpaper;
 
   /// Whether [app] is on the desktop already, as a file that starts it.
   bool isPinned(InstalledApp app) => desktop.entries.any((e) => e is AppEntry && e.android == app.id);

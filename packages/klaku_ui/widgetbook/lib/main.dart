@@ -9,6 +9,7 @@ import 'package:widgetbook/widgetbook.dart';
 
 import 'apps/calculator.dart';
 import 'apps/files.dart';
+import 'apps/frame.dart';
 import 'apps/keyboard.dart';
 import 'apps/notes.dart';
 import 'klaku_addon.dart';
@@ -54,6 +55,7 @@ class KlakuWidgetbook extends StatelessWidget {
             _all('Feedback', const _Feedback()),
             _all('Containers', const _Containers()),
             WidgetbookComponent(name: 'KToday', useCases: [WidgetbookUseCase(name: 'now', builder: (_) => _page(const KToday()))]),
+            WidgetbookComponent(name: 'KWallpaper', useCases: [WidgetbookUseCase(name: 'a picture behind pages', builder: (_) => framed(phone, const _Wallpaper()))]),
           ]),
           WidgetbookCategory(name: 'Files and places', children: [
             WidgetbookComponent(name: 'KTrail', useCases: [WidgetbookUseCase(name: 'a folder in folders', builder: _trail)]),
@@ -1227,4 +1229,61 @@ class _FilesState extends State<_Files> {
 
   /// A press opens, unless things are being chosen: then it ticks.
   void _press(String name) => _selection.active ? _selection.toggle(name) : _say('Opened $name.');
+}
+
+/// A picture behind two pages, drifting as they are swiped: the time over
+/// the veil at the top, a tile on its own fill, and a page of words on the
+/// page's colour.
+class _Wallpaper extends StatefulWidget {
+  const _Wallpaper();
+
+  @override
+  State<_Wallpaper> createState() => _WallpaperState();
+}
+
+class _WallpaperState extends State<_Wallpaper> {
+  final _pages = KPagerController();
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    final margin = KLayoutGrid.of(context).margin;
+    return ListenableBuilder(
+      listenable: _pages,
+      builder: (context, pages) => KWallpaper(
+        image: sampleWallpaper,
+        position: _pages.hasClients && _pages.position.haveDimensions ? _pages.page ?? 0 : 0,
+        child: pages!,
+      ),
+      child: KPage(
+        background: const Color(0x00000000),
+        child: KPager(
+          controller: _pages,
+          children: [
+            Padding(
+              padding: EdgeInsets.all(margin),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const KToday(),
+                const Spacer(),
+                SizedBox.square(dimension: 160, child: KAppTile(label: 'Camera', swatch: KSwatchName.stone, icon: KIcons.camera, onPressed: () {})),
+              ]),
+            ),
+            ColoredBox(
+              color: theme.colors.background,
+              child: Padding(
+                padding: EdgeInsets.all(margin),
+                child: Text('Swiped to, a page on its own colour.', style: theme.typography.body.copyWith(color: theme.colors.ink)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

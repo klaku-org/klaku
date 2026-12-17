@@ -57,7 +57,9 @@ no services, so it has no Environment; Notes on a phone, a different app
   `lib/src/data/services` the platform: `FolderFiles` (a folder on any
   `package:file` file system, read as `Entry`s, changed, watched), the
   `Trash` (the freedesktop.org spec), `XdgPlaces`, `AppIcons` and the
-  `Opener` (`xdg-open`, or a `.desktop` file's `Exec=`); `FolderStore` is
+  `Opener` (`xdg-open`, or a `.desktop` file's `Exec=`), and the
+  `Wallpaper` behind home (`AndroidWallpaper`, the system's, drawn by
+  `klaku_ui`'s `KWallpaper`); `FolderStore` is
   the folder open, read again as it changes. Run with `klaku-files-run`;
   on a phone, `flutter run` from `apps/files`, then choose it as the home
   app. Open work in `apps/files/todo.md`. The design is the canvas "Klaku Files

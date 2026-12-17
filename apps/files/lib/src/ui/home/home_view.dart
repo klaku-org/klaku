@@ -113,6 +113,12 @@ class HomeViewState extends State<HomeView> {
   /// Shows the desktop, page 0, or every app, [HomeView.appsPage].
   void show(int page) => _pages.show(page);
 
+  /// How far across to every app the pages are, from 0 to 1.
+  double get _across {
+    if (!_pages.hasClients || !_pages.position.haveDimensions) return _page.toDouble();
+    return (_pages.page ?? 0) / HomeView.appsPage;
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -124,29 +130,39 @@ class HomeViewState extends State<HomeView> {
           show(0);
         }
       },
-      child: KPage(
-        child: KPager(
-          controller: _pages,
-          semanticIdentifier: 'home.pages',
-          // Halfway through a swipe: nothing is drawn by which page it is,
-          // so nothing is built again.
-          onChanged: (page) {
-            _page = page;
-            if (page == 0) _search.unfocus();
-            _board.done();
-          },
-          children: [
-            _Desktop(
-              view: widget,
-              board: _board,
-              onSearch: () {
-                show(HomeView.appsPage);
-                _search.requestFocus();
-              },
-              onAllApps: () => show(HomeView.appsPage),
-            ),
-            KPivot(items: [KPivotItem(label: 'apps', semanticIdentifier: 'pivot.apps', builder: (_) => _Apps(view: widget, search: _search))]),
-          ],
+      // The picture behind the desktop, which drifts as the pages are
+      // swiped; every app is listed on the page's own colour, to read.
+      child: ListenableBuilder(
+        listenable: _pages,
+        builder: (context, pages) => KWallpaper(image: widget.state.wallpaper, position: _across, child: pages!),
+        child: KPage(
+          background: const Color(0x00000000),
+          child: KPager(
+            controller: _pages,
+            semanticIdentifier: 'home.pages',
+            // Halfway through a swipe: nothing is drawn by which page it is,
+            // so nothing is built again.
+            onChanged: (page) {
+              _page = page;
+              if (page == 0) _search.unfocus();
+              _board.done();
+            },
+            children: [
+              _Desktop(
+                view: widget,
+                board: _board,
+                onSearch: () {
+                  show(HomeView.appsPage);
+                  _search.requestFocus();
+                },
+                onAllApps: () => show(HomeView.appsPage),
+              ),
+              ColoredBox(
+                color: KlakuTheme.of(context).colors.background,
+                child: KPivot(items: [KPivotItem(label: 'apps', semanticIdentifier: 'pivot.apps', builder: (_) => _Apps(view: widget, search: _search))]),
+              ),
+            ],
+          ),
         ),
       ),
     );

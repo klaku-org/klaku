@@ -25,6 +25,7 @@ final files = WidgetbookFolder(name: 'Files', children: [
   ]),
   WidgetbookComponent(name: 'HomeView', useCases: [
     WidgetbookUseCase(name: 'the desktop lived with', builder: (context) => framed(phone, _home(_desktop))),
+    WidgetbookUseCase(name: 'over a picture', builder: (context) => framed(phone, _home(_desktop, wallpaper: sampleWallpaper))),
     WidgetbookUseCase(name: 'a new desktop', builder: (context) => framed(phone, _home(_desktop.take(4).toList()))),
     WidgetbookUseCase(name: 'nothing on it', builder: (context) => framed(phone, _home(const []))),
     WidgetbookUseCase(name: 'every app', builder: (context) => framed(phone, _home(_desktop, page: HomeView.appsPage))),
@@ -296,10 +297,11 @@ const _apps = [
   InstalledApp(id: 'org.example.weather/.Weather', label: 'Weather'),
 ];
 
-Widget _home(List<Entry> entries, {int page = 0, String query = ''}) => HomeView(
+Widget _home(List<Entry> entries, {int page = 0, String query = '', ImageProvider? wallpaper}) => HomeView(
       state: HomeState(
         desktop: FolderState(name: 'Desktop', entries: entries),
         query: query,
+        wallpaper: wallpaper,
         apps: [
           for (final app in _apps)
             if (app.label.toLowerCase().startsWith(query)) app,

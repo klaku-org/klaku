@@ -115,6 +115,13 @@ After Metro, with what has been learned since.
   page is kept once built, so a swipe only moves them and each keeps its
   scroll. `KPagerController.show` goes to a page as the system moves. Use
   it rather than a `PageView`.
+- **A picture behind a screen.** `KWallpaper` puts someone's picture
+  behind a home or a desktop, its page drawn clear over it (`KPage`'s
+  `background`). Words go at the top and foot, where the page's colour lies
+  over the picture; what is between draws on its own fills, as tiles do; a
+  page to read, such as every app, on the page's colour. Over pages, it
+  drifts by their `position`. Where the picture comes from is the app's, by
+  platform: on Android, the system's wallpaper.
 - **Window controls:** `KCaptionButton`, Windows' 46×32 caption buttons, is
   for a title bar that draws window controls in the Windows way; a window
   headed by a `KPageTitle` closes from its header instead.
@@ -148,7 +155,7 @@ over a `KTileLayout` of `KTilePlace`s), `KPivot` over `KPager` (with
 `KMenuController`), `KTooltip`, `KDialog` with `showKDialog` and
 `showKConfirm`, `KPage`, `KNarrowest`, `KReachScroll`, `KList`, `KTimeAgo`,
 `KToday` (the time large and the day under it, for a home screen or a
-desktop);
+desktop), `KWallpaper` (a picture behind a whole screen);
 feedback: `KToast` (with `showKToast`, one at a time in `KToasts`, the
 layer over the navigator that `KApp` sets, so a toast is over a dialog),
 `KMessage`, `KProgress` (Metro's running dots where how far is not

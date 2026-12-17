@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter/services.dart' show PlatformException;
 
 import '../../data/repositories/app_catalog.dart';
 import '../../data/services/desktop_file.dart';
@@ -36,6 +37,8 @@ class HomeViewModel extends ChangeNotifier {
   final _notices = StreamController<FilesNotice>.broadcast();
   StreamSubscription<FilesNotice>? _desktopNotices;
   var _query = '';
+  ImageProvider? _wallpaper;
+  StreamSubscription<void>? _wallpaperChanges;
 
   /// What to tell the person, as it happens: the desktop's, and home's.
   Stream<FilesNotice> get notices => _notices.stream;
@@ -55,7 +58,7 @@ class HomeViewModel extends ChangeNotifier {
     ];
   }
 
-  HomeState get state => HomeState(desktop: desktop.state, apps: found, query: _query);
+  HomeState get state => HomeState(desktop: desktop.state, apps: found, query: _query, wallpaper: _wallpaper);
 
   /// Makes the desktop folder where there is none, opens it, and reads the
   /// apps.
@@ -63,12 +66,23 @@ class HomeViewModel extends ChangeNotifier {
     _desktopNotices = desktop.notices.listen(_tell);
     final path = environment.desktop!;
     await environment.files.fs.directory(path).create(recursive: true);
-    await Future.wait([desktop.startAt(path), _catalog.load()]);
+    _wallpaperChanges = environment.wallpaper.changes.listen((_) => unawaited(_readWallpaper()));
+    await Future.wait([desktop.startAt(path), _catalog.load(), _readWallpaper()]);
   }
 
   // The apps changed, or were read: the desktop again, for its apps' icons.
   void _appsChanged() {
     unawaited(desktop.store.reload());
+    notifyListeners();
+  }
+
+  /// The picture behind home, again; as it was where it cannot be read.
+  Future<void> _readWallpaper() async {
+    try {
+      _wallpaper = await environment.wallpaper.read();
+    } on PlatformException {
+      return;
+    }
     notifyListeners();
   }
 
@@ -118,6 +132,7 @@ class HomeViewModel extends ChangeNotifier {
     _catalog.dispose();
     _desktopNotices?.cancel();
     _home.cancel();
+    _wallpaperChanges?.cancel();
     _toDesktop.close();
     _notices.close();
     super.dispose();

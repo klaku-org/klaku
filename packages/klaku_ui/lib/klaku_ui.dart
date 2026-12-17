@@ -41,6 +41,7 @@ export 'src/components/today.dart';
 export 'src/components/toggles.dart';
 export 'src/components/tooltip.dart';
 export 'src/components/trail.dart';
+export 'src/components/wallpaper.dart';
 export 'src/foundation/colors.dart';
 export 'src/foundation/grid.dart';
 export 'src/foundation/icons.g.dart';

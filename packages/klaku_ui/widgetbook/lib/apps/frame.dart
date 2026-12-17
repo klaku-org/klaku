@@ -27,3 +27,7 @@ Widget framed(Size size, Widget screen) => Builder(
 
 /// A press a story does nothing with.
 void ignore([Object? _, Object? _]) {}
+
+/// A picture to stand for someone's wallpaper: colour fields, light and
+/// dark, to read words over.
+const sampleWallpaper = AssetImage('assets/wallpaper.png');
