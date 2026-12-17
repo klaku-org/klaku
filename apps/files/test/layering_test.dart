@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// The platform stays in the services and `main.dart`: above them, the
-/// launcher runs the same on the phone and the desktop, against sample apps
+/// The platform stays in the services and `main.dart`: above them, Files
+/// runs the same on the phone and the desktop, against sample apps
 /// and files kept in memory, and is tested so.
 void main() {
   const platformOnly = ["'dart:io'", "'dart:ffi'", "'package:file/local.dart'"];

@@ -19,7 +19,6 @@ dependencies:
   klaku_calculator: any
   klaku_files: any
   klaku_keyboard: any
-  klaku_launcher: any
   klaku_notes: any
   klaku_ui: any
   widgetbook: ^3.25.0

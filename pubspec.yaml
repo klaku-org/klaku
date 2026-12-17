@@ -12,7 +12,6 @@ workspace:
   - apps/calculator
   - apps/files
   - apps/keyboard
-  - apps/launcher
   - apps/notes
   - packages/klaku_agent
   - packages/klaku_app

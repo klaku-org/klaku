@@ -237,7 +237,7 @@ main { flex: 1; padding: 1.25rem 0 3rem; }
   }
 }
 
-/* A phone's app, the launcher's: the screen in a phone's bezel, upright, at
+/* A phone's app, the keyboard's: the screen in a phone's bezel, upright, at
    a phone's proportions. On a phone it is the app alone, as Calculator's
    is, in a frame the height of a screen. */
 .demo-phone { width: auto; }

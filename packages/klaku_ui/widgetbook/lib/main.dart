@@ -10,7 +10,6 @@ import 'package:widgetbook/widgetbook.dart';
 import 'apps/calculator.dart';
 import 'apps/files.dart';
 import 'apps/keyboard.dart';
-import 'apps/launcher.dart';
 import 'apps/notes.dart';
 import 'klaku_addon.dart';
 
@@ -65,7 +64,7 @@ class KlakuWidgetbook extends StatelessWidget {
             WidgetbookComponent(name: 'Together', useCases: [WidgetbookUseCase(name: 'choosing and dragging and a sheet', builder: (_) => _page(const _Files()))]),
           ]),
           // Each app's screens, drawn by its views from values alone.
-          WidgetbookCategory(name: 'Apps', children: [calculator, files, keyboard, launcher, notes]),
+          WidgetbookCategory(name: 'Apps', children: [calculator, files, keyboard, notes]),
         ],
       );
 }

@@ -14,16 +14,33 @@
   trash among them, and kept folders cannot be reached; only the trail up
   from where it opens. A places page, or the trail's first step as a menu
   of them.
-- **Retire the launcher**: Files is home on the G7 (`HomePage`: the desktop
-  in `Documents/Desktop`, every app a swipe across, an app pinned as a
-  `.desktop` file with `X-Klaku-Android=`). Before the launcher goes: the
-  apps kept to draw at once (the launcher's todo has the timings), and a
-  work profile's apps.
+- **Draw home at once.** The launcher, measured on the G7 (release build,
+  2026-12-09): a cold start showed in about 1.05 s, and its 62 apps were
+  ready some 2 s after that, every icon drawn to a PNG first. Keep the
+  apps and their icons in a file, draw from it at once, and read them again
+  behind it; a pinned app's tile has only the generic mark till then.
+- **One-colour icons** come only from Android 13; the G7 has none, so
+  every icon shows as it ships. Look at a tinted home on a newer phone.
+- **The status bar and edge to edge** on a phone: the bar's icons on a dark
+  theme, and drawing under the bars.
+- **Arranging home on the phone**: judge on the G7 by hand how long the
+  hold is (`KTileBoard.hold`, 400 ms), the rest before others make way
+  (`settle`, 120 ms), the glide, and the scroll at the edges.
+- **Work profile**: `LauncherApps` gives a work profile's apps too; a
+  "work" pivot.
 - **Devices**: a device's own icon (a card, a phone, a disk).
 - **An icon of its own**: Files shows Flutter's on the phone, in its apps
   and pinned.
 - **Icons as SVG**: the icon theme's scalable icons are not drawn yet,
   only its PNGs, so many apps show the generic mark.
+
+## Later
+
+- **Live tiles** where home has the data itself: the calendar's next
+  thing, what is playing (a media session), notification counts, Klaku's
+  own apps.
+- **Search across more than apps**: people, notes, settings, a sum.
+- **People**, a pivot of home.
 
 ## Open questions
 

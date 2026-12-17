@@ -59,7 +59,8 @@ no services, so it has no Environment; Notes on a phone, a different app
   `Trash` (the freedesktop.org spec), `XdgPlaces`, `AppIcons` and the
   `Opener` (`xdg-open`, or a `.desktop` file's `Exec=`); `FolderStore` is
   the folder open, read again as it changes. Run with `klaku-files-run`;
-  open work in `apps/files/todo.md`. The design is the canvas "Klaku Files
+  on a phone, `flutter run` from `apps/files`, then choose it as the home
+  app. Open work in `apps/files/todo.md`. The design is the canvas "Klaku Files
   as home".
 - `apps/keyboard`: **Klaku Keyboard**, an Android keyboard after Metro's:
   `klaku_ui`'s `KKeys`, words suggested from `assets/words/en.txt` (AOSP's
@@ -77,24 +78,6 @@ no services, so it has no Environment; Notes on a phone, a different app
   network permission in a release build. On a phone: `flutter run` from
   `apps/keyboard`, then turn it on from the app; on the desktop,
   `klaku-keyboard-run`. Open work in `apps/keyboard/todo.md`.
-- `apps/launcher`: **Klaku Launcher**, an Android home screen after Metro:
-  start, the time large and the pinned apps as tiles low on the screen within
-  reach, with a search at its foot; and a swipe across, apps, every app by
-  name with a search. `lib/src/data/services` is the platform: where apps
-  come from (`AndroidAppSource`, over channels to `MainActivity`: Android's
-  `LauncherApps`, icons drawn to PNGs, the one-colour layer where there is
-  one, and word when apps change; `SampleAppSource` elsewhere), the Home
-  button, and `StartFile`, start as JSON (`start.json` in the app's
-  files on Android, `~/.config/klaku/launcher` on the desktop).
-  `lib/src/data/repositories` holds the rules: `AppCatalog` keeps the apps
-  and reads them again only when they change, `StartStore` the tiles and
-  where they are (for each count of columns arranged on, holes and all,
-  drawn by `klaku_ui`'s `KTileBoard`), kept
-  at each change. `test/layering_test.dart` keeps the platform below them. On a phone: `flutter run`
-  from `apps/launcher`, then choose it as the home app. On the desktop,
-  `klaku-launcher-run` shows the sample apps; `lib/main_web.dart` is the
-  web demo on klaku.org, the same over a start kept in memory. Open work in
-  `apps/launcher/todo.md`.
 - `packages/klaku_ui`: the **design system** every app draws with, on
   Flutter's widgets layer; nothing imports Material or Cupertino, and tests
   hold that. Its README is the guide; `widgetbook/` is its Widgetbook, every

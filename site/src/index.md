@@ -12,7 +12,6 @@ No accounts. Works offline. Open source.
 - [Notes](/notes/)
 - [Calculator](/calculator/)
 - [Files](/files/)
-- [Launcher](/launcher/)
 - [Keyboard](/keyboard/)
 
 [Works with your AI agent](/agents/), when you allow it.
