@@ -159,17 +159,23 @@ impl ContentRect {
     }
 }
 
-/// A client asking the shell to move its window.
+/// A client asking the shell to move or resize its window.
 ///
 /// A client that draws its own title bar cannot move itself: only the shell
 /// knows where windows are. Dragging a GTK headerbar sends
-/// `xdg_toplevel.move`, and this is that request on its way to the shell.
+/// `xdg_toplevel.move`, and dragging its edge `xdg_toplevel.resize`; this is
+/// either on its way to the shell, which carries it out.
 #[derive(Debug, Serialize)]
 pub struct GestureMessage {
+    /// `move` or `resize`.
     #[serde(rename = "type")]
     pub kind: &'static str,
     #[serde(rename = "textureId")]
     pub texture_id: i64,
+    /// For a resize, the edge or corner held, named as the shell's
+    /// `WindowEdge` names it: `northWest`, `south`…
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub edge: Option<&'static str>,
     /// Distinguishes repeats; two identical requests are two separate drags.
     pub serial: u64,
 }

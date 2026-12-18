@@ -15,6 +15,8 @@
 //! and `set_min_size` land in `SurfaceCachedState` without ever reaching the
 //! handler, so the fact that we ignore them is recorded in TODO.txt instead.
 
+use std::time::{SystemTime, UNIX_EPOCH};
+
 use smithay::reexports::wayland_protocols::xdg::decoration::zv1::server::zxdg_toplevel_decoration_v1::Mode as DecorationMode;
 use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
 use smithay::reexports::wayland_server::protocol::{wl_output, wl_seat, wl_surface};
@@ -154,13 +156,25 @@ impl XdgShellHandler for ServerState {
 
     /// A popup asking to own the pointer until dismissed.
     ///
-    /// We do not install a Wayland pointer grab. Dismissal is what a grab is
+    /// We do not install a Wayland popup grab. Dismissal is what a grab is
     /// observably for, and that is handled explicitly on button press in
     /// [`super::input`], which already knows which surface the pointer was
-    /// over. What we give up is implicit capture: a drag that starts inside a
-    /// menu and leaves it stops being delivered, so click-drag-release menu
-    /// selection does not work. Click, then click, does.
-    fn grab(&mut self, _surface: PopupSurface, _seat: wl_seat::WlSeat, _serial: Serial) {}
+    /// over. What a grab also does is let a held button travel: a menu
+    /// opened by a press is chosen from by letting go over an item. The
+    /// press began an implicit grab on the window it landed on, which would
+    /// keep the pointer, and the release, there; it is ended, so the
+    /// pointer follows the router onto the menu and lets go on the item.
+    fn grab(&mut self, _surface: PopupSurface, _seat: wl_seat::WlSeat, serial: Serial) {
+        if let Some(pointer) = self.seat.get_pointer() {
+            if pointer.is_grabbed() {
+                let time = SystemTime::now()
+                    .duration_since(UNIX_EPOCH)
+                    .map(|d| d.as_millis() as u32)
+                    .unwrap_or(0);
+                pointer.unset_grab(self, serial, time);
+            }
+        }
+    }
 
     /// The client moved a popup that is already up — a submenu flipping to the
     /// other side of its parent as it nears a screen edge, usually.
@@ -198,23 +212,46 @@ impl XdgShellHandler for ServerState {
         let _ = self.proxy.send_event(KlakuEvent::WaylandUpdate);
     }
 
-    // ---- not handled yet -------------------------------------------------
-    //
-    // Everything below is a real request from a real client that we currently
-    // drop. Ordered roughly by how much a user would notice.
-
-    /// A client dragging its own resize edge. The shell's corner handle still
-    /// works; this is the self-decorating client's equivalent, and it is the
-    /// counterpart to [`Self::move_request`], which we do forward.
+    /// A client dragging its own resize edge, as a Klaku app's grips do:
+    /// forwarded to the shell, which resizes the window as it does by its
+    /// own grips, as [`Self::move_request`] is.
     fn resize_request(
         &mut self,
         surface: ToplevelSurface,
         _seat: wl_seat::WlSeat,
         _serial: Serial,
-        _edges: xdg_toplevel::ResizeEdge,
+        edges: xdg_toplevel::ResizeEdge,
     ) {
-        self.unhandled("xdg_toplevel.resize", surface.wl_surface());
+        use xdg_toplevel::ResizeEdge;
+        let edge = match edges {
+            ResizeEdge::Top => "north",
+            ResizeEdge::Bottom => "south",
+            ResizeEdge::Left => "west",
+            ResizeEdge::Right => "east",
+            ResizeEdge::TopLeft => "northWest",
+            ResizeEdge::TopRight => "northEast",
+            ResizeEdge::BottomLeft => "southWest",
+            ResizeEdge::BottomRight => "southEast",
+            _ => return,
+        };
+        let surface_id = surface.wl_surface().id().protocol_id();
+        let texture_id = self
+            .toplevels
+            .iter()
+            .find(|(_, t)| t.wl_surface().id().protocol_id() == surface_id)
+            .map(|(id, _)| *id);
+        if let Some(texture_id) = texture_id {
+            eprintln!("[wayland] client asked to resize texture {texture_id} by {edge}");
+            let _ = self
+                .proxy
+                .send_event(KlakuEvent::ResizeRequest(texture_id, edge));
+        }
     }
+
+    // ---- not handled yet -------------------------------------------------
+    //
+    // Everything below is a real request from a real client that we currently
+    // drop. Ordered roughly by how much a user would notice.
 
     /// The maximize button in a client's own title bar.
     ///

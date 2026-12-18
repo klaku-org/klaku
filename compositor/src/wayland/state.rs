@@ -14,6 +14,7 @@ use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::reexports::wayland_server::DisplayHandle;
 use smithay::utils::Transform;
 use smithay::wayland::compositor::{CompositorClientState, CompositorState};
+use smithay::wayland::cursor_shape::CursorShapeManagerState;
 use smithay::wayland::dmabuf::{DmabufFeedbackBuilder, DmabufGlobal, DmabufState};
 use smithay::wayland::output::OutputManagerState;
 use smithay::wayland::selection::data_device::DataDeviceState;
@@ -22,6 +23,7 @@ use smithay::wayland::shell::xdg::{PopupSurface, ToplevelSurface, XdgShellState}
 use smithay::wayland::shm::ShmState;
 use winit::event_loop::EventLoopProxy;
 
+use crate::cursor::{ClientCursor, SharedCursor};
 use crate::surfaces::SharedRegistry;
 use crate::KlakuEvent;
 
@@ -62,6 +64,15 @@ pub struct ServerState {
     /// Released any sooner, a toolkit that keeps its buffers' state (GTK's
     /// does) finds one it still counts as ours handed back, and fails.
     pub held: HashMap<u32, WlBuffer>,
+    /// The client's cursor, for the winit thread to show.
+    pub cursor: SharedCursor,
+    /// The surface a client draws its cursor on, while it does.
+    pub cursor_surface: Option<WlSurface>,
+    /// What each cursor surface last drew, by surface id: a client draws its
+    /// cursor before it says that surface is its cursor.
+    pub cursor_images: HashMap<u32, ClientCursor>,
+    /// Named cursors, which the compositor draws for the client.
+    pub _cursor_shape: CursorShapeManagerState,
     /// Surface the pointer is currently over, tracked so enter/leave are only
     /// emitted on change.
     pub pointer_focus: Option<WlSurface>,
@@ -84,6 +95,7 @@ impl ServerState {
     pub fn new(
         dh: &DisplayHandle,
         registry: SharedRegistry,
+        cursor: SharedCursor,
         frame_available: Arc<AtomicBool>,
         proxy: EventLoopProxy<KlakuEvent>,
     ) -> Result<Self, String> {
@@ -118,6 +130,10 @@ impl ServerState {
             toplevels: HashMap::new(),
             popups: HashMap::new(),
             held: HashMap::new(),
+            cursor,
+            cursor_surface: None,
+            cursor_images: HashMap::new(),
+            _cursor_shape: CursorShapeManagerState::new::<ServerState>(dh),
             pointer_focus: None,
             unhandled_requests: HashSet::new(),
         })

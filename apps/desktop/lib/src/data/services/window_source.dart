@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:klaku_window/klaku_window.dart';
 
 import '../../domain/client.dart';
 
@@ -18,6 +19,10 @@ abstract interface class WindowSource {
   /// draws its own title bar does when it is dragged: only the shell knows
   /// where windows are, so it carries out the move.
   Stream<int> get moveRequests;
+
+  /// Windows whose program asked to be resized by an edge or corner, as a
+  /// program dragging its own edge does.
+  Stream<(int, WindowEdge)> get resizeRequests;
 
   void close(int id);
 

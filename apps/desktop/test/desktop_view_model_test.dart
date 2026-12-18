@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:flutter/painting.dart' show AxisDirection;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_desktop/src/data/services/environment.dart';
@@ -15,6 +17,7 @@ import 'package:klaku_window/klaku_window.dart';
 class _Recorder implements WindowSource {
   final _clients = ValueNotifier(const Clients());
   final moves = StreamController<int>.broadcast();
+  final resizes = StreamController<(int, WindowEdge)>.broadcast();
   final requests = <String>[];
 
   void report(List<Client> windows, [List<Popup> popups = const [], List<Subsurface> subsurfaces = const []]) =>
@@ -24,6 +27,8 @@ class _Recorder implements WindowSource {
   ValueListenable<Clients> get clients => _clients;
   @override
   Stream<int> get moveRequests => moves.stream;
+  @override
+  Stream<(int, WindowEdge)> get resizeRequests => resizes.stream;
   @override
   void close(int id) => requests.add('close $id');
   @override
@@ -111,6 +116,16 @@ void main() {
     expect(source.requests.last, 'resize 1 900.0x640.0');
   });
 
+  test('a program asking to be resized by its edge is resized as a grip would', () {
+    source.report([decorated]);
+    vm.onPointerDown(const Offset(500, 500));
+    source.resizes.add((1, WindowEdge.east));
+    return Future(() {
+      vm.onPointerMove(const Offset(530, 500));
+      expect(source.requests.last, 'resize 1 860.0x600.0');
+    });
+  });
+
   test('resized by its left edge, a window keeps its right edge where it was', () {
     source.report([decorated]);
     final right = window(1).frame.right;
@@ -133,6 +148,46 @@ void main() {
     vm.onMaximize(1);
     expect(source.requests.last, 'maximize 1 false 800.0x600.0');
     expect(window(1).maximized, isFalse);
+  });
+
+  test('Super+arrows hold the window in use to a half, and free it again', () {
+    source.report([decorated]);
+    vm.onDeskSize(const Size(1280, 760));
+    final free = window(1).frame;
+    vm.onSnap(AxisDirection.left);
+    // Half the desk, less the title bar, in the program's pixels.
+    expect(source.requests.last, 'resize 1 1280.0x${(760 - DesktopWindow.titleHeight) * 2}');
+    expect(window(1).frame.topLeft, Offset.zero);
+    expect(window(1).tiled, isTrue);
+    vm.onSnap(AxisDirection.right);
+    expect(window(1).frame.topLeft, const Offset(640, 0));
+    vm.onSnap(AxisDirection.right);
+    expect(source.requests.last, 'resize 1 800.0x600.0');
+    expect(window(1).frame.topLeft, free.topLeft);
+    expect(window(1).tiled, isFalse);
+  });
+
+  test('Super+Down frees a held window, and puts a free one away', () {
+    source.report([decorated]);
+    vm.onSnap(AxisDirection.up);
+    expect(window(1).maximized, isTrue);
+    vm.onSnap(AxisDirection.down);
+    expect(window(1).maximized, isFalse);
+    vm.onSnap(AxisDirection.down);
+    expect(window(1).minimized, isTrue);
+  });
+
+  test('Alt+Tab goes down the stack as it was, and starts again after Alt', () {
+    source.report([for (final id in [1, 2, 3]) decorated.withId(id)]);
+    expect(vm.state.windows.last.id, 3);
+    vm.onCycle();
+    expect(window(2).focused, isTrue);
+    vm.onCycle();
+    expect(window(1).focused, isTrue);
+    vm.onCycleDone();
+    // The one used before is one Tab away.
+    vm.onCycle();
+    expect(window(2).focused, isTrue);
   });
 
   test('the panel puts away the window in use, and brings up any other', () {

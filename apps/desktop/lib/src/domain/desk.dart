@@ -4,10 +4,13 @@ import 'package:flutter/foundation.dart';
 
 import 'client.dart';
 
+/// Where a window is held: free, or filling the desk or a half of it.
+enum Tile { none, full, left, right }
+
 /// A window on the desk: the client, and what the shell decides about it.
 @immutable
 class Placed {
-  const Placed({required this.client, required this.position, this.minimized = false, this.restore});
+  const Placed({required this.client, required this.position, this.minimized = false, this.restore, this.tile = Tile.none});
 
   final Client client;
 
@@ -18,24 +21,34 @@ class Placed {
   /// shown is the shell's business.
   final bool minimized;
 
-  /// Where it was before it filled the desk, while it does.
+  /// Where it was before it was tiled, while it is.
   final Rect? restore;
 
-  bool get maximized => restore != null;
+  /// Filling the desk, or a half of it.
+  final Tile tile;
 
-  Placed copyWith({Client? client, Offset? position, bool? minimized, Rect? Function()? restore}) => Placed(
+  bool get maximized => tile == Tile.full;
+  bool get tiled => tile != Tile.none;
+
+  Placed copyWith({Client? client, Offset? position, bool? minimized, Rect? Function()? restore, Tile? tile}) => Placed(
         client: client ?? this.client,
         position: position ?? this.position,
         minimized: minimized ?? this.minimized,
         restore: restore == null ? this.restore : restore(),
+        tile: tile ?? this.tile,
       );
 
   @override
   bool operator ==(Object other) =>
-      other is Placed && other.client == client && other.position == position && other.minimized == minimized && other.restore == restore;
+      other is Placed &&
+      other.client == client &&
+      other.position == position &&
+      other.minimized == minimized &&
+      other.restore == restore &&
+      other.tile == tile;
 
   @override
-  int get hashCode => Object.hash(client, position, minimized, restore);
+  int get hashCode => Object.hash(client, position, minimized, restore, tile);
 }
 
 /// The windows on the desktop, bottom to top, and the one being used: the
@@ -104,10 +117,15 @@ class Desk {
   Desk moveTo(int id, Offset position) => _update(id, (w) => w.copyWith(position: position));
 
   /// [id] filling the desk from [at], remembering [from] to go back to.
-  Desk maximize(int id, {required Rect from, required Offset at}) => _update(id, (w) => w.copyWith(position: at, restore: () => from));
+  Desk maximize(int id, {required Rect from, required Offset at}) => tileAs(id, Tile.full, from: from, at: at);
 
-  /// [id] back where it was before it filled the desk.
-  Desk restore(int id) => _update(id, (w) => w.copyWith(position: w.restore?.topLeft, restore: () => null));
+  /// [id] held as [tile] from [at]; where it was before it was first
+  /// tiled, [from] unless it already was, is kept to go back to.
+  Desk tileAs(int id, Tile tile, {required Rect from, required Offset at}) =>
+      _update(id, (w) => w.copyWith(position: at, tile: tile, restore: () => w.restore ?? from));
+
+  /// [id] back where it was before it was tiled.
+  Desk restore(int id) => _update(id, (w) => w.copyWith(position: w.restore?.topLeft, restore: () => null, tile: Tile.none));
 
   Desk _update(int id, Placed Function(Placed) change) =>
       Desk(windows: [for (final w in windows) w.client.id == id ? change(w) : w], focused: focused, opened: opened);

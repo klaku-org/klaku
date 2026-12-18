@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:klaku_window/klaku_window.dart';
 
 import '../../domain/client.dart';
 import 'window_source.dart';
@@ -26,6 +27,9 @@ class InventedSource implements WindowSource {
 
   @override
   Stream<int> get moveRequests => const Stream.empty();
+
+  @override
+  Stream<(int, WindowEdge)> get resizeRequests => const Stream.empty();
 
   @override
   void close(int id) => _change((windows) => windows.where((w) => w.id != id).toList());

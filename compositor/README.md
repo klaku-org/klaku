@@ -99,7 +99,7 @@ traffic is a window list and rectangles, never pixels.
 - `klaku/layout`, in: where the shell drew each client's content, bottom
   to top, in physical pixels, and which window has the keyboard.
 - `klaku/requests`, in: close, resize, maximize.
-- `klaku/gestures`, out: a client asking to be moved.
+- `klaku/gestures`, out: a client asking to be moved or resized.
 
 ## Input
 
@@ -125,6 +125,28 @@ moved follows the pointer wherever it is.
 
 `src/input.rs` holds the routing logic and depends on neither GL nor
 Wayland, so it is unit-tested directly.
+
+## Keys
+
+A key goes to the client with the keyboard, the shell, or both
+(`Router::key`): the shell hears every modifier, whoever has the keyboard,
+so it always knows what is held; it has, alone, whatever is pressed with
+Super held, Alt+Tab, and every key while no window is in use. A key goes up
+where it went down. The shell is sent Flutter's key events
+(`FlutterEngineSendKeyEvent`), with the physical and logical ids from
+`src/keys.rs`, generated from Flutter's own tables by evdev code; each is
+followed by the raw message on `flutter/keyevent` a toolkit's embedder
+sends, without which the framework holds the event and never hands it on.
+Text input into the shell (`flutter/textinput`) is not served yet.
+
+## The cursor
+
+A client's cursor shows over its content and the shell's everywhere else
+(`src/cursor.rs`). A client names one (cursor-shape-v1) or draws one on a
+surface, copied as it commits; the shell's comes over `flutter/mousecursor`,
+the resize arrows over a window's grips, which lie in a band outside it so
+they are the shell's alone. Nested, the host draws it; on a session of its
+own the compositor will have to.
 
 ## Requests, and who decides
 
@@ -189,7 +211,9 @@ pointer input on it (`src/synthetic.rs`): a line each, `move 400 300`,
 `down`, `up right`, in the window's physical pixels. The events go the way
 winit's do, through the router, so a test or an agent can drag a window,
 click a client's button or open a menu without a hand on the mouse.
-`socat - UNIX-CONNECT:$XDG_RUNTIME_DIR/klaku/input` takes them by hand.
+`key <name> down|up` (`key MetaLeft down`) types, by the names in
+`src/keys.rs`. `socat - UNIX-CONNECT:$XDG_RUNTIME_DIR/klaku/input` takes
+them by hand.
 
 ## Frame pacing
 

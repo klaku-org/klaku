@@ -23,6 +23,7 @@ use smithay::wayland::socket::ListeningSocketSource;
 use winit::event_loop::EventLoopProxy;
 
 use crate::channels::ShellRequest;
+use crate::cursor::SharedCursor;
 use crate::input::ClientInput;
 use crate::surfaces::SharedRegistry;
 use crate::KlakuEvent;
@@ -54,6 +55,7 @@ type Ready = Result<
 /// Starts the Wayland server on a dedicated thread.
 pub fn spawn(
     registry: SharedRegistry,
+    cursor: SharedCursor,
     frame_available: Arc<AtomicBool>,
     proxy: EventLoopProxy<KlakuEvent>,
 ) -> Result<Server, String> {
@@ -62,7 +64,7 @@ pub fn spawn(
     std::thread::Builder::new()
         .name("wayland-server".into())
         .spawn(move || {
-            if let Err(e) = run(registry, frame_available, proxy, &tx) {
+            if let Err(e) = run(registry, cursor, frame_available, proxy, &tx) {
                 let _ = tx.send(Err(e));
             }
         })
@@ -82,6 +84,7 @@ pub fn spawn(
 
 fn run(
     registry: SharedRegistry,
+    cursor: SharedCursor,
     frame_available: Arc<AtomicBool>,
     proxy: EventLoopProxy<KlakuEvent>,
     ready: &std::sync::mpsc::Sender<Ready>,
@@ -91,7 +94,7 @@ fn run(
     let display: Display<ServerState> = Display::new().map_err(|e| format!("wl_display: {e}"))?;
     let dh: DisplayHandle = display.handle();
 
-    let mut state = ServerState::new(&dh, registry, frame_available, proxy)?;
+    let mut state = ServerState::new(&dh, registry, cursor, frame_available, proxy)?;
 
     let socket = ListeningSocketSource::new_auto().map_err(|e| format!("socket: {e}"))?;
     let socket_name = socket.socket_name().to_string_lossy().into_owned();

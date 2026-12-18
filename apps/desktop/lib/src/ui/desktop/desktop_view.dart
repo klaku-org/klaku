@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
@@ -30,6 +31,9 @@ class DesktopView extends StatefulWidget {
     this.onPointerUp,
     this.onDeskSize,
     this.onContent,
+    this.onCycle,
+    this.onCycleDone,
+    this.onSnap,
     super.key,
   });
 
@@ -59,8 +63,21 @@ class DesktopView extends StatefulWidget {
   /// drawn on the screen.
   final ValueChanged<List<(int, Rect)>>? onContent;
 
+  /// Alt+Tab: the next window in use.
+  final VoidCallback? onCycle;
+
+  /// Alt let go, ending an Alt+Tab.
+  final VoidCallback? onCycleDone;
+
+  /// Super and an arrow: the window in use filled, held to a half, freed or
+  /// put away.
+  final ValueChanged<AxisDirection>? onSnap;
+
   /// The panel's height.
   static const panelHeight = 40.0;
+
+  /// How wide the band round a window is that resizes it.
+  static const grips = 6.0;
 
   @override
   State<DesktopView> createState() => _DesktopViewState();
@@ -124,6 +141,43 @@ class _DesktopViewState extends State<DesktopView> {
   Widget build(BuildContext context) {
     final state = widget.state;
     final colors = KlakuTheme.of(context).colors;
+    return Focus(
+      autofocus: true,
+      onKeyEvent: _key,
+      child: _desktop(state, colors),
+    );
+  }
+
+  /// The desktop's own keys, which the compositor sends it with Super held,
+  /// Alt+Tab, and every modifier.
+  KeyEventResult _key(FocusNode node, KeyEvent event) {
+    final keyboard = HardwareKeyboard.instance;
+    final key = event.logicalKey;
+    if (event is KeyUpEvent) {
+      if (key == LogicalKeyboardKey.altLeft || key == LogicalKeyboardKey.altRight) widget.onCycleDone?.call();
+      return KeyEventResult.ignored;
+    }
+    if (key == LogicalKeyboardKey.tab && keyboard.isAltPressed) {
+      widget.onCycle?.call();
+      return KeyEventResult.handled;
+    }
+    if (keyboard.isMetaPressed && event is KeyDownEvent) {
+      final direction = switch (key) {
+        LogicalKeyboardKey.arrowUp => AxisDirection.up,
+        LogicalKeyboardKey.arrowDown => AxisDirection.down,
+        LogicalKeyboardKey.arrowLeft => AxisDirection.left,
+        LogicalKeyboardKey.arrowRight => AxisDirection.right,
+        _ => null,
+      };
+      if (direction != null) {
+        widget.onSnap?.call(direction);
+        return KeyEventResult.handled;
+      }
+    }
+    return KeyEventResult.ignored;
+  }
+
+  Widget _desktop(DesktopState state, KColors colors) {
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (event) => widget.onPointerDown?.call(event.position),
@@ -148,7 +202,9 @@ class _DesktopViewState extends State<DesktopView> {
                       if (!window.minimized) ...[
                         Positioned.fromRect(
                           key: ValueKey(window.id),
-                          rect: window.frame,
+                          // The grips' band around the frame: the window's
+                          // edges are its program's, the band the desktop's.
+                          rect: window.frame.inflate(DesktopView.grips),
                           child: _Window(
                             window: window,
                             onFocus: widget.onFocus,
@@ -224,7 +280,8 @@ class _Window extends StatelessWidget {
         if (!window.focused) onFocus?.call(id);
       },
       child: ResizeFrame(
-        enabled: !window.maximized && resize != null,
+        enabled: !window.tiled && resize != null,
+        outside: DesktopView.grips,
         onResize: (edge) => resize?.call(id, edge),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

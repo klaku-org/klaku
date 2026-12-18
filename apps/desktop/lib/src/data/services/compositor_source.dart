@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:klaku_window/klaku_window.dart';
 
 import '../../domain/client.dart';
 import 'window_source.dart';
@@ -18,7 +19,12 @@ class CompositorSource implements WindowSource {
       return null;
     });
     _gestures.setMessageHandler((message) async {
-      if (message case {'type': 'move', 'textureId': final num id}) _moves.add(id.toInt());
+      switch (message) {
+        case {'type': 'move', 'textureId': final num id}:
+          _moves.add(id.toInt());
+        case {'type': 'resize', 'textureId': final num id, 'edge': final String edge}:
+          if (WindowEdge.values.asNameMap()[edge] case final edge?) _resizes.add((id.toInt(), edge));
+      }
       return null;
     });
   }
@@ -30,6 +36,7 @@ class CompositorSource implements WindowSource {
 
   final _clients = ValueNotifier(const Clients());
   final _moves = StreamController<int>.broadcast();
+  final _resizes = StreamController<(int, WindowEdge)>.broadcast();
   String? _lastLayout;
 
   /// The compositor's pixels are the output's, physical; the shell's are
@@ -41,6 +48,9 @@ class CompositorSource implements WindowSource {
 
   @override
   Stream<int> get moveRequests => _moves.stream;
+
+  @override
+  Stream<(int, WindowEdge)> get resizeRequests => _resizes.stream;
 
   @override
   void close(int id) => _requests.send({'type': 'close', 'textureId': id});
@@ -81,6 +91,7 @@ class CompositorSource implements WindowSource {
     _windows.setMessageHandler(null);
     _gestures.setMessageHandler(null);
     _moves.close();
+    _resizes.close();
     _clients.dispose();
   }
 }

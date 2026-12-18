@@ -9,8 +9,9 @@ use crate::embedder as ffi;
 use crate::tasks::{post_task, runs_task_on_current_thread, TaskQueue};
 use crate::textures::{RenderContext, TEXTURE_FORMAT_RGBA8, TEXTURE_TARGET_2D};
 
-/// Called on the engine's platform thread when the shell sends on a channel.
-pub type PlatformMessageHandler = Box<dyn Fn(&str, &[u8]) + Send + Sync>;
+/// Called on the engine's platform thread when the shell sends on a channel;
+/// what it returns is the reply, none for "not implemented".
+pub type PlatformMessageHandler = Box<dyn Fn(&str, &[u8]) -> Option<Vec<u8>> + Send + Sync>;
 
 pub struct Engine {
     handle: ffi::FlutterEngine,
@@ -47,7 +48,7 @@ unsafe extern "C" fn on_platform_message(
         std::slice::from_raw_parts(message.message, message.message_size)
     };
 
-    (ctx.handler)(&channel, payload);
+    let reply = (ctx.handler)(&channel, payload);
 
     // Every message with a response handle must be answered, including ones we
     // do not implement. Flutter's own channels -- mousecursor, platform,
@@ -57,11 +58,16 @@ unsafe extern "C" fn on_platform_message(
     if !message.response_handle.is_null() {
         let engine = ctx.engine.load(Ordering::Acquire);
         if !engine.is_null() {
+            let reply = reply.unwrap_or_default();
             ffi::FlutterEngineSendPlatformMessageResponse(
                 engine as ffi::FlutterEngine,
                 message.response_handle,
-                std::ptr::null(),
-                0,
+                if reply.is_empty() {
+                    std::ptr::null()
+                } else {
+                    reply.as_ptr()
+                },
+                reply.len(),
             );
         }
     }
@@ -147,7 +153,7 @@ impl Engine {
         assets: &Path,
         icu: &Path,
         tasks: Arc<TaskQueue>,
-        on_message: impl Fn(&str, &[u8]) + Send + Sync + 'static,
+        on_message: impl Fn(&str, &[u8]) -> Option<Vec<u8>> + Send + Sync + 'static,
     ) -> Result<Self, String> {
         let assets_path = CString::new(assets.to_str().ok_or("bad assets path")?)
             .map_err(|_| "assets path had a NUL")?;
@@ -285,6 +291,29 @@ impl Engine {
             ..Default::default()
         };
         unsafe { ffi::FlutterEngineSendPointerEvent(self.handle, &event, 1) };
+    }
+
+    /// A key to the shell, as Flutter's `HardwareKeyboard` takes it: its
+    /// physical and logical ids and, pressed, what it types.
+    pub fn send_key_event(
+        &self,
+        kind: ffi::FlutterKeyEventType,
+        physical: u64,
+        logical: u64,
+        character: Option<&str>,
+    ) {
+        let character = character.and_then(|c| CString::new(c).ok());
+        let event = ffi::FlutterKeyEvent {
+            struct_size: std::mem::size_of::<ffi::FlutterKeyEvent>(),
+            timestamp: now_micros() as f64,
+            type_: kind,
+            physical,
+            logical,
+            character: character.as_ref().map_or(std::ptr::null(), |c| c.as_ptr()),
+            synthesized: false,
+            device_type: ffi::FlutterKeyEventDeviceType_kFlutterKeyEventDeviceTypeKeyboard,
+        };
+        unsafe { ffi::FlutterEngineSendKeyEvent(self.handle, &event, None, std::ptr::null_mut()) };
     }
 
     /// Announces a texture id. Dart can then render it with `Texture(textureId:)`.

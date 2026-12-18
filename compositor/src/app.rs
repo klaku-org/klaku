@@ -13,22 +13,27 @@ use winit::event::{ElementState, Modifiers, MouseButton, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoopProxy};
 use winit::keyboard::{KeyCode, PhysicalKey};
 use winit::platform::scancode::PhysicalKeyExtScancode;
-use winit::window::{Window, WindowId};
+use winit::window::{CursorIcon, CustomCursor, Window, WindowId};
 
 use crate::channels::{
     GestureMessage, LayoutMessage, ShellRequest, GESTURES_CHANNEL, LAYOUT_CHANNEL,
     REQUESTS_CHANNEL, WINDOWS_CHANNEL,
 };
+use crate::cursor::{self, ClientCursor, SharedCursor};
 use crate::embedder;
 use crate::engine::Engine;
 use crate::gl::Gl;
 use crate::input::{ClientInput, Router, BTN_LEFT, BTN_MIDDLE, BTN_RIGHT};
+use crate::keys::Key;
 use crate::layout::SharedLayout;
 use crate::surfaces::SharedRegistry;
 use crate::synthetic::Synthetic;
 use crate::tasks::TaskQueue;
 use crate::textures::RenderContext;
 use crate::KlakuEvent;
+
+/// Where the framework takes raw key messages.
+const KEY_EVENT_CHANNEL: &str = "flutter/keyevent";
 
 /// Mirrors `kFlutterPointerButtonMousePrimary` from the embedder API.
 const FLUTTER_BUTTON_PRIMARY: i64 = 1 << 0;
@@ -49,6 +54,17 @@ pub struct App {
 
     registry: SharedRegistry,
     layout: SharedLayout,
+    /// What clients asked their cursor to be.
+    client_cursor: SharedCursor,
+    /// What the shell asked its own to be; `None` hides it.
+    shell_cursor: Option<CursorIcon>,
+    /// Whether the pointer is over a client's content, whose cursor shows.
+    over_client: bool,
+    /// What is showing: whose, and which of the client's cursors by its
+    /// count of changes, so it is set only when it changes.
+    shown: Option<(bool, u64, Option<CursorIcon>)>,
+    /// Keys down that the shell was told of, by evdev code.
+    shell_keys: HashSet<u32>,
     frame_available: Arc<AtomicBool>,
     to_client: Sender<ClientInput>,
     to_requests: Sender<ShellRequest>,
@@ -74,6 +90,7 @@ impl App {
         paths: Paths,
         registry: SharedRegistry,
         layout: SharedLayout,
+        client_cursor: SharedCursor,
         frame_available: Arc<AtomicBool>,
         to_client: Sender<ClientInput>,
         to_requests: Sender<ShellRequest>,
@@ -87,6 +104,11 @@ impl App {
             gl: None,
             registry,
             router: Router::new(layout.clone()),
+            client_cursor,
+            shell_cursor: Some(CursorIcon::Default),
+            over_client: false,
+            shown: None,
+            shell_keys: HashSet::new(),
             layout,
             frame_available,
             to_client,
@@ -179,14 +201,16 @@ impl App {
         }
     }
 
-    fn forward_move_request(&mut self, texture_id: i64) {
+    /// A client's move (no `edge`) or resize, for the shell to carry out.
+    fn forward_gesture(&mut self, texture_id: i64, edge: Option<&'static str>) {
         let Some(engine) = self.engine.as_ref() else {
             return;
         };
         self.gesture_serial += 1;
         let message = GestureMessage {
-            kind: "move",
+            kind: if edge.is_some() { "resize" } else { "move" },
             texture_id,
+            edge,
             serial: self.gesture_serial,
         };
         match serde_json::to_vec(&message) {
@@ -229,6 +253,13 @@ impl App {
             .router
             .pointer_moved(x, y, |id| Self::window_geometry(&registry, id));
 
+        self.over_client = matches!(
+            routed.to_client,
+            Some(ClientInput::PointerMotion {
+                texture_id: Some(_),
+                ..
+            })
+        ) || (routed.to_client.is_none() && self.over_client);
         if let Some(event) = routed.to_client {
             self.send_to_client(event);
         }
@@ -245,6 +276,141 @@ impl App {
                 engine.send_pointer_event(phase, x, y, self.buttons);
             }
         }
+    }
+
+    /// Shows the client's cursor over its content, the shell's elsewhere,
+    /// on the window the desktop is drawn in.
+    fn show_cursor(&mut self, event_loop: &ActiveEventLoop) {
+        let Some(window) = self.window.as_ref() else {
+            return;
+        };
+        let (client, generation) = match self.client_cursor.lock() {
+            Ok(state) => (state.cursor.clone(), state.generation),
+            Err(_) => return,
+        };
+        let wanted = if self.over_client {
+            (true, generation, None)
+        } else {
+            (false, 0, self.shell_cursor)
+        };
+        if self.shown == Some(wanted) {
+            return;
+        }
+        self.shown = Some(wanted);
+        let show = if self.over_client {
+            client
+        } else {
+            match self.shell_cursor {
+                Some(icon) => ClientCursor::Named(icon),
+                None => ClientCursor::Hidden,
+            }
+        };
+        let whose = if self.over_client { "client" } else { "shell" };
+        match &show {
+            ClientCursor::Image { width, height, .. } => {
+                eprintln!("[cursor] {whose}: an image {width}x{height}")
+            }
+            ClientCursor::Named(icon) => eprintln!("[cursor] {whose}: {icon:?}"),
+            ClientCursor::Hidden => eprintln!("[cursor] {whose}: hidden"),
+        }
+        match show {
+            ClientCursor::Hidden => window.set_cursor_visible(false),
+            ClientCursor::Named(icon) => {
+                window.set_cursor_visible(true);
+                window.set_cursor(icon);
+            }
+            ClientCursor::Image {
+                rgba,
+                width,
+                height,
+                hotspot,
+            } => {
+                window.set_cursor_visible(true);
+                match CustomCursor::from_rgba(rgba, width, height, hotspot.0, hotspot.1) {
+                    Ok(source) => window.set_cursor(event_loop.create_custom_cursor(source)),
+                    Err(e) => {
+                        eprintln!("[cursor] a client's cursor could not be shown: {e}");
+                        window.set_cursor(CursorIcon::Default);
+                    }
+                }
+            }
+        }
+    }
+
+    /// A key, by its evdev code, from winit or the input socket: to the
+    /// client with the keyboard, the shell, or both, as the router says.
+    /// `typed` is the character it types on this layout, `text` the text.
+    fn key(&mut self, scancode: u32, pressed: bool, typed: Option<char>, text: Option<String>) {
+        self.sync_focus();
+        let routed = self.router.key(scancode, pressed);
+        if let Some(event) = routed.to_client {
+            self.send_to_client(event);
+        }
+        if !routed.to_shell {
+            return;
+        }
+        let (Some(engine), Some(key)) = (self.engine.as_ref(), Key::by_evdev(scancode)) else {
+            return;
+        };
+        // Flutter asserts on a key down twice or up without down: a second
+        // press is a repeat, a release of a key the shell never had nothing.
+        let kind = match (pressed, self.shell_keys.contains(&scancode)) {
+            (true, false) => embedder::FlutterKeyEventType_kFlutterKeyEventTypeDown,
+            (true, true) => embedder::FlutterKeyEventType_kFlutterKeyEventTypeRepeat,
+            (false, true) => embedder::FlutterKeyEventType_kFlutterKeyEventTypeUp,
+            (false, false) => return,
+        };
+        if pressed {
+            self.shell_keys.insert(scancode);
+        } else {
+            self.shell_keys.remove(&scancode);
+        }
+        // A character's logical key is the character, lower case, as a
+        // shortcut names it; any other key's is its own.
+        let logical = match typed.or(key.base()) {
+            Some(c) if key.base().is_some() => c.to_lowercase().next().unwrap_or(c) as u64,
+            _ => key.logical(),
+        };
+        let text = if pressed {
+            text.or_else(|| key.base().map(String::from))
+        } else {
+            None
+        };
+        engine.send_key_event(kind, key.physical, logical, text.as_deref());
+
+        // The framework holds key events until the raw message that follows
+        // them on `flutter/keyevent`, as a toolkit's embedder sends it, and
+        // only then hands them on: that message, in GTK's terms (its key
+        // code, evdev + 8, and its modifier mask).
+        let held = |names: &[&str]| {
+            self.shell_keys
+                .iter()
+                .filter_map(|code| Key::by_evdev(*code))
+                .any(|k| names.contains(&k.name))
+        };
+        let mut modifiers = 0u32;
+        if held(&["ShiftLeft", "ShiftRight"]) {
+            modifiers |= 1;
+        }
+        if held(&["ControlLeft", "ControlRight"]) {
+            modifiers |= 1 << 2;
+        }
+        if held(&["AltLeft", "AltRight"]) {
+            modifiers |= 1 << 3;
+        }
+        if held(&["MetaLeft", "MetaRight"]) {
+            modifiers |= 1 << 26;
+        }
+        let raw = serde_json::json!({
+            "type": if pressed { "keydown" } else { "keyup" },
+            "keymap": "linux",
+            "toolkit": "gtk",
+            "scanCode": scancode + 8,
+            "keyCode": 0,
+            "modifiers": modifiers,
+            "unicodeScalarValues": text.as_deref().and_then(|t| t.chars().next()).map_or(0, |c| c as u32),
+        });
+        engine.send_platform_message(KEY_EVENT_CHANNEL, raw.to_string().as_bytes());
     }
 
     /// A button pressed or let go where the pointer is.
@@ -292,11 +458,23 @@ impl ApplicationHandler<KlakuEvent> for App {
             KlakuEvent::WaylandUpdate => self.sync_to_engine(),
             KlakuEvent::EngineTask => self.run_due_tasks(event_loop),
             KlakuEvent::LayoutChanged => self.sync_focus(),
-            KlakuEvent::MoveRequest(texture_id) => self.forward_move_request(texture_id),
+            KlakuEvent::MoveRequest(texture_id) => self.forward_gesture(texture_id, None),
+            KlakuEvent::ResizeRequest(texture_id, edge) => {
+                self.forward_gesture(texture_id, Some(edge))
+            }
             KlakuEvent::Synthetic(input) => match input {
-                Synthetic::Move(x, y) => self.pointer_moved(x, y),
+                Synthetic::Move(x, y) => {
+                    self.pointer_moved(x, y);
+                    self.show_cursor(event_loop);
+                }
                 Synthetic::Button(button, pressed) => self.pointer_button(button, pressed),
+                Synthetic::Key(scancode, pressed) => self.key(scancode, pressed, None, None),
             },
+            KlakuEvent::CursorChanged => self.show_cursor(event_loop),
+            KlakuEvent::ShellCursor(icon) => {
+                self.shell_cursor = icon;
+                self.show_cursor(event_loop);
+            }
         }
     }
 
@@ -357,33 +535,47 @@ impl ApplicationHandler<KlakuEvent> for App {
             Arc::clone(&self.tasks),
             move |channel, payload| match channel {
                 // The shell publishing where it painted each client's content.
-                LAYOUT_CHANNEL => match serde_json::from_slice::<LayoutMessage>(payload) {
-                    Ok(message) => {
-                        layout.apply(message);
-                        // Focus must follow the shell immediately, not wait
-                        // for the next input event -- a window can be focused
-                        // with the pointer perfectly still.
-                        let _ = layout_proxy.send_event(KlakuEvent::LayoutChanged);
+                LAYOUT_CHANNEL => {
+                    match serde_json::from_slice::<LayoutMessage>(payload) {
+                        Ok(message) => {
+                            layout.apply(message);
+                            // Focus must follow the shell immediately, not wait
+                            // for the next input event -- a window can be focused
+                            // with the pointer perfectly still.
+                            let _ = layout_proxy.send_event(KlakuEvent::LayoutChanged);
+                        }
+                        Err(e) => eprintln!("[main] bad layout message: {e}"),
                     }
-                    Err(e) => eprintln!("[main] bad layout message: {e}"),
-                },
+                    None
+                }
 
                 // The shell asking for something to happen to a window.
-                REQUESTS_CHANNEL => match serde_json::from_slice::<ShellRequest>(payload) {
-                    Ok(request) => {
-                        if to_requests.send(request).is_err() {
-                            eprintln!("[main] wayland thread is gone; request dropped");
+                REQUESTS_CHANNEL => {
+                    match serde_json::from_slice::<ShellRequest>(payload) {
+                        Ok(request) => {
+                            if to_requests.send(request).is_err() {
+                                eprintln!("[main] wayland thread is gone; request dropped");
+                            }
                         }
+                        Err(e) => eprintln!("[main] bad shell request: {e}"),
                     }
-                    Err(e) => eprintln!("[main] bad shell request: {e}"),
-                },
-
-                // Flutter's own channels (mousecursor, platform, textinput)
-                // arrive here too; they are answered generically in engine.rs.
-                other if !other.starts_with("flutter/") => {
-                    eprintln!("[main] message on unknown channel {other}")
+                    None
                 }
-                _ => {}
+
+                // The shell's own cursor: a grip's arrows, a button's hand.
+                cursor::MOUSE_CURSOR_CHANNEL => {
+                    let icon = cursor::shell_cursor(payload)?;
+                    let _ = layout_proxy.send_event(KlakuEvent::ShellCursor(icon));
+                    Some(cursor::SUCCESS_NULL.to_vec())
+                }
+
+                // Flutter's other channels (platform, textinput) arrive here
+                // too; they are answered "not implemented" in engine.rs.
+                other if !other.starts_with("flutter/") => {
+                    eprintln!("[main] message on unknown channel {other}");
+                    None
+                }
+                _ => None,
             },
         ) {
             Ok(engine) => engine,
@@ -432,7 +624,10 @@ impl ApplicationHandler<KlakuEvent> for App {
                 }
             }
 
-            WindowEvent::CursorMoved { position, .. } => self.pointer_moved(position.x, position.y),
+            WindowEvent::CursorMoved { position, .. } => {
+                self.pointer_moved(position.x, position.y);
+                self.show_cursor(event_loop);
+            }
 
             WindowEvent::MouseInput { state, button, .. } => {
                 self.pointer_button(button, state == ElementState::Pressed)
@@ -460,12 +655,14 @@ impl ApplicationHandler<KlakuEvent> for App {
                 let Some(scancode) = event.physical_key.to_scancode() else {
                     return;
                 };
-
-                self.sync_focus();
-                let routed = self.router.key(scancode, pressed);
-                if let Some(event) = routed.to_client {
-                    self.send_to_client(event);
-                }
+                // What the key types on this layout, for the shell's
+                // logical key and its text.
+                let typed = match &event.logical_key {
+                    winit::keyboard::Key::Character(c) => c.chars().next(),
+                    _ => None,
+                };
+                let text = event.text.as_ref().map(|t| t.to_string());
+                self.key(scancode, pressed, typed, text);
             }
 
             _ => {}

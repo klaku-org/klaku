@@ -13,6 +13,7 @@ class DesktopWindow {
     this.decorated = true,
     this.focused = false,
     this.maximized = false,
+    this.tiled = false,
     this.minimized = false,
     this.live = false,
     Size? buffer,
@@ -38,6 +39,9 @@ class DesktopWindow {
   final bool focused;
   final bool maximized;
 
+  /// Held filling the desk or a half of it: not moved or resized by hand.
+  final bool tiled;
+
   /// In the panel alone.
   final bool minimized;
 
@@ -61,6 +65,7 @@ class DesktopWindow {
         decorated: decorated,
         focused: focused,
         maximized: maximized,
+        tiled: tiled,
         minimized: minimized,
         live: live,
         buffer: buffer,
@@ -81,6 +86,7 @@ class DesktopWindow {
       other.decorated == decorated &&
       other.focused == focused &&
       other.maximized == maximized &&
+      other.tiled == tiled &&
       other.minimized == minimized &&
       other.live == live &&
       other.buffer == buffer &&
@@ -88,7 +94,7 @@ class DesktopWindow {
       listEquals(other.parts, parts);
 
   @override
-  int get hashCode => Object.hash(id, title, appId, frame, decorated, focused, maximized, minimized, live, buffer, crop, Object.hashAll(parts));
+  int get hashCode => Object.hash(id, title, appId, frame, decorated, focused, maximized, tiled, minimized, live, buffer, crop, Object.hashAll(parts));
 }
 
 /// A surface placed on the desk, in logical pixels: a menu or a tooltip, or

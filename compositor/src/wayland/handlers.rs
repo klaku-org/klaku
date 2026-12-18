@@ -7,7 +7,7 @@
 use std::sync::atomic::Ordering;
 
 use smithay::backend::allocator::dmabuf::Dmabuf;
-use smithay::input::pointer::CursorImageStatus;
+use smithay::input::pointer::{CursorImageStatus, CursorImageSurfaceData};
 use smithay::input::{Seat, SeatHandler, SeatState};
 use smithay::reexports::wayland_server::protocol::wl_buffer::WlBuffer;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
@@ -19,19 +19,23 @@ use smithay::wayland::compositor::{
 };
 use smithay::wayland::dmabuf::{DmabufGlobal, DmabufHandler, DmabufState, ImportNotifier};
 use smithay::wayland::output::OutputHandler;
+use smithay::wayland::seat::CURSOR_IMAGE_ROLE;
 use smithay::wayland::selection::data_device::{
     ClientDndGrabHandler, DataDeviceHandler, DataDeviceState, ServerDndGrabHandler,
 };
 use smithay::wayland::selection::SelectionHandler;
 use smithay::wayland::shell::xdg::XdgToplevelSurfaceData;
 use smithay::wayland::shm::{ShmHandler, ShmState};
+use smithay::wayland::tablet_manager::TabletSeatHandler;
 use smithay::{
-    delegate_compositor, delegate_data_device, delegate_dmabuf, delegate_output, delegate_seat,
-    delegate_shm,
+    delegate_compositor, delegate_cursor_shape, delegate_data_device, delegate_dmabuf,
+    delegate_output, delegate_seat, delegate_shm,
 };
 
 use super::buffers;
 use super::state::{KlakuClientState, ServerState};
+use crate::cursor::{self, ClientCursor};
+use crate::surfaces::Content;
 use crate::KlakuEvent;
 
 impl CompositorHandler for ServerState {
@@ -79,6 +83,11 @@ impl CompositorHandler for ServerState {
             if old != committed.buffer {
                 old.release();
             }
+        }
+
+        if get_role(surface) == Some(CURSOR_IMAGE_ROLE) {
+            self.cursor_drawn(surface, surface_id, &committed);
+            return;
         }
 
         let texture_id = {
@@ -133,6 +142,7 @@ impl CompositorHandler for ServerState {
     fn destroyed(&mut self, surface: &WlSurface) {
         let surface_id = surface.id().protocol_id();
         self.release_held(surface_id);
+        self.cursor_images.remove(&surface_id);
         let removed = self.registry.lock().unwrap().remove_subsurface(surface_id);
         if let Some(texture_id) = removed {
             self.surfaces.remove(&texture_id);
@@ -142,6 +152,38 @@ impl CompositorHandler for ServerState {
 }
 
 impl ServerState {
+    /// A cursor surface drew: kept, and shown if it is the cursor now.
+    fn cursor_drawn(
+        &mut self,
+        surface: &WlSurface,
+        surface_id: u32,
+        committed: &buffers::Committed,
+    ) {
+        let Content::Shm(rgba) = &committed.content else {
+            // A cursor drawn on the GPU is not read back; the default stands
+            // in for it.
+            return;
+        };
+        let hotspot = with_states(surface, |states| {
+            states
+                .data_map
+                .get::<CursorImageSurfaceData>()
+                .and_then(|data| data.lock().ok().map(|a| a.hotspot))
+                .unwrap_or_default()
+        });
+        let image = ClientCursor::Image {
+            rgba: rgba.clone(),
+            width: committed.width as u16,
+            height: committed.height as u16,
+            hotspot: (hotspot.x.max(0) as u16, hotspot.y.max(0) as u16),
+        };
+        self.cursor_images.insert(surface_id, image.clone());
+        if self.cursor_surface.as_ref() == Some(surface) {
+            cursor::set(&self.cursor, image);
+            let _ = self.proxy.send_event(KlakuEvent::CursorChanged);
+        }
+    }
+
     /// Hands back the buffer held for a surface, if one is.
     fn release_held(&mut self, surface_id: u32) {
         if let Some(buffer) = self.held.remove(&surface_id) {
@@ -214,10 +256,33 @@ impl SeatHandler for ServerState {
     }
 
     fn focus_changed(&mut self, _seat: &Seat<Self>, _focused: Option<&WlSurface>) {}
-    fn cursor_image(&mut self, _seat: &Seat<Self>, _image: CursorImageStatus) {}
+    /// A client saying what its cursor is: a named shape, hidden, or a
+    /// surface it draws; the last is shown as that surface last drew.
+    fn cursor_image(&mut self, _seat: &Seat<Self>, image: CursorImageStatus) {
+        self.cursor_surface = None;
+        let cursor = match image {
+            CursorImageStatus::Hidden => ClientCursor::Hidden,
+            CursorImageStatus::Named(icon) => ClientCursor::Named(icon),
+            CursorImageStatus::Surface(surface) => {
+                let id = surface.id().protocol_id();
+                self.cursor_surface = Some(surface);
+                match self.cursor_images.get(&id) {
+                    Some(image) => image.clone(),
+                    None => return,
+                }
+            }
+        };
+        cursor::set(&self.cursor, cursor);
+        let _ = self.proxy.send_event(KlakuEvent::CursorChanged);
+    }
 }
 
 impl OutputHandler for ServerState {}
+
+// Named cursors (cursor-shape-v1) are a seat's, which tablets have too;
+// there are no tablets yet, so nothing to do for theirs.
+impl TabletSeatHandler for ServerState {}
+delegate_cursor_shape!(ServerState);
 
 impl DmabufHandler for ServerState {
     fn dmabuf_state(&mut self) -> &mut DmabufState {

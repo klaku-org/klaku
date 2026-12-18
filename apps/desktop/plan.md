@@ -204,13 +204,16 @@ client.
 
 ### M3: the window manager
 
-Done so far, tried by pointer input from the compositor's socket: moving
-by the shell's title bar and by a program's own header (gedit's, Notes'),
-resizing by every grip, clicks into programs that draw their own frame,
-the window in use told so, GTK 3's menus (subsurfaces), and buffers held
-until replaced, without which gedit crashed. To do: snapping to halves; a
-program's own resize edges; menus held down; the cursor and its shapes; keys for the shell itself (the embedder's
-key API); xdg-activation; the clipboard and drag and drop; scale 1 and 2
+Done so far, tried by pointer and key input from the compositor's
+socket: moving by the shell's title bar and by a program's own header
+(gedit's, Notes'), resizing by the shell's grips (in a band outside the
+window) and by a program's own edges, clicks into programs that draw their
+own frame, the window in use told so, GTK 3's menus (subsurfaces), menus
+chosen by holding the button, buffers held until replaced (without which
+gedit crashed), the client's cursor over its content and the shell's
+elsewhere, keys to the window in use and the shell's own (Alt+Tab,
+Super+arrows: maximize, put away, halves). To do: text into the shell;
+xdg-activation; the clipboard and drag and drop; scale 1 and 2
 (fractional-scale, viewporter); the first NixOS test.
 
 **Done when** Firefox, foot and Notes are used together and text copies

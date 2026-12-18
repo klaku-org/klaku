@@ -27,6 +27,9 @@ class DesktopPage extends StatelessWidget {
         onPointerUp: viewModel.onPointerUp,
         onDeskSize: viewModel.onDeskSize,
         onContent: viewModel.onContent,
+        onCycle: viewModel.onCycle,
+        onCycleDone: viewModel.onCycleDone,
+        onSnap: viewModel.onSnap,
       ),
     );
   }

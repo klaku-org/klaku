@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:ui';
 
+import 'package:flutter/painting.dart' show AxisDirection;
+
 import 'package:flutter/foundation.dart';
 import 'package:klaku_window/klaku_window.dart';
 
@@ -21,6 +23,7 @@ class DesktopViewModel extends ChangeNotifier {
         _clock = clock ?? DateTime.now {
     _source.clients.addListener(_onClients);
     _moves = _source.moveRequests.listen(onMoveStart);
+    _resizes = _source.resizeRequests.listen((request) => onResizeStart(request.$1, request.$2));
     _now = _clock();
     // klaku: how often the panel's clock looks at the time, not a motion
     _ticker = Timer.periodic(const Duration(seconds: 5), (_) => _tick());
@@ -31,6 +34,7 @@ class DesktopViewModel extends ChangeNotifier {
   final double Function() _ratio;
   final DateTime Function() _clock;
   late final StreamSubscription<int> _moves;
+  late final StreamSubscription<(int, WindowEdge)> _resizes;
   late final Timer _ticker;
 
   Desk _desk = const Desk();
@@ -94,6 +98,7 @@ class DesktopViewModel extends ChangeNotifier {
       decorated: client.serverDecorated,
       focused: client.id == _desk.focused,
       maximized: placed.maximized,
+      tiled: placed.tiled,
       minimized: placed.minimized,
       live: client.live,
       buffer: client.buffer / ratio,
@@ -180,18 +185,90 @@ class DesktopViewModel extends ChangeNotifier {
     _set(window.client.id == _desk.focused && !window.minimized ? _desk.minimize(id) : _desk.focus(id));
   }
 
+  /// The window filling the desk, or, filling it already, back where it
+  /// was.
   void onMaximize(int id) {
     final window = _desk[id];
     if (window == null) return;
+    window.maximized ? _untile(id) : _tile(id, Tile.full);
+  }
+
+  /// Holds [id] as [tile], asking its program for the size that is.
+  void _tile(int id, Tile tile) {
+    final window = _desk[id];
+    if (window == null) return;
     final client = window.client;
-    if (window.restore case final restore?) {
-      _set(_desk.restore(id));
-      _source.maximize(id, maximized: false, size: _contentSize(client, restore.size));
+    final half = Size(_deskSize.width / 2, _deskSize.height);
+    final (at, size) = switch (tile) {
+      Tile.left => (Offset.zero, half),
+      Tile.right => (Offset(half.width, 0), half),
+      _ => (Offset.zero, _deskSize),
+    };
+    final from = window.position & _frameSize(client, _ratio());
+    _set(_desk.tileAs(id, tile, from: from, at: at).focus(id));
+    if (tile == Tile.full) {
+      _source.maximize(id, maximized: true, size: _contentSize(client, size));
     } else {
-      _set(_desk.maximize(id, from: window.position & _frameSize(client, _ratio()), at: Offset.zero).focus(id));
-      _source.maximize(id, maximized: true, size: _contentSize(client, _deskSize));
+      // A program that was filling the desk is told it no longer does.
+      if (window.maximized) _source.maximize(id, maximized: false, size: _contentSize(client, size));
+      _source.resize(id, _contentSize(client, size));
     }
   }
+
+  /// [id] free again, where and at the size it was before it was tiled.
+  void _untile(int id) {
+    final window = _desk[id];
+    final restore = window?.restore;
+    if (window == null || restore == null) return;
+    _set(_desk.restore(id));
+    final size = _contentSize(window.client, restore.size);
+    if (window.maximized) {
+      _source.maximize(id, maximized: false, size: size);
+    } else {
+      _source.resize(id, size);
+    }
+  }
+
+  /// Super and an arrow, on the window in use: up fills the desk; left and
+  /// right hold it to that half, or free it if it is held there; down frees
+  /// a held window and puts a free one away.
+  void onSnap(AxisDirection direction) {
+    final id = _desk.focused;
+    final window = id == null ? null : _desk[id];
+    if (id == null || window == null) return;
+    switch (direction) {
+      case AxisDirection.up:
+        if (!window.maximized) _tile(id, Tile.full);
+      case AxisDirection.down:
+        window.tiled ? _untile(id) : onMinimize(id);
+      case AxisDirection.left:
+        window.tile == Tile.left ? _untile(id) : _tile(id, Tile.left);
+      case AxisDirection.right:
+        window.tile == Tile.right ? _untile(id) : _tile(id, Tile.right);
+    }
+  }
+
+  /// The windows as they were stacked when Alt+Tab began, top first, and
+  /// how far through them it has come.
+  List<int>? _cycle;
+  int _cycled = 0;
+
+  /// Alt+Tab: the next window down the stack as it was when Alt+Tab began,
+  /// in use, each Tab one further; so one Tab goes back to the window used
+  /// before.
+  void onCycle() {
+    final cycle = _cycle ??= [for (final w in _desk.windows.reversed) w.client.id];
+    if (cycle.length < 2) return;
+    _cycled = (_cycled + 1) % cycle.length;
+    onFocus(cycle[_cycled]);
+  }
+
+  /// Alt let go: the next Alt+Tab starts again from the top.
+  void onCycleDone() {
+    _cycle = null;
+    _cycled = 0;
+  }
+
 
   void onDeskSize(Size size) => _deskSize = size;
 
@@ -205,7 +282,7 @@ class DesktopViewModel extends ChangeNotifier {
 
   void _hold(int id, WindowEdge? edge) {
     final window = _desk[id];
-    if (window == null || window.maximized) return;
+    if (window == null || window.tiled) return;
     _set(_desk.focus(id));
     _grab = _Grab(id: id, edge: edge, from: window.position & _frameSize(window.client, _ratio()));
   }
@@ -249,6 +326,7 @@ class DesktopViewModel extends ChangeNotifier {
   void dispose() {
     _ticker.cancel();
     _moves.cancel();
+    _resizes.cancel();
     _source.clients.removeListener(_onClients);
     super.dispose();
   }

@@ -2,17 +2,14 @@
 
 What is next, in the plan's order (`plan.md`, M3 on).
 
-- **Resizing a program that draws its own frame by its own edges.** A
-  GTK app's `xdg_toplevel.resize` is dropped (`compositor/src/wayland/
-  xdg.rs`); the shell's grips work, but cover its edges.
-- **Menus held down.** A popup's grab is not a Wayland grab: press, drag
-  to an item and let go does not choose it; click, then click, does.
-- **Keys for the shell.** Keys go to the client in use alone; the shell
-  hears none until the embedder's key events are sent (HID usage codes),
-  which shortcuts and the launcher need. Keys from the input socket too,
-  for tests to type.
-- **The cursor.** Clients' cursors and the shell's own shapes (resize
-  edges) are not shown yet.
+- **Text into the shell.** Keys reach it, but a text field in it (the
+  launcher's search) needs `flutter/textinput` served by the compositor.
+- **A window switcher to see.** Alt+Tab goes down the stack, a window a
+  Tab, with nothing drawn; holding Alt could show where it is going.
+- **Snapping by dragging** to an edge, as Super and the arrows do now.
+- **A maximized or held window dragged** out of it, rather than held still.
+- **The cursor on a session of its own** is the compositor's to draw; nested,
+  the host draws it.
 - **`nix run .#desktop`**: `klaku-desktop-run` as a flake app, for those
   who have not entered the shell.
 - **`flake.nix` split into `nix/`**, and `buildFlutterApplication` over the

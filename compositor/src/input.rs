@@ -7,6 +7,9 @@
 
 use std::time::Instant;
 
+use std::collections::{HashMap, HashSet};
+
+use crate::keys::Key;
 use crate::layout::SharedLayout;
 
 /// Linux button codes from `linux/input-event-codes.h`, which is what the
@@ -63,6 +66,11 @@ pub struct Router {
     pointer_in: Option<i64>,
     /// Last focus told to the Wayland thread, to avoid re-sending it.
     focus_sent: Option<i64>,
+    /// Modifiers held, by name.
+    held: HashSet<&'static str>,
+    /// Keys down, by evdev code, and whether each went to the client and to
+    /// the shell: its release goes the same way.
+    keys_down: HashMap<u32, (bool, bool)>,
 }
 
 impl Router {
@@ -72,6 +80,8 @@ impl Router {
             start: Instant::now(),
             pointer_in: None,
             focus_sent: None,
+            held: HashSet::new(),
+            keys_down: HashMap::new(),
         }
     }
 
@@ -146,17 +156,50 @@ impl Router {
     /// Keys go to the focused client. The shell does not receive key events on
     /// this path yet: that needs the embedder's key API, which wants HID usage
     /// codes rather than evdev ones.
+    /// A key, by its evdev code: to the window with the keyboard, or to
+    /// the shell. The shell hears every modifier, whoever has the keyboard,
+    /// so it always knows what is held; it has, alone, whatever is pressed
+    /// with Super held, Alt+Tab, and every key while no window has the
+    /// keyboard. A key goes up where it went down.
     pub fn key(&mut self, keycode: u32, pressed: bool) -> Routed {
         let focused = self.layout.focused();
-        let to_client = focused.map(|_| ClientInput::Key {
-            keycode,
-            pressed,
-            time: self.time(),
-        });
+        let key = Key::by_evdev(keycode);
+        let name = key.map(|k| k.name).unwrap_or("");
+        let modifier = key.is_some_and(|k| k.is_modifier());
+
+        let (client, shell) = if pressed {
+            let held = |names: [&str; 2]| names.iter().any(|n| self.held.contains(n));
+            let route = if modifier {
+                (focused.is_some(), true)
+            } else if held(["MetaLeft", "MetaRight"])
+                || (name == "Tab" && held(["AltLeft", "AltRight"]))
+            {
+                (false, true)
+            } else {
+                (focused.is_some(), focused.is_none())
+            };
+            // A repeat keeps where the first press went.
+            *self.keys_down.entry(keycode).or_insert(route)
+        } else {
+            self.keys_down
+                .remove(&keycode)
+                .unwrap_or((focused.is_some(), false))
+        };
+        if modifier {
+            if pressed {
+                self.held.insert(name);
+            } else {
+                self.held.remove(name);
+            }
+        }
 
         Routed {
-            to_client,
-            to_shell: false,
+            to_client: client.then(|| ClientInput::Key {
+                keycode,
+                pressed,
+                time: self.time(),
+            }),
+            to_shell: shell,
         }
     }
 
@@ -322,5 +365,40 @@ mod tests {
                 ..
             })
         ));
+    }
+
+    const META: u32 = 125;
+    const ALT: u32 = 56;
+    const TAB: u32 = 15;
+    const A: u32 = 30;
+    const UP: u32 = 103;
+
+    #[test]
+    fn keys_go_to_the_window_with_the_keyboard_and_shortcuts_to_the_shell() {
+        let mut router = Router::new(layout_with(vec![], Some(1)));
+        let to = |r: Routed| (r.to_client.is_some(), r.to_shell);
+
+        assert_eq!(to(router.key(A, true)), (true, false));
+        assert_eq!(to(router.key(A, false)), (true, false));
+
+        // A modifier to both; what it holds down, to the shell alone.
+        assert_eq!(to(router.key(META, true)), (true, true));
+        assert_eq!(to(router.key(UP, true)), (false, true));
+        // Up where it went down, though Super is let go first.
+        assert_eq!(to(router.key(META, false)), (true, true));
+        assert_eq!(to(router.key(UP, false)), (false, true));
+
+        assert_eq!(to(router.key(ALT, true)), (true, true));
+        assert_eq!(to(router.key(TAB, true)), (false, true));
+        assert_eq!(to(router.key(TAB, false)), (false, true));
+        assert_eq!(to(router.key(ALT, false)), (true, true));
+    }
+
+    #[test]
+    fn with_no_window_in_use_keys_go_to_the_shell() {
+        let mut router = Router::new(layout_with(vec![], None));
+        let routed = router.key(A, true);
+        assert!(routed.to_client.is_none());
+        assert!(routed.to_shell);
     }
 }

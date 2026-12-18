@@ -8,6 +8,8 @@
 //! move 400 300
 //! down left
 //! up left
+//! key AltLeft down
+//! key Tab down
 //! ```
 //!
 //! and answers each with `ok` or what was wrong. The events take the path
@@ -22,12 +24,15 @@ use std::path::PathBuf;
 use winit::event::MouseButton;
 use winit::event_loop::EventLoopProxy;
 
+use crate::keys::Key;
 use crate::KlakuEvent;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Synthetic {
     Move(f64, f64),
     Button(MouseButton, bool),
+    /// A key by its evdev code, pressed or let go.
+    Key(u32, bool),
 }
 
 /// Listens on `KLAKU_INPUT_SOCKET`, if it is set, on a thread of its own.
@@ -71,8 +76,9 @@ fn serve(stream: UnixStream, proxy: EventLoopProxy<KlakuEvent>) {
     }
 }
 
-/// One line: `move <x> <y>`, or `down` or `up` and a button (`left` when
-/// none is named).
+/// One line: `move <x> <y>`, `down` or `up` and a button (`left` when
+/// none is named), or `key`, a key's name (`KeyA`, `Tab`, `MetaLeft`) and
+/// `down` or `up`.
 pub fn parse(line: &str) -> Result<Synthetic, String> {
     let words: Vec<&str> = line.split_whitespace().collect();
     let button = |name: Option<&&str>| match name.copied().unwrap_or("left") {
@@ -91,6 +97,17 @@ pub fn parse(line: &str) -> Result<Synthetic, String> {
         },
         Some("down") => Ok(Synthetic::Button(button(words.get(1))?, true)),
         Some("up") => Ok(Synthetic::Button(button(words.get(1))?, false)),
+        Some("key") => {
+            let key = words
+                .get(1)
+                .and_then(|name| Key::by_name(name))
+                .ok_or_else(|| format!("no key called {}", words.get(1).unwrap_or(&"")))?;
+            match words.get(2).copied() {
+                Some("down") => Ok(Synthetic::Key(key.evdev, true)),
+                Some("up") => Ok(Synthetic::Key(key.evdev, false)),
+                _ => Err("key takes a name and down or up".to_owned()),
+            }
+        }
         _ => Err(format!("not an event: {line}")),
     }
 }
@@ -113,5 +130,7 @@ mod tests {
         assert!(parse("move 10").is_err());
         assert!(parse("down thumb").is_err());
         assert!(parse("jump").is_err());
+        assert_eq!(parse("key Tab down"), Ok(Synthetic::Key(15, true)));
+        assert!(parse("key Nothing down").is_err());
     }
 }

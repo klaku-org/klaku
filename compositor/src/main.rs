@@ -5,11 +5,13 @@
 
 mod app;
 mod channels;
+mod cursor;
 mod embedder;
 mod engine;
 mod frame_debug;
 mod gl;
 mod input;
+mod keys;
 mod layout;
 mod surfaces;
 mod synthetic;
@@ -37,6 +39,13 @@ pub enum KlakuEvent {
     LayoutChanged,
     /// A client asked for its window to be dragged.
     MoveRequest(i64),
+    /// A client asked for its window to be resized by an edge or corner,
+    /// named as the shell names them.
+    ResizeRequest(i64, &'static str),
+    /// A client's cursor changed ([`cursor::SharedCursor`]).
+    CursorChanged,
+    /// The shell asked for a cursor of its own; `None` hides it.
+    ShellCursor(Option<smithay::input::pointer::CursorIcon>),
     /// Pointer input from the synthetic input socket.
     Synthetic(synthetic::Synthetic),
 }
@@ -73,8 +82,10 @@ fn main() {
     let proxy = event_loop.create_proxy();
     synthetic::spawn(event_loop.create_proxy());
 
+    let client_cursor = cursor::shared();
     let server = match wayland::spawn(
         Arc::clone(&registry),
+        Arc::clone(&client_cursor),
         Arc::clone(&frame_available),
         event_loop.create_proxy(),
     ) {
@@ -97,6 +108,7 @@ fn main() {
             paths,
             registry,
             layout,
+            client_cursor,
             frame_available,
             server.input,
             server.requests,
