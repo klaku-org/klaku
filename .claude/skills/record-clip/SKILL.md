@@ -28,10 +28,16 @@ instead, with no time limit, until stopped.
 
 ## On the desktop
 
-`ffmpeg -f x11grab -video_size <w>x<h> -i :0.0+<x>,<y> -t <seconds>
-clip.mp4` under X11 (`GDK_BACKEND=x11`, as for keeping window places).
-Under Wayland the compositor alone may record the screen: there, use the
-series of `klaku shot`, or ask the user to record.
+`klaku record <file>.webm --for <ms>`, in the background while the app is
+used (`klaku record … &`, then `kill -INT $!` to end it early); it stops
+at `--for` or at Ctrl+C, and prints where the clip is. `--area x,y,w,h`
+records a part of the screen, in logical pixels (the clip is in the
+screen's own, larger where the display is scaled). It asks GNOME Shell,
+the one program that may record the screen under Wayland, so it works on
+GNOME alone; GNOME shows its recording dot meanwhile. It records
+everything on the screen, the terminal too: say so before recording what
+the user may not want kept. A frame is written only when the screen
+changes, so pick frames by number (`select=not(mod(n\,20))`), not by time.
 
 ## Looking at it
 

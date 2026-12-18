@@ -18,8 +18,10 @@ declares (`klaku_screenshot` gives the pictures themselves). `--every <ms>
 its own pace (`Screenshots.series`); on `act`, from the moment of the
 action. It finds the phone's apps over `adb` (their sockets in
 `/proc/net/unix`), named `notes.4242@<serial>`, and reaches each through
-a port `adb forward` opens for the one request. A clip of the whole
-screen, to watch, is the `record-clip` skill.
+a port `adb forward` opens for the one request. `klaku record <file>.webm
+--for <ms>` records the desktop for the user to watch
+(`ScreenRecording`, over GNOME Shell's screencast on D-Bus, the one way
+under Wayland); a clip on either is the `record-clip` skill.
 
 Each app's `test/agent_test.dart` runs `expectAgentReady` (`testing.dart`:
 nothing to press unlabelled, no field that cannot be focused, no name
