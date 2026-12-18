@@ -9,6 +9,9 @@ import '../theme/tone.dart';
 /// long press: what an icon does, and its shortcut if it has one.
 ///
 /// Small, square and inverse, so it reads as a label and not a surface.
+/// It hangs a little below [child], centred on it, above it only where
+/// there is no room below, and lets presses through: it never covers what
+/// it names.
 /// [message] is also what a screen reader says for [child].
 class KTooltip extends StatelessWidget {
   const KTooltip({required this.message, required this.child, this.shortcut, super.key});
@@ -27,10 +30,26 @@ class KTooltip extends StatelessWidget {
       semanticsTooltip: message,
       hoverDelay: KMotion.hoverDelay,
       animationStyle: AnimationStyle(duration: motion.fast, reverseDuration: motion.fast),
+      positionDelegate: _below,
+      ignorePointer: true,
       tooltipBuilder: (context, animation) => FadeTransition(opacity: animation, child: _Label(message: message, shortcut: shortcut)),
       child: child,
     );
   }
+
+  /// Under [child], clear of it by [gap]: the default hangs from its middle,
+  /// over it.
+  static Offset _below(TooltipPositionContext context) => positionDependentBox(
+        size: context.overlaySize,
+        childSize: context.tooltipSize,
+        target: context.target,
+        verticalOffset: context.targetSize.height / 2 + gap,
+        preferBelow: true,
+        margin: KSpace.s8,
+      );
+
+  /// How far the label hangs from what it names.
+  static const gap = KSpace.s4;
 }
 
 class _Label extends StatelessWidget {

@@ -69,6 +69,34 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a tooltip hangs under what it names, clear of it, and never takes its press', (tester) async {
+    var pressed = 0;
+    await pumpK(tester, KIconButton(icon: KIcons.plus, tooltip: 'New note', onPressed: () => pressed++));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: tester.getCenter(find.byType(KIconButton)));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    final button = tester.getRect(find.byType(KIconButton));
+    final label = tester.getRect(find.text('New note'));
+    expect(label.top, greaterThanOrEqualTo(button.bottom + KTooltip.gap), reason: 'under it, not over it');
+    expect(label.center.dx, moreOrLessEquals(button.center.dx, epsilon: 1), reason: 'centred on it');
+    await mouse.down(tester.getCenter(find.byType(KIconButton)));
+    await mouse.up();
+    await tester.pumpAndSettle();
+    expect(pressed, 1);
+  });
+
+  testWidgets('a tooltip with no room under what it names goes over it', (tester) async {
+    await tester.pumpWidget(KApp(
+      home: Align(alignment: Alignment.bottomCenter, child: KIconButton(icon: KIcons.plus, tooltip: 'New note', onPressed: () {})),
+    ));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: tester.getCenter(find.byType(KIconButton)));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.text('New note')).bottom, lessThanOrEqualTo(tester.getRect(find.byType(KIconButton)).top - KTooltip.gap));
+  });
+
   testWidgets('a touch target is 48px on a phone, whatever it draws', (tester) async {
     await pumpK(tester, KCheckbox(value: false, onChanged: (_) {}), density: KDensity.comfortable);
     expect(tester.getSize(find.byType(KPressable)), const Size(48, 48));
