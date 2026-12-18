@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_agent/testing.dart';
 
 import 'package:klaku_keyboard/src/data/services/keyboard_setup.dart';
-import 'package:klaku_keyboard/src/ui/setup/setup_page.dart';
+import 'package:klaku_keyboard/src/ui/app/app_page.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
@@ -28,10 +28,13 @@ void main() {
 
   testWidgets('setting it up, at each step', (tester) async {
     for (final step in SetupStep.values) {
-      await tester.pumpWidget(KlakuApp(id: 'test', density: KDensity.comfortable, home: SetupPage(key: ValueKey(step), viewModel: setupOver(FakeSetup(step)))));
+      await tester.pumpWidget(KlakuApp(id: 'test', density: KDensity.comfortable, home: AppPage(key: ValueKey(step), viewModel: appOver(FakeSetup(step)))));
       await tester.pumpAndSettle();
       await expectAgentReady(tester);
     }
+    await press(tester, 'settings.words');
+    await tester.pumpAndSettle();
+    await expectAgentReady(tester);
   });
 }
 

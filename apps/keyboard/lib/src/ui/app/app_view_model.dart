@@ -7,11 +7,11 @@ import '../../data/repositories/settings_store.dart';
 import '../../data/services/keyboard_setup.dart';
 import '../../domain/personal_words.dart';
 
-/// Setting the keyboard up, its settings, and the words it has learned:
-/// how far it is, and the words, read again whenever the app comes back
-/// from the system's screens, or from typing elsewhere.
-class SetupViewModel extends ChangeNotifier {
-  SetupViewModel(this._setup, this.words, this.settings) {
+/// The app as opened: how far the keyboard is set up, its settings, and
+/// the words it has learned, read again whenever the app comes back from
+/// the system's screens, or from typing elsewhere.
+class AppViewModel extends ChangeNotifier {
+  AppViewModel(this._setup, this.words, this.settings) {
     _changes = _setup.changes.listen((_) => refresh());
   }
 

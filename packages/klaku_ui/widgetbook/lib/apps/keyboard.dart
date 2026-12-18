@@ -5,8 +5,8 @@ import 'package:widgetbook/widgetbook.dart' hide Field;
 
 import 'frame.dart';
 
-/// Klaku Keyboard: the keyboard on each of its pages, and the app that sets
-/// it up.
+/// Klaku Keyboard: the keyboard on each of its pages, and the app: setting
+/// it up, its settings and the words it has learned.
 final keyboard = WidgetbookFolder(name: 'Keyboard', children: [
   WidgetbookComponent(name: 'KeyboardView', useCases: [
     WidgetbookUseCase(name: 'each page', builder: (context) => _keyboard(_paged(context))),
@@ -33,26 +33,31 @@ final keyboard = WidgetbookFolder(name: 'Keyboard', children: [
       builder: (context) {
         final step = context.knobs.object.dropdown<SetupStep>(
           label: 'where it stands',
-          options: SetupStep.values,
+          options: const [SetupStep.off, SetupStep.on],
           initialOption: SetupStep.off,
           labelBuilder: (s) => s.name,
         );
-        final words = context.knobs.boolean(label: 'words learned', initialValue: true);
-        final autocorrect = context.knobs.boolean(label: 'correct typos', initialValue: true);
-        return framed(
-          phone,
-          SetupView(
-            step: step,
-            words: words ? const ['Atlanta', 'Klaku', 'Lisbon'] : const [],
-            onTurnOn: ignore,
-            onChoose: ignore,
-            onAdd: (_) => true,
-            onForget: ignore,
-            autocorrect: autocorrect,
-            onAutocorrect: ignore,
-          ),
-        );
+        return framed(phone, SetupView(step: step, onTurnOn: ignore, onChoose: ignore));
       },
+    ),
+  ]),
+  WidgetbookComponent(name: 'SettingsView', useCases: [
+    WidgetbookUseCase(
+      name: 'set up',
+      builder: (context) {
+        final autocorrect = context.knobs.boolean(label: 'correct typos', initialValue: true);
+        return framed(phone, SettingsView(words: 3, autocorrect: autocorrect, onWords: ignore, onAutocorrect: ignore, onChoose: ignore));
+      },
+    ),
+  ]),
+  WidgetbookComponent(name: 'WordsView', useCases: [
+    WidgetbookUseCase(
+      name: 'words learned',
+      builder: (context) => framed(phone, WordsView(words: const ['Atlanta', 'Klaku', 'Lisbon'], onAdd: (_) => true, onForget: ignore, onBack: ignore)),
+    ),
+    WidgetbookUseCase(
+      name: 'none yet',
+      builder: (context) => framed(phone, WordsView(words: const [], onAdd: (_) => true, onForget: ignore, onBack: ignore)),
     ),
   ]),
 ]);

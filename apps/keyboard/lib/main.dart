@@ -13,8 +13,8 @@ import 'src/data/services/word_list.dart';
 import 'src/ui/demo/demo_page.dart';
 import 'src/ui/keyboard/keyboard_page.dart';
 import 'src/ui/keyboard/keyboard_view_model.dart';
-import 'src/ui/setup/setup_page.dart';
-import 'src/ui/setup/setup_view_model.dart';
+import 'src/ui/app/app_page.dart';
+import 'src/ui/app/app_view_model.dart';
 
 /// Where the keyboard runs: the phone, the desktop, or the web demo.
 Future<KeyboardEnvironment> _environment() async {
@@ -30,7 +30,7 @@ PersonalWordsStore _personalWords(KeyboardEnvironment environment) => PersonalWo
 SettingsStore _settings(KeyboardEnvironment environment) => SettingsStore(JsonFile(environment.settings))..load();
 
 /// The app as opened: where the system has the keyboard set up, as on the
-/// phone, setting it up, its settings and the words it has learned;
+/// phone, setting it up, then its settings and the words it has learned;
 /// anywhere else, the keyboard to try, typing into a field above it.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,7 +39,7 @@ Future<void> main() async {
   final settings = _settings(environment);
   if (environment.setup case final setup?) {
     personal.watch();
-    runApp(KlakuApp(id: 'keyboard', title: 'Klaku Keyboard', home: SetupPage(viewModel: SetupViewModel(setup, personal, settings))));
+    runApp(KlakuApp(id: 'keyboard', title: 'Klaku Keyboard', home: AppPage(viewModel: AppViewModel(setup, personal, settings))));
     return;
   }
   final controller = TextEditingController();

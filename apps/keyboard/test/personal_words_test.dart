@@ -4,8 +4,8 @@ import 'package:klaku_keyboard/src/data/services/keyboard_setup.dart';
 import 'package:klaku_keyboard/src/domain/field.dart';
 import 'package:klaku_keyboard/src/domain/personal_words.dart';
 import 'package:klaku_keyboard/src/domain/words.dart';
-import 'package:klaku_keyboard/src/ui/setup/setup_page.dart';
-import 'package:klaku_keyboard/src/ui/setup/setup_view_model.dart';
+import 'package:klaku_keyboard/src/ui/app/app_page.dart';
+import 'package:klaku_keyboard/src/ui/app/app_view_model.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
@@ -147,13 +147,15 @@ void main() {
     });
   });
 
-  testWidgets('the app lists the words, adds one, and deletes one', (tester) async {
-    tester.view.physicalSize = const Size(390, 1400);
+  testWidgets('the app opens the words, adds one, deletes one, and goes back', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final fixture = Fixture();
     final store = fixture.personal..add('Klaku');
-    await tester.pumpWidget(KlakuApp(id: 'test', density: KDensity.comfortable, home: SetupPage(viewModel: SetupViewModel(FakeSetup(SetupStep.chosen), store, fixture.settings))));
+    await tester.pumpWidget(KlakuApp(id: 'test', density: KDensity.comfortable, home: AppPage(viewModel: AppViewModel(FakeSetup(SetupStep.chosen), store, fixture.settings))));
+    await tester.pumpAndSettle();
+    await press(tester, 'settings.words');
     await tester.pumpAndSettle();
     expect(find.text('Klaku'), findsOneWidget);
     await tester.enterText(find.byType(EditableText).last, 'Atlanta');
@@ -163,5 +165,16 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Delete Klaku'));
     await tester.pump();
     expect(store.words.learned, ['Atlanta']);
+    await press(tester, 'trail.keyboard');
+    await tester.pumpAndSettle();
+    expect(find.text('Correct typos'), findsOneWidget);
+  });
+
+  testWidgets('the app turns correction off, for the keyboard to read', (tester) async {
+    final fixture = Fixture();
+    await tester.pumpWidget(KlakuApp(id: 'test', density: KDensity.comfortable, home: AppPage(viewModel: AppViewModel(FakeSetup(SetupStep.chosen), fixture.personal, fixture.settings))));
+    await tester.pumpAndSettle();
+    await press(tester, 'settings.autocorrect');
+    expect(fixture.settings.autocorrect, isFalse);
   });
 }

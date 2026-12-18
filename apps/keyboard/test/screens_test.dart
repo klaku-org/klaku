@@ -1,7 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_keyboard/src/data/services/keyboard_setup.dart';
-import 'package:klaku_keyboard/src/ui/setup/setup_page.dart';
+import 'package:klaku_keyboard/src/ui/app/app_page.dart';
+import 'package:klaku_keyboard/src/ui/app/app_view_model.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_ui/testing.dart';
@@ -31,9 +32,24 @@ void main() {
       await tester.pumpWidget(KlakuApp(
         id: 'test',
         density: KDensity.comfortable,
-        home: SetupPage(key: ValueKey(step), viewModel: setupOver(FakeSetup(step))),
+        home: AppPage(key: ValueKey(step), viewModel: appOver(FakeSetup(step))),
       ));
       await expectScreen(tester, 'setup_${step.name}', scheme);
     }
+    await press(tester, 'settings.words');
+    await tester.pumpAndSettle();
+    await expectScreen(tester, 'words', scheme);
+  });
+
+  testScreens('no words yet', (tester, scheme) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final f = Fixture();
+    await tester.pumpWidget(KlakuApp(id: 'test', density: KDensity.comfortable, home: AppPage(viewModel: AppViewModel(FakeSetup(SetupStep.chosen), f.personal, f.settings))));
+    await tester.pumpAndSettle();
+    await press(tester, 'settings.words');
+    await tester.pumpAndSettle();
+    await expectScreen(tester, 'words_none', scheme);
   });
 }

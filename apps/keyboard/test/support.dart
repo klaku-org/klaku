@@ -13,7 +13,7 @@ import 'package:klaku_keyboard/src/domain/personal_words.dart';
 import 'package:klaku_keyboard/src/domain/words.dart';
 import 'package:klaku_keyboard/src/ui/demo/demo_page.dart';
 import 'package:klaku_keyboard/src/ui/keyboard/keyboard_view_model.dart';
-import 'package:klaku_keyboard/src/ui/setup/setup_view_model.dart';
+import 'package:klaku_keyboard/src/ui/app/app_view_model.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
@@ -75,11 +75,11 @@ Future<void> typeOut(WidgetTester tester, String letters) async {
 /// The words in [file], as the store would read them.
 Future<PersonalWords> wordsIn(JsonFile file) async => PersonalWords.fromJson(await file.read());
 
-/// Setting the keyboard up over [setup], with two words learned.
-SetupViewModel setupOver(KeyboardSetup setup) {
+/// The app over [setup], with two words learned.
+AppViewModel appOver(KeyboardSetup setup) {
   final f = Fixture();
   f.personal
     ..add('Klaku')
     ..add('Atlanta');
-  return SetupViewModel(setup, f.personal, f.settings);
+  return AppViewModel(setup, f.personal, f.settings);
 }
