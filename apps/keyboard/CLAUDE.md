@@ -1,6 +1,6 @@
 # Klaku Keyboard
 
-**Klaku Keyboard**, an Android keyboard after Metro's:
+**Klaku Keyboard**, an Android keyboard:
 `klaku_ui`'s `KKeys`, words suggested from `assets/words/en.txt` (AOSP's
 English list, Apache 2.0, made by `tool/words.dart`) and from the
 words it learns (`PersonalWords`: kept as typed from the strip, or put
