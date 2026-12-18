@@ -161,6 +161,19 @@ pushes what it built to a public Cachix cache.
   Rust, the libraries and the test clients; `klaku-desktop-run` is the
   first thing to type. x86_64 and aarch64 Linux.
 
+## Using it day to day
+
+Not yet: the desktop runs nested in another desktop's window alone. The
+shortest way to a session that can be used for real, in order:
+
+1. Nested, usable for an hour: scaling, a launcher, the clipboard tried.
+2. The DRM backend, from a second VT, the other desktop still running.
+3. The NixOS module in a boot entry of its own, still a debug engine.
+4. A release engine, which a session for real use wants: no VM service
+   open, less memory.
+
+`todo.md` holds each.
+
 ## Milestones
 
 Each ends in something seen running and a check that keeps it.
@@ -263,6 +276,13 @@ restarted without losing clients; a touch shell; layer-shell for others'
 panels; an installable image.
 
 ## Risks
+
+- **Every frame through Flutter.** The shell composites every window as a
+  texture, a full-screen pass a compositor that draws windows directly
+  does not make: a little more latency, GPU work and memory, most felt in
+  fullscreen games and video, until a fullscreen window can bypass it.
+- **Memory per window.** Each shm window is held twice, as pixels and as a
+  texture (see `todo.md`, Cost); the shell's own state is small.
 
 - **Debug engine only.** Until an engine is built from source the desktop
   runs JIT: slower to start, larger, and with a VM service open on

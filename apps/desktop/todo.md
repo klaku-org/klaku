@@ -1,19 +1,58 @@
 # Todo
 
-What is next, in the plan's order (`plan.md`, M3 on).
+What is next, toward using the desktop day to day (`plan.md`, "Using it
+day to day"), then the rest of M3 and M4.
 
-- **Text into the shell.** Keys reach it, but a text field in it (the
-  launcher's search) needs `flutter/textinput` served by the compositor.
+## To use it at all
+
+- **Scaling.** Clients draw at scale 1 and the shell shrinks them to the
+  output's 1.33: text small and soft. Tell clients the output's scale
+  (`wl_output.scale`, fractional-scale-v1, viewporter) and draw their
+  buffers at their own size.
+- **A launcher**, over the installed apps' desktop entries; it needs text
+  into the shell (below) for its search.
+- **Text into the shell.** Keys reach it, but a text field in it needs
+  `flutter/textinput` served by the compositor.
+- **The clipboard and drag and drop between programs**: Smithay's data
+  device is served but never tried; try it, foot to gedit and back.
+- **xdg-activation**: one program bringing another's window up.
+- **Xwayland**, through xwayland-satellite, for programs that speak X11
+  alone.
+- **The DRM backend**, run from a second VT, then the NixOS module in a
+  boot entry of its own (M5).
+
+## Cost
+
+Measured 2026-12-18, debug build, this machine: the desktop alone 171 MB
+(PSS), 185 MB with foot and gedit, and 37 MB of GPU memory; GNOME Shell
+here 170 MB. Of the 171, 29 MB is the debug kernel and most of the 55 MB
+Dart heap is the JIT's.
+
+- **No CPU copy of a program's pixels.** An shm buffer is copied, then
+  uploaded: two copies a window, about 33 MB each for a maximized 4K one.
+  Upload from the client's buffer, swizzling on the GPU.
+- **A release engine**, built from source into the cache, and the desktop
+  measured again in it.
+- **Memory tracked** in the NixOS test of the session, with a fixed set of
+  windows open.
+- **Direct scanout** for a fullscreen window, past Flutter, for games and
+  video.
+
+## The window manager and the shell
+
 - **A window switcher to see.** Alt+Tab goes down the stack, a window a
   Tab, with nothing drawn; holding Alt could show where it is going.
 - **Snapping by dragging** to an edge, as Super and the arrows do now.
 - **A maximized or held window dragged** out of it, rather than held still.
 - **The cursor on a session of its own** is the compositor's to draw; nested,
   the host draws it.
+- **The panel's design** is a first pass: windows by title and the time,
+  on the design system's parts; it is to be shown and chosen, like the
+  home's.
+
+## Nix
+
 - **`nix run .#desktop`**: `klaku-desktop-run` as a flake app, for those
   who have not entered the shell.
 - **`flake.nix` split into `nix/`**, and `buildFlutterApplication` over the
   workspace's one lockfile, for the packages.
-- **The panel's design** is a first pass: windows by title and the time,
-  on the design system's parts; it is to be shown and chosen, like the
-  home's.
