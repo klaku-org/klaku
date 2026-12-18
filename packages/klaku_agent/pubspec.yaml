@@ -11,8 +11,6 @@ environment:
 resolution: workspace
 
 dependencies:
-  # For `klaku record`, the desktop recorded through GNOME's screencast.
-  dbus: ^0.8.1
   flutter:
     sdk: flutter
   # For lib/testing.dart, which only tests import.

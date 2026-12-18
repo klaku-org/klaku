@@ -83,9 +83,7 @@
         {
           default = pkgs.mkShell ({
             # Node is for the website in site/ (11ty).
-            # ffmpeg is for clips: one recorded of an app, and its frames
-            # taken out to look at.
-            nativeBuildInputs = [ flutter pkgs.nodejs agentCli pkgs.ffmpeg ]
+            nativeBuildInputs = [ flutter pkgs.nodejs agentCli ]
               ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ nixGLIntel (appRun "notes") (appRun "calculator") (appRun "keyboard") (appRun "files") ]
               # scrcpy shows the phone in a window, to watch and tap it from here.
               ++ lib.optionals withAndroid [ android.platform-tools pkgs.jdk21 pkgs.scrcpy ];

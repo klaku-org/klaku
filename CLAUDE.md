@@ -48,5 +48,4 @@ no services, so it has no Environment; Notes on a phone, a different app
 
 Skills in `.claude/skills`: `new-screen` (a screen, or a state of one),
 `golden-review` (goldens written again after a change in look, and looked
-at), `phone-deploy` (the apps built and put on the phone, its data kept),
-`record-clip` (a video of an app being used, and frames out of it).
+at), `phone-deploy` (the apps built and put on the phone, its data kept).
