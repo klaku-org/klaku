@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
+import 'package:klaku_window/klaku_window.dart';
 
 /// The words the keyboard has learned, drawn from values alone: a field to
 /// add one, and each, A to Z, to delete; or, with none, how one is learned.
@@ -40,51 +41,50 @@ class _WordsViewState extends State<WordsView> {
     final grid = KLayoutGrid.of(context);
     final words = widget.words;
     return KPage(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          KPageTitle(
-            title: 'your words',
-            trail: [
-              if (widget.onBack case final onBack?) KCrumb(label: 'keyboard', onPressed: onBack, semanticIdentifier: 'trail.keyboard'),
-            ],
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(grid.margin, 0, grid.margin, KSpace.s16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: KTextField(
-                    controller: _field,
-                    placeholder: 'Add a word',
-                    semanticLabel: 'Add a word',
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => _add(),
+      child: AppScreen(
+        title: 'your words',
+        onBack: widget.onBack,
+        body: (context, heading) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ?heading,
+            Padding(
+              padding: EdgeInsets.fromLTRB(grid.margin, 0, grid.margin, KSpace.s16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: KTextField(
+                      controller: _field,
+                      placeholder: 'Add a word',
+                      semanticLabel: 'Add a word',
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _add(),
+                    ),
                   ),
-                ),
-                const SizedBox(width: KSpace.s8),
-                KButton(label: 'add', onPressed: _add),
-              ],
+                  const SizedBox(width: KSpace.s8),
+                  KButton(label: 'Add', onPressed: _add),
+                ],
+              ),
             ),
-          ),
-          Expanded(
-            child: words.isEmpty
-                ? const Align(
-                    alignment: Alignment.topLeft,
-                    child: KEmpty(
-                      title: 'no words yet',
-                      message: 'When you type a word the keyboard doesn’t know, it shows it in quotes above the keys. Tap it to keep it, and it lands here.',
+            Expanded(
+              child: words.isEmpty
+                  ? const Align(
+                      alignment: Alignment.topLeft,
+                      child: KEmpty(
+                        title: 'no words yet',
+                        message: 'When you type a word the keyboard doesn’t know, it shows it in quotes above the keys. Tap it to keep it, and it lands here.',
+                      ),
+                    )
+                  : KList(
+                      itemCount: words.length,
+                      itemBuilder: (context, i) => KListRow(
+                        title: Text(words[i]),
+                        trailing: KIconButton(icon: KIcons.trash, tooltip: 'Delete ${words[i]}', onPressed: () => widget.onForget(words[i])),
+                      ),
                     ),
-                  )
-                : KList(
-                    itemCount: words.length,
-                    itemBuilder: (context, i) => KListRow(
-                      title: Text(words[i]),
-                      trailing: KIconButton(icon: KIcons.trash, tooltip: 'Delete ${words[i]}', onPressed: () => widget.onForget(words[i])),
-                    ),
-                  ),
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

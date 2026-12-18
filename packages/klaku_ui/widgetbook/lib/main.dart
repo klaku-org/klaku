@@ -68,6 +68,9 @@ class KlakuWidgetbook extends StatelessWidget {
               WidgetbookUseCase(name: 'places', builder: _sidebar),
               WidgetbookUseCase(name: 'a window with one line of chrome', builder: (_) => framed(const Size(1024, 680), const _SidebarWindow())),
             ]),
+            WidgetbookComponent(name: 'AppScreen', useCases: [
+              WidgetbookUseCase(name: 'by input and width', builder: _appScreen),
+            ]),
             WidgetbookComponent(name: 'KFileTile', useCases: [WidgetbookUseCase(name: 'each kind', builder: _fileTile)]),
             WidgetbookComponent(name: 'KTable', useCases: [WidgetbookUseCase(name: 'the files of a folder', builder: _table)]),
             WidgetbookComponent(name: 'KTileBoard', useCases: [WidgetbookUseCase(name: 'arranged and an empty cell held', builder: (_) => _page(const _Board()))]),
@@ -120,7 +123,7 @@ Widget _trail(BuildContext context) {
   const names = ['Home', 'Documents', 'Desktop', 'Trips', 'A folder with a long name'];
   KMenuItem folder(String name) => KMenuItem(label: name, icon: KIcons.folder, onPressed: () {});
   return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    KPageTitle(title: title, meta: '28', trail: [
+    KPageTitle(title: title, trail: [
       for (final name in names.take(depth)) KCrumb(label: name, onPressed: () {}, items: menus ? [folder('Porto 2024'), folder('Skye')] : null),
     ]),
     const Expanded(child: SizedBox()),
@@ -171,11 +174,8 @@ class _SidebarWindow extends StatefulWidget {
 }
 
 class _SidebarWindowState extends State<_SidebarWindow> {
-  var _open = true;
-
   @override
   Widget build(BuildContext context) {
-    void toggle() => setState(() => _open = !_open);
     const rows = [
       ('Lisbon', 'Folder', '1 week ago'),
       ('Packing.md', 'Note', '3 hours ago'),
@@ -183,11 +183,18 @@ class _SidebarWindowState extends State<_SidebarWindow> {
       ('Harbour.jpg', 'Picture', '2 weeks ago'),
       ('Itinerary.md', 'Note', 'Yesterday'),
     ];
-    return KSidebarPage(
-      open: _open,
-      sidebar: KSidebar(
+    return AppScreen(
+      title: 'Trips',
+      history: true,
+      onBack: () {},
+      trail: [KCrumb(label: 'Home', onPressed: () {}), KCrumb(label: 'Desktop', onPressed: () {})],
+      search: AppSearch(placeholder: 'Search Trips', onChanged: (_) {}),
+      primary: KIconButton(icon: KIcons.plus, tooltip: 'Add here', primary: true, onPressed: () {}),
+      actions: [KIconButton(icon: KIcons.slidersHorizontal, tooltip: 'View', onPressed: () {})],
+      onClose: () {},
+      sidebar: (header) => KSidebar(
         label: 'Places',
-        header: WindowBar(iconInset: KSidebar.iconInset, children: [KSidebarToggle(open: true, onPressed: toggle)]),
+        header: header,
         sections: [
           KSidebarSection(items: [
             KSidebarItem(label: 'Desktop', icon: KIcons.layoutGrid, onPressed: () {}),
@@ -197,37 +204,37 @@ class _SidebarWindowState extends State<_SidebarWindow> {
           KSidebarSection(title: 'kept', items: [KSidebarItem(label: 'Trips', icon: KIcons.folder, selected: true, onPressed: () {})]),
         ],
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        WindowBar(iconInset: KSidebar.iconInset, children: [
-          if (!_open) KSidebarToggle(open: false, onPressed: toggle),
-          KIconButton(icon: KIcons.arrowLeft, tooltip: 'Back', onPressed: () {}),
-          const KIconButton(icon: KIcons.arrowRight, tooltip: 'Forward', onPressed: null),
-          const SizedBox(width: KSpace.s8),
-          Expanded(child: KTrail(here: 'Trips', crumbs: [KCrumb(label: 'Home', onPressed: () {}), KCrumb(label: 'Desktop', onPressed: () {})])),
-          const SizedBox(width: 220, child: KSearchField(placeholder: 'Search Trips')),
-          const SizedBox(width: KSpace.s8),
-          KIconButton(icon: KIcons.plus, tooltip: 'Add here', onPressed: () {}),
-          KIconButton(icon: KIcons.layoutGrid, tooltip: 'Show as tiles', onPressed: () {}),
-          KIconButton(icon: KIcons.ellipsisVertical, tooltip: 'More', onPressed: () {}),
-          KIconButton(icon: KIcons.x, tooltip: 'Close', onPressed: () {}),
-        ]),
-        Expanded(
-          child: KMeasure(
-            child: KTable<(String, String, String)>(
-              lead: const KPageTitle(title: 'Trips', underBar: true),
-              columns: [
-                KColumn(label: 'Name', cell: (_, f) => Text(f.$1)),
-                KColumn(label: 'Kind', width: 100, muted: true, cell: (_, f) => Text(f.$2)),
-                KColumn(label: 'Modified', width: 120, muted: true, cell: (_, f) => Text(f.$3)),
-              ],
-              rows: [for (var i = 0; i < 6; i++) ...rows],
-              onPressed: (_) {},
-            ),
-          ),
+      body: (context, heading) => KMeasure(
+        child: KTable<(String, String, String)>(
+          lead: heading,
+          columns: [
+            KColumn(label: 'Name', cell: (_, f) => Text(f.$1)),
+            KColumn(label: 'Kind', width: 100, muted: true, cell: (_, f) => Text(f.$2)),
+            KColumn(label: 'Modified', width: 120, muted: true, cell: (_, f) => Text(f.$3)),
+          ],
+          rows: [for (var i = 0; i < 6; i++) ...rows],
+          onPressed: (_) {},
         ),
-      ]),
+      ),
     );
   }
+}
+
+/// One screen by input and width, as the knobs set them: a phone under a
+/// finger, or a window under a pointer, small, medium or large.
+Widget _appScreen(BuildContext context) {
+  final shape = context.knobs.object.dropdown<(String, Size, KDensity)>(
+    label: 'shape',
+    options: const [
+      ('phone, touch', Size(390, 844), KDensity.comfortable),
+      ('small window, pointer', Size(480, 600), KDensity.compact),
+      ('medium window, pointer', Size(820, 600), KDensity.compact),
+      ('large window, pointer', Size(1280, 800), KDensity.compact),
+    ],
+    initialOption: ('phone, touch', const Size(390, 844), KDensity.comfortable),
+    labelBuilder: (s) => s.$1,
+  );
+  return framed(shape.$2, KDensityScope(density: shape.$3, child: const KPage(child: _SidebarWindow())));
 }
 
 Widget _fileTile(BuildContext context) {
@@ -673,7 +680,7 @@ class _ListsState extends State<_Lists> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: KSpace.s12),
-            const KPageTitle(title: 'notes', meta: '3'),
+            const KPageTitle(title: 'notes'),
             KList.of(shrinkWrap: true, [
               for (final (i, (title, subtitle, age, swatch)) in rows.indexed)
                 KListRow(
@@ -1226,7 +1233,7 @@ class _FilesState extends State<_Files> {
         children: [
           _Specimen(
             'KPageTitle with a trail: each step goes back, its chevron opens what is in it',
-            KPageTitle(title: 'Lisbon', meta: '28', trail: [
+            KPageTitle(title: 'Lisbon', trail: [
               KCrumb(label: 'Desktop', onPressed: () => _say('Went to Desktop.'), items: [folder('Trips'), folder('Letters'), folder('Recipes')]),
               KCrumb(label: 'Trips', onPressed: () => _say('Went to Trips.'), onDrop: (f) => _say('Moved $f to Trips.'), items: [folder('Lisbon'), folder('Porto 2024'), folder('Skye')]),
             ]),
@@ -1305,7 +1312,7 @@ class _FilesState extends State<_Files> {
           ),
           _Specimen(
             'KFootBar: search, and a way to all apps, within a thumb\'s reach',
-            KFootBar(actions: [KIconButton(icon: KIcons.layoutGrid, tooltip: 'All apps', onPressed: () => _say('All apps.'))], child: const KSearchField()),
+            KFootBar(actions: [KIconButton(icon: KIcons.layoutGrid, tooltip: 'All apps', onPressed: () => _say('All apps.'))], search: const KSearchField()),
           ),
           _Specimen(
             'showKSheet: rises from the foot under a finger, by its opener under a mouse',

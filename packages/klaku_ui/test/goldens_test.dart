@@ -131,7 +131,7 @@ class _Specimen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: KSpace.s16),
-              KPageTitle(title: 'notes', meta: '12', actions: [
+              KPageTitle(title: 'notes', actions: [
                 KIconButton(icon: KIcons.search, tooltip: 'Search', onPressed: _none),
                 KIconButton(icon: KIcons.ellipsis, tooltip: 'Menu', onPressed: _none),
                 KIconButton(icon: KIcons.x, tooltip: 'Close', onPressed: _none),

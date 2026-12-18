@@ -63,7 +63,7 @@ void main() {
   group('the notes folder', () {
     Future<void> openDialog(WidgetTester tester) async {
       expect(find.text('/somewhere/Notes'), findsOneWidget);
-      await tester.tap(find.text('Change…'));
+      await tester.tap(find.text('Change'));
       await tester.pumpAndSettle();
     }
 

@@ -27,6 +27,7 @@ void main() {
     'files-and-places/ktrail/ending-in-the-place-itself',
     'files-and-places/ksidebar/places',
     'files-and-places/ksidebar/a-window-with-one-line-of-chrome',
+    'files-and-places/appscreen/by-input-and-width',
     'files-and-places/kfiletile/each-kind',
     'files-and-places/ktable/the-files-of-a-folder',
     'files-and-places/ktileboard/arranged-and-an-empty-cell-held',

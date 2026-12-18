@@ -119,6 +119,9 @@ class KButton extends StatelessWidget {
 /// colour on it, for a toggle that is on or a menu that is open. On a
 /// coloured surface, set on its tone ([KTone]), its icon and washes are
 /// that surface's.
+///
+/// [primary] fills it with the accent: the one thing a screen makes, New
+/// or Add, at most one in view, as a primary [KButton] is.
 class KIconButton extends StatelessWidget {
   const KIconButton({
     required this.icon,
@@ -127,6 +130,7 @@ class KIconButton extends StatelessWidget {
     this.disabledReason,
     this.shortcut,
     this.selected = false,
+    this.primary = false,
     this.focusNode,
     this.autofocus = false,
     this.semanticIdentifier,
@@ -146,6 +150,9 @@ class KIconButton extends StatelessWidget {
   /// in place of its name. See [KButton.disabledReason].
   final String? disabledReason;
   final bool selected;
+
+  /// Filled with the accent: the screen's one thing to make.
+  final bool primary;
   final FocusNode? focusNode;
   final bool autofocus;
 
@@ -174,7 +181,7 @@ class KIconButton extends StatelessWidget {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
     final density = theme.density;
-    final ink = colors.ink;
+    final ink = primary ? colors.onAccent : colors.ink;
     final icon = Icon(this.icon, color: ink, size: density.iconSize);
     return KAsyncPress(
       onPressed: onPressed,
@@ -192,6 +199,7 @@ class KIconButton extends StatelessWidget {
           semanticIdentifier: semanticIdentifier,
           semanticsValue: busy ? KLocalizations.of(context).working : null,
           ink: ink,
+          color: primary ? colors.accent : null,
           width: _width(density),
           height: density.iconButtonSize,
           child: busy ? busyOver(icon, ink) : icon,

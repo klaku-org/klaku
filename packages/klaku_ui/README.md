@@ -65,14 +65,38 @@ After Metro, with what has been learned since.
   a gutter apart inside a margin all round, plain rows ruled from the
   header down. No screen spaces its own rows.
 - **A header is one line.** A screen, a window or a dialog is headed by one
-  band: the title, with its count, and then its actions as icon buttons,
-  close last, all on the title's line, as dialog and page headers are in
+  band: back where the screen was opened from another, the title, and then
+  its actions as icon buttons, close last, all on the title's line, and no
+  count beside the title (a count goes on what it counts), as dialog and
+  page headers are in
   [Primer](https://primer.style/product/components/dialog/guidelines),
   [Fluent](https://fluent2.microsoft.design/components/web/react/dialog/usage)
   and [Carbon](https://carbondesignsystem.com/components/modal/usage).
   `KPageTitle(actions:)` gives as much room above as at the sides and hangs
   the buttons so the last icon ends on the margin. Nothing in a header hides
   until hovered, and no bar above the title holds only a close.
+- **One screen, any shape.** An app gives a screen its parts once (`AppScreen`
+  in `klaku_window`: title, back, search, the one thing it makes, View and
+  More, close, places) and the screen lays them out. Input decides where
+  they go and how big: under a finger, the title's line on top and, at the
+  foot by the thumb, search beside the one thing to make, a filled
+  `KIconButton(primary:)` in a `KFootBar`; under a pointer, the window's one
+  bar across the top in a fixed order (places' toggle, back and forward,
+  where the screen is, search, make, View, More, close) and nothing at the
+  foot. Width decides how much fits beside what: under 600 the trail folds
+  into a menu on the screen's name, the title stays in the bar, search is
+  a button and the places open over the content; from 600 the trail is
+  whole, search a field, the title heads the content and the places are
+  shut until asked for; from 1024 the places are open beside it. A small
+  window is not a phone: it keeps its pointer, back and forward, close and
+  hover, and loses only room. How a screen shows (tiles or list, sort) is
+  one View menu by the title, its groups headed (`KMenuHeading`), never a
+  row of its own.
+- **Two cases, by what a label is.** What the app calls a screen, a step or
+  an empty one is lower case: "notes", "no words yet". A name keeps its
+  own: "Trips". Everything pressed or read in a row is sentence case:
+  "Turn on", "Add", "Change". An ellipsis only on a menu item that asks for
+  more before it acts.
 - **One kind of command per place.** A header's actions are icon buttons
   named by tooltips. `KCommandBar`, labelled commands along the foot after
   Metro's app bar, is for a screen with more commands than a header holds;
@@ -108,7 +132,8 @@ After Metro, with what has been learned since.
   every file manager pins its path. Each step goes back; the chevron after
   it opens what is in it, to go sideways. Names people gave keep their
   case: only chrome is lower case. On a desktop, places go down a window's
-  side (`KSidebar`); on a phone, the trail and a first screen do that.
+  side (`KSidebar`); on a phone, back on the title's line goes up one, and
+  the first screen is the places.
 - **A window with a sidebar spends one line on chrome,**
   The top is one band across: over the sidebar, its head
   (`KSidebar(header:)`) with the `KSidebarToggle`; over the page, a bar of
@@ -217,8 +242,8 @@ reading measure), `KFileTile` (a picture, a text, a folder, a document) and
 `KFileIcon`, `KTable` (columns sorted and widened, rows dragged and dropped
 on), `KSelection` with
 `KSelectionBar` (things chosen to act on together; `KTile`, `KAppTile` and
-`KListRow` take `checked`), `KDraggable` and `KDropTarget`, `KFootBar` (search and a
-button within a thumb's reach), and `KTileBoard(onHoldHole:)`.
+`KListRow` take `checked`), `KDraggable` and `KDropTarget`, `KFootBar` (search and the
+one thing to make, within a thumb's reach), and `KTileBoard(onHoldHole:)`.
 
 **Patterns** (`lib/src/patterns`), what apps were each building for
 themselves: `KSetting` (a setting whose control goes under its name),

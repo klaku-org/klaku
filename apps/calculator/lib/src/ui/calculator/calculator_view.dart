@@ -104,7 +104,6 @@ class _CalculatorViewState extends State<CalculatorView> {
             // shows it. The band holds the actions and moves the window, as
             // a note's does.
             WindowBar(
-              rule: KlakuTheme.of(context).colors.rule,
               onDragStart: view.onBeginMove,
               children: [
                 const Spacer(),

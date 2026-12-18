@@ -267,7 +267,7 @@ class FolderViewModel extends ChangeNotifier {
     }
     await store.reload();
     if (thrown.isEmpty) return;
-    final what = thrown.length == 1 ? environment.files.fs.path.basename(thrown.single.from) : '${thrown.length} things';
+    final what = thrown.length == 1 ? environment.files.fs.path.basename(thrown.single.from) : '${thrown.length} items';
     _tell(FilesNotice('$what moved to the trash', action: 'undo', onAction: () => _putBack(thrown)));
   }
 
@@ -285,7 +285,7 @@ class FolderViewModel extends ChangeNotifier {
       return _tell(FilesNotice('Could not move that: $e'));
     }
     if (moved.isEmpty) return;
-    final what = moved.length == 1 ? p.basename(moved.single.$1) : '${moved.length} things';
+    final what = moved.length == 1 ? p.basename(moved.single.$1) : '${moved.length} items';
     final where = p.equals(path, environment.home) ? 'Home' : p.basename(path);
     _tell(FilesNotice('$what moved to $where', action: 'undo', onAction: () => _moveBack(moved)));
   }

@@ -50,11 +50,11 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   });
 
-  testWidgets("a note's close button returns to the list", (tester) async {
+  testWidgets("a note's back button returns to the list", (tester) async {
     await pumpApp(tester);
     await tester.tap(find.byTooltip('New note'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(app.note, isNull);
     expect(find.text('Take a note…'), findsNothing);
@@ -62,9 +62,9 @@ void main() {
 
   testWidgets('the settings open from the list menu, without start at login', (tester) async {
     await pumpApp(tester);
-    await tester.tap(find.byTooltip('Menu'));
+    await tester.tap(find.byTooltip('More'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Settings…'));
+    await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Colour of new notes'), findsOneWidget);
     expect(find.text('Start at login'), findsNothing);

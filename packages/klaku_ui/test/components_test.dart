@@ -174,7 +174,7 @@ void main() {
             alignment: Alignment.topLeft,
             child: SizedBox(
               width: 360,
-              child: KPageTitle(title: 'notes', meta: '12', actions: [
+              child: KPageTitle(title: 'notes', actions: [
                 KIconButton(icon: KIcons.search, tooltip: 'Search', onPressed: () {}),
                 KIconButton(icon: KIcons.x, tooltip: 'Close', onPressed: () {}),
               ]),

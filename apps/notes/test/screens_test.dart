@@ -46,9 +46,9 @@ void main() {
     await tester.binding.handlePopRoute();
     await expectScreen(tester, 'phone_list', scheme);
 
-    await tester.tap(find.byTooltip('Menu'));
+    await tester.tap(find.byTooltip('More'));
     await expectScreen(tester, 'phone_menu', scheme);
-    await tester.tap(find.text('Settings…'));
+    await tester.tap(find.text('Settings'));
     await expectScreen(tester, 'phone_settings', scheme);
 
     // Past the wait before the file is named for its title.

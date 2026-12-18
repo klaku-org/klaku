@@ -83,7 +83,7 @@ void main() {
     await vm.trash({'Groceries.md', 'Lease 2026.pdf'});
     await pumpEventQueue();
     expect(vm.state.entries.map((e) => e.name), isNot(contains('Groceries.md')));
-    expect(notices.single.message, '2 things moved to the trash');
+    expect(notices.single.message, '2 items moved to the trash');
     notices.single.onAction!();
     await pumpEventQueue();
     await vm.store.reload();
@@ -105,7 +105,7 @@ void main() {
     await vm.moveInto({'Groceries.md', 'Lease 2026.pdf'}, 'Trips');
     await pumpEventQueue();
     expect(vm.state.entries.map((e) => e.name), ['Trips', 'Notes.desktop']);
-    expect(notices.last.message, '2 things moved to Trips');
+    expect(notices.last.message, '2 items moved to Trips');
     notices.last.onAction!();
     await pumpEventQueue();
     expect(vm.state.entries.map((e) => e.name), containsAll(['Groceries.md', 'Lease 2026.pdf']));

@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
@@ -13,7 +12,8 @@ import '../core/notes_theme.dart';
 /// whose window was closed has nowhere else to be found. Where a note sits is
 /// its window's business.
 ///
-/// Its title is the chrome, Metro's way, with its commands on the same line.
+/// An [AppScreen]: on a phone its title and More on the top line and search
+/// and New at the foot; in a window, one bar over the notes.
 class NotesListView extends StatefulWidget {
   const NotesListView({
     required this.notes,
@@ -58,36 +58,8 @@ class NotesListView extends StatefulWidget {
 }
 
 class _NotesListViewState extends State<NotesListView> {
-  final _search = TextEditingController();
-  final _searchFocus = FocusNode();
-  bool _searching = false;
-
   final _menu = KMenuController();
   String? _menuFor;
-
-  @override
-  void initState() {
-    super.initState();
-    _searchFocus.addListener(() {
-      if (!_searchFocus.hasFocus && _search.text.trim().isEmpty) _closeSearch();
-    });
-  }
-
-  @override
-  void dispose() {
-    _search.dispose();
-    _searchFocus.dispose();
-    super.dispose();
-  }
-
-  void _toggleSearch() => _searching ? _closeSearch() : setState(() => _searching = true);
-
-  void _closeSearch() {
-    if (!_searching) return;
-    _search.clear();
-    widget.onSearch('');
-    setState(() => _searching = false);
-  }
 
   void _openMenu(String id, Offset at) {
     setState(() => _menuFor = id);
@@ -96,102 +68,81 @@ class _NotesListViewState extends State<NotesListView> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = KlakuTheme.of(context);
-    final gutter = KLayoutGrid.of(context).margin;
-    Widget list = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        WindowTitle(
-          title: 'notes',
-          meta: '${widget.notes.length}',
-          // The list's commands are on the title's line, as a dialog's or a
-          // page's header has them, with close last.
-          actions: [
-            KIconButton(icon: KIcons.plus, tooltip: 'New note', onPressed: widget.onNew),
-            TextFieldTapRegion(
-              // Part of the field, as far as taps go: pressing it while the
-              // field has focus puts search away, rather than the press
-              // taking the focus, closing an empty field, and the release
-              // opening it again.
-              child: KIconButton(icon: KIcons.search, tooltip: 'Search', selected: _searching, onPressed: _toggleSearch),
-            ),
-            if (widget.onShowSettings case final showSettings?)
-              KMenuAnchor(
-                alignEnd: true,
-                items: [KMenuItem(icon: KIcons.settings2, label: 'Settings…', onPressed: showSettings)],
-                builder: (context, menu, _) => KIconButton(
-                  icon: KIcons.ellipsis,
-                  tooltip: 'Menu',
-                  selected: menu.isOpen,
-                  onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-                ),
-              ),
-          ],
-          onDragStart: widget.onBeginMove,
-          onClose: widget.onClose,
-        ),
-        if (_searching)
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: gutter),
-            child: CallbackShortcuts(
-              bindings: {const SingleActivator(LogicalKeyboardKey.escape): _closeSearch},
-              child: KTextField(
-                controller: _search,
-                focusNode: _searchFocus,
-                autofocus: true,
-                placeholder: 'Search',
-                leading: const Icon(KIcons.search),
-                textInputAction: TextInputAction.search,
-                onChanged: widget.onSearch,
-              ),
+    Widget list = AppScreen(
+      title: 'notes',
+      search: AppSearch(placeholder: 'Search notes', onChanged: widget.onSearch),
+      primary: KIconButton(icon: KIcons.plus, tooltip: 'New note', semanticIdentifier: 'new', primary: true, onPressed: widget.onNew),
+      actions: [
+        if (widget.onShowSettings case final showSettings?)
+          KMenuAnchor(
+            alignEnd: true,
+            items: [KMenuItem(icon: KIcons.settings2, label: 'Settings', semanticIdentifier: 'settings', onPressed: showSettings)],
+            builder: (context, menu, _) => KIconButton(
+              icon: KIcons.ellipsis,
+              tooltip: 'More',
+              semanticIdentifier: 'more',
+              selected: menu.isOpen,
+              onPressed: () => menu.isOpen ? menu.close() : menu.open(),
             ),
           ),
-        Expanded(
-          child: Builder(
-            builder: (context) {
-              final notes = widget.notes.reversed.toList();
-              if (notes.isEmpty) {
-                return Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(gutter),
-                    child: Text(
-                      !widget.searching ? 'No notes yet. Press + to start one.' : 'No notes match.',
-                      textAlign: TextAlign.center,
-                      style: theme.typography.bodySmall.copyWith(color: theme.colors.inkMuted),
-                    ),
-                  ),
-                );
-              }
-              final menuFor = _menuFor;
-              return KMenuAnchor(
-                controller: _menu,
-                items: [
-                  if (menuFor != null) ...[
-                    KMenuItem(icon: KIcons.externalLink, label: 'Open note', onPressed: () => widget.onOpen(menuFor)),
-                    KMenuItem(
-                      icon: KIcons.trash2,
-                      label: 'Delete note',
-                      danger: true,
-                      onPressed: () async {
-                        if (await confirmDelete(context)) widget.onDelete(menuFor);
-                      },
-                    ),
-                  ],
-                ],
-                child: KList(
-                  itemCount: notes.length,
-                  itemBuilder: (context, i) =>
-                      _noteRow(context, notes[i], onOpen: () => widget.onOpen(notes[i].id), onContextMenu: (at) => _openMenu(notes[i].id, at)),
-                ),
-              );
-            },
-          ),
-        ),
       ],
+      onClose: widget.onClose,
+      onDragStart: widget.onBeginMove,
+      body: _notes,
     );
     list = KNarrowest(child: list);
     if (widget.onBeginResize case final resize?) list = ResizeFrame(enabled: true, onResize: resize, child: list);
     return list;
+  }
+
+  /// The notes, newest first, under [heading] where the window has room
+  /// for one.
+  Widget _notes(BuildContext context, Widget? heading) {
+    final theme = KlakuTheme.of(context);
+    final gutter = KLayoutGrid.of(context).margin;
+    final notes = widget.notes.reversed.toList();
+    if (notes.isEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ?heading,
+          Expanded(
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.all(gutter),
+                child: Text(
+                  !widget.searching ? 'No notes yet. Press + to start one.' : 'No notes match.',
+                  textAlign: TextAlign.center,
+                  style: theme.typography.bodySmall.copyWith(color: theme.colors.inkMuted),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    final menuFor = _menuFor;
+    return KMenuAnchor(
+      controller: _menu,
+      items: [
+        if (menuFor != null) ...[
+          KMenuItem(icon: KIcons.externalLink, label: 'Open note', onPressed: () => widget.onOpen(menuFor)),
+          KMenuItem(
+            icon: KIcons.trash2,
+            label: 'Delete note',
+            danger: true,
+            onPressed: () async {
+              if (await confirmDelete(context)) widget.onDelete(menuFor);
+            },
+          ),
+        ],
+      ],
+      child: KList(
+        lead: heading,
+        itemCount: notes.length,
+        itemBuilder: (context, i) => _noteRow(context, notes[i], onOpen: () => widget.onOpen(notes[i].id), onContextMenu: (at) => _openMenu(notes[i].id, at)),
+      ),
+    );
   }
 }
 

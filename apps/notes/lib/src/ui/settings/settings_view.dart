@@ -6,9 +6,9 @@ import '../../domain/note_color.dart';
 import '../../domain/settings.dart';
 import '../core/notes_theme.dart';
 
-/// Every setting on one page, under a label for each part of the app, drawn
-/// from [settings] alone. A change takes effect as it is made; only moving
-/// the notes asks first, since it starts the app again.
+/// Every setting on one page, a row each, drawn from [settings] alone. A
+/// change takes effect as it is made; only moving the notes asks first,
+/// since it starts the app again.
 class SettingsView extends StatelessWidget {
   const SettingsView({
     required this.settings,
@@ -50,53 +50,48 @@ class SettingsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget page = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        WindowTitle(title: 'settings', onDragStart: onBeginMove, onClose: onClose),
-        const KDivider(),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.only(bottom: KSpace.s24),
-            children: [
-              if (onChangeNotesFolder case final change?) ...[
-                const KSectionLabel('Notes'),
-                KListRow(
-                  title: const Text('Notes folder'),
-                  subtitle: Text(notesFolder),
-                  trailing: KButton(label: 'Change…', onPressed: change),
-                ),
-              ],
-              const KSectionLabel('Appearance'),
-              KSetting(
-                title: 'Colour of new notes',
-                child: NoteColorPicker(selected: settings.defaultColor, onSelected: onDefaultColorChanged),
-              ),
-              KSetting(
-                title: 'Text size',
-                child: KSegmented<TextSize>(
-                  label: 'Text size',
-                  segments: [for (final size in TextSize.values) KSegment(value: size, label: size.label)],
-                  selected: settings.textSize,
-                  onChanged: onTextSizeChanged,
-                ),
-              ),
-              if (onStartsAtLoginChanged case final setStartsAtLogin?) ...[
-                const KSectionLabel('Startup'),
-                KListRow(
-                  title: const Text('Start at login'),
-                  subtitle: const Text('Reopens the notes you left open'),
-                  semanticsToggled: startsAtLogin,
-                  onPressed: () => setStartsAtLogin(!startsAtLogin),
-                  trailing: ExcludeSemantics(
-                    child: KSwitch(value: startsAtLogin, onChanged: setStartsAtLogin),
-                  ),
-                ),
-              ],
-            ],
+    // Under a finger settings is a page left by back; in a window, closed.
+    final touch = KlakuTheme.of(context).density != KDensity.compact;
+    Widget page = AppScreen(
+      title: 'settings',
+      onBack: touch ? onClose : null,
+      onClose: onClose,
+      onDragStart: onBeginMove,
+      body: (context, heading) => ListView(
+        padding: const EdgeInsets.only(bottom: KSpace.s24),
+        children: [
+          ?heading,
+          if (onChangeNotesFolder case final change?)
+            KListRow(
+              title: const Text('Notes folder'),
+              subtitle: Text(notesFolder),
+              trailing: KButton(label: 'Change', onPressed: change),
+            ),
+          KSetting(
+            title: 'Colour of new notes',
+            child: NoteColorPicker(selected: settings.defaultColor, onSelected: onDefaultColorChanged),
           ),
-        ),
-      ],
+          KSetting(
+            title: 'Text size',
+            child: KSegmented<TextSize>(
+              label: 'Text size',
+              segments: [for (final size in TextSize.values) KSegment(value: size, label: size.label)],
+              selected: settings.textSize,
+              onChanged: onTextSizeChanged,
+            ),
+          ),
+          if (onStartsAtLoginChanged case final setStartsAtLogin?)
+            KListRow(
+              title: const Text('Start at login'),
+              subtitle: const Text('Reopens the notes you left open'),
+              semanticsToggled: startsAtLogin,
+              onPressed: () => setStartsAtLogin(!startsAtLogin),
+              trailing: ExcludeSemantics(
+                child: KSwitch(value: startsAtLogin, onChanged: setStartsAtLogin),
+              ),
+            ),
+        ],
+      ),
     );
     page = KNarrowest(child: page);
     if (onBeginResize case final resize?) page = ResizeFrame(enabled: true, onResize: resize, child: page);

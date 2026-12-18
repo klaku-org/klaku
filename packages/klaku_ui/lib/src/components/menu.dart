@@ -9,6 +9,7 @@ import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 import '../theme/tone.dart';
 import 'disabled.dart';
+import 'list_row.dart' show KSectionLabel;
 import 'surface.dart';
 
 /// A [MenuController] that can also open its menu where a pointer is, for a
@@ -388,6 +389,19 @@ class KMenuDivider extends StatelessWidget {
         margin: const EdgeInsets.symmetric(vertical: KSpace.s4),
         color: KlakuTheme.of(context).colors.rule,
       );
+}
+
+/// The name over a group of menu items that choose one of a kind, as
+/// `Show as` heads tiles and list, and `Sort by` what a folder is put in
+/// order by: small, spaced capitals, muted, as a [KSectionLabel]. Not an
+/// item: the arrows pass it by.
+class KMenuHeading extends StatelessWidget {
+  const KMenuHeading(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => KSectionLabel(text, padding: const EdgeInsets.fromLTRB(KSpace.s12, KSpace.s8, KSpace.s12, KSpace.s4));
 }
 
 /// Anything else in a menu, such as a row of colours to choose from, set in

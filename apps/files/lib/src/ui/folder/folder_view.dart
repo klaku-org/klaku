@@ -1,13 +1,16 @@
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
+import 'package:klaku_window/klaku_window.dart';
 
 import '../../domain/entry.dart';
 import 'entries.dart';
 import 'folder_state.dart';
+import 'view_menu.dart';
 
-/// A folder open on a phone, drawn from [state] alone: the folders above it
-/// small over its name, what is in it as tiles where they sit or as a list,
-/// and a search at the foot, within reach. Each folder is a screen of its
+/// A folder open on a phone, drawn from [state] alone, as an [AppScreen]:
+/// back to the folder above and its name on the top line with how it shows,
+/// what is in it as tiles where they sit or as a list, and search and add
+/// at the foot, within reach. Each folder is a screen of its
 /// own, gone into and come back out of, as a route.
 ///
 /// A press opens a thing; its menu (a right click, or a long press in the
@@ -22,6 +25,7 @@ class FolderView extends StatefulWidget {
     required this.onGo,
     this.onSearch,
     this.onLook,
+    this.onSort,
     this.onArrange,
     this.onResize,
     this.onRecolour,
@@ -48,6 +52,9 @@ class FolderView extends StatefulWidget {
 
   /// Tiles or a list; no choice of the two when null.
   final ValueChanged<FolderLook>? onLook;
+
+  /// What the folder is put in order by, and which way; no choice when null.
+  final void Function(EntrySort by, bool ascending)? onSort;
 
   /// The tiles arranged as they are to be kept, at the board's width.
   final ValueChanged<KTileLayout>? onArrange;
@@ -84,7 +91,6 @@ class _FolderViewState extends State<FolderView> {
   KSelection<String>? _ownSelection;
   final _board = KTileBoardController();
   final _menu = KMenuController();
-  late final _search = TextEditingController(text: widget.state.query);
   String? _menuFor;
   KTileLayout? _layout;
 
@@ -94,7 +100,6 @@ class _FolderViewState extends State<FolderView> {
   void dispose() {
     _ownSelection?.dispose();
     _board.dispose();
-    _search.dispose();
     super.dispose();
   }
 
@@ -129,59 +134,47 @@ class _FolderViewState extends State<FolderView> {
           }
         },
         child: KPage(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              KPageTitle(
-                title: state.name,
-                meta: state.loading ? null : thingsCount(state.total ?? state.entries.length),
-                trail: [
-                  for (final crumb in state.trail)
-                    KCrumb(
-                      label: crumb.name,
-                      onPressed: () => view.onGo(crumb.path),
-                      onDrop: view.onMoveTo == null ? null : (data) {
-                        if (data is Dragged) view.onMoveTo!(data.names, crumb.path);
-                      },
-                      semanticIdentifier: 'trail.${crumb.name}',
-                      items: [
-                        for (final folder in crumb.folders) KMenuItem(label: folder, icon: KIcons.folder, onPressed: () => view.onGo('${crumb.path}/$folder')),
-                      ],
-                    ),
-                ],
-              ),
-              if (view.onLook != null) LookChoice(look: state.look, onLook: view.onLook),
-              Expanded(
-                child: EntryMenu(
-                  controller: _menu,
-                  entry: _menuFor == null ? null : state.entry(_menuFor!),
-                  onOpen: view.onOpen,
-                  onChoose: (entry) => _selection.toggle(entry.name),
-                  size: _menuFor == null ? null : _layout?.places[_menuFor]?.size,
-                  onResize: state.look == FolderLook.tiles ? view.onResize : null,
-                  onRecolour: state.look == FolderLook.tiles ? view.onRecolour : null,
-                  onArrange: state.look == FolderLook.tiles && view.onArrange != null ? (entry) => _board.edit(entry.name) : null,
-                  onRename: view.onRename,
-                  onMove: view.onMove == null ? null : (entry) => view.onMove!({entry.name}),
-                  onTrash: view.onTrash == null ? null : (entry) => view.onTrash!({entry.name}),
-                  child: _body(context),
-                ),
-              ),
-              if (_selection.active)
-                KSelectionBar(selection: _selection, semanticIdentifier: 'selection.clear', actions: [
-                  if (view.onMove case final onMove?) KCommandButton(icon: KIcons.folderInput, label: 'move', semanticIdentifier: 'selection.move', onPressed: () => onMove(_selection.chosen)),
-                  if (view.onTrash case final onTrash?) KCommandButton(icon: KIcons.trash2, label: 'trash', semanticIdentifier: 'selection.trash', onPressed: () => onTrash(_selection.chosen)),
-                ])
-              else if (view.onSearch != null || view.onAdd != null)
-                KFootBar(
-                  actions: [
-                    if (view.onAdd case final onAdd?) Builder(builder: (context) => KIconButton(icon: KIcons.plus, tooltip: 'Add here', semanticIdentifier: 'add', onPressed: () => onAdd(context, null))),
-                  ],
-                  child: view.onSearch == null
-                      ? const SizedBox.shrink()
-                      : KSearchField(controller: _search, placeholder: 'Search ${state.name}', onChanged: view.onSearch, semanticIdentifier: 'search'),
-                ),
+          // While things are chosen the foot is what to do with them, so
+          // search and add step aside.
+          child: AppScreen(
+            title: state.name,
+            onBack: state.trail.isEmpty ? null : () => view.onGo(state.trail.last.path),
+            search: _selection.active || view.onSearch == null ? null : AppSearch(placeholder: 'Search ${state.name}', onChanged: view.onSearch!),
+            primary: _selection.active || view.onAdd == null
+                ? null
+                : Builder(
+                    builder: (context) =>
+                        KIconButton(icon: KIcons.plus, tooltip: 'Add here', semanticIdentifier: 'add', primary: true, onPressed: () => view.onAdd!(context, null)),
+                  ),
+            actions: [
+              if (view.onLook != null || view.onSort != null) FolderViewMenu(state: state, onLook: view.onLook, onSort: view.onSort),
             ],
+            body: (context, heading) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: EntryMenu(
+                    controller: _menu,
+                    entry: _menuFor == null ? null : state.entry(_menuFor!),
+                    onOpen: view.onOpen,
+                    onChoose: (entry) => _selection.toggle(entry.name),
+                    size: _menuFor == null ? null : _layout?.places[_menuFor]?.size,
+                    onResize: state.look == FolderLook.tiles ? view.onResize : null,
+                    onRecolour: state.look == FolderLook.tiles ? view.onRecolour : null,
+                    onArrange: state.look == FolderLook.tiles && view.onArrange != null ? (entry) => _board.edit(entry.name) : null,
+                    onRename: view.onRename,
+                    onMove: view.onMove == null ? null : (entry) => view.onMove!({entry.name}),
+                    onTrash: view.onTrash == null ? null : (entry) => view.onTrash!({entry.name}),
+                    child: _body(context),
+                  ),
+                ),
+                if (_selection.active)
+                  KSelectionBar(selection: _selection, semanticIdentifier: 'selection.clear', actions: [
+                    if (view.onMove case final onMove?) KCommandButton(icon: KIcons.folderInput, label: 'move', semanticIdentifier: 'selection.move', onPressed: () => onMove(_selection.chosen)),
+                    if (view.onTrash case final onTrash?) KCommandButton(icon: KIcons.trash2, label: 'trash', semanticIdentifier: 'selection.trash', onPressed: () => onTrash(_selection.chosen)),
+                  ]),
+              ],
+            ),
           ),
         ),
       ),
@@ -401,32 +394,6 @@ class EntryMenu extends StatelessWidget {
   }
 }
 
-/// Tiles or a list, at the end of the row under a folder's name.
-class LookChoice extends StatelessWidget {
-  const LookChoice({required this.look, required this.onLook, super.key});
-
-  final FolderLook look;
-  final ValueChanged<FolderLook>? onLook;
-
-  @override
-  Widget build(BuildContext context) {
-    final grid = KLayoutGrid.of(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(grid.margin, 0, grid.margin, grid.gutter),
-      child: Row(children: [
-        const Spacer(),
-        if (onLook != null)
-          KSegmented<FolderLook>(
-            label: 'Show as',
-            semanticIdentifier: 'look',
-            segments: const [KSegment(value: FolderLook.tiles, label: 'tiles'), KSegment(value: FolderLook.list, label: 'list')],
-            selected: look,
-            onChanged: onLook,
-          ),
-      ]),
-    );
-  }
-}
 
 /// A search that finds nothing. A folder with nothing in it shows nothing:
 /// it is empty, as its count says, and that is all.

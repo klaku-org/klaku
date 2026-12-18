@@ -95,8 +95,13 @@ no services, so it has no Environment; Notes on a phone, a different app
   test --update-goldens` there and in the apps (`test/screens/`, each app's
   screens light and dark), and look at the diff.
 - `packages/klaku_window`: the frame a **frameless window** draws for itself,
-  for every app: `WindowTitle` (a header the window moves by, its close
-  last), `WindowBar`, `ResizeFrame` and `WindowEdge`, and `AppWindow`, the
+  for every app: `AppScreen`, a screen given its parts once and laid out by
+  input (a finger: the title's line and search and make at the foot; a
+  pointer: one bar) and by width (under 600, 600 to 1024, over), which
+  draws Notes' list and settings, Files' folders on a phone and in a
+  window, and the keyboard app's settings and words; `WindowTitle`
+  (a header the window moves by, its close last), `WindowBar`,
+  `ResizeFrame` and `WindowEdge`, and `AppWindow`, the
   one window of an app that has one (frameless on Linux, where its runner
   opens it undecorated), in `klaku_window.dart`, which runs anywhere; and
   `gtk.dart`, the GTK calls behind them over `dart:ffi`, for the desktop

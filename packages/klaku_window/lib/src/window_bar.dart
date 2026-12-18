@@ -10,18 +10,19 @@ import 'package:klaku_ui/klaku_ui.dart';
 ///
 /// Measured as the list's header is, so every window has the same top: a
 /// band padded 8px about its buttons, the first and last icons on the
-/// gutter the words below start and end on, and a hairline across under it.
+/// gutter the words below start and end on, and no rule under it: the bar
+/// and what is under it are one surface, set apart by space.
 ///
 /// Over a page beside a sidebar (`KSidebarPage`), it is the window's one
 /// line of chrome, its end icons [iconInset] from the
-/// window's edges: on the page's ground with no [rule],
+/// window's edges, on the page's ground:
 /// back and forward, then the trail ending in the place itself
 /// (`KTrail(here:)`) taking the room, then search, the page's commands and
 /// close last; over the sidebar, a bar of its own as the sidebar's header,
 /// holding its `KSidebarToggle`. The page's large title is under it, and
 /// scrolls.
 class WindowBar extends StatelessWidget {
-  const WindowBar({required this.children, this.rule, this.visible = true, this.onDragStart, this.iconInset, super.key});
+  const WindowBar({required this.children, this.visible = true, this.onDragStart, this.iconInset, super.key});
 
   /// How tall the bar is at the density of [context].
   static double heightOf(BuildContext context) => KIconButton.heightOf(context) + 2 * _band(context);
@@ -32,9 +33,6 @@ class WindowBar extends StatelessWidget {
   static const _minWidth = 3 * 40.0;
 
   final List<Widget> children;
-
-  /// The hairline under the bar, if any.
-  final Color? rule;
 
   /// Faded, the bar keeps its space, so what is under it never moves.
   final bool visible;
@@ -48,7 +46,6 @@ class WindowBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rule = this.rule;
     final gutter = KLayoutGrid.of(context).margin;
     // The buttons hang out past the gutter by their icons' inset, so the
     // icons are what line up with the words.
@@ -78,8 +75,6 @@ class WindowBar extends StatelessWidget {
                   if (event.buttons == kPrimaryButton) onDragStart?.call();
                 },
               ),
-              // Across the window, ending the bar, as the list's header rule does.
-              if (rule != null) Positioned(left: 0, right: 0, bottom: 0, height: 1, child: ColoredBox(color: rule)),
               // A window manager maps a window at a sliver before giving it
               // its size; until then the bar is cut off, not squeezed.
               LayoutBuilder(
@@ -115,10 +110,9 @@ class WindowBar extends StatelessWidget {
 /// [onDragStart] and [onClose] are for a frameless window; with neither, it
 /// is the header alone, for a window that has a frame or a page on a phone.
 class WindowTitle extends StatelessWidget {
-  const WindowTitle({required this.title, this.meta, this.actions = const [], this.onDragStart, this.onClose, super.key});
+  const WindowTitle({required this.title, this.actions = const [], this.onDragStart, this.onClose, super.key});
 
   final String title;
-  final String? meta;
   final List<Widget> actions;
   final VoidCallback? onDragStart;
   final VoidCallback? onClose;
@@ -141,7 +135,6 @@ class WindowTitle extends StatelessWidget {
           ),
         KPageTitle(
           title: title,
-          meta: meta,
           actions: [
             ...actions,
             if (onClose case final close?) KIconButton(icon: KIcons.x, tooltip: 'Close', onPressed: close),

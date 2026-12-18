@@ -249,7 +249,7 @@ class _DesktopState extends State<_Desktop> {
                 if (view.onSettings case final onSettings?) KIconButton(icon: KIcons.settings, tooltip: 'Settings', semanticIdentifier: 'settings', onPressed: onSettings),
                 KIconButton(icon: KIcons.layoutGrid, tooltip: 'All apps', semanticIdentifier: 'apps', onPressed: widget.onAllApps),
               ],
-              child: _SearchButton(onPressed: widget.onSearch),
+              search: _SearchButton(onPressed: widget.onSearch),
             ),
           ],
         ),

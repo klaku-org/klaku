@@ -27,30 +27,32 @@ void main() {
     await tester.tap(find.bySemanticsIdentifier('entry.Trips'));
     await tester.pumpAndSettle();
     expect(find.text('Packing.md'), findsOneWidget);
-    expect(find.bySemanticsIdentifier('trail.Desktop'), findsOneWidget);
+    expect(find.bySemanticsIdentifier('back'), findsOneWidget, reason: 'back to the folder above, on the top line');
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Groceries.md'), findsOneWidget, reason: 'back on the desktop');
   });
 
-  testWidgets('a step of the trail goes back to its page, past the ones between', (tester) async {
+  testWidgets('back on the top line goes to the folder above', (tester) async {
     await show(tester);
     await tester.tap(find.bySemanticsIdentifier('entry.Desktop'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsIdentifier('entry.Trips'));
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsIdentifier('trail.Home'));
+    await tester.tap(find.bySemanticsIdentifier('back'));
     await tester.pumpAndSettle();
-    expect(find.text('Documents'), findsOneWidget);
-    expect(find.byType(FolderPage, skipOffstage: false), findsOneWidget, reason: 'the storage is the only folder open again');
+    expect(find.text('Groceries.md'), findsOneWidget, reason: 'back on the desktop');
+    expect(find.byType(FolderPage, skipOffstage: false), findsNWidgets(2), reason: 'the storage, and the desktop over it');
   });
 
   testWidgets('a tile held and let go on a folder\'s tile moves into it', (tester) async {
     final environment = await show(tester);
     await tester.tap(find.bySemanticsIdentifier('entry.Desktop'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('tiles'));
+    await tester.tap(find.bySemanticsIdentifier('view'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tiles'));
     await tester.pumpAndSettle();
     final gesture = await tester.startGesture(tester.getCenter(find.bySemanticsIdentifier('entry.Groceries.md')));
     await tester.pump(KTileBoard.hold + const Duration(milliseconds: 50));

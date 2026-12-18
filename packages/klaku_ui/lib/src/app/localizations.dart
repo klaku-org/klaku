@@ -59,6 +59,9 @@ abstract class KLocalizations {
   /// Close a window, a dialog, a panel.
   String get close;
 
+  /// Back to the screen this one was opened from.
+  String get back;
+
   /// What pressing behind a dialog does: a screen reader's name for it.
   String get dismiss;
 
@@ -233,6 +236,8 @@ class KLocalizationsEn extends KLocalizations {
   @override
   String get close => 'Close';
   @override
+  String get back => 'Back';
+  @override
   String get dismiss => 'Dismiss';
   @override
   String get cancel => 'Cancel';
@@ -370,6 +375,8 @@ class KLocalizationsDe extends KLocalizations {
   String get more => 'mehr';
   @override
   String get close => 'Schließen';
+  @override
+  String get back => 'Zurück';
   @override
   String get dismiss => 'Schließen';
   @override

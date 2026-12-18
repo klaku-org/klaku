@@ -64,7 +64,7 @@ class _FilesWindowPageState extends State<FilesWindowPage> {
 
   Future<void> _move(Set<String> names) => showMoveDialog(
         context,
-        what: names.length == 1 ? names.single : '${names.length} things',
+        what: names.length == 1 ? names.single : '${names.length} items',
         destinations: vm.destinationsFor(names),
         onMove: (path) => vm.moveTo(names, path),
       );

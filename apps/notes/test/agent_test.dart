@@ -57,10 +57,10 @@ void main() {
     await expectAgentReady(tester);
 
     // Its menu, and the settings.
-    await tester.tap(find.byTooltip('Menu'));
+    await tester.tap(find.byTooltip('More'));
     await tester.pumpAndSettle();
     await expectAgentReady(tester);
-    await tester.tap(find.text('Settings…'));
+    await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     await expectAgentReady(tester);
 

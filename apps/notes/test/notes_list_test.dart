@@ -5,7 +5,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/data/repositories/note_store.dart';
 import 'package:klaku_notes/src/data/services/note_files.dart';
@@ -53,7 +52,7 @@ void main() {
     expect(top('Three'), lessThan(top('Two')));
     expect(top('Two'), lessThan(top('One')));
     expect(find.text('Just now · milk · bread'), findsNWidgets(3), reason: 'when, then the body, its marks taken out');
-    expect(find.text('3'), findsOneWidget, reason: 'the count beside the title');
+    expect(find.text('3'), findsNothing, reason: 'no count beside the title');
 
     await tester.tap(find.text('Two'));
     expect(opened, [store.notes[1].id]);
@@ -99,40 +98,21 @@ void main() {
     expect(calls, ['close', 'move', 'east']);
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
-  testWidgets('search opens under the title, narrows the list, and Escape puts it away', (tester) async {
+  testWidgets('on a phone, search is at the foot, and narrows the list as it is typed', (tester) async {
     final store = await storeOf(tester, ['Groceries', 'Plumber']);
     await tester.pumpWidget(listOf(store));
-    expect(find.byType(KTextField), findsNothing);
+    final field = find.byType(KSearchField);
+    expect(tester.getRect(field).top, greaterThan(tester.getRect(find.text('Groceries')).bottom), reason: 'under the notes, by the thumb');
 
-    await tester.tap(find.byTooltip('Search'));
-    await tester.pump();
-    await tester.enterText(find.byType(KTextField), 'groc');
+    await tester.enterText(find.descendant(of: field, matching: find.byType(EditableText)), 'groc');
     await tester.pump();
     expect(find.text('Plumber'), findsNothing);
     expect(find.text('Groceries'), findsOneWidget);
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.enterText(find.descendant(of: field, matching: find.byType(EditableText)), '');
     await tester.pump();
-    expect(find.byType(KTextField), findsNothing);
-    expect(find.text('Plumber'), findsOneWidget, reason: 'put away, search is cleared');
+    expect(find.text('Plumber'), findsOneWidget);
   });
-
-  testWidgets('search again puts it away, and starts no note', (tester) async {
-    final store = await storeOf(tester, ['One']);
-    var created = 0;
-    await tester.pumpWidget(listOf(store, onNew: () => created++));
-    await tester.tap(find.byTooltip('Search'));
-    await tester.pump();
-    await tester.pump();
-    // A mouse press anywhere but the field takes its focus, on the desktop,
-    // and an empty field shuts then; the press must not land elsewhere.
-    final click = await tester.startGesture(tester.getCenter(find.byTooltip('Search')), kind: PointerDeviceKind.mouse);
-    await tester.pump();
-    await click.up();
-    await tester.pump();
-    expect(find.byType(KTextField), findsNothing);
-    expect(created, 0);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets('with a frame, none of that is drawn', (tester) async {
     final store = await storeOf(tester, ['One']);
@@ -154,9 +134,9 @@ void main() {
     final store = await storeOf(tester, ['One']);
     var shown = 0;
     await tester.pumpWidget(listOf(store, onShowSettings: () => shown++));
-    await tester.tap(find.byTooltip('Menu'));
+    await tester.tap(find.byTooltip('More'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Settings…'));
+    await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(shown, 1);
   });

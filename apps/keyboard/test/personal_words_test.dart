@@ -165,7 +165,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Delete Klaku'));
     await tester.pump();
     expect(store.words.learned, ['Atlanta']);
-    await press(tester, 'trail.keyboard');
+    await press(tester, 'back');
     await tester.pumpAndSettle();
     expect(find.text('Correct typos'), findsOneWidget);
   });

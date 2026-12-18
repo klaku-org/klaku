@@ -95,7 +95,7 @@ class _FolderPageState extends State<FolderPage> {
 
   Future<void> _move(Set<String> names) => showMoveDialog(
         context,
-        what: names.length == 1 ? names.single : '${names.length} things',
+        what: names.length == 1 ? names.single : '${names.length} items',
         destinations: _vm.destinationsFor(names),
         onMove: (path) => _vm.moveTo(names, path),
       );
@@ -115,6 +115,7 @@ class _FolderPageState extends State<FolderPage> {
           onGo: _go,
           onSearch: _vm.search,
           onLook: _vm.showAs,
+          onSort: _vm.sort,
           onArrange: _vm.arrange,
           onResize: _vm.resize,
           onRecolour: _vm.recolour,

@@ -16,7 +16,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(KApp(
         home: Column(children: [
-          KPageTitle(title: 'Lisbon', meta: '28', trail: [
+          KPageTitle(title: 'Lisbon', trail: [
             KCrumb(label: 'Desktop', semanticIdentifier: 'desktop', onPressed: () => went.add('desktop')),
             KCrumb(
               label: 'Trips',
@@ -391,7 +391,7 @@ class _Desktop extends StatelessWidget {
       ),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          KPageTitle(title: 'Desktop', meta: '9', trail: [KCrumb(label: 'Home', onPressed: () {}, items: const [])]),
+          KPageTitle(title: 'Desktop', trail: [KCrumb(label: 'Home', onPressed: () {}, items: const [])]),
           Expanded(
             child: KTable<(String, String, String)>(
               columns: [
@@ -462,9 +462,9 @@ class _Phone extends StatelessWidget {
           width: 390,
           child: KLayoutScope(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              KPageTitle(title: 'Desktop', meta: '7', trail: [KCrumb(label: 'Documents', onPressed: () {}, items: const [])]),
+              KPageTitle(title: 'Desktop', trail: [KCrumb(label: 'Documents', onPressed: () {}, items: const [])]),
               Expanded(child: body),
-              KFootBar(actions: [KIconButton(icon: KIcons.layoutGrid, tooltip: 'All apps', onPressed: () {})], child: const KSearchField()),
+              KFootBar(actions: [KIconButton(icon: KIcons.layoutGrid, tooltip: 'All apps', onPressed: () {})], search: const KSearchField()),
             ]),
           ),
         );

@@ -127,6 +127,7 @@ class _NoteViewState extends State<NoteView> {
     final color = widget.note.color;
     final swatch = color.swatchIn(context);
     final handled = _hovered || _menuOpen || widget.active;
+    final touch = KlakuTheme.of(context).density != KDensity.compact;
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
@@ -141,10 +142,13 @@ class _NoteViewState extends State<NoteView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               WindowBar(
-                rule: swatch.rule,
                 visible: handled,
                 onDragStart: widget.onBeginMove,
                 children: [
+                  // Under a finger a note is a page, left by back where the thumb
+                  // finds it; in a window it is closed, last.
+                  if (touch && widget.onClose != null)
+                    KIconButton(icon: KIcons.chevronLeft, tooltip: 'Back', semanticIdentifier: 'back', onPressed: widget.onClose),
                   if (widget.onNew case final onNew?)
                     KIconButton(icon: KIcons.plus, tooltip: 'New note', onPressed: onNew),
                   const Spacer(),
@@ -158,18 +162,17 @@ class _NoteViewState extends State<NoteView> {
                       if (widget.onShowList case final onShowList?)
                         KMenuItem(icon: KIcons.list, label: 'Notes list', onPressed: onShowList),
                       if (widget.onShowSettings case final onShowSettings?)
-                        KMenuItem(icon: KIcons.settings2, label: 'Settings…', onPressed: onShowSettings),
+                        KMenuItem(icon: KIcons.settings2, label: 'Settings', onPressed: onShowSettings),
                       KMenuItem(icon: KIcons.trash2, label: 'Delete note', danger: true, onPressed: _delete),
                     ],
                     builder: (context, menu, _) => KIconButton(
                       icon: KIcons.ellipsis,
-                      tooltip: 'Menu',
+                      tooltip: 'More',
                       selected: menu.isOpen,
                       onPressed: () => menu.isOpen ? menu.close() : menu.open(),
                     ),
                   ),
-                  if (widget.onClose case final onClose?)
-                    KIconButton(icon: KIcons.x, tooltip: 'Close', onPressed: onClose),
+                  if (!touch && widget.onClose != null) KIconButton(icon: KIcons.x, tooltip: 'Close', onPressed: widget.onClose),
                 ],
               ),
               Expanded(

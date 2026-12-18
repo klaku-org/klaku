@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/widgets.dart';
 
+import '../app/localizations.dart';
+import '../foundation/icons.g.dart';
 import '../foundation/grid.dart';
 import '../foundation/metrics.dart';
 import '../foundation/colors.dart';
@@ -219,8 +221,10 @@ class KListRow extends StatelessWidget {
   }
 }
 
-/// A screen's or a window's header: its title, with [meta] (a count) beside
-/// it and [actions] (icon buttons, a close last) at the end, all on one line.
+/// A screen's or a window's header: [onBack] where it has one, its title,
+/// and [actions] (icon buttons, a close last) at the end, all on one line.
+/// No count beside it: a count goes where it says something, on what it
+/// counts.
 ///
 /// Alone, the title is Metro's large light word, the display style. With
 /// actions it is the title style, Metro's 24px light: near the size of the
@@ -249,10 +253,14 @@ class KListRow extends StatelessWidget {
 /// The words let presses through, so what is behind them can be a strip
 /// that moves a window.
 class KPageTitle extends StatelessWidget {
-  const KPageTitle({required this.title, this.meta, this.actions = const [], this.trail = const [], this.underBar = false, super.key});
+  const KPageTitle({required this.title, this.onBack, this.actions = const [], this.trail = const [], this.underBar = false, super.key});
 
   final String title;
-  final String? meta;
+
+  /// Back to the screen this one was opened from, as a chevron before the
+  /// title: a screen's top line under a finger. None on a first screen, or
+  /// where a window's bar has back and forward.
+  final VoidCallback? onBack;
 
   /// Icon buttons for what the screen offers, with a close, if it has one,
   /// last. Named by their tooltips; a header has no labelled buttons.
@@ -292,19 +300,27 @@ class KPageTitle extends StatelessWidget {
     final gutter = KLayoutGrid.of(context).margin;
     // An icon button's icon sits inside its own padding; the buttons hang
     // out past the gutter by that much, so the last icon is what lines up.
+    final header = actions.isNotEmpty || onBack != null;
     final hang = actions.isEmpty ? 0.0 : KIconButton.opticalInset(context);
-    final style = (actions.isEmpty ? theme.typography.display : theme.typography.title).copyWith(color: colors.ink);
+    // The back chevron hangs out past the gutter by its icon's inset too, so
+    // its icon starts where the rows' words do.
+    final lead = onBack == null ? 0.0 : KIconButton.opticalInset(context);
+    final style = (header ? theme.typography.title : theme.typography.display).copyWith(color: colors.ink);
     // With actions it is a header band, padded as Primer pads a dialog's: the
     // buttons 8px in from the top, the title centred on them, and as little
     // under. Under a finger the buttons' own hit area is the padding. A title
     // alone keeps the room of a page's heading.
     final band = theme.density == KDensity.compact ? KSpace.s8 : KSpace.s4;
     return Padding(
-      padding: actions.isEmpty
+      padding: !header
           ? EdgeInsets.fromLTRB(gutter, under ? 0 : (underBar ? gutter / 2 : gutter), gutter, KSpace.s16)
-          : EdgeInsets.fromLTRB(gutter, band, gutter - hang, band),
+          : EdgeInsets.fromLTRB(gutter - lead, band, gutter - hang, band),
       child: Row(
         children: [
+          if (onBack case final back?) ...[
+            KIconButton(icon: KIcons.chevronLeft, tooltip: KLocalizations.of(context).back, semanticIdentifier: 'back', onPressed: back),
+            const SizedBox(width: KSpace.s4),
+          ],
           Expanded(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -328,10 +344,6 @@ class KPageTitle extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (meta case final meta?) ...[
-                  SizedBox(width: actions.isEmpty ? KSpace.s12 : KSpace.s8),
-                  IgnorePointer(child: Text(meta, style: (actions.isEmpty ? theme.typography.body : theme.typography.item).copyWith(color: colors.inkMuted, fontFeatures: const [FontFeature.tabularFigures()]))),
-                ],
               ],
             ),
           ),

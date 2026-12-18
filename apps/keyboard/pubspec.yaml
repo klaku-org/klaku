@@ -18,6 +18,7 @@ dependencies:
   clock: any
   file: ^7.0.1
   klaku_ui: any
+  klaku_window: any
 
 dev_dependencies:
   klaku_agent: any

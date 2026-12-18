@@ -16,16 +16,20 @@ import 'list_row.dart';
 /// does; [shrinkWrap] sets them in a column of their own height instead,
 /// for a short list inside another layout.
 class KList extends StatelessWidget {
-  const KList({required this.itemCount, required this.itemBuilder, this.shrinkWrap = false, this.controller, super.key});
+  const KList({required this.itemCount, required this.itemBuilder, this.lead, this.shrinkWrap = false, this.controller, super.key});
 
   /// [rows] at once, for a short list.
-  KList.of(List<KListRow> rows, {bool shrinkWrap = false, ScrollController? controller, Key? key})
-      : this(itemCount: rows.length, itemBuilder: (_, i) => rows[i], shrinkWrap: shrinkWrap, controller: controller, key: key);
+  KList.of(List<KListRow> rows, {Widget? lead, bool shrinkWrap = false, ScrollController? controller, Key? key})
+      : this(itemCount: rows.length, itemBuilder: (_, i) => rows[i], lead: lead, shrinkWrap: shrinkWrap, controller: controller, key: key);
 
   final int itemCount;
   final KListRow Function(BuildContext context, int index) itemBuilder;
   final bool shrinkWrap;
   final ScrollController? controller;
+
+  /// Above the first row, scrolling away with the rows: the heading of a
+  /// window's content, under its bar.
+  final Widget? lead;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +50,13 @@ class KList extends StatelessWidget {
       );
     }
 
-    return ListView.builder(controller: controller, shrinkWrap: shrinkWrap, itemCount: itemCount, itemBuilder: item);
+    final lead = this.lead;
+    if (lead == null) return ListView.builder(controller: controller, shrinkWrap: shrinkWrap, itemCount: itemCount, itemBuilder: item);
+    return ListView.builder(
+      controller: controller,
+      shrinkWrap: shrinkWrap,
+      itemCount: itemCount + 1,
+      itemBuilder: (context, i) => i == 0 ? lead : item(context, i - 1),
+    );
   }
 }

@@ -15,8 +15,8 @@ enum FolderLook { tiles, list }
 /// What a list of a folder is in order of: its table's columns.
 enum EntrySort { name, kind, modified }
 
-/// How many things there are, in words: the meta by a folder's name.
-String thingsCount(int count) => count == 1 ? '1 thing' : '$count things';
+/// How many items there are, in words: the line under a folder's name.
+String itemsCount(int count) => count == 1 ? '1 item' : '$count items';
 
 /// An entry's tile colour: the one chosen for it, or its kind's; an app's,
 /// its icon's, as far as that is known yet.
@@ -134,7 +134,7 @@ String? modifiedOf(BuildContext context, Entry entry) {
 /// or when it changed.
 String entryDetail(BuildContext context, Entry entry) {
   final more = switch (entry) {
-    FolderEntry(count: final count?) => thingsCount(count),
+    FolderEntry(count: final count?) => itemsCount(count),
     DocumentEntry(detail: final detail?) => detail,
     _ => modifiedOf(context, entry),
   };
