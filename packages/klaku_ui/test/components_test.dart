@@ -236,7 +236,7 @@ void main() {
     testWidgets('a right click offers cut, copy and paste', (tester) async {
       final controller = TextEditingController(text: 'oat milk');
       await pumpK(tester, SizedBox(width: 240, child: KTextField(controller: controller)));
-      await tester.tap(find.byType(KTextField));
+      await tester.tap(find.byType(KTextField), kind: PointerDeviceKind.mouse);
       await tester.pump();
       controller.selection = const TextSelection(baseOffset: 0, extentOffset: 3);
       await tester.pump();
@@ -245,6 +245,17 @@ void main() {
       expect(find.byType(KTextContextMenu), findsOneWidget);
       expect(find.text('Copy'), findsOneWidget);
       expect(find.text('Cut'), findsOneWidget);
+      final menu = tester.getSize(find.descendant(of: find.byType(KTextContextMenu), matching: find.byType(IntrinsicWidth)));
+      expect(menu.height, lessThan(5 * KMenuSizes.itemHeight(KDensity.compact) + KSpace.s16), reason: 'as tall as its items, not the window');
+    }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+
+    testWidgets('a right click into it shows no handles, which are for a finger', (tester) async {
+      await pumpK(tester, SizedBox(width: 240, child: KTextField(controller: TextEditingController(text: 'lisbon'))));
+      await tester.tapAt(tester.getCenter(find.byType(EditableText)), buttons: kSecondaryButton, kind: PointerDeviceKind.mouse);
+      await tester.pumpAndSettle();
+      expect(find.byType(KTextContextMenu), findsOneWidget);
+      final editable = tester.state<EditableTextState>(find.byType(EditableText));
+      expect(editable.selectionOverlay?.handlesAreVisible ?? false, isFalse);
     }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
     testWidgets('shows an error under it', (tester) async {

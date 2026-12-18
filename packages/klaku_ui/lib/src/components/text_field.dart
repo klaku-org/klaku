@@ -275,6 +275,8 @@ class _KTextFieldState extends State<KTextField> implements TextSelectionGesture
   void _handleSelectionChanged(TextSelection selection, SelectionChangedCause? cause) {
     final show = cause != SelectionChangedCause.keyboard &&
         _selectionGestures.shouldShowSelectionToolbar &&
+        // Not under a mouse: a right click opens the menu, with no handles.
+        _selectionGestures.shouldShowSelectionHandles &&
         widget.enabled &&
         (cause == SelectionChangedCause.longPress || _controller.text.isNotEmpty);
     if (show != _showHandles) setState(() => _showHandles = show);

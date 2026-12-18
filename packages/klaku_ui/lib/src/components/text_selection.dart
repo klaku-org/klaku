@@ -99,6 +99,8 @@ class KTextContextMenu extends StatelessWidget {
           ? Row(mainAxisSize: MainAxisSize.min, children: [for (final item in items) _Item(item: item, horizontal: true)])
           : IntrinsicWidth(
               child: Column(
+                // As tall as its items, not the window it is laid out in.
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [for (final item in items) _Item(item: item, horizontal: false)],
               ),
