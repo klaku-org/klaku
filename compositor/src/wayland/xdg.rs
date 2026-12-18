@@ -96,8 +96,7 @@ impl XdgShellHandler for ServerState {
         if self.pointer_focus.as_ref() == Some(surface.wl_surface()) {
             self.pointer_focus = None;
         }
-        self.unhandled_requests
-            .retain(|(_, id)| *id != surface_id);
+        self.unhandled_requests.retain(|(_, id)| *id != surface_id);
         let _ = self.proxy.send_event(KlakuEvent::WaylandUpdate);
         eprintln!("[wayland] toplevel gone (surface {surface_id})");
     }

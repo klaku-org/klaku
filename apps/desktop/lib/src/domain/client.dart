@@ -84,15 +84,45 @@ class Popup {
   int get hashCode => Object.hash(id, parent, offset, buffer, crop, live);
 }
 
-/// Every client window and popup, as one report: a menu and the window it
-/// hangs from come in the same commit, so they are never a frame apart.
+/// A part of a window or a popup drawn on a surface of its own: a popover,
+/// a video. It is drawn just above its parent, at [offset] from the
+/// parent's surface (its whole buffer, not its window), in physical pixels,
+/// the whole of [buffer]: it has no window geometry.
+@immutable
+class Subsurface {
+  const Subsurface({required this.id, required this.parent, required this.offset, required this.buffer, this.live = true});
+
+  final int id;
+
+  /// The window's, popup's or subsurface's [Client.id] it belongs to.
+  final int parent;
+  final Offset offset;
+
+  /// Empty while hidden.
+  final Size buffer;
+  final bool live;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Subsurface && other.id == id && other.parent == parent && other.offset == offset && other.buffer == buffer && other.live == live;
+
+  @override
+  int get hashCode => Object.hash(id, parent, offset, buffer, live);
+}
+
+/// Every client window, popup and subsurface, as one report: a menu and the
+/// window it hangs from come in the same commit, so they are never a frame
+/// apart.
 @immutable
 class Clients {
-  const Clients({this.windows = const [], this.popups = const []});
+  const Clients({this.windows = const [], this.popups = const [], this.subsurfaces = const []});
 
   final List<Client> windows;
 
   /// Parents before children, so a submenu is placed against a menu
   /// already placed.
   final List<Popup> popups;
+
+  /// Parents before children, as [popups].
+  final List<Subsurface> subsurfaces;
 }

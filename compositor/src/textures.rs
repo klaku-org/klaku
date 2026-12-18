@@ -212,8 +212,7 @@ impl RenderContext {
         if proc.is_null() {
             return Err("glEGLImageTargetTexture2DOES missing — no OES_EGL_image".into());
         }
-        let image_target_texture: ImageTargetTexture2D =
-            unsafe { std::mem::transmute(proc) };
+        let image_target_texture: ImageTargetTexture2D = unsafe { std::mem::transmute(proc) };
 
         let proc = gl.proc_address("eglDestroyImage");
         if proc.is_null() {

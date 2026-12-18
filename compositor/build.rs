@@ -6,10 +6,10 @@ fn main() {
     // revision (nix/flutter-engine.nix): lib/libflutter_engine.so,
     // include/flutter_embedder.h and share/icudtl.dat.
     println!("cargo:rerun-if-env-changed=KLAKU_FLUTTER_ENGINE");
-    let engine_dir = PathBuf::from(
-        env::var("KLAKU_FLUTTER_ENGINE")
-            .expect("KLAKU_FLUTTER_ENGINE is not set: build inside the flake's shell (nix develop)"),
-    );
+    let engine_dir =
+        PathBuf::from(env::var("KLAKU_FLUTTER_ENGINE").expect(
+            "KLAKU_FLUTTER_ENGINE is not set: build inside the flake's shell (nix develop)",
+        ));
     let lib = engine_dir.join("lib");
     let header = engine_dir.join("include/flutter_embedder.h");
 

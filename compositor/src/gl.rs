@@ -59,7 +59,9 @@ impl Gl {
             RawDisplayHandle::Wayland(h) => (PLATFORM_WAYLAND_KHR, h.display.as_ptr()),
             RawDisplayHandle::Xlib(h) => (
                 PLATFORM_X11_KHR,
-                h.display.map(|d| d.as_ptr()).unwrap_or(std::ptr::null_mut()),
+                h.display
+                    .map(|d| d.as_ptr())
+                    .unwrap_or(std::ptr::null_mut()),
             ),
             other => return Err(format!("unsupported display handle: {other:?}")),
         };
@@ -140,7 +142,8 @@ impl Gl {
     }
 
     pub fn make_current(&self) -> bool {
-        let ok = self.egl
+        let ok = self
+            .egl
             .make_current(
                 self.display,
                 Some(self.surface),
@@ -215,7 +218,9 @@ impl Drop for Gl {
     fn drop(&mut self) {
         let _ = self.egl.destroy_surface(self.display, self.surface);
         let _ = self.egl.destroy_context(self.display, self.context);
-        let _ = self.egl.destroy_context(self.display, self.resource_context);
+        let _ = self
+            .egl
+            .destroy_context(self.display, self.resource_context);
         if !self.wl_window.is_null() {
             unsafe { wl_egl_window_destroy(self.wl_window) };
         }

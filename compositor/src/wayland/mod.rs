@@ -41,7 +41,15 @@ pub struct Server {
     pub signal: LoopSignal,
 }
 
-type Ready = Result<(String, Sender<ClientInput>, Sender<ShellRequest>, LoopSignal), String>;
+type Ready = Result<
+    (
+        String,
+        Sender<ClientInput>,
+        Sender<ShellRequest>,
+        LoopSignal,
+    ),
+    String,
+>;
 
 /// Starts the Wayland server on a dedicated thread.
 pub fn spawn(
@@ -90,15 +98,16 @@ fn run(
     let handle = event_loop.handle();
 
     handle
-        .insert_source(socket, move |client_stream, _, state: &mut ServerState| {
-            match state
+        .insert_source(
+            socket,
+            move |client_stream, _, state: &mut ServerState| match state
                 .dh
                 .insert_client(client_stream, Arc::new(KlakuClientState::default()))
             {
                 Ok(_) => eprintln!("[wayland] client connected"),
                 Err(e) => eprintln!("[wayland] client rejected: {e}"),
-            }
-        })
+            },
+        )
         .map_err(|e| format!("insert socket source: {e}"))?;
 
     // Drive protocol traffic. Level-triggered on the display fd: readable

@@ -3,17 +3,20 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use smithay::backend::allocator::Buffer as _;
+use smithay::reexports::wayland_server::protocol::wl_buffer::WlBuffer;
 use smithay::reexports::wayland_server::protocol::wl_shm;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::{Logical, Rectangle};
 use smithay::wayland::compositor::{with_states, BufferAssignment, SurfaceAttributes};
-use smithay::wayland::shell::xdg::SurfaceCachedState;
 use smithay::wayland::dmabuf::get_dmabuf;
+use smithay::wayland::shell::xdg::SurfaceCachedState;
 use smithay::wayland::shm::with_buffer_contents;
 
 use crate::surfaces::Content;
 
 pub struct Committed {
+    /// The client's buffer, held until a newer one replaces it.
+    pub buffer: WlBuffer,
     pub width: i32,
     pub height: i32,
     pub content: Content,
@@ -26,8 +29,9 @@ pub struct Committed {
     pub crop: Option<Rectangle<i32, Logical>>,
 }
 
-/// Reads the pending buffer, converts it, and releases the client to draw
-/// again. Returns `None` when the commit carried no new buffer.
+/// Reads the pending buffer, converts it, and lets the client draw its next
+/// frame. Returns `None` when the commit carried no new buffer. The buffer
+/// itself is the caller's to hold and release ([`Committed::buffer`]).
 pub fn take_committed(surface: &WlSurface) -> Option<Committed> {
     with_states(surface, |states| {
         let crop = states
@@ -46,27 +50,18 @@ pub fn take_committed(surface: &WlSurface) -> Option<Committed> {
 
         // dmabuf first: it is the zero-copy path, and clients that can use it
         // do. Falling through to shm keeps software clients working.
-        let (committed, release_now) = if let Ok(dmabuf) = get_dmabuf(&buffer) {
+        let committed = if let Ok(dmabuf) = get_dmabuf(&buffer) {
             let size = dmabuf.size();
-            (
-                Some(Committed {
-                    width: size.w,
-                    height: size.h,
-                    content: Content::Dma(dmabuf.clone()),
-                    crop,
-                }),
-                false,
-            )
+            Some(Committed {
+                buffer: buffer.clone(),
+                width: size.w,
+                height: size.h,
+                content: Content::Dma(dmabuf.clone()),
+                crop,
+            })
         } else {
-            (copy_shm(&buffer, crop), true)
+            copy_shm(&buffer, crop)
         };
-
-        // shm content has been copied out, so the client may reuse the buffer
-        // immediately. A dmabuf is still referenced by the texture and is
-        // released when the next one replaces it.
-        if committed.is_some() && release_now {
-            buffer.release();
-        }
 
         // Let the client draw its next frame. Without this, apps render once
         // and then wait forever.
@@ -82,10 +77,7 @@ pub fn take_committed(surface: &WlSurface) -> Option<Committed> {
     })
 }
 
-fn copy_shm(
-    buffer: &smithay::reexports::wayland_server::protocol::wl_buffer::WlBuffer,
-    crop: Option<Rectangle<i32, Logical>>,
-) -> Option<Committed> {
+fn copy_shm(buffer: &WlBuffer, crop: Option<Rectangle<i32, Logical>>) -> Option<Committed> {
     with_buffer_contents(buffer, |pool, pool_len, data| {
         let width = data.width;
         let height = data.height;
@@ -95,7 +87,11 @@ fn copy_shm(
         // keeps more than one buffer in a pool would otherwise be read from
         // another buffer, or from memory nothing has drawn in.
         let offset = data.offset as usize;
-        if width <= 0 || height <= 0 || offset + stride * height as usize > pool_len || stride < width as usize * 4 {
+        if width <= 0
+            || height <= 0
+            || offset + stride * height as usize > pool_len
+            || stride < width as usize * 4
+        {
             return None;
         }
         let ptr = unsafe { pool.add(offset) };
@@ -120,6 +116,7 @@ fn copy_shm(
         }
 
         Some(Committed {
+            buffer: buffer.clone(),
             width,
             height,
             content: Content::Shm(rgba),

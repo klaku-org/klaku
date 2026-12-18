@@ -25,6 +25,24 @@ pub struct WindowsMessage {
     /// Ordered parents before children, so a submenu can be placed against a
     /// menu the shell has already resolved.
     pub popups: Vec<PopupEntry>,
+    /// Parents before children, as popups.
+    pub subsurfaces: Vec<SubsurfaceEntry>,
+}
+
+/// A part of a window or popup on a surface of its own, drawn just above
+/// its parent at its offset from the parent surface's top-left, the whole
+/// buffer: a subsurface has no window geometry. Zero-sized while hidden.
+#[derive(Debug, Serialize)]
+pub struct SubsurfaceEntry {
+    #[serde(rename = "textureId")]
+    pub texture_id: i64,
+    #[serde(rename = "parentTextureId")]
+    pub parent_texture_id: i64,
+    /// Top-left relative to the parent surface's, in logical pixels.
+    pub x: i32,
+    pub y: i32,
+    pub width: i32,
+    pub height: i32,
 }
 
 /// A menu, tooltip, or combo box list hanging off a window or another popup.
@@ -117,17 +135,26 @@ impl ContentRect {
 
     /// Maps a physical screen point into surface-local logical coordinates.
     ///
-    /// The texture is drawn scaled to fit the content rect, so this undoes
-    /// that scale rather than assuming they match — they rarely do once a
-    /// HiDPI scale factor is involved.
-    pub fn to_surface_local(self, x: f64, y: f64, surface: (i32, i32)) -> (f64, f64) {
-        let (sw, sh) = (surface.0 as f64, surface.1 as f64);
+    /// The shell draws a client's window, its window geometry within the
+    /// buffer (`window`: x, y, width, height), scaled to fit the content
+    /// rect: this undoes the scale, which rarely matches once a HiDPI scale
+    /// factor is involved, and adds the window's offset, which a client
+    /// that draws its shadow round its window has. Scaling into the whole
+    /// buffer instead puts every press of such a client a shadow's width
+    /// off: a drag on its header still lands, a click on a button misses.
+    pub fn to_surface_local(self, x: f64, y: f64, window: (i32, i32, i32, i32)) -> (f64, f64) {
+        let (wx, wy, ww, wh) = (
+            window.0 as f64,
+            window.1 as f64,
+            window.2 as f64,
+            window.3 as f64,
+        );
         if self.width <= 0.0 || self.height <= 0.0 {
             return (0.0, 0.0);
         }
         (
-            (x - self.x) / self.width * sw,
-            (y - self.y) / self.height * sh,
+            wx + (x - self.x) / self.width * ww,
+            wy + (y - self.y) / self.height * wh,
         )
     }
 }
@@ -186,10 +213,9 @@ mod tests {
             serde_json::from_str(r#"{"type":"close","textureId":3}"#).unwrap();
         assert!(matches!(close, ShellRequest::Close { texture_id: 3 }));
 
-        let resize: ShellRequest = serde_json::from_str(
-            r#"{"type":"resize","textureId":1,"width":800,"height":600}"#,
-        )
-        .unwrap();
+        let resize: ShellRequest =
+            serde_json::from_str(r#"{"type":"resize","textureId":1,"width":800,"height":600}"#)
+                .unwrap();
         assert!(matches!(
             resize,
             ShellRequest::Resize {
@@ -198,6 +224,22 @@ mod tests {
                 height: 600
             }
         ));
+    }
+
+    /// A client that draws its shadow round its window: the point is in its
+    /// window, offset by the shadow, not in its whole buffer.
+    #[test]
+    fn surface_local_mapping_lands_in_the_window_within_the_buffer() {
+        let rect = ContentRect {
+            texture_id: 1,
+            x: 100.0,
+            y: 100.0,
+            width: 800.0,
+            height: 500.0,
+        };
+        let (x, y) = rect.to_surface_local(236.0, 122.0, (26, 23, 800, 500));
+        assert!((x - 162.0).abs() < 0.01, "got {x}");
+        assert!((y - 45.0).abs() < 0.01, "got {y}");
     }
 
     /// The shell reports content rects in physical pixels; a client renders at
@@ -212,7 +254,7 @@ mod tests {
             width: 640.0,
             height: 480.0,
         };
-        let (x, y) = rect.to_surface_local(330.0, 260.0, (320, 240));
+        let (x, y) = rect.to_surface_local(330.0, 260.0, (0, 0, 320, 240));
         assert!((x - 160.0).abs() < 0.01, "got {x}");
         assert!((y - 120.0).abs() < 0.01, "got {y}");
     }

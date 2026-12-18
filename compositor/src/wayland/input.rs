@@ -4,9 +4,10 @@
 //! time an event arrives here it names a texture and carries surface-local
 //! coordinates. This module only has to speak `wl_seat`.
 
+use smithay::backend::input::{ButtonState, KeyState};
 use smithay::input::keyboard::{FilterResult, Keycode};
 use smithay::input::pointer::{ButtonEvent, MotionEvent};
-use smithay::backend::input::{ButtonState, KeyState};
+use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
 use smithay::utils::SERIAL_COUNTER;
 
 use super::state::ServerState;
@@ -154,5 +155,26 @@ impl ServerState {
         let surface = texture_id.and_then(|id| self.surfaces.get(&id).cloned());
         eprintln!("[input] keyboard focus -> texture {texture_id:?}");
         keyboard.set_focus(self, surface, SERIAL_COUNTER.next_serial());
+
+        // The window with the keyboard is the one in use, and told so; every
+        // other is not. A toolkit draws a window it is not told is in use as
+        // in the background, greyed.
+        for (id, toplevel) in &self.toplevels {
+            let active = Some(*id) == texture_id;
+            let changed = toplevel.with_pending_state(|state| {
+                if state.states.contains(xdg_toplevel::State::Activated) == active {
+                    return false;
+                }
+                if active {
+                    state.states.set(xdg_toplevel::State::Activated);
+                } else {
+                    state.states.unset(xdg_toplevel::State::Activated);
+                }
+                true
+            });
+            if changed {
+                toplevel.send_pending_configure();
+            }
+        }
     }
 }

@@ -211,8 +211,13 @@ impl Engine {
             .collect();
         // Leaked with the strings: the engine may read them for its lifetime.
         let switches: &'static [CString] = Box::leak(switches.into_boxed_slice());
-        let argv: &'static [*const std::os::raw::c_char] =
-            Box::leak(switches.iter().map(|s| s.as_ptr()).collect::<Vec<_>>().into_boxed_slice());
+        let argv: &'static [*const std::os::raw::c_char] = Box::leak(
+            switches
+                .iter()
+                .map(|s| s.as_ptr())
+                .collect::<Vec<_>>()
+                .into_boxed_slice(),
+        );
 
         let args = ffi::FlutterProjectArgs {
             struct_size: std::mem::size_of::<ffi::FlutterProjectArgs>(),

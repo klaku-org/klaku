@@ -22,6 +22,7 @@ class DesktopPage extends StatelessWidget {
         onMoveStart: viewModel.onMoveStart,
         onResizeStart: viewModel.onResizeStart,
         onPanelPressed: viewModel.onPanelPressed,
+        onPointerDown: viewModel.onPointerDown,
         onPointerMove: viewModel.onPointerMove,
         onPointerUp: viewModel.onPointerUp,
         onDeskSize: viewModel.onDeskSize,

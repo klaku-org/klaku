@@ -17,7 +17,8 @@ class _Recorder implements WindowSource {
   final moves = StreamController<int>.broadcast();
   final requests = <String>[];
 
-  void report(List<Client> windows, [List<Popup> popups = const []]) => _clients.value = Clients(windows: windows, popups: popups);
+  void report(List<Client> windows, [List<Popup> popups = const [], List<Subsurface> subsurfaces = const []]) =>
+      _clients.value = Clients(windows: windows, popups: popups, subsurfaces: subsurfaces);
 
   @override
   ValueListenable<Clients> get clients => _clients;
@@ -67,11 +68,13 @@ void main() {
     expect(w.crop, const Rect.fromLTWH(17.5, 16, 400, 250));
   });
 
-  test('a window moves with the pointer from where it was taken hold of', () {
+  test('a window moves with the pointer from where its title bar was pressed', () {
     source.report([decorated]);
     final from = window(1).frame.topLeft;
+    // The title bar has the press first, then the desktop.
     vm.onMoveStart(1);
-    vm.onPointerMove(const Offset(200, 200));
+    vm.onPointerDown(const Offset(200, 200));
+    vm.onPointerMove(const Offset(220, 215));
     vm.onPointerMove(const Offset(260, 230));
     vm.onPointerUp();
     vm.onPointerMove(const Offset(900, 900));
@@ -81,7 +84,7 @@ void main() {
   test('a window is never moved above the desk', () {
     source.report([decorated]);
     vm.onMoveStart(1);
-    vm.onPointerMove(const Offset(200, 200));
+    vm.onPointerDown(const Offset(200, 200));
     vm.onPointerMove(const Offset(200, 0));
     expect(window(1).frame.top, 0);
   });
@@ -89,9 +92,11 @@ void main() {
   test('a program asking to be moved is moved as a title bar would move it', () {
     source.report([decorated]);
     final from = window(1).frame.topLeft;
+    // The press reaches the program, which then asks.
+    vm.onPointerDown(const Offset(10, 10));
     source.moves.add(1);
     return Future(() {
-      vm.onPointerMove(const Offset(10, 10));
+      vm.onPointerMove(const Offset(20, 30));
       vm.onPointerMove(const Offset(30, 50));
       expect(window(1).frame.topLeft, from + const Offset(20, 40));
     });
@@ -100,7 +105,7 @@ void main() {
   test('a grip asks the program to draw at the size dragged to, in its own pixels', () {
     source.report([decorated]);
     vm.onResizeStart(1, WindowEdge.southEast);
-    vm.onPointerMove(const Offset(500, 500));
+    vm.onPointerDown(const Offset(500, 500));
     vm.onPointerMove(const Offset(550, 520));
     // 400 + 50 wide; 332 + 20 tall, less the title bar: 320 of content.
     expect(source.requests.last, 'resize 1 900.0x640.0');
@@ -110,7 +115,7 @@ void main() {
     source.report([decorated]);
     final right = window(1).frame.right;
     vm.onResizeStart(1, WindowEdge.west);
-    vm.onPointerMove(const Offset(100, 100));
+    vm.onPointerDown(const Offset(100, 100));
     vm.onPointerMove(const Offset(60, 100));
     // The program draws at the size asked: 40 wider.
     source.report([Client(id: 1, title: 'Notes', buffer: const Size(880, 600), serverDecorated: true)]);
@@ -146,6 +151,45 @@ void main() {
     expect(popup.rect, (window(1).content.topLeft + const Offset(10, 20)) & const Size(100, 50));
   });
 
+  test('a part of a window is placed from its surface, shadow and all, and stays with it', () {
+    // A program drawing its own frame: its window is 26, 23 into its buffer.
+    final gedit = Client(id: 1, title: 'gedit', buffer: const Size(852, 552), crop: const Rect.fromLTWH(26, 23, 800, 500));
+    source.report([gedit, decorated.withId(2)], const [], [
+      const Subsurface(id: 7, parent: 1, offset: Offset(600, 60), buffer: Size(200, 300)),
+      // A part of that part: placed from it.
+      const Subsurface(id: 8, parent: 7, offset: Offset(20, 40), buffer: Size(100, 50)),
+    ]);
+    final w = window(1);
+    // The surface's top-left is the window's, less the shadow.
+    final surface = w.content.topLeft - const Offset(13, 11.5);
+    expect(w.parts.map((p) => p.rect), [
+      (surface + const Offset(300, 30)) & const Size(100, 150),
+      (surface + const Offset(310, 50)) & const Size(50, 25),
+    ]);
+    // Drawn with its window, under the window above, not over every window.
+    expect(vm.state.popups, isEmpty);
+    expect(window(2).parts, isEmpty);
+  });
+
+  test('a popup coming, with no window changed, is drawn', () {
+    source.report([decorated]);
+    var drawn = 0;
+    vm.addListener(() => drawn++);
+    source.report([decorated], [Popup(id: 5, parent: 1, offset: Offset.zero, buffer: const Size(200, 100))]);
+    expect(drawn, 1);
+    expect(vm.state.popups, hasLength(1));
+  });
+
+  test('a hidden part, and a window with nothing drawn, are not shown', () {
+    source.report(
+      [decorated, Client(id: 2, title: 'not yet', buffer: Size.zero)],
+      const [],
+      [const Subsurface(id: 7, parent: 1, offset: Offset.zero, buffer: Size.zero)],
+    );
+    expect(vm.state.windows.map((w) => w.id), [1]);
+    expect(window(1).parts, isEmpty);
+  });
+
   test('closing is a request; the window goes when its program does', () {
     source.report([decorated]);
     vm.onClose(1);
@@ -160,4 +204,8 @@ void main() {
     vm.onContent([(1, const Rect.fromLTWH(0, 32, 400, 300))]);
     expect(source.requests.last, 'content 1 focused 1');
   });
+}
+
+extension on Client {
+  Client withId(int id) => Client(id: id, title: title, buffer: buffer, crop: crop, serverDecorated: serverDecorated);
 }

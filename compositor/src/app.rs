@@ -25,6 +25,7 @@ use crate::gl::Gl;
 use crate::input::{ClientInput, Router, BTN_LEFT, BTN_MIDDLE, BTN_RIGHT};
 use crate::layout::SharedLayout;
 use crate::surfaces::SharedRegistry;
+use crate::synthetic::Synthetic;
 use crate::tasks::TaskQueue;
 use crate::textures::RenderContext;
 use crate::KlakuEvent;
@@ -128,7 +129,12 @@ impl App {
             }
         }
         let live: HashSet<i64> = texture_ids.iter().copied().collect();
-        for id in self.registered.difference(&live).copied().collect::<Vec<_>>() {
+        for id in self
+            .registered
+            .difference(&live)
+            .copied()
+            .collect::<Vec<_>>()
+        {
             engine.unregister_external_texture(id);
             self.registered.remove(&id);
         }
@@ -147,12 +153,16 @@ impl App {
         }
     }
 
-    /// Surface sizes come from the registry, which is where the compositor
+    /// Window geometries come from the registry, which is where the compositor
     /// records what each client last committed.
-    fn surface_size(registry: &SharedRegistry, texture_id: i64) -> Option<(i32, i32)> {
+    fn window_geometry(registry: &SharedRegistry, texture_id: i64) -> Option<(i32, i32, i32, i32)> {
         let reg = registry.lock().ok()?;
         let window = reg.by_texture(texture_id)?;
-        Some((window.width, window.height))
+        // No window geometry set: the whole buffer is the window.
+        Some(match window.crop {
+            (x, y, w, h) if w > 0 && h > 0 => (x, y, w, h),
+            _ => (0, 0, window.width, window.height),
+        })
     }
 
     fn send_to_client(&self, event: ClientInput) {
@@ -207,6 +217,65 @@ impl App {
         }
     }
 
+    /// The pointer at `(x, y)`, in the window's physical pixels: to the
+    /// client under it, and always to the shell. Winit's moves come here,
+    /// and synthetic ones (`synthetic.rs`).
+    fn pointer_moved(&mut self, x: f64, y: f64) {
+        self.cursor = (x, y);
+        self.sync_focus();
+
+        let registry = Arc::clone(&self.registry);
+        let routed = self
+            .router
+            .pointer_moved(x, y, |id| Self::window_geometry(&registry, id));
+
+        if let Some(event) = routed.to_client {
+            self.send_to_client(event);
+        }
+        if routed.to_shell {
+            let phase = if !self.pointer_added {
+                self.pointer_added = true;
+                embedder::FlutterPointerPhase_kAdd
+            } else if self.buttons != 0 {
+                embedder::FlutterPointerPhase_kMove
+            } else {
+                embedder::FlutterPointerPhase_kHover
+            };
+            if let Some(engine) = self.engine.as_ref() {
+                engine.send_pointer_event(phase, x, y, self.buttons);
+            }
+        }
+    }
+
+    /// A button pressed or let go where the pointer is.
+    fn pointer_button(&mut self, button: MouseButton, pressed: bool) {
+        let Some((flutter_mask, linux_code)) = Self::flutter_button(button) else {
+            return;
+        };
+
+        self.sync_focus();
+        let routed = self.router.pointer_button(linux_code, pressed);
+        if let Some(event) = routed.to_client {
+            self.send_to_client(event);
+        }
+
+        if routed.to_shell {
+            if pressed {
+                self.buttons |= flutter_mask;
+            } else {
+                self.buttons &= !flutter_mask;
+            }
+            let phase = if pressed {
+                embedder::FlutterPointerPhase_kDown
+            } else {
+                embedder::FlutterPointerPhase_kUp
+            };
+            if let Some(engine) = self.engine.as_ref() {
+                engine.send_pointer_event(phase, self.cursor.0, self.cursor.1, self.buttons);
+            }
+        }
+    }
+
     fn flutter_button(button: MouseButton) -> Option<(i64, u32)> {
         match button {
             MouseButton::Left => Some((FLUTTER_BUTTON_PRIMARY, BTN_LEFT)),
@@ -224,6 +293,10 @@ impl ApplicationHandler<KlakuEvent> for App {
             KlakuEvent::EngineTask => self.run_due_tasks(event_loop),
             KlakuEvent::LayoutChanged => self.sync_focus(),
             KlakuEvent::MoveRequest(texture_id) => self.forward_move_request(texture_id),
+            KlakuEvent::Synthetic(input) => match input {
+                Synthetic::Move(x, y) => self.pointer_moved(x, y),
+                Synthetic::Button(button, pressed) => self.pointer_button(button, pressed),
+            },
         }
     }
 
@@ -359,60 +432,10 @@ impl ApplicationHandler<KlakuEvent> for App {
                 }
             }
 
-            WindowEvent::CursorMoved { position, .. } => {
-                self.cursor = (position.x, position.y);
-                self.sync_focus();
-
-                let registry = Arc::clone(&self.registry);
-                let routed = self.router.pointer_moved(position.x, position.y, |id| {
-                    Self::surface_size(&registry, id)
-                });
-
-                if let Some(event) = routed.to_client {
-                    self.send_to_client(event);
-                }
-                if routed.to_shell {
-                    let phase = if !self.pointer_added {
-                        self.pointer_added = true;
-                        embedder::FlutterPointerPhase_kAdd
-                    } else if self.buttons != 0 {
-                        embedder::FlutterPointerPhase_kMove
-                    } else {
-                        embedder::FlutterPointerPhase_kHover
-                    };
-                    if let Some(engine) = self.engine.as_ref() {
-                        engine.send_pointer_event(phase, position.x, position.y, self.buttons);
-                    }
-                }
-            }
+            WindowEvent::CursorMoved { position, .. } => self.pointer_moved(position.x, position.y),
 
             WindowEvent::MouseInput { state, button, .. } => {
-                let Some((flutter_mask, linux_code)) = Self::flutter_button(button) else {
-                    return;
-                };
-                let pressed = state == ElementState::Pressed;
-
-                self.sync_focus();
-                let routed = self.router.pointer_button(linux_code, pressed);
-                if let Some(event) = routed.to_client {
-                    self.send_to_client(event);
-                }
-
-                if routed.to_shell {
-                    if pressed {
-                        self.buttons |= flutter_mask;
-                    } else {
-                        self.buttons &= !flutter_mask;
-                    }
-                    let phase = if pressed {
-                        embedder::FlutterPointerPhase_kDown
-                    } else {
-                        embedder::FlutterPointerPhase_kUp
-                    };
-                    if let Some(engine) = self.engine.as_ref() {
-                        engine.send_pointer_event(phase, self.cursor.0, self.cursor.1, self.buttons);
-                    }
-                }
+                self.pointer_button(button, state == ElementState::Pressed)
             }
 
             WindowEvent::ModifiersChanged(modifiers) => self.modifiers = modifiers,

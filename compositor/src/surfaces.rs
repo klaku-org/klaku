@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 
 use smithay::backend::allocator::dmabuf::Dmabuf;
 
-use crate::channels::{PopupEntry, WindowEntry, WindowsMessage};
+use crate::channels::{PopupEntry, SubsurfaceEntry, WindowEntry, WindowsMessage};
 
 /// How a client handed us its pixels.
 ///
@@ -105,6 +105,24 @@ pub struct ClientPopup {
     pub seq: u64,
 }
 
+/// A part of a window, or of a popup, drawn on a surface of its own: a
+/// popover, a video, an embedded view.
+///
+/// It is placed against its parent's surface (not its window geometry), and
+/// drawn just above it, so it stays with its window in the stack.
+pub struct ClientSubsurface {
+    pub buf: Buffered,
+    /// Texture of the surface it belongs to: a window, a popup or another
+    /// subsurface.
+    pub parent_texture_id: i64,
+    /// Top-left relative to the parent surface's own top-left, in logical
+    /// pixels.
+    pub x: i32,
+    pub y: i32,
+    /// Creation order, so a subsurface's parent is always sent before it.
+    pub seq: u64,
+}
+
 #[derive(Default)]
 pub struct Registry {
     next_texture_id: i64,
@@ -115,6 +133,9 @@ pub struct Registry {
     /// remember to skip menus.
     popups: HashMap<u32, ClientPopup>,
     next_popup_seq: u64,
+    /// Subsurfaces, keyed the same way.
+    subsurfaces: HashMap<u32, ClientSubsurface>,
+    next_subsurface_seq: u64,
     /// Set when a window is added, removed, or retitled — i.e. when Dart needs
     /// a new window list. Pixel updates alone do not set this.
     pub list_dirty: bool,
@@ -134,7 +155,8 @@ impl Registry {
     pub fn add(&mut self, surface_id: u32) -> i64 {
         let texture_id = self.next_texture_id;
         self.next_texture_id += 1;
-        self.windows.insert(surface_id, ClientWindow::new(texture_id));
+        self.windows
+            .insert(surface_id, ClientWindow::new(texture_id));
         self.list_dirty = true;
         texture_id
     }
@@ -183,21 +205,81 @@ impl Registry {
         }
     }
 
+    pub fn add_subsurface(&mut self, surface_id: u32, parent_texture_id: i64) -> i64 {
+        let texture_id = self.next_texture_id;
+        self.next_texture_id += 1;
+        self.next_subsurface_seq += 1;
+        self.subsurfaces.insert(
+            surface_id,
+            ClientSubsurface {
+                buf: Buffered::new(texture_id),
+                parent_texture_id,
+                x: 0,
+                y: 0,
+                seq: self.next_subsurface_seq,
+            },
+        );
+        self.list_dirty = true;
+        texture_id
+    }
+
+    pub fn is_subsurface(&self, surface_id: u32) -> bool {
+        self.subsurfaces.contains_key(&surface_id)
+    }
+
+    pub fn remove_subsurface(&mut self, surface_id: u32) -> Option<i64> {
+        let removed = self
+            .subsurfaces
+            .remove(&surface_id)
+            .map(|s| s.buf.texture_id);
+        if removed.is_some() {
+            self.list_dirty = true;
+        }
+        removed
+    }
+
+    pub fn move_subsurface(&mut self, surface_id: u32, x: i32, y: i32) {
+        if let Some(s) = self.subsurfaces.get_mut(&surface_id) {
+            if (s.x, s.y) != (x, y) {
+                s.x = x;
+                s.y = y;
+                self.list_dirty = true;
+            }
+        }
+    }
+
+    /// The surface took its buffer away, which is how a subsurface (a
+    /// popover, say) is hidden: nothing to draw until it attaches another.
+    pub fn unmap(&mut self, surface_id: u32) {
+        if let Some(buf) = self.buffer_mut(surface_id) {
+            if buf.width != 0 || buf.height != 0 {
+                buf.width = 0;
+                buf.height = 0;
+                buf.content = Content::None;
+                self.list_dirty = true;
+            }
+        }
+    }
+
     /// Texture id for a surface, whichever kind it is. Used to resolve a
-    /// popup's parent, which may be either.
+    /// popup's or a subsurface's parent, which may be any.
     pub fn texture_of(&self, surface_id: u32) -> Option<i64> {
         self.windows
             .get(&surface_id)
             .map(|w| w.buf.texture_id)
             .or_else(|| self.popups.get(&surface_id).map(|p| p.buf.texture_id))
+            .or_else(|| self.subsurfaces.get(&surface_id).map(|s| s.buf.texture_id))
     }
 
-    /// The buffer for any surface we composite, window or popup.
+    /// The buffer for any surface we composite.
     pub fn buffer_mut(&mut self, surface_id: u32) -> Option<&mut Buffered> {
         if let Some(w) = self.windows.get_mut(&surface_id) {
             return Some(&mut w.buf);
         }
-        self.popups.get_mut(&surface_id).map(|p| &mut p.buf)
+        if let Some(p) = self.popups.get_mut(&surface_id) {
+            return Some(&mut p.buf);
+        }
+        self.subsurfaces.get_mut(&surface_id).map(|s| &mut s.buf)
     }
 
     /// Popups to dismiss when the pointer goes down over `texture_id`, deepest
@@ -229,16 +311,18 @@ impl Registry {
             .values()
             .map(|w| &w.buf)
             .chain(self.popups.values().map(|p| &p.buf))
+            .chain(self.subsurfaces.values().map(|s| &s.buf))
             .find(|b| b.texture_id == texture_id)
     }
 
-    /// Every texture the engine should have registered: windows and popups
-    /// alike, since both are composited.
+    /// Every texture the engine should have registered: windows, popups and
+    /// subsurfaces alike, since all are composited.
     pub fn texture_ids(&self) -> Vec<i64> {
         self.windows
             .values()
             .map(|w| w.buf.texture_id)
             .chain(self.popups.values().map(|p| p.buf.texture_id))
+            .chain(self.subsurfaces.values().map(|s| s.buf.texture_id))
             .collect()
     }
 
@@ -288,8 +372,16 @@ impl Registry {
                     server_decorated: w.server_decorated,
                     crop_x: w.buf.crop.0,
                     crop_y: w.buf.crop.1,
-                    crop_width: if w.buf.crop.2 > 0 { w.buf.crop.2 } else { w.buf.width },
-                    crop_height: if w.buf.crop.3 > 0 { w.buf.crop.3 } else { w.buf.height },
+                    crop_width: if w.buf.crop.2 > 0 {
+                        w.buf.crop.2
+                    } else {
+                        w.buf.width
+                    },
+                    crop_height: if w.buf.crop.3 > 0 {
+                        w.buf.crop.3
+                    } else {
+                        w.buf.height
+                    },
                 })
                 .collect(),
             popups: {
@@ -308,8 +400,32 @@ impl Registry {
                         height: p.buf.height,
                         crop_x: p.buf.crop.0,
                         crop_y: p.buf.crop.1,
-                        crop_width: if p.buf.crop.2 > 0 { p.buf.crop.2 } else { p.buf.width },
-                        crop_height: if p.buf.crop.3 > 0 { p.buf.crop.3 } else { p.buf.height },
+                        crop_width: if p.buf.crop.2 > 0 {
+                            p.buf.crop.2
+                        } else {
+                            p.buf.width
+                        },
+                        crop_height: if p.buf.crop.3 > 0 {
+                            p.buf.crop.3
+                        } else {
+                            p.buf.height
+                        },
+                    })
+                    .collect()
+            },
+            subsurfaces: {
+                // Parents before children, as popups are.
+                let mut subsurfaces: Vec<_> = self.subsurfaces.values().collect();
+                subsurfaces.sort_by_key(|s| s.seq);
+                subsurfaces
+                    .into_iter()
+                    .map(|s| SubsurfaceEntry {
+                        texture_id: s.buf.texture_id,
+                        parent_texture_id: s.parent_texture_id,
+                        x: s.x,
+                        y: s.y,
+                        width: s.buf.width,
+                        height: s.buf.height,
                     })
                     .collect()
             },
@@ -363,7 +479,10 @@ mod tests {
         assert_eq!(message.popups.len(), 2);
         // Parents before children, so the shell resolves in one pass.
         assert_eq!(message.popups[1].texture_id, submenu);
-        assert_eq!(message.popups[1].parent_texture_id, message.popups[0].texture_id);
+        assert_eq!(
+            message.popups[1].parent_texture_id,
+            message.popups[0].texture_id
+        );
         assert_eq!(reg.texture_ids().len(), 3);
     }
 }

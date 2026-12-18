@@ -93,8 +93,9 @@ JSON over platform channels, both directions in `src/channels.rs`, read and
 written on the Dart side by `apps/desktop`'s `CompositorSource`. The
 traffic is a window list and rectangles, never pixels.
 
-- `klaku/windows`, out: every window and popup, with its buffer size, its
-  window geometry within the buffer, and whether we decorate it.
+- `klaku/windows`, out: every window, popup and subsurface, with its
+  buffer size, its window geometry within the buffer, and whether we
+  decorate it.
 - `klaku/layout`, in: where the shell drew each client's content, bottom
   to top, in physical pixels, and which window has the keyboard.
 - `klaku/requests`, in: close, resize, maximize.
@@ -110,7 +111,11 @@ winit thread                             wayland thread
 ```
 
 Hit testing uses rectangles the *shell* publishes, because only the shell
-knows where its own chrome put things. Publishing them, rather than asking
+knows where its own chrome put things. A point in a rectangle is mapped
+into the client's window geometry and offset by it: scaled into the whole
+buffer instead, every press on a client that draws a shadow round its
+window lands a shadow's width off, which a drag on its header survives and
+a click on a button does not. Publishing them, rather than asking
 Dart to route each event, keeps input off the Dart thread entirely.
 
 Pointer events go to the shell as well as the client. That is deliberate:
@@ -149,13 +154,42 @@ and the embedder never hears from Dart at all, with no error anywhere.
 `src/tasks.rs` supplies the platform task runner that makes the channels
 work.
 
-## shm buffers
+## Buffers
 
 A `wl_shm` buffer is read from its offset in the client's pool, not from
 the pool's start: a client that keeps several buffers in one pool (foot
 does) would otherwise be read from memory nothing has drawn in, and show
 as an empty window. Its pixels are swizzled to RGBA on the CPU, and an
 XRGB buffer's fourth byte, which is padding, is read as opaque.
+
+Every buffer, shm or dmabuf, is **held** from its commit until a newer one
+replaces it, the surface takes it away (attaches none) or is destroyed,
+and only then released (`ServerState::held`). Released at once, as soon
+as it is copied, a toolkit that keeps its buffers' state finds one handed
+back that it still counts as ours: GTK 3 warns
+(`buffer_release_callback: runtime check failed`) and later fails an
+assertion in cairo and exits.
+
+## Subsurfaces
+
+A part of a window on a surface of its own: GTK 3's popovers (its menus),
+a video. Each is registered at its first commit once its parent is known
+(a window, a popup or another subsurface), has a texture of its own, and
+goes to the shell on `klaku/windows` with its offset from its parent's
+*surface* (the whole buffer, shadow and all, not the window geometry).
+The shell draws it just above its own window, under any window above that
+one, and shows its rectangle with the rest, so a click on a menu item goes
+to the menu's surface. One that attaches no buffer is hidden; GTK hides a
+popover so.
+
+## Pointer input from a socket
+
+`klaku-desktop-run` sets `KLAKU_INPUT_SOCKET`, and the compositor takes
+pointer input on it (`src/synthetic.rs`): a line each, `move 400 300`,
+`down`, `up right`, in the window's physical pixels. The events go the way
+winit's do, through the router, so a test or an agent can drag a window,
+click a client's button or open a menu without a hand on the mouse.
+`socat - UNIX-CONNECT:$XDG_RUNTIME_DIR/klaku/input` takes them by hand.
 
 ## Frame pacing
 

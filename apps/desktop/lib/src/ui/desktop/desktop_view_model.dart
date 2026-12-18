@@ -36,6 +36,9 @@ class DesktopViewModel extends ChangeNotifier {
   Desk _desk = const Desk();
   Size _deskSize = const Size(1280, 760);
   _Grab? _grab;
+
+  /// Where the pointer was last pressed or moved to.
+  Offset? _pointer;
   late DateTime _now;
 
   /// The smallest a window is made by its grips.
@@ -43,8 +46,42 @@ class DesktopViewModel extends ChangeNotifier {
 
   DesktopState get state {
     final ratio = _ratio();
-    final windows = [for (final placed in _desk.windows) _drawn(placed, ratio)];
-    return DesktopState(windows: windows, popups: _popups(windows, ratio), now: _now);
+    final clients = _source.clients.value;
+    // Where each surface's own top-left is, which a subsurface is placed
+    // from, and which window or popup each belongs to.
+    final origins = <int, Offset>{};
+    final owners = <int, int>{};
+    final windows = <DesktopWindow>[];
+    for (final placed in _desk.windows) {
+      // A window with nothing drawn is not shown: not yet, or no longer.
+      if (placed.client.buffer.isEmpty) continue;
+      final window = _drawn(placed, ratio);
+      windows.add(window);
+      if (!window.minimized) {
+        origins[window.id] = window.content.topLeft - window.crop.topLeft;
+        owners[window.id] = window.id;
+      }
+    }
+    final popups = _popups(windows, clients.popups, ratio, origins, owners);
+    final parts = <int, List<DesktopSurface>>{};
+    for (final sub in clients.subsurfaces) {
+      final origin = origins[sub.parent];
+      if (origin == null || sub.buffer.isEmpty) continue;
+      final rect = (origin + sub.offset / ratio) & sub.buffer / ratio;
+      origins[sub.id] = rect.topLeft;
+      final owner = owners[sub.id] = owners[sub.parent]!;
+      (parts[owner] ??= []).add(DesktopSurface(id: sub.id, rect: rect, buffer: rect.size, crop: Offset.zero & rect.size, live: sub.live));
+    }
+    return DesktopState(
+      windows: [
+        for (final w in windows)
+          if (parts[w.id] case final own?) w.withParts(own) else w,
+      ],
+      popups: [
+        for (final p in popups) ...[p, ...?parts[p.id]],
+      ],
+      now: _now,
+    );
   }
 
   DesktopWindow _drawn(Placed placed, double ratio) {
@@ -64,19 +101,23 @@ class DesktopViewModel extends ChangeNotifier {
     );
   }
 
-  /// Each popup against where its parent was drawn, parents first.
-  List<DesktopPopup> _popups(List<DesktopWindow> windows, double ratio) {
-    final origins = {
+  /// Each popup against where its parent's window was drawn, parents
+  /// first; each one's own top-left kept in [origins] for its parts.
+  List<DesktopSurface> _popups(List<DesktopWindow> windows, List<Popup> all, double ratio, Map<int, Offset> origins, Map<int, int> owners) {
+    final placedAt = {
       for (final w in windows)
         if (!w.minimized) w.id: w.content.topLeft,
     };
-    final popups = <DesktopPopup>[];
-    for (final popup in _source.clients.value.popups) {
-      final origin = origins[popup.parent];
+    final popups = <DesktopSurface>[];
+    for (final popup in all) {
+      final origin = placedAt[popup.parent];
       if (origin == null || popup.crop.isEmpty) continue;
       final rect = (origin + popup.offset / ratio) & popup.crop.size / ratio;
-      origins[popup.id] = rect.topLeft;
-      popups.add(DesktopPopup(id: popup.id, rect: rect, buffer: popup.buffer / ratio, crop: _scale(popup.crop, 1 / ratio), live: popup.live));
+      final crop = _scale(popup.crop, 1 / ratio);
+      placedAt[popup.id] = rect.topLeft;
+      origins[popup.id] = rect.topLeft - crop.topLeft;
+      owners[popup.id] = popup.id;
+      popups.add(DesktopSurface(id: popup.id, rect: rect, buffer: popup.buffer / ratio, crop: crop, live: popup.live));
     }
     return popups;
   }
@@ -106,7 +147,10 @@ class DesktopViewModel extends ChangeNotifier {
       final top = edge.north ? from.bottom - size.height : desk[id]!.position.dy;
       desk = desk.moveTo(id, Offset(left, top));
     }
-    _set(desk);
+    // Every report is drawn: a popup or a part of a window coming or going
+    // changes no window on the desk.
+    _desk = desk;
+    notifyListeners();
   }
 
   void _set(Desk desk) {
@@ -153,8 +197,8 @@ class DesktopViewModel extends ChangeNotifier {
 
   void onContent(List<(int, Rect)> content) => _source.showContent(content, focused: _desk.focused);
 
-  /// A move begun on the window's title bar, or asked for by its program.
-  /// The pointer's next move is where it took hold.
+  /// A move begun on the window's title bar, or asked for by its program,
+  /// from where the pointer was pressed.
   void onMoveStart(int id) => _hold(id, null);
 
   void onResizeStart(int id, WindowEdge edge) => _hold(id, edge);
@@ -166,10 +210,21 @@ class DesktopViewModel extends ChangeNotifier {
     _grab = _Grab(id: id, edge: edge, from: window.position & _frameSize(window.client, _ratio()));
   }
 
+  /// A press: a title bar or a grip has the press before the desktop does,
+  /// so a hold it began takes the press as where it took hold.
+  void onPointerDown(Offset position) {
+    _pointer = position;
+    _grab?.pointer ??= position;
+  }
+
   void onPointerMove(Offset position) {
+    final last = _pointer;
+    _pointer = position;
     final grab = _grab;
     if (grab == null) return;
-    final start = grab.pointer ??= position;
+    // A program asks to be moved after its press: where the pointer last
+    // was is where it took hold.
+    final start = grab.pointer ??= last ?? position;
     final travel = position - start;
     final window = _desk[grab.id];
     if (window == null) {
@@ -209,7 +264,8 @@ class _Grab {
   /// The window when it was taken hold of.
   final Rect from;
 
-  /// Where the pointer took hold, at its first move.
+  /// Where the pointer took hold: the press, or where it last was when a
+  /// program asked to be moved.
   Offset? pointer;
 }
 

@@ -17,6 +17,7 @@ class DesktopWindow {
     this.live = false,
     Size? buffer,
     Rect? crop,
+    this.parts = const [],
   })  : buffer = buffer ?? Size.zero,
         crop = crop ?? Rect.zero;
 
@@ -48,6 +49,25 @@ class DesktopWindow {
   final Size buffer;
   final Rect crop;
 
+  /// Parts of the window the program draws on surfaces of their own (a
+  /// popover, a video), drawn just above it, bottom to top.
+  final List<DesktopSurface> parts;
+
+  DesktopWindow withParts(List<DesktopSurface> parts) => DesktopWindow(
+        id: id,
+        title: title,
+        frame: frame,
+        appId: appId,
+        decorated: decorated,
+        focused: focused,
+        maximized: maximized,
+        minimized: minimized,
+        live: live,
+        buffer: buffer,
+        crop: crop,
+        parts: parts,
+      );
+
   /// Where the program's window is, under the title bar if there is one.
   Rect get content => decorated ? Rect.fromLTRB(frame.left, frame.top + titleHeight, frame.right, frame.bottom) : frame;
 
@@ -64,16 +84,18 @@ class DesktopWindow {
       other.minimized == minimized &&
       other.live == live &&
       other.buffer == buffer &&
-      other.crop == crop;
+      other.crop == crop &&
+      listEquals(other.parts, parts);
 
   @override
-  int get hashCode => Object.hash(id, title, appId, frame, decorated, focused, maximized, minimized, live, buffer, crop);
+  int get hashCode => Object.hash(id, title, appId, frame, decorated, focused, maximized, minimized, live, buffer, crop, Object.hashAll(parts));
 }
 
-/// A menu or a tooltip, placed on the desk, in logical pixels.
+/// A surface placed on the desk, in logical pixels: a menu or a tooltip, or
+/// a part of a window on a surface of its own.
 @immutable
-class DesktopPopup {
-  const DesktopPopup({required this.id, required this.rect, required this.buffer, required this.crop, this.live = true});
+class DesktopSurface {
+  const DesktopSurface({required this.id, required this.rect, required this.buffer, required this.crop, this.live = true});
 
   final int id;
   final Rect rect;
@@ -82,21 +104,21 @@ class DesktopPopup {
   final bool live;
 
   @override
-  bool operator ==(Object other) => other is DesktopPopup && other.id == id && other.rect == rect && other.buffer == buffer && other.crop == crop && other.live == live;
+  bool operator ==(Object other) => other is DesktopSurface && other.id == id && other.rect == rect && other.buffer == buffer && other.crop == crop && other.live == live;
 
   @override
   int get hashCode => Object.hash(id, rect, buffer, crop, live);
 }
 
-/// The desktop: its windows bottom to top, the popups over them, and the
-/// time in the panel.
+/// The desktop: its windows bottom to top, the popups over them (and their
+/// parts), and the time in the panel.
 @immutable
 class DesktopState {
   const DesktopState({this.windows = const [], this.popups = const [], required this.now});
 
   /// Bottom to top, minimized ones too, which the panel lists.
   final List<DesktopWindow> windows;
-  final List<DesktopPopup> popups;
+  final List<DesktopSurface> popups;
   final DateTime now;
 
   @override

@@ -12,6 +12,7 @@ mod gl;
 mod input;
 mod layout;
 mod surfaces;
+mod synthetic;
 mod tasks;
 mod textures;
 mod wayland;
@@ -36,6 +37,8 @@ pub enum KlakuEvent {
     LayoutChanged,
     /// A client asked for its window to be dragged.
     MoveRequest(i64),
+    /// Pointer input from the synthetic input socket.
+    Synthetic(synthetic::Synthetic),
 }
 
 fn main() {
@@ -47,7 +50,9 @@ fn main() {
         Ok(paths) => paths,
         Err(e) => {
             eprintln!("[main] {e}");
-            eprintln!("       run `flutter build bundle` in apps/desktop first, or klaku-desktop-run");
+            eprintln!(
+                "       run `flutter build bundle` in apps/desktop first, or klaku-desktop-run"
+            );
             std::process::exit(1);
         }
     };
@@ -66,6 +71,7 @@ fn main() {
     // the engine asks whether a task can run on the current one.
     let tasks = Arc::new(tasks::TaskQueue::new(event_loop.create_proxy()));
     let proxy = event_loop.create_proxy();
+    synthetic::spawn(event_loop.create_proxy());
 
     let server = match wayland::spawn(
         Arc::clone(&registry),
@@ -106,8 +112,9 @@ fn main() {
 fn resolve_paths() -> Result<Paths, String> {
     let assets = match std::env::var_os("KLAKU_SHELL_ASSETS") {
         Some(path) => PathBuf::from(path),
-        None => PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../apps/desktop/build/flutter_assets"),
+        None => {
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../apps/desktop/build/flutter_assets")
+        }
     };
     let icu = PathBuf::from(
         std::env::var_os("KLAKU_ICU_DATA").unwrap_or_else(|| env!("KLAKU_DEFAULT_ICU").into()),

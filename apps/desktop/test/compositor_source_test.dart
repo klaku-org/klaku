@@ -24,6 +24,9 @@ void main() {
       'popups': [
         {'textureId': 4, 'parentTextureId': 3, 'x': 10, 'y': 20, 'width': 120, 'height': 80, 'cropX': 0, 'cropY': 0, 'cropWidth': 120, 'cropHeight': 80},
       ],
+      'subsurfaces': [
+        {'textureId': 5, 'parentTextureId': 3, 'x': 600, 'y': 60, 'width': 200, 'height': 300},
+      ],
     });
     final window = clients.windows.single;
     expect(window.id, 3);
@@ -34,6 +37,8 @@ void main() {
     final popup = clients.popups.single;
     expect(popup.parent, 3);
     expect(popup.offset, const Offset(10, 20));
+    final part = clients.subsurfaces.single;
+    expect((part.id, part.parent, part.offset, part.buffer), (5, 3, const Offset(600, 60), const Size(200, 300)));
   });
 
   test('what is malformed is left out, not fallen over', () {

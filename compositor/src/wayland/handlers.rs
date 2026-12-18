@@ -14,7 +14,8 @@ use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::reexports::wayland_server::{Client, Resource};
 use smithay::wayland::buffer::BufferHandler;
 use smithay::wayland::compositor::{
-    with_states, CompositorClientState, CompositorHandler, CompositorState,
+    get_children, get_parent, get_role, with_states, BufferAssignment, CompositorClientState,
+    CompositorHandler, CompositorState, SubsurfaceCachedState, SurfaceAttributes, SUBSURFACE_ROLE,
 };
 use smithay::wayland::dmabuf::{DmabufGlobal, DmabufHandler, DmabufState, ImportNotifier};
 use smithay::wayland::output::OutputHandler;
@@ -48,18 +49,44 @@ impl CompositorHandler for ServerState {
     fn commit(&mut self, surface: &WlSurface) {
         let surface_id = surface.id().protocol_id();
         self.update_metadata(surface, surface_id);
+        self.track_subsurface(surface, surface_id);
+        // A parent's commit is when its subsurfaces' positions take effect.
+        for child in get_children(surface) {
+            self.track_subsurface(&child, child.id().protocol_id());
+        }
+
+        let removed = with_states(surface, |states| {
+            matches!(
+                states
+                    .cached_state
+                    .get::<SurfaceAttributes>()
+                    .current()
+                    .buffer,
+                Some(BufferAssignment::Removed)
+            )
+        });
+        if removed {
+            self.release_held(surface_id);
+            self.registry.lock().unwrap().unmap(surface_id);
+            let _ = self.proxy.send_event(KlakuEvent::WaylandUpdate);
+            return;
+        }
 
         let Some(committed) = buffers::take_committed(surface) else {
             return;
         };
+        if let Some(old) = self.held.insert(surface_id, committed.buffer.clone()) {
+            if old != committed.buffer {
+                old.release();
+            }
+        }
 
         let texture_id = {
             let mut reg = self.registry.lock().unwrap();
 
-            // Windows and popups both composite; anything else that commits --
-            // subsurfaces, cursors -- is part of some surface's content rather
-            // than a surface of its own. Registering those produced phantom
-            // entries with no title.
+            // Windows, popups and subsurfaces composite; anything else that
+            // commits -- a cursor -- is not drawn. Registering those produced
+            // phantom entries with no title.
             let Some(buf) = reg.buffer_mut(surface_id) else {
                 return;
             };
@@ -74,7 +101,8 @@ impl CompositorHandler for ServerState {
             // a popup is announced before it has any pixels, reports a size of
             // zero, and is never heard from again -- and a client that resizes
             // itself keeps the shell's old geometry.
-            let resized = (buf.width, buf.height, buf.crop) != (committed.width, committed.height, crop);
+            let resized =
+                (buf.width, buf.height, buf.crop) != (committed.width, committed.height, crop);
             if resized {
                 eprintln!(
                     "[wayland] surface {surface_id} buffer {}x{} visible {crop:?}",
@@ -101,9 +129,56 @@ impl CompositorHandler for ServerState {
         self.frame_available.store(true, Ordering::Release);
         let _ = self.proxy.send_event(KlakuEvent::WaylandUpdate);
     }
+
+    fn destroyed(&mut self, surface: &WlSurface) {
+        let surface_id = surface.id().protocol_id();
+        self.release_held(surface_id);
+        let removed = self.registry.lock().unwrap().remove_subsurface(surface_id);
+        if let Some(texture_id) = removed {
+            self.surfaces.remove(&texture_id);
+            let _ = self.proxy.send_event(KlakuEvent::WaylandUpdate);
+        }
+    }
 }
 
 impl ServerState {
+    /// Hands back the buffer held for a surface, if one is.
+    fn release_held(&mut self, surface_id: u32) {
+        if let Some(buffer) = self.held.remove(&surface_id) {
+            if buffer.is_alive() {
+                buffer.release();
+            }
+        }
+    }
+
+    /// A subsurface is registered at its first commit, once its parent is
+    /// known, and its position kept as the client changes it.
+    fn track_subsurface(&mut self, surface: &WlSurface, surface_id: u32) {
+        if get_role(surface) != Some(SUBSURFACE_ROLE) {
+            return;
+        }
+        let location = with_states(surface, |states| {
+            states
+                .cached_state
+                .get::<SubsurfaceCachedState>()
+                .current()
+                .location
+        });
+        let mut reg = self.registry.lock().unwrap();
+        if !reg.is_subsurface(surface_id) {
+            let parent = get_parent(surface).and_then(|p| reg.texture_of(p.id().protocol_id()));
+            let Some(parent) = parent else {
+                return;
+            };
+            let texture_id = reg.add_subsurface(surface_id, parent);
+            eprintln!("[wayland] new subsurface (surface {surface_id}) of texture {parent}");
+            drop(reg);
+            self.surfaces.insert(texture_id, surface.clone());
+            reg = self.registry.lock().unwrap();
+        }
+        reg.move_subsurface(surface_id, location.x, location.y);
+    }
+
     /// Titles arrive after mapping, so they are re-read on every commit.
     fn update_metadata(&mut self, surface: &WlSurface, surface_id: u32) {
         let meta = with_states(surface, |states| {

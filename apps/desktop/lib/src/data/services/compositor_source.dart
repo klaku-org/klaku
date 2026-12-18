@@ -85,7 +85,7 @@ class CompositorSource implements WindowSource {
   }
 }
 
-/// The compositor's report of its windows and popups.
+/// The compositor's report of its windows, popups and subsurfaces.
 @visibleForTesting
 Clients parseClients(Map<Object?, Object?> message) {
   double number(Map<Object?, Object?> entry, String key, [double fallback = 0]) => (entry[key] as num?)?.toDouble() ?? fallback;
@@ -125,6 +125,16 @@ Clients parseClients(Map<Object?, Object?> message) {
               crop: crop(entry, buffer),
             );
           }(),
+    ],
+    subsurfaces: [
+      for (final entry in (message['subsurfaces'] as List? ?? const []).whereType<Map<Object?, Object?>>())
+        if ((entry['textureId'], entry['parentTextureId']) case (final num id, final num parent))
+          Subsurface(
+            id: id.toInt(),
+            parent: parent.toInt(),
+            offset: Offset(number(entry, 'x'), number(entry, 'y')),
+            buffer: Size(number(entry, 'width'), number(entry, 'height')),
+          ),
     ],
   );
 }

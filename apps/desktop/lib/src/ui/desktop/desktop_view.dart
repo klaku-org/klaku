@@ -25,6 +25,7 @@ class DesktopView extends StatefulWidget {
     this.onMoveStart,
     this.onResizeStart,
     this.onPanelPressed,
+    this.onPointerDown,
     this.onPointerMove,
     this.onPointerUp,
     this.onDeskSize,
@@ -44,6 +45,10 @@ class DesktopView extends StatefulWidget {
 
   /// A window's entry in the panel pressed.
   final ValueChanged<int>? onPanelPressed;
+
+  /// Every press, wherever it lands, after what it landed on had it: a
+  /// window taken hold of is moved from there.
+  final ValueChanged<Offset>? onPointerDown;
   final ValueChanged<Offset>? onPointerMove;
   final VoidCallback? onPointerUp;
 
@@ -82,9 +87,10 @@ class _DesktopViewState extends State<DesktopView> {
 
   void _show() {
     final state = widget.state;
+    // Bottom to top, as they are stacked: each window, then its parts.
     final ids = [
       for (final w in state.windows)
-        if (!w.minimized) w.id,
+        if (!w.minimized) ...[w.id, for (final part in w.parts) part.id],
       for (final p in state.popups) p.id,
     ];
     _painted.removeWhere((id, _) => !ids.contains(id));
@@ -120,6 +126,7 @@ class _DesktopViewState extends State<DesktopView> {
     final colors = KlakuTheme.of(context).colors;
     return Listener(
       behavior: HitTestBehavior.translucent,
+      onPointerDown: (event) => widget.onPointerDown?.call(event.position),
       onPointerMove: (event) => widget.onPointerMove?.call(event.position),
       onPointerUp: (_) => widget.onPointerUp?.call(),
       onPointerCancel: (_) => widget.onPointerUp?.call(),
@@ -138,7 +145,7 @@ class _DesktopViewState extends State<DesktopView> {
                   clipBehavior: Clip.hardEdge,
                   children: [
                     for (final window in state.windows)
-                      if (!window.minimized)
+                      if (!window.minimized) ...[
                         Positioned.fromRect(
                           key: ValueKey(window.id),
                           rect: window.frame,
@@ -153,16 +160,10 @@ class _DesktopViewState extends State<DesktopView> {
                             onPainted: _paintedAt,
                           ),
                         ),
-                    for (final popup in state.popups)
-                      Positioned.fromRect(
-                        key: ValueKey('popup ${popup.id}'),
-                        rect: popup.rect,
-                        child: _Painted(
-                          id: popup.id,
-                          onPainted: _paintedAt,
-                          child: _Content(id: popup.id, live: popup.live, buffer: popup.buffer, crop: popup.crop, title: ''),
-                        ),
-                      ),
+                        // Just above their window, under any window above it.
+                        for (final part in window.parts) _surface(part),
+                      ],
+                    for (final popup in state.popups) _surface(popup),
                   ],
                 );
               }),
@@ -173,6 +174,19 @@ class _DesktopViewState extends State<DesktopView> {
       ),
     );
   }
+}
+
+extension on _DesktopViewState {
+  /// A popup or a part of a window, where it was placed.
+  Widget _surface(DesktopSurface surface) => Positioned.fromRect(
+        key: ValueKey('surface ${surface.id}'),
+        rect: surface.rect,
+        child: _Painted(
+          id: surface.id,
+          onPainted: _paintedAt,
+          child: _Content(id: surface.id, live: surface.live, buffer: surface.buffer, crop: surface.crop, title: ''),
+        ),
+      );
 }
 
 /// One window: a title bar where the program draws none, its content, and

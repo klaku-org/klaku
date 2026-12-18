@@ -91,13 +91,14 @@ impl Dispatch<wl_registry::WlRegistry, ()> for State {
                     state.seat = Some(registry.bind::<wl_seat::WlSeat, _, _>(name, 5, qh, ()));
                 }
                 "zxdg_decoration_manager_v1" => {
-                    state.decoration_manager = Some(registry
-                        .bind::<zxdg_decoration_manager_v1::ZxdgDecorationManagerV1, _, _>(
-                        name,
-                        1,
-                        qh,
-                        (),
-                    ));
+                    state.decoration_manager = Some(
+                        registry.bind::<zxdg_decoration_manager_v1::ZxdgDecorationManagerV1, _, _>(
+                            name,
+                            1,
+                            qh,
+                            (),
+                        ),
+                    );
                 }
                 _ => {}
             }
@@ -175,7 +176,12 @@ impl Dispatch<xdg_popup::XdgPopup, ()> for State {
         _: &QueueHandle<State>,
     ) {
         match event {
-            xdg_popup::Event::Configure { x, y, width, height } => {
+            xdg_popup::Event::Configure {
+                x,
+                y,
+                width,
+                height,
+            } => {
                 eprintln!("[client] popup configured to {width}x{height} at {x},{y}");
             }
             xdg_popup::Event::PopupDone => {
@@ -202,10 +208,11 @@ impl Dispatch<xdg_toplevel::XdgToplevel, ()> for State {
                 state.closed = true;
             }
             xdg_toplevel::Event::Configure { width, height, .. }
-                if width > 0 && height > 0 && state.size != (width, height) => {
-                    eprintln!("[client] configured to {width}x{height}");
-                    state.size = (width, height);
-                }
+                if width > 0 && height > 0 && state.size != (width, height) =>
+            {
+                eprintln!("[client] configured to {width}x{height}");
+                state.size = (width, height);
+            }
             _ => {}
         }
     }
@@ -239,11 +246,19 @@ impl Dispatch<wl_pointer::WlPointer, ()> for State {
         _: &QueueHandle<State>,
     ) {
         match event {
-            wl_pointer::Event::Enter { surface_x, surface_y, .. } => {
+            wl_pointer::Event::Enter {
+                surface_x,
+                surface_y,
+                ..
+            } => {
                 eprintln!("[client] pointer entered at {surface_x:.0},{surface_y:.0}");
                 state.pointer_events += 1;
             }
-            wl_pointer::Event::Motion { surface_x, surface_y, .. } => {
+            wl_pointer::Event::Motion {
+                surface_x,
+                surface_y,
+                ..
+            } => {
                 state.pointer_events += 1;
                 if state.pointer_events.is_multiple_of(20) {
                     eprintln!(
@@ -252,7 +267,9 @@ impl Dispatch<wl_pointer::WlPointer, ()> for State {
                     );
                 }
             }
-            wl_pointer::Event::Button { button, state: btn, .. } => {
+            wl_pointer::Event::Button {
+                button, state: btn, ..
+            } => {
                 eprintln!("[client] button {button} {btn:?}");
                 state.pointer_events += 1;
             }
@@ -274,7 +291,11 @@ impl Dispatch<wl_keyboard::WlKeyboard, ()> for State {
         match event {
             wl_keyboard::Event::Enter { .. } => eprintln!("[client] keyboard focus gained"),
             wl_keyboard::Event::Leave { .. } => eprintln!("[client] keyboard focus lost"),
-            wl_keyboard::Event::Key { key, state: key_state, .. } => {
+            wl_keyboard::Event::Key {
+                key,
+                state: key_state,
+                ..
+            } => {
                 state.key_events += 1;
                 eprintln!("[client] key {key} {key_state:?}");
             }
@@ -383,8 +404,11 @@ fn main() {
     // so popup plumbing can be exercised without a toolkit. Real menus need a
     // click; this needs nothing.
     let want_popup = std::env::args().any(|a| a == "--popup");
-    let mut popup: Option<(wl_surface::WlSurface, xdg_popup::XdgPopup, wl_buffer::WlBuffer)> =
-        None;
+    let mut popup: Option<(
+        wl_surface::WlSurface,
+        xdg_popup::XdgPopup,
+        wl_buffer::WlBuffer,
+    )> = None;
 
     let start = Instant::now();
     let mut frames = 0u32;
@@ -462,7 +486,11 @@ fn open_popup(
     parent: &xdg_surface::XdgSurface,
     pool: &wl_shm_pool::WlShmPool,
     qh: &QueueHandle<State>,
-) -> (wl_surface::WlSurface, xdg_popup::XdgPopup, wl_buffer::WlBuffer) {
+) -> (
+    wl_surface::WlSurface,
+    xdg_popup::XdgPopup,
+    wl_buffer::WlBuffer,
+) {
     let positioner = wm_base.create_positioner(qh, ());
     positioner.set_size(POPUP.0, POPUP.1);
     // A one-pixel anchor rect 40px in, which is roughly where a menu button

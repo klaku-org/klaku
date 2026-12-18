@@ -9,6 +9,7 @@ use smithay::input::keyboard::XkbConfig;
 use smithay::input::{Seat, SeatState};
 use smithay::output::{Mode as OutputMode, Output, PhysicalProperties, Scale, Subpixel};
 use smithay::reexports::wayland_server::backend::{ClientData, ClientId, DisconnectReason};
+use smithay::reexports::wayland_server::protocol::wl_buffer::WlBuffer;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::reexports::wayland_server::DisplayHandle;
 use smithay::utils::Transform;
@@ -55,6 +56,12 @@ pub struct ServerState {
     pub toplevels: HashMap<i64, ToplevelSurface>,
     /// Texture id to popup, so a menu can be dismissed by texture.
     pub popups: HashMap<i64, PopupSurface>,
+    /// Each surface's buffer, by surface id, held from its commit until a
+    /// newer one replaces it, the surface takes it away, or the surface is
+    /// destroyed: then it is released, and the client may draw in it again.
+    /// Released any sooner, a toolkit that keeps its buffers' state (GTK's
+    /// does) finds one it still counts as ours handed back, and fails.
+    pub held: HashMap<u32, WlBuffer>,
     /// Surface the pointer is currently over, tracked so enter/leave are only
     /// emitted on change.
     pub pointer_focus: Option<WlSurface>,
@@ -110,6 +117,7 @@ impl ServerState {
             surfaces: HashMap::new(),
             toplevels: HashMap::new(),
             popups: HashMap::new(),
+            held: HashMap::new(),
             pointer_focus: None,
             unhandled_requests: HashSet::new(),
         })

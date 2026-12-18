@@ -79,22 +79,22 @@ impl Router {
         self.start.elapsed().as_millis() as u32
     }
 
-    /// Surface size is needed to scale screen coordinates into surface-local
-    /// ones, so the caller supplies a lookup rather than this module reaching
-    /// into the registry.
+    /// The window's geometry within its buffer is needed to map screen
+    /// coordinates into surface-local ones, so the caller supplies a lookup
+    /// rather than this module reaching into the registry.
     pub fn pointer_moved(
         &mut self,
         x: f64,
         y: f64,
-        surface_size: impl Fn(i64) -> Option<(i32, i32)>,
+        window_geometry: impl Fn(i64) -> Option<(i32, i32, i32, i32)>,
     ) -> Routed {
         let time = self.time();
         let hit = self.layout.hit(x, y);
 
         let to_client = match hit {
             Some(rect) => {
-                let size = surface_size(rect.texture_id).unwrap_or((1, 1));
-                let (sx, sy) = rect.to_surface_local(x, y, size);
+                let window = window_geometry(rect.texture_id).unwrap_or((0, 0, 1, 1));
+                let (sx, sy) = rect.to_surface_local(x, y, window);
                 self.pointer_in = Some(rect.texture_id);
                 Some(ClientInput::PointerMotion {
                     texture_id: Some(rect.texture_id),
@@ -202,12 +202,15 @@ mod tests {
     #[test]
     fn overlapping_windows_route_to_the_topmost() {
         let layout = layout_with(
-            vec![rect(1, 0.0, 0.0, 100.0, 100.0), rect(2, 50.0, 50.0, 100.0, 100.0)],
+            vec![
+                rect(1, 0.0, 0.0, 100.0, 100.0),
+                rect(2, 50.0, 50.0, 100.0, 100.0),
+            ],
             None,
         );
         let mut router = Router::new(layout);
 
-        let routed = router.pointer_moved(60.0, 60.0, |_| Some((100, 100)));
+        let routed = router.pointer_moved(60.0, 60.0, |_| Some((0, 0, 100, 100)));
         match routed.to_client {
             Some(ClientInput::PointerMotion { texture_id, .. }) => {
                 assert_eq!(texture_id, Some(2), "later entry is on top");
@@ -221,9 +224,9 @@ mod tests {
         let layout = layout_with(vec![rect(1, 0.0, 0.0, 100.0, 100.0)], None);
         let mut router = Router::new(layout);
 
-        router.pointer_moved(50.0, 50.0, |_| Some((100, 100)));
+        router.pointer_moved(50.0, 50.0, |_| Some((0, 0, 100, 100)));
 
-        let leaving = router.pointer_moved(500.0, 500.0, |_| Some((100, 100)));
+        let leaving = router.pointer_moved(500.0, 500.0, |_| Some((0, 0, 100, 100)));
         assert!(
             matches!(
                 leaving.to_client,
@@ -235,7 +238,7 @@ mod tests {
             "first move outside should tell the client the pointer left"
         );
 
-        let still_outside = router.pointer_moved(600.0, 600.0, |_| Some((100, 100)));
+        let still_outside = router.pointer_moved(600.0, 600.0, |_| Some((0, 0, 100, 100)));
         assert!(
             still_outside.to_client.is_none(),
             "leave must not repeat every frame the pointer is outside"
@@ -251,7 +254,7 @@ mod tests {
         let layout = layout_with(vec![rect(1, 100.0, 100.0, 1600.0, 1200.0)], None);
         let mut router = Router::new(layout);
 
-        let routed = router.pointer_moved(900.0, 700.0, |_| Some((800, 600)));
+        let routed = router.pointer_moved(900.0, 700.0, |_| Some((0, 0, 800, 600)));
         match routed.to_client {
             Some(ClientInput::PointerMotion {
                 surface_x,
@@ -310,7 +313,7 @@ mod tests {
             })
         ));
 
-        router.pointer_moved(50.0, 50.0, |_| Some((100, 100)));
+        router.pointer_moved(50.0, 50.0, |_| Some((0, 0, 100, 100)));
         let inside = router.pointer_button(BTN_LEFT, true).to_client;
         assert!(matches!(
             inside,

@@ -204,9 +204,12 @@ client.
 
 ### M3: the window manager
 
-Moving and resizing by hand, checked in the window (the logic is tested,
-the feel is not yet); snapping to halves; popups and menus in real GTK
-apps; the cursor and its shapes; keys for the shell itself (the embedder's
+Done so far, tried by pointer input from the compositor's socket: moving
+by the shell's title bar and by a program's own header (gedit's, Notes'),
+resizing by every grip, clicks into programs that draw their own frame,
+the window in use told so, GTK 3's menus (subsurfaces), and buffers held
+until replaced, without which gedit crashed. To do: snapping to halves; a
+program's own resize edges; menus held down; the cursor and its shapes; keys for the shell itself (the embedder's
 key API); xdg-activation; the clipboard and drag and drop; scale 1 and 2
 (fractional-scale, viewporter); the first NixOS test.
 

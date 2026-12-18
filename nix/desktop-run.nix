@@ -14,12 +14,14 @@ writeShellApplication {
       cat <<'EOF'
     klaku-desktop-run [--with CLIENTS] [--no-attach] [--release-rust]
 
-      --with foot,test,notes,calculator,files
-                     clients started on the desktop once it is up
+      --with foot,test,notes,calculator,files,...
+                     clients started on the desktop once it is up: these,
+                     or any program on the PATH
       --no-attach    leave the shell running, no hot reload
       --release-rust build the compositor optimised
 
-    Ctrl+Alt+Q in the window quits. The log is in $XDG_RUNTIME_DIR/klaku/desktop.log.
+    Ctrl+Alt+Q in the window quits. The log is in $XDG_RUNTIME_DIR/klaku/desktop.log,
+    and pointer input can be sent to $XDG_RUNTIME_DIR/klaku/input.
     EOF
     }
 
@@ -53,6 +55,9 @@ writeShellApplication {
     # binary's own path.
     export LD_LIBRARY_PATH="${lib.makeLibraryPath [ libxkbcommon wayland libGL vulkan-loader libx11 libxcursor libxi libxrandr ]}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
     export KLAKU_AGENT=1
+    # Pointer input from a socket, for a test or an agent to drag with
+    # (compositor/src/synthetic.rs): `move 400 300`, `down`, `up`.
+    export KLAKU_INPUT_SOCKET="$run_dir/input"
     # The VM service on a port of the system's choosing, its address in
     # the log, where `flutter attach` is pointed.
     export KLAKU_ENGINE_ARGS="--vm-service-port=0 ''${KLAKU_ENGINE_ARGS:-}"
@@ -87,7 +92,7 @@ writeShellApplication {
         "$@" >>"$log" 2>&1 &
     }
     klaku_app() {
-      local app="$1" bundle="$root/apps/$1/build/linux/x64/debug/bundle/klaku_$1"
+      local app="$1" bundle="$root/apps/$1/build/linux/x64/debug/bundle/klaku-$1"
       [ -x "$bundle" ] || (cd "$root/apps/$app" && flutter build linux --debug >/dev/null)
       on_desktop "$bundle"
     }
@@ -98,7 +103,8 @@ writeShellApplication {
         test) on_desktop "$bin/test_client" ;;
         notes|calculator|files) klaku_app "$client" ;;
         "") ;;
-        *) echo "no client called $client" >&2 ;;
+        # Anything else on the PATH: `--with gedit` in a shell that has it.
+        *) if command -v "$client" >/dev/null; then on_desktop "$client"; else echo "no client called $client" >&2; fi ;;
       esac
     done
 
