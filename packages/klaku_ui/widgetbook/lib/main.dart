@@ -55,6 +55,7 @@ class KlakuWidgetbook extends StatelessWidget {
             _all('Dialogs', const _Dialogs()),
             _all('Feedback', const _Feedback()),
             _all('Containers', const _Containers()),
+            WidgetbookComponent(name: 'KEmojiPicker', useCases: [WidgetbookUseCase(name: 'every emoji and a field to open them', builder: (_) => _page(const _Emoji()))]),
             WidgetbookComponent(name: 'KToday', useCases: [WidgetbookUseCase(name: 'now', builder: (_) => _page(const KToday()))]),
             WidgetbookComponent(name: 'KWallpaper', useCases: [WidgetbookUseCase(name: 'a picture behind pages', builder: (_) => framed(phone, const _Wallpaper()))]),
           ]),
@@ -1387,6 +1388,39 @@ class _WallpaperState extends State<_Wallpaper> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The emoji as a field opens them, and a field to open them from.
+class _Emoji extends StatelessWidget {
+  const _Emoji();
+
+  @override
+  Widget build(BuildContext context) {
+    final memory = KEmojiMemory.instance;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _Specimen('A field: Ctrl+. or Ctrl+; opens the emoji at the caret', SizedBox(width: 320, child: KTextField(placeholder: 'Type, then Ctrl+.'))),
+        _Specimen(
+          'KEmojiPicker',
+          SizedBox(
+            width: 8 * KEmojiPicker.cell,
+            height: 360,
+            child: FutureBuilder(
+              future: KEmoji.drawable(),
+              initialData: KEmoji.drawableNow,
+              builder: (context, groups) => groups.data == null
+                  ? const KProgress(label: 'Reading the emoji')
+                  : ListenableBuilder(
+                      listenable: memory,
+                      builder: (context, _) => KEmojiPicker(groups: groups.data!, recent: memory.recent, shown: memory.shown, onEmoji: (emoji, of) => memory.chose(emoji, of: of)),
+                    ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

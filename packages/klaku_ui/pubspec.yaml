@@ -25,6 +25,10 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
+  # Unicode's emoji, for KEmojiPicker (the Unicode License,
+  # assets/emoji/LICENSE-emoji.txt); made by tool/emoji.dart.
+  assets:
+    - assets/emoji/
   fonts:
     # Hanken Grotesk (SIL Open Font License, assets/fonts/OFL.txt), cut from
     # its variable font into a file a weight: Flutter picks a file by weight,

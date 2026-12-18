@@ -4,7 +4,6 @@ import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 import 'src/data/repositories/personal_words_store.dart';
-import 'src/data/services/emoji_list.dart';
 import 'src/data/services/environment.dart';
 import 'src/data/services/native_environment.dart';
 import 'src/data/services/personal_words_file.dart';
@@ -40,7 +39,7 @@ Future<void> main() async {
   }
   final controller = TextEditingController();
   final input = ControllerTextInput(controller);
-  final viewModel = KeyboardViewModel(input: input, words: loadWords(), emoji: loadEmoji(), personal: personal);
+  final viewModel = KeyboardViewModel(input: input, words: loadWords(), emoji: KEmoji.load(), personal: personal);
   input.start();
   runApp(KlakuApp(id: 'keyboard', title: 'Klaku Keyboard', density: KDensity.comfortable, home: DemoPage(viewModel: viewModel, controller: controller)));
 }
@@ -51,6 +50,6 @@ Future<void> main() async {
 Future<void> keyboardMain() async {
   WidgetsFlutterBinding.ensureInitialized();
   final environment = await androidEnvironment();
-  final viewModel = KeyboardViewModel(input: AndroidTextInput(), words: loadWords(), emoji: loadEmoji(), personal: _personalWords(environment));
+  final viewModel = KeyboardViewModel(input: AndroidTextInput(), words: loadWords(), emoji: KEmoji.load(), personal: _personalWords(environment));
   runApp(KlakuApp(id: 'keyboard', title: 'Klaku Keyboard', home: KeyboardPage(viewModel: viewModel)));
 }

@@ -1,10 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-import '../../domain/emoji.dart';
 import '../../domain/field.dart';
 import '../../domain/layout.dart';
-import 'emoji_picker.dart';
 import 'keyboard_state.dart';
 
 /// The keyboard as drawn from [state] alone: the words suggested in a
@@ -42,7 +40,7 @@ class KeyboardView extends StatelessWidget {
   final ValueChanged<KeyPage> onTurnTo;
 
   /// An emoji pressed, or one of [of]'s tones chosen.
-  final void Function(Emoji emoji, Emoji? of) onEmoji;
+  final void Function(KEmoji emoji, KEmoji? of) onEmoji;
 
   /// A suggestion chosen.
   final ValueChanged<String> onChoose;
@@ -91,7 +89,7 @@ class KeyboardView extends StatelessWidget {
               if (emoji) ...[
                 SizedBox(
                   height: height - inset - rowHeight - 2 * KLayoutGrid.tight,
-                  child: EmojiPicker(groups: state.emoji, recent: state.recent, shown: state.shown, onEmoji: onEmoji),
+                  child: KEmojiPicker(groups: state.emoji, recent: state.recent, shown: state.shown, onEmoji: onEmoji),
                 ),
                 const SizedBox(height: KLayoutGrid.tight),
               ] else

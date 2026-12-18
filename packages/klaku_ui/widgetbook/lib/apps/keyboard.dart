@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:klaku_keyboard/views.dart';
+import 'package:klaku_ui/klaku_ui.dart' show KEmoji, KEmojiGroup;
 import 'package:widgetbook/widgetbook.dart' hide Field;
 
 import 'frame.dart';
@@ -83,24 +84,24 @@ Widget _keyboard(KeyboardState state) => framed(
 const _tones = ['🏻', '🏼', '🏽', '🏾', '🏿'];
 const _toneNames = ['light', 'medium-light', 'medium', 'medium-dark', 'dark'];
 
-Emoji _toned(String text, String name) => Emoji(text, name, tones: [
-      for (final (i, tone) in _tones.indexed) Emoji('$text$tone', '$name, ${_toneNames[i]} skin tone'),
+KEmoji _toned(String text, String name) => KEmoji(text, name, tones: [
+      for (final (i, tone) in _tones.indexed) KEmoji('$text$tone', '$name, ${_toneNames[i]} skin tone'),
     ]);
 
 final _waving = _toned('👋', 'waving hand');
 
 final _emoji = [
-  const EmojiGroup('Smileys & Emotion', [
-    Emoji('😀', 'grinning face'),
-    Emoji('😂', 'face with tears of joy'),
-    Emoji('🙂', 'slightly smiling face'),
-    Emoji('😍', 'smiling face with heart-eyes'),
-    Emoji('🤔', 'thinking face'),
-    Emoji('😴', 'sleeping face'),
-    Emoji('😭', 'loudly crying face'),
-    Emoji('😡', 'enraged face'),
+  const KEmojiGroup('Smileys & Emotion', [
+    KEmoji('😀', 'grinning face'),
+    KEmoji('😂', 'face with tears of joy'),
+    KEmoji('🙂', 'slightly smiling face'),
+    KEmoji('😍', 'smiling face with heart-eyes'),
+    KEmoji('🤔', 'thinking face'),
+    KEmoji('😴', 'sleeping face'),
+    KEmoji('😭', 'loudly crying face'),
+    KEmoji('😡', 'enraged face'),
   ]),
-  EmojiGroup('People & Body', [_waving, _toned('👍', 'thumbs up'), _toned('👏', 'clapping hands'), _toned('🙏', 'folded hands')]),
-  const EmojiGroup('Animals & Nature', [Emoji('🐶', 'dog face'), Emoji('🐱', 'cat face'), Emoji('🌻', 'sunflower'), Emoji('🌳', 'deciduous tree')]),
-  const EmojiGroup('Food & Drink', [Emoji('🍋', 'lemon'), Emoji('🍞', 'bread'), Emoji('☕', 'hot beverage')]),
+  KEmojiGroup('People & Body', [_waving, _toned('👍', 'thumbs up'), _toned('👏', 'clapping hands'), _toned('🙏', 'folded hands')]),
+  const KEmojiGroup('Animals & Nature', [KEmoji('🐶', 'dog face'), KEmoji('🐱', 'cat face'), KEmoji('🌻', 'sunflower'), KEmoji('🌳', 'deciduous tree')]),
+  const KEmojiGroup('Food & Drink', [KEmoji('🍋', 'lemon'), KEmoji('🍞', 'bread'), KEmoji('☕', 'hot beverage')]),
 ];

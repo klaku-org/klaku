@@ -1,4 +1,4 @@
-// The emoji the keyboard offers, `assets/emoji/emoji.txt`, made from
+// The emoji KEmojiPicker offers, `assets/emoji/emoji.txt`, made from
 // Unicode's list of them (the Unicode License, as LICENSE-emoji.txt beside
 // it says):
 //

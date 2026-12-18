@@ -69,8 +69,9 @@ no services, so it has no Environment; Notes on a phone, a different app
   English list, Apache 2.0, made by `tool/words.dart`) and from the
   words it learns (`PersonalWords`: typed twice, kept in `words.json` in
   the app's files, out of backups, listed in the app), no autocorrect;
-  emoji from Unicode's list (`tool/emoji.dart`), only those the phone's
-  Android draws, in a picker with their skin tones held.
+  emoji from `klaku_ui`'s `KEmojiPicker` (Unicode's list, made by its
+  `tool/emoji.dart`), only those the phone's Android draws, their skin
+  tones held.
   `KeyboardService` (Kotlin) is the input method: it starts a Flutter
   engine of its own at `keyboardMain` in `lib/main.dart`, keeps it, and
   draws it in the keyboard's window; `AndroidTextInput` is its channel,

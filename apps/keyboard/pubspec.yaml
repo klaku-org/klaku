@@ -29,4 +29,3 @@ flutter:
   uses-material-design: false
   assets:
     - assets/words/
-    - assets/emoji/

@@ -112,6 +112,10 @@ abstract class KLocalizations {
   /// its ends behind: a screen reader's name for it.
   String get placesBetween;
 
+  /// The panel of emoji a field opens on Ctrl+.: a screen reader's name
+  /// for it.
+  String get emoji;
+
   /// The button that folds a window's sidebar away, and the one that
   /// brings it back.
   String get hideSidebar;
@@ -283,6 +287,8 @@ class KLocalizationsEn extends KLocalizations {
   @override
   String get placesBetween => 'Places in between';
   @override
+  String get emoji => 'Emoji';
+  @override
   String get hideSidebar => 'Hide the sidebar';
   @override
   String get showSidebar => 'Show the sidebar';
@@ -418,6 +424,8 @@ class KLocalizationsDe extends KLocalizations {
   String contentsOf(String place) => 'Inhalt von $place';
   @override
   String get placesBetween => 'Orte dazwischen';
+  @override
+  String get emoji => 'Emoji';
   @override
   String get hideSidebar => 'Seitenleiste ausblenden';
   @override

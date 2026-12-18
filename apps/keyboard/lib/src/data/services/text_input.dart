@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/field.dart';
 
@@ -185,10 +186,10 @@ class ControllerTextInput implements TextInput {
   @override
   void heightIs(double height) => this.height = height;
 
-  /// The emoji of Noto Color Emoji as Flutter's web build falls back on it,
+  /// The emoji of Noto Color KEmoji as Flutter's web build falls back on it,
   /// 15.1, which a desktop's fonts reach too.
   @override
-  Future<double> emojiVersion() async => 15.1;
+  Future<double> emojiVersion() async => KEmoji.drawnEverywhere;
 
   void dispose() {
     controller.removeListener(_changed);

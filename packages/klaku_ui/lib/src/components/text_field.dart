@@ -1,9 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../app/localizations.dart';
+import '../emoji/emoji.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
+import '../theme/tone.dart';
 import '../tokens/scheme.dart';
+import 'emoji_picker.dart';
+import 'feedback.dart';
 import 'text_selection.dart';
 
 /// How a [KTextField] is drawn.
@@ -23,6 +30,11 @@ enum KTextFieldVariant {
 /// [placeholder] shows while it is empty. [errorText] shows under a
 /// [KTextFieldVariant.boxed] field, and edges it in danger. [leading] and
 /// [trailing] sit inside a boxed field's edge, such as a search icon.
+///
+/// Ctrl+. (or Ctrl+;), the keys a Linux desktop's own fields use, opens the
+/// emoji under the caret: a [KEmojiPicker] that leaves the focus in the
+/// field, the one pressed typed over the selection; Escape, or a press
+/// elsewhere, puts it away.
 class KTextField extends StatefulWidget {
   const KTextField({
     this.controller,
@@ -157,7 +169,106 @@ class _KTextFieldState extends State<KTextField> implements TextSelectionGesture
     super.dispose();
   }
 
-  void _redraw() => setState(() {});
+  void _redraw() {
+    // The emoji go with the field: focus elsewhere, and they are put away.
+    if (!_focusNode.hasFocus && _emojiPanel.isShowing) _emojiPanel.hide();
+    setState(() {});
+  }
+
+  /// The emoji, opened at the caret by Ctrl+. or Ctrl+;.
+  final _emojiPanel = OverlayPortalController(debugLabel: 'KTextField emoji');
+
+  bool get _canTypeEmoji => widget.enabled && !widget.readOnly && !widget.obscureText;
+
+  void _toggleEmoji() {
+    if (_emojiPanel.isShowing) return _closeEmoji();
+    setState(_emojiPanel.show);
+  }
+
+  void _closeEmoji() {
+    if (_emojiPanel.isShowing) setState(_emojiPanel.hide);
+  }
+
+  /// [emoji] typed where the caret is, over what is selected; the panel
+  /// closes and the field keeps typing.
+  void _typeEmoji(KEmoji emoji, KEmoji? of) {
+    KEmojiMemory.instance.chose(emoji, of: of);
+    final value = _controller.value;
+    final at = value.selection.isValid ? value.selection : TextSelection.collapsed(offset: value.text.length);
+    _controller.value = value.replaced(at, emoji.text);
+    widget.onChanged?.call(_controller.text);
+    _closeEmoji();
+    _focusNode.requestFocus();
+  }
+
+  /// What the emoji hang from, in [overlay]'s space: the caret across, and
+  /// down, its line in a field of many lines, or the whole of a field of
+  /// one, so they do not sit on its edge. The field itself where its text
+  /// has not been laid out.
+  Rect _caretIn(RenderBox overlay) {
+    final box = context.findRenderObject()! as RenderBox;
+    final field = MatrixUtils.transformRect(box.getTransformTo(overlay), Offset.zero & box.size);
+    final editable = editableTextKey.currentState?.renderEditable;
+    if (editable == null || !editable.attached) return field;
+    final selection = _controller.selection;
+    final local = editable.getLocalRectForCaret(TextPosition(offset: selection.isValid ? selection.extentOffset : _controller.text.length));
+    final caret = MatrixUtils.transformRect(editable.getTransformTo(overlay), local);
+    return widget.maxLines == 1 ? Rect.fromLTRB(caret.left, field.top, caret.right, field.bottom) : caret;
+  }
+
+  Widget _emojiOverlay(BuildContext context) {
+    final overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
+    return Positioned.fill(
+      child: CustomSingleChildLayout(
+        delegate: _UnderCaret(_caretIn(overlay)),
+        // Pressed in, it is part of the field, which keeps the focus.
+        child: TextFieldTapRegion(
+          onTapOutside: (_) => _closeEmoji(),
+          child: KTone.raised(fill: false, child: Builder(builder: _emojiPanelOf)),
+        ),
+      ),
+    );
+  }
+
+  Widget _emojiPanelOf(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    final colors = theme.colors;
+    return Container(
+      width: _emojiPanelSize.width,
+      height: _emojiPanelSize.height,
+      decoration: BoxDecoration(
+        color: colors.background,
+        border: Border.all(color: colors.rule),
+        borderRadius: const BorderRadius.all(KRadius.overlay),
+        boxShadow: theme.shadows.overlay,
+      ),
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        label: KLocalizations.of(context).emoji,
+        child: FutureBuilder(
+          future: KEmoji.drawable(),
+          initialData: KEmoji.drawableNow,
+          builder: (context, groups) => switch (groups.data) {
+            final groups? => ListenableBuilder(
+                listenable: KEmojiMemory.instance,
+                builder: (context, _) => KEmojiPicker(
+                  groups: groups,
+                  recent: KEmojiMemory.instance.recent,
+                  shown: KEmojiMemory.instance.shown,
+                  onEmoji: _typeEmoji,
+                ),
+              ),
+            null => Center(child: KProgress(label: KLocalizations.of(context).loading)),
+          },
+        ),
+      ),
+    );
+  }
+
+  /// Eight emoji across, and five rows of them under the groups, inside a
+  /// hairline.
+  static const _emojiPanelSize = Size(8 * KEmojiPicker.cell + 2, KEmojiPicker.barHeight + KEmojiPicker.headerHeight + 5 * KEmojiPicker.cell + 2);
 
   /// Handles show where the selection was made by touch, and not for an
   /// empty field's caret unless asked for by a long press.
@@ -242,7 +353,7 @@ class _KTextFieldState extends State<KTextField> implements TextSelectionGesture
 
     if (boxed) field = _box(context, field);
 
-    return MouseRegion(
+    final region = MouseRegion(
       cursor: widget.enabled ? SystemMouseCursors.text : SystemMouseCursors.basic,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
@@ -261,6 +372,20 @@ class _KTextFieldState extends State<KTextField> implements TextSelectionGesture
             child: Opacity(opacity: widget.enabled ? 1 : 0.5, child: field),
           ),
         ),
+      ),
+    );
+    return OverlayPortal(
+      controller: _emojiPanel,
+      overlayChildBuilder: _emojiOverlay,
+      child: CallbackShortcuts(
+        bindings: {
+          if (_canTypeEmoji) ...{
+            const SingleActivator(LogicalKeyboardKey.period, control: true): _toggleEmoji,
+            const SingleActivator(LogicalKeyboardKey.semicolon, control: true): _toggleEmoji,
+          },
+          if (_emojiPanel.isShowing) const SingleActivator(LogicalKeyboardKey.escape): _closeEmoji,
+        },
+        child: region,
       ),
     );
   }
@@ -333,4 +458,31 @@ class _KTextFieldState extends State<KTextField> implements TextSelectionGesture
       ],
     );
   }
+}
+
+/// A field's emoji, hung under its caret, or over it where there is no room
+/// under; kept off the window's edges.
+class _UnderCaret extends SingleChildLayoutDelegate {
+  const _UnderCaret(this.caret);
+
+  final Rect caret;
+
+  static const _gap = KSpace.s4;
+  static const _margin = KSpace.s8;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) => constraints.deflate(const EdgeInsets.all(_margin)).loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size child) {
+    var y = caret.bottom + _gap;
+    if (y + child.height > size.height - _margin && caret.top - _gap - child.height >= _margin) y = caret.top - _gap - child.height;
+    return Offset(
+      caret.left.clamp(_margin, math.max(_margin, size.width - _margin - child.width)),
+      y.clamp(_margin, math.max(_margin, size.height - _margin - child.height)),
+    );
+  }
+
+  @override
+  bool shouldRelayout(_UnderCaret old) => caret != old.caret;
 }

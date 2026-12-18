@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_keyboard/src/data/repositories/personal_words_store.dart';
 import 'package:klaku_keyboard/src/data/services/personal_words_file.dart';
 import 'package:klaku_keyboard/src/data/services/text_input.dart';
-import 'package:klaku_keyboard/src/domain/emoji.dart';
 import 'package:klaku_keyboard/src/domain/field.dart';
 import 'package:klaku_keyboard/src/domain/words.dart';
 import 'package:klaku_keyboard/src/ui/demo/demo_page.dart';
@@ -18,7 +17,7 @@ import 'package:klaku_ui/klaku_ui.dart';
 final testWords = Words({'hello': 120, 'help': 130, 'the': 222, 'they': 180, 'world': 110}, shortcuts: {'im': "I'm"});
 
 /// Unicode's emoji, all of them.
-final testEmoji = parseEmoji(File('assets/emoji/emoji.txt').readAsStringSync());
+final testEmoji = KEmojiGroup.parse(File('../../packages/klaku_ui/assets/emoji/emoji.txt').readAsStringSync());
 
 /// The keyboard typing into a field in the page, as on the desktop, on a
 /// phone's screen.

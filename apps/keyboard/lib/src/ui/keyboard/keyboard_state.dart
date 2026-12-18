@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
+import 'package:klaku_ui/klaku_ui.dart';
 
-import '../../domain/emoji.dart';
 import '../../domain/field.dart';
 import '../../domain/layout.dart';
 
@@ -39,16 +39,16 @@ class KeyboardState {
   final String? forgetting;
 
   /// Unicode's groups of emoji, those the system draws.
-  final List<EmojiGroup> emoji;
+  final List<KEmojiGroup> emoji;
 
   /// The emoji typed last, the latest first.
-  final List<Emoji> recent;
+  final List<KEmoji> recent;
 
   /// The skin tone last chosen for each emoji that has them, by its text.
-  final Map<String, Emoji> tones;
+  final Map<String, KEmoji> tones;
 
   List<List<Keycap>> get rows => rowsOf(page, field);
 
   /// [emoji] as the picker shows it: in the skin tone last chosen for it.
-  Emoji shown(Emoji emoji) => tones[emoji.text] ?? emoji;
+  KEmoji shown(KEmoji emoji) => tones[emoji.text] ?? emoji;
 }

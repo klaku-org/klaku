@@ -7,7 +7,6 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../data/repositories/personal_words_store.dart';
 import '../../data/services/text_input.dart';
-import '../../domain/emoji.dart';
 import '../../domain/field.dart';
 import '../../domain/layout.dart';
 import '../../domain/personal_words.dart';
@@ -21,7 +20,7 @@ import 'keyboard_state.dart';
 /// to know where a sentence starts, and takes the platform's word for it
 /// whenever the cursor moves.
 class KeyboardViewModel extends ChangeNotifier {
-  KeyboardViewModel({required this.input, Future<Words>? words, Future<List<EmojiGroup>>? emoji, this.personal}) {
+  KeyboardViewModel({required this.input, Future<Words>? words, Future<List<KEmojiGroup>>? emoji, this.personal}) {
     _events = input.events.listen(_heard);
     personal?.addListener(_ownChanged);
     words?.then((words) {
@@ -67,17 +66,16 @@ class KeyboardViewModel extends ChangeNotifier {
   List<List<Keycap>> get rows => rowsOf(_page, _field);
 
   /// Unicode's groups of emoji, those the system draws.
-  List<EmojiGroup> get emoji => _emoji;
-  List<EmojiGroup> _emoji = const [];
+  List<KEmojiGroup> get emoji => _emoji;
+  List<KEmojiGroup> _emoji = const [];
 
   /// The emoji typed last, the latest first, as many as two rows of the
   /// picker hold. Kept while the keyboard runs, and no longer.
-  List<Emoji> get recent => _recent;
-  List<Emoji> _recent = const [];
+  List<KEmoji> get recent => _chosen.recent;
   static const recentCount = 20;
 
-  /// The skin tone last chosen for each emoji that has them, by its text.
-  final _tones = <String, Emoji>{};
+  /// The emoji typed last, and the skin tone last chosen for each.
+  final _chosen = KEmojiMemory(count: recentCount);
 
   /// What the keyboard shows now, for the view to draw.
   KeyboardState get state => KeyboardState(
@@ -88,8 +86,8 @@ class KeyboardViewModel extends ChangeNotifier {
         own: {for (final word in _suggestions) if (isOwn(word)) word},
         forgetting: _forgetting,
         emoji: _emoji,
-        recent: _recent,
-        tones: Map.unmodifiable(_tones),
+        recent: _chosen.recent,
+        tones: _chosen.tones,
       );
 
   /// The text before the cursor, as last known.
@@ -256,14 +254,13 @@ class KeyboardViewModel extends ChangeNotifier {
   }
 
   /// [emoji] as the picker shows it: in the skin tone last chosen for it.
-  Emoji shown(Emoji emoji) => _tones[emoji.text] ?? emoji;
+  KEmoji shown(KEmoji emoji) => _chosen.shown(emoji);
 
   /// An emoji pressed, or one of [of]'s tones chosen, which [of] is shown
   /// in from then on.
-  void typeEmoji(Emoji emoji, {Emoji? of}) {
+  void typeEmoji(KEmoji emoji, {KEmoji? of}) {
     input.tap();
-    if (of != null) _tones[of.text] = emoji;
-    _recent = [emoji, ..._recent.where((e) => e.text != emoji.text)].take(recentCount).toList();
+    _chosen.chose(emoji, of: of);
     _write(emoji.text);
   }
 
@@ -308,6 +305,7 @@ class KeyboardViewModel extends ChangeNotifier {
   void dispose() {
     personal?.removeListener(_ownChanged);
     _events.cancel();
+    _chosen.dispose();
     super.dispose();
   }
 }

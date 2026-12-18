@@ -185,7 +185,9 @@ Lucide, as `KIcons`.
 
 **Components:** `KSurface`, `KButton`, `KIconButton`, `KCaptionButton`, `KCommandBar` and
 `KCommandButton`, `KCheckbox`, `KSwitch`, `KSegmented`, `KSwatchPicker`,
-`KTextField`, `KListRow`, `KPageTitle`, `KSectionLabel`, `KDivider`,
+`KTextField` (Ctrl+. or Ctrl+; opens the emoji at the caret), `KEmojiPicker`
+(Unicode's emoji in their groups, the recent first, skin tones held; `KEmoji`,
+`KEmojiGroup`, `KEmojiMemory`), `KListRow`, `KPageTitle`, `KSectionLabel`, `KDivider`,
 `KGrid`, `KGridCell`, `KSpan`, `KGridOverlay`, `KKeys` with `KKey`, `KTile`, `KAppTile` and `KAppIcon` (an icon, or a
 picture tinted or as it ships), `KTileBoard` (with `KTileBoardController`,
 over a `KTileLayout` of `KTilePlace`s), `KPivot` over `KPager` (with

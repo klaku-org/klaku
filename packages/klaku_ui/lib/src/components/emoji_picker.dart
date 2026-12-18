@@ -1,9 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:klaku_ui/klaku_ui.dart';
 
-import '../../domain/emoji.dart';
+import '../emoji/emoji.dart';
+import '../foundation/icons.g.dart';
+import '../foundation/metrics.dart';
+import '../theme/theme.dart';
+import 'surface.dart';
 
 /// The emoji, in Unicode's groups under a row of them, the emoji typed
 /// last first; a group pressed in the row scrolls to it. An emoji with skin
@@ -11,20 +14,20 @@ import '../../domain/emoji.dart';
 /// the tone chosen.
 ///
 /// Nothing in it takes the focus from the field typed into.
-class EmojiPicker extends StatefulWidget {
-  const EmojiPicker({required this.groups, required this.recent, required this.shown, required this.onEmoji, super.key});
+class KEmojiPicker extends StatefulWidget {
+  const KEmojiPicker({required this.groups, required this.recent, required this.shown, required this.onEmoji, super.key});
 
   /// Unicode's groups of emoji, those the system draws.
-  final List<EmojiGroup> groups;
+  final List<KEmojiGroup> groups;
 
   /// The emoji typed last, the latest first, in a section of their own.
-  final List<Emoji> recent;
+  final List<KEmoji> recent;
 
   /// An emoji as it is shown: in the skin tone last chosen for it.
-  final Emoji Function(Emoji emoji) shown;
+  final KEmoji Function(KEmoji emoji) shown;
 
   /// An emoji pressed, or one of [of]'s tones chosen.
-  final void Function(Emoji emoji, Emoji? of) onEmoji;
+  final void Function(KEmoji emoji, KEmoji? of) onEmoji;
 
   /// The row of groups.
   static const barHeight = KSpace.s40;
@@ -36,13 +39,13 @@ class EmojiPicker extends StatefulWidget {
   static const headerHeight = KSpace.s24;
 
   @override
-  State<EmojiPicker> createState() => _EmojiPickerState();
+  State<KEmojiPicker> createState() => _KEmojiPickerState();
 }
 
 /// A run of emoji under a name: a group, or those typed last.
-typedef _Section = ({String name, IconData icon, List<Emoji> emoji, bool recent});
+typedef _Section = ({String name, IconData icon, List<KEmoji> emoji, bool recent});
 
-class _EmojiPickerState extends State<EmojiPicker> {
+class _KEmojiPickerState extends State<KEmojiPicker> {
   final _scroll = ScrollController();
   final _stack = GlobalKey();
 
@@ -51,7 +54,7 @@ class _EmojiPickerState extends State<EmojiPicker> {
   String? _at;
 
   /// An emoji held, its tones offered over it, and where it is.
-  (Emoji, Rect)? _held;
+  (KEmoji, Rect)? _held;
 
   @override
   void dispose() {
@@ -83,7 +86,7 @@ class _EmojiPickerState extends State<EmojiPicker> {
     var at = 0.0;
     for (final section in sections) {
       starts.add(at);
-      at += EmojiPicker.headerHeight + (section.emoji.length / columns).ceil() * EmojiPicker.cell;
+      at += KEmojiPicker.headerHeight + (section.emoji.length / columns).ceil() * KEmojiPicker.cell;
     }
     return starts;
   }
@@ -105,7 +108,7 @@ class _EmojiPickerState extends State<EmojiPicker> {
     });
   }
 
-  void _hold(Emoji emoji, BuildContext cell) {
+  void _hold(KEmoji emoji, BuildContext cell) {
     final box = cell.findRenderObject()! as RenderBox;
     final stack = _stack.currentContext!.findRenderObject()! as RenderBox;
     setState(() => _held = (emoji, box.localToGlobal(Offset.zero, ancestor: stack) & box.size));
@@ -122,13 +125,13 @@ class _EmojiPickerState extends State<EmojiPicker> {
           final sections = _sections;
           return LayoutBuilder(
             builder: (context, constraints) {
-              final columns = math.max(6, (constraints.maxWidth / EmojiPicker.cell).floor());
+              final columns = math.max(6, (constraints.maxWidth / KEmojiPicker.cell).floor());
               final width = constraints.maxWidth / columns;
               final starts = _starts(sections, columns);
               _keepPlace(sections, starts);
               final at = math.max(0, sections.indexWhere((s) => s.name == _at));
 
-              Widget cell(Emoji emoji, {required bool recent}) {
+              Widget cell(KEmoji emoji, {required bool recent}) {
                 final shown = recent ? emoji : widget.shown(emoji);
                 return Builder(
                   builder: (cell) => KSurface(
@@ -153,14 +156,14 @@ class _EmojiPickerState extends State<EmojiPicker> {
                     for (final section in sections) ...[
                       SliverToBoxAdapter(
                         child: Container(
-                          height: EmojiPicker.headerHeight,
+                          height: KEmojiPicker.headerHeight,
                           padding: const EdgeInsets.symmetric(horizontal: KSpace.s8),
                           alignment: AlignmentDirectional.bottomStart,
                           child: Text(section.name, style: theme.typography.label.copyWith(color: colors.inkMuted)),
                         ),
                       ),
                       SliverGrid(
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: columns, mainAxisExtent: EmojiPicker.cell),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: columns, mainAxisExtent: KEmojiPicker.cell),
                         delegate: SliverChildBuilderDelegate((context, i) => cell(section.emoji[i], recent: section.recent), childCount: section.emoji.length),
                       ),
                     ],
@@ -171,7 +174,7 @@ class _EmojiPickerState extends State<EmojiPicker> {
               return Column(
                 children: [
                   SizedBox(
-                    height: EmojiPicker.barHeight,
+                    height: KEmojiPicker.barHeight,
                     child: Row(
                       children: [
                         for (final (i, section) in sections.indexed)
@@ -208,7 +211,7 @@ class _EmojiPickerState extends State<EmojiPicker> {
                             emoji: emoji,
                             over: rect,
                             width: width,
-                            room: Size(constraints.maxWidth, constraints.maxHeight - EmojiPicker.barHeight),
+                            room: Size(constraints.maxWidth, constraints.maxHeight - KEmojiPicker.barHeight),
                             style: emojiStyle,
                             onChosen: (tone) {
                               setState(() => _held = null);
@@ -234,12 +237,12 @@ class _EmojiPickerState extends State<EmojiPicker> {
 class _Tones extends StatelessWidget {
   const _Tones({required this.emoji, required this.over, required this.width, required this.room, required this.style, required this.onChosen});
 
-  final Emoji emoji;
+  final KEmoji emoji;
   final Rect over;
   final double width;
   final Size room;
   final TextStyle style;
-  final ValueChanged<Emoji> onChosen;
+  final ValueChanged<KEmoji> onChosen;
 
   @override
   Widget build(BuildContext context) {
@@ -247,10 +250,10 @@ class _Tones extends StatelessWidget {
     final options = [emoji, ...emoji.tones];
     final across = options.length * width;
     final left = (over.center.dx - across / 2).clamp(0.0, math.max(0.0, room.width - across)).toDouble();
-    final top = over.top >= EmojiPicker.cell ? over.top - EmojiPicker.cell : over.bottom;
+    final top = over.top >= KEmojiPicker.cell ? over.top - KEmojiPicker.cell : over.bottom;
     return Positioned(
       left: left,
-      top: math.min(top, room.height - EmojiPicker.cell),
+      top: math.min(top, room.height - KEmojiPicker.cell),
       child: Container(
         decoration: BoxDecoration(color: theme.colors.surfaceRaised, boxShadow: theme.shadows.overlay),
         child: Row(
@@ -259,7 +262,7 @@ class _Tones extends StatelessWidget {
               KSurface(
                 onPressed: () => onChosen(tone),
                 width: width,
-                height: EmojiPicker.cell,
+                height: KEmojiPicker.cell,
                 semanticLabel: tone.name,
                 alignment: Alignment.center,
                 child: Text(tone.text, style: style),
