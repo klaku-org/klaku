@@ -345,7 +345,7 @@ class KSelect<T> extends StatelessWidget {
         for (final (i, value) in values.indexed)
           KMenuItem(
             label: labelOf(value),
-            icon: value == selected ? KIcons.check : null,
+            checked: value == selected,
             semanticIdentifier: semanticIdentifier == null ? null : '$semanticIdentifier.$i',
             onPressed: onChanged == null ? null : () => onChanged(value),
           ),

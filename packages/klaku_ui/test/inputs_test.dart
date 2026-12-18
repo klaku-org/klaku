@@ -116,6 +116,26 @@ void main() {
     expect(find.text('green'), findsNothing, reason: 'the menu closed');
   });
 
+  testWidgets('a field is a well with no edge, ringed once typed in, and edged at high contrast', (tester) async {
+    Future<BoxDecoration> box({KContrast contrast = KContrast.normal, String? error}) async {
+      await tester.pumpWidget(KApp(contrast: contrast, home: Center(child: SizedBox(width: 200, child: KTextField(placeholder: 'Name', errorText: error)))));
+      await tester.pumpAndSettle();
+      return tester.widget<AnimatedContainer>(find.descendant(of: find.byType(KTextField), matching: find.byType(AnimatedContainer))).decoration! as BoxDecoration;
+    }
+
+    Color edgeOf(BoxDecoration d) => (d.border! as Border).top.color;
+    final rest = await box();
+    expect(edgeOf(rest).a, 0, reason: 'the fill says where to type');
+    expect(rest.boxShadow, isEmpty);
+    await tester.tap(find.byType(EditableText));
+    await tester.pumpAndSettle();
+    final focused = tester.widget<AnimatedContainer>(find.descendant(of: find.byType(KTextField), matching: find.byType(AnimatedContainer))).decoration! as BoxDecoration;
+    expect(edgeOf(focused).a, 1, reason: 'ringed while typed in');
+    expect(focused.boxShadow, isNotEmpty);
+    expect(edgeOf(await box(error: 'Wrong')).a, 1, reason: 'edged in danger when wrong');
+    expect(edgeOf(await box(contrast: KContrast.high)).a, 1, reason: 'at high contrast an edge says where it is');
+  });
+
   testWidgets('a search field clears by its button, or by Escape', (tester) async {
     final typed = <String>[];
     await tester.pumpWidget(KApp(home: Center(child: SizedBox(width: 300, child: KSearchField(onChanged: typed.add)))));

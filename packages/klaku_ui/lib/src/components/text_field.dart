@@ -3,12 +3,13 @@ import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
+import '../tokens/scheme.dart';
 import 'text_selection.dart';
 
 /// How a [KTextField] is drawn.
 enum KTextFieldVariant {
-  /// A field among controls: sunken and edged, ringed in the focus colour
-  /// while typed in.
+  /// A field among controls: a sunken well, raised and ringed in the focus
+  /// colour while typed in; edged at high contrast.
   boxed,
 
   /// Text alone, for a field that is the page: an editor, a title.
@@ -270,19 +271,30 @@ class _KTextFieldState extends State<KTextField> implements TextSelectionGesture
     final focused = _focusNode.hasFocus;
     final error = widget.errorText;
     final multiline = widget.maxLines != 1;
+    // A well: the sunken fill says where to type, with no edge until it is
+    // typed in or wrong, so a field is no heavier than the controls beside
+    // it. At high contrast it keeps an edge of the contrast edges reach.
+    final high = theme.scheme.contrast == KContrast.high;
     final edge = error != null
         ? colors.dangerInk
         : focused
             ? colors.focus
-            : _hovered
-                ? colors.ink.withValues(alpha: 0.6)
-                : colors.ruleStrong;
+            : !high
+                ? colors.ruleStrong.withValues(alpha: 0)
+                : _hovered
+                    ? colors.ink.withValues(alpha: 0.6)
+                    : colors.ruleStrong;
+    final fill = focused
+        ? colors.surfaceRaised
+        : _hovered
+            ? Color.alphaBlend(colors.stateLayer(const {WidgetState.hovered}, on: colors.ink), colors.surfaceSunken)
+            : colors.surfaceSunken;
     final box = AnimatedContainer(
       duration: KMotion.of(context).fast,
       constraints: BoxConstraints(minHeight: theme.density.controlHeight),
       padding: EdgeInsets.symmetric(horizontal: KSpace.s8, vertical: multiline ? KSpace.s8 : 0),
       decoration: BoxDecoration(
-        color: focused ? colors.surfaceRaised : colors.surfaceSunken,
+        color: fill,
         borderRadius: const BorderRadius.all(KRadius.control),
         border: Border.all(color: edge),
         // A second pixel of edge while focused, outside, so nothing moves.
