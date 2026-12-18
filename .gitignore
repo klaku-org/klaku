@@ -68,3 +68,6 @@ site/src/design/demo/
 
 # The browser tool's working folder (snapshots, screenshots, logs).
 .playwright-mcp/
+
+# The compositor's Rust build (compositor/).
+compositor/target/

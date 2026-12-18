@@ -1,0 +1,14 @@
+# klaku_compositor
+
+The Klaku desktop's **compositor**, in Rust on
+Smithay: it embeds the Flutter engine, which draws the desktop
+(`apps/desktop`), and serves Wayland clients, each window a texture in
+it. Three threads that meet at mutexes: winit's (the window, input, the
+engine's platform tasks), Wayland's (`src/wayland/`) and the engine's
+raster thread (`src/textures.rs`). The shell and it talk over four JSON
+channels (`src/channels.rs`); input is routed here, against the
+rectangles the shell shows, never through Dart. The engine is the flake's
+(`nix/flutter-engine.nix`). Run with `klaku-desktop-run` from the flake's
+shell; how it works, and what real clients taught it, in `README.md`.
+`cargo clippy` and `cargo test` in the pre-commit hook. Open work in
+`apps/desktop/todo.md`, the MVP's plan in `apps/desktop/plan.md`.

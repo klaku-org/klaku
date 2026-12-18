@@ -10,6 +10,7 @@ environment:
 
 workspace:
   - apps/calculator
+  - apps/desktop
   - apps/files
   - apps/keyboard
   - apps/notes

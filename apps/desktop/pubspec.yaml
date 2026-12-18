@@ -1,0 +1,27 @@
+name: klaku_desktop
+description: "Klaku Desktop: the shell the compositor draws, windows, frames and the panel."
+publish_to: 'none'
+
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.3
+
+# One of the apps in the Klaku workspace; see the root pubspec.
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  klaku_app: any
+
+  klaku_ui: any
+  klaku_window: any
+
+dev_dependencies:
+  klaku_agent: any
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0

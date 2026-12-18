@@ -1,0 +1,20 @@
+[package]
+name = "klaku_compositor"
+version = "0.1.0"
+edition = "2021"
+description = "The Klaku desktop's compositor: embeds the Flutter engine, which draws the desktop, and serves Wayland clients as textures in it."
+license-file = "../LICENSE"
+
+[dependencies]
+winit = "0.30"
+raw-window-handle = "0.6"
+khronos-egl = { version = "6", features = ["static", "1_5"] }
+smithay = { version = "0.7.0", default-features = false, features = ["backend_egl", "renderer_gl", "wayland_frontend", "desktop", "backend_drm"] }
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client"] }
+memmap2 = "0.9.11"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.151"
+
+[build-dependencies]
+bindgen = "0.70"

@@ -68,6 +68,31 @@
             '';
           };
 
+          # The engine the desktop's compositor embeds, pinned to this
+          # Flutter's revision; see apps/desktop.
+          flutterEngine = pkgs.callPackage ./nix/flutter-engine.nix { inherit flutter; };
+          desktopRun = pkgs.callPackage ./nix/desktop-run.nix { inherit nixGLIntel; };
+
+          # What the compositor (compositor/) builds and links against: the
+          # engine, EGL and GLES, Wayland, xkbcommon, and bindgen's clang.
+          compositorInputs = [
+            pkgs.cargo
+            pkgs.rustc
+            pkgs.clippy
+            pkgs.rustfmt
+            pkgs.rust-analyzer
+            pkgs.pkg-config
+            pkgs.rustPlatform.bindgenHook
+            pkgs.libGL
+            pkgs.wayland
+            pkgs.libxkbcommon
+            # Clients to try it with, and to see what they are told.
+            pkgs.foot
+            pkgs.wayland-utils
+            pkgs.wev
+            desktopRun
+          ];
+
           # `klaku`: the agent's side of an app open to agents; see
           # packages/klaku_agent.
           agentCli = pkgs.writeShellApplication {
@@ -84,13 +109,18 @@
           default = pkgs.mkShell ({
             # Node is for the website in site/ (11ty).
             nativeBuildInputs = [ flutter pkgs.nodejs agentCli ]
-              ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ nixGLIntel (appRun "notes") (appRun "calculator") (appRun "keyboard") (appRun "files") ]
+              ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux ([ nixGLIntel (appRun "notes") (appRun "calculator") (appRun "keyboard") (appRun "files") ] ++ compositorInputs)
               # scrcpy shows the phone in a window, to watch and tap it from here.
               ++ lib.optionals withAndroid [ android.platform-tools pkgs.jdk21 pkgs.scrcpy ];
 
             # Plain `dart` finds the Flutter SDK only through this.
             FLUTTER_ROOT = "${flutter}";
-
+          } // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+            # The compositor's build.rs links the engine from here (not
+            # FLUTTER_ENGINE, which the flutter tool takes as an engine to
+            # build with).
+            KLAKU_FLUTTER_ENGINE = "${flutterEngine}";
+          } // {
             # The checks before a commit, in .githooks.
             shellHook = ''
               git config core.hooksPath .githooks 2>/dev/null || true
@@ -106,6 +136,12 @@
             # that NixOS is not; the SDK's runs.
             GRADLE_OPTS = "-Dorg.gradle.project.android.aapt2FromMavenOverride=${androidSdk}/build-tools/36.0.0/aapt2";
           });
+        });
+
+      # What others can build or run: `nix build .#flutter-engine`.
+      packages = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (system:
+        let pkgs = nixpkgs.legacyPackages.${system}; in {
+          flutter-engine = pkgs.callPackage ./nix/flutter-engine.nix { flutter = pkgs.flutter347; };
         });
 
       formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixpkgs-fmt);

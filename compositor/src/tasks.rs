@@ -1,0 +1,91 @@
+//! The engine's platform task runner.
+//!
+//! The embedder API dispatches platform messages — and anything else it needs
+//! the platform thread for — as *tasks*, posted to whichever thread called
+//! `FlutterEngineRun`. That thread is the winit thread, which is parked inside
+//! the event loop and services nothing on its own. Without a task runner the
+//! engine queues platform messages and the embedder never hears from Dart at
+//! all, silently: the shell sends, nothing arrives, and nothing errors.
+//!
+//! So tasks are queued here, the loop is woken, and the winit thread drains
+//! them at the deadline the engine asked for.
+
+use std::sync::Mutex;
+use std::thread::ThreadId;
+
+use winit::event_loop::EventLoopProxy;
+
+use crate::embedder as ffi;
+use crate::KlakuEvent;
+
+struct Pending {
+    task: ffi::FlutterTask,
+    target_nanos: u64,
+}
+
+// FlutterTask is an opaque runner pointer plus an id. It is only ever created
+// by the engine and handed straight back, and only touched on the thread that
+// drains the queue.
+unsafe impl Send for Pending {}
+
+pub struct TaskQueue {
+    pending: Mutex<Vec<Pending>>,
+    main_thread: ThreadId,
+    proxy: EventLoopProxy<KlakuEvent>,
+}
+
+impl TaskQueue {
+    pub fn new(proxy: EventLoopProxy<KlakuEvent>) -> Self {
+        TaskQueue {
+            pending: Mutex::new(Vec::new()),
+            main_thread: std::thread::current().id(),
+            proxy,
+        }
+    }
+
+    pub fn runs_on_current_thread(&self) -> bool {
+        std::thread::current().id() == self.main_thread
+    }
+
+    fn post(&self, task: ffi::FlutterTask, target_nanos: u64) {
+        if let Ok(mut pending) = self.pending.lock() {
+            pending.push(Pending { task, target_nanos });
+        }
+        // Wake the loop; it may be blocked waiting for input that never comes.
+        let _ = self.proxy.send_event(KlakuEvent::EngineTask);
+    }
+
+    /// Removes every task due at or before `now`, leaving the rest queued.
+    /// Returns them alongside the next deadline, if any remains.
+    pub fn take_due(&self, now: u64) -> (Vec<ffi::FlutterTask>, Option<u64>) {
+        let Ok(mut pending) = self.pending.lock() else {
+            return (Vec::new(), None);
+        };
+
+        let mut due = Vec::new();
+        let mut next: Option<u64> = None;
+        pending.retain(|item| {
+            if item.target_nanos <= now {
+                due.push(item.task);
+                false
+            } else {
+                next = Some(next.map_or(item.target_nanos, |n: u64| n.min(item.target_nanos)));
+                true
+            }
+        });
+
+        (due, next)
+    }
+}
+
+pub unsafe extern "C" fn runs_task_on_current_thread(user_data: *mut std::ffi::c_void) -> bool {
+    (*(user_data as *const TaskQueue)).runs_on_current_thread()
+}
+
+pub unsafe extern "C" fn post_task(
+    task: ffi::FlutterTask,
+    target_time_nanos: u64,
+    user_data: *mut std::ffi::c_void,
+) {
+    (*(user_data as *const TaskQueue)).post(task, target_time_nanos);
+}

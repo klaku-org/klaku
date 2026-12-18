@@ -1,0 +1,123 @@
+//! The Klaku compositor: a Rust host that embeds the Flutter engine and serves
+//! Wayland clients, compositing them into the shell it renders.
+//!
+//! See README.md for the architecture, and `klaku-desktop-run` to run it.
+
+mod app;
+mod channels;
+mod embedder;
+mod engine;
+mod frame_debug;
+mod gl;
+mod input;
+mod layout;
+mod surfaces;
+mod tasks;
+mod textures;
+mod wayland;
+
+use std::path::PathBuf;
+use std::sync::atomic::AtomicBool;
+use std::sync::Arc;
+
+use winit::event_loop::{ControlFlow, EventLoop};
+
+use crate::app::{App, Paths};
+use crate::layout::SharedLayout;
+
+/// Wakes the winit loop from another thread.
+#[derive(Debug, Clone, Copy)]
+pub enum KlakuEvent {
+    /// Compositor state changed and the engine needs telling.
+    WaylandUpdate,
+    /// The engine posted work to the platform task runner.
+    EngineTask,
+    /// The shell published new content geometry or focus.
+    LayoutChanged,
+    /// A client asked for its window to be dragged.
+    MoveRequest(i64),
+}
+
+fn main() {
+    // The shell shares this process, so it reads this to know it draws a
+    // desktop rather than invented windows. Set before any thread starts.
+    std::env::set_var("KLAKU_COMPOSITOR", "1");
+
+    let paths = match resolve_paths() {
+        Ok(paths) => paths,
+        Err(e) => {
+            eprintln!("[main] {e}");
+            eprintln!("       run `flutter build bundle` in apps/desktop first, or klaku-desktop-run");
+            std::process::exit(1);
+        }
+    };
+
+    frame_debug::spawn();
+
+    let registry = surfaces::shared();
+    let layout = SharedLayout::default();
+    let frame_available = Arc::new(AtomicBool::new(false));
+
+    let event_loop = EventLoop::<KlakuEvent>::with_user_event()
+        .build()
+        .expect("event loop");
+
+    // Built on the main thread: the queue records which thread that is, since
+    // the engine asks whether a task can run on the current one.
+    let tasks = Arc::new(tasks::TaskQueue::new(event_loop.create_proxy()));
+    let proxy = event_loop.create_proxy();
+
+    let server = match wayland::spawn(
+        Arc::clone(&registry),
+        Arc::clone(&frame_available),
+        event_loop.create_proxy(),
+    ) {
+        Ok(server) => server,
+        Err(e) => {
+            eprintln!("[main] wayland server failed to start: {e}");
+            std::process::exit(1);
+        }
+    };
+    eprintln!(
+        "[main] wayland server on {} — try: WAYLAND_DISPLAY={} <app>",
+        server.socket_name, server.socket_name
+    );
+
+    // The engine drives its own frame scheduling; the event loop only has to
+    // stay alive and pump input.
+    event_loop.set_control_flow(ControlFlow::Wait);
+    event_loop
+        .run_app(&mut App::new(
+            paths,
+            registry,
+            layout,
+            frame_available,
+            server.input,
+            server.requests,
+            tasks,
+            proxy,
+        ))
+        .expect("event loop exited with an error");
+}
+
+/// The shell's `flutter_assets` and the engine's ICU data: from
+/// `KLAKU_SHELL_ASSETS` and `KLAKU_ICU_DATA` when set, as a package sets
+/// them, or else the working tree's build and the engine it was built with.
+fn resolve_paths() -> Result<Paths, String> {
+    let assets = match std::env::var_os("KLAKU_SHELL_ASSETS") {
+        Some(path) => PathBuf::from(path),
+        None => PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../apps/desktop/build/flutter_assets"),
+    };
+    let icu = PathBuf::from(
+        std::env::var_os("KLAKU_ICU_DATA").unwrap_or_else(|| env!("KLAKU_DEFAULT_ICU").into()),
+    );
+
+    for (label, path) in [("assets", &assets), ("icu", &icu)] {
+        if !path.exists() {
+            return Err(format!("missing {label}: {}", path.display()));
+        }
+    }
+
+    Ok(Paths { assets, icu })
+}

@@ -1,0 +1,130 @@
+import 'dart:async';
+import 'dart:ui';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
+import '../../domain/client.dart';
+import 'window_source.dart';
+
+/// The windows the compositor (`compositor/`) serves, over its platform
+/// channels: JSON both ways, as `compositor/src/channels.rs` writes and
+/// reads it. The traffic is a window list and rectangles, never pixels,
+/// which reach the shell as textures.
+class CompositorSource implements WindowSource {
+  CompositorSource() {
+    _windows.setMessageHandler((message) async {
+      if (message is Map) _clients.value = parseClients(message);
+      return null;
+    });
+    _gestures.setMessageHandler((message) async {
+      if (message case {'type': 'move', 'textureId': final num id}) _moves.add(id.toInt());
+      return null;
+    });
+  }
+
+  static const _windows = BasicMessageChannel<Object?>('klaku/windows', JSONMessageCodec());
+  static const _layout = BasicMessageChannel<Object?>('klaku/layout', JSONMessageCodec());
+  static const _requests = BasicMessageChannel<Object?>('klaku/requests', JSONMessageCodec());
+  static const _gestures = BasicMessageChannel<Object?>('klaku/gestures', JSONMessageCodec());
+
+  final _clients = ValueNotifier(const Clients());
+  final _moves = StreamController<int>.broadcast();
+  String? _lastLayout;
+
+  /// The compositor's pixels are the output's, physical; the shell's are
+  /// logical.
+  double get _ratio => PlatformDispatcher.instance.implicitView?.devicePixelRatio ?? 1;
+
+  @override
+  ValueListenable<Clients> get clients => _clients;
+
+  @override
+  Stream<int> get moveRequests => _moves.stream;
+
+  @override
+  void close(int id) => _requests.send({'type': 'close', 'textureId': id});
+
+  @override
+  void resize(int id, Size size) =>
+      _requests.send({'type': 'resize', 'textureId': id, 'width': size.width.round(), 'height': size.height.round()});
+
+  @override
+  void maximize(int id, {required bool maximized, required Size size}) => _requests.send({
+        'type': 'maximize',
+        'textureId': id,
+        'maximized': maximized,
+        'width': size.width.round(),
+        'height': size.height.round(),
+      });
+
+  @override
+  void showContent(List<(int, Rect)> content, {required int? focused}) {
+    final ratio = _ratio;
+    final message = {
+      'windows': [
+        for (final (id, rect) in content)
+          {'textureId': id, 'x': rect.left * ratio, 'y': rect.top * ratio, 'width': rect.width * ratio, 'height': rect.height * ratio},
+      ],
+      'focused': ?focused,
+    };
+    // The shell shows its content after every frame it lays out, and most
+    // are the same as the last.
+    final encoded = message.toString();
+    if (encoded == _lastLayout) return;
+    _lastLayout = encoded;
+    _layout.send(message);
+  }
+
+  @override
+  void dispose() {
+    _windows.setMessageHandler(null);
+    _gestures.setMessageHandler(null);
+    _moves.close();
+    _clients.dispose();
+  }
+}
+
+/// The compositor's report of its windows and popups.
+@visibleForTesting
+Clients parseClients(Map<Object?, Object?> message) {
+  double number(Map<Object?, Object?> entry, String key, [double fallback = 0]) => (entry[key] as num?)?.toDouble() ?? fallback;
+  Rect crop(Map<Object?, Object?> entry, Size buffer) => Rect.fromLTWH(
+        number(entry, 'cropX'),
+        number(entry, 'cropY'),
+        number(entry, 'cropWidth', buffer.width),
+        number(entry, 'cropHeight', buffer.height),
+      );
+
+  return Clients(
+    windows: [
+      for (final entry in (message['windows'] as List? ?? const []).whereType<Map<Object?, Object?>>())
+        if (entry['textureId'] case final num id)
+          () {
+            final buffer = Size(number(entry, 'width'), number(entry, 'height'));
+            return Client(
+              id: id.toInt(),
+              title: entry['title'] as String? ?? '',
+              appId: entry['appId'] as String? ?? '',
+              buffer: buffer,
+              crop: crop(entry, buffer),
+              serverDecorated: entry['serverDecorated'] as bool? ?? false,
+            );
+          }(),
+    ],
+    popups: [
+      for (final entry in (message['popups'] as List? ?? const []).whereType<Map<Object?, Object?>>())
+        if ((entry['textureId'], entry['parentTextureId']) case (final num id, final num parent))
+          () {
+            final buffer = Size(number(entry, 'width'), number(entry, 'height'));
+            return Popup(
+              id: id.toInt(),
+              parent: parent.toInt(),
+              offset: Offset(number(entry, 'x'), number(entry, 'y')),
+              buffer: buffer,
+              crop: crop(entry, buffer),
+            );
+          }(),
+    ],
+  );
+}

@@ -1,0 +1,194 @@
+//! Protocol handler implementations.
+//!
+//! Every `impl` here is Smithay asking "what should the compositor do when a
+//! client does X". The policy is deliberately thin: state lives in
+//! [`ServerState`], buffer work lives in [`super::buffers`].
+
+use std::sync::atomic::Ordering;
+
+use smithay::backend::allocator::dmabuf::Dmabuf;
+use smithay::input::pointer::CursorImageStatus;
+use smithay::input::{Seat, SeatHandler, SeatState};
+use smithay::reexports::wayland_server::protocol::wl_buffer::WlBuffer;
+use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
+use smithay::reexports::wayland_server::{Client, Resource};
+use smithay::wayland::buffer::BufferHandler;
+use smithay::wayland::compositor::{
+    with_states, CompositorClientState, CompositorHandler, CompositorState,
+};
+use smithay::wayland::dmabuf::{DmabufGlobal, DmabufHandler, DmabufState, ImportNotifier};
+use smithay::wayland::output::OutputHandler;
+use smithay::wayland::selection::data_device::{
+    ClientDndGrabHandler, DataDeviceHandler, DataDeviceState, ServerDndGrabHandler,
+};
+use smithay::wayland::selection::SelectionHandler;
+use smithay::wayland::shell::xdg::XdgToplevelSurfaceData;
+use smithay::wayland::shm::{ShmHandler, ShmState};
+use smithay::{
+    delegate_compositor, delegate_data_device, delegate_dmabuf, delegate_output, delegate_seat,
+    delegate_shm,
+};
+
+use super::buffers;
+use super::state::{KlakuClientState, ServerState};
+use crate::KlakuEvent;
+
+impl CompositorHandler for ServerState {
+    fn compositor_state(&mut self) -> &mut CompositorState {
+        &mut self.compositor
+    }
+
+    fn client_compositor_state<'a>(&self, client: &'a Client) -> &'a CompositorClientState {
+        &client
+            .get_data::<KlakuClientState>()
+            .expect("client without klaku state")
+            .compositor
+    }
+
+    fn commit(&mut self, surface: &WlSurface) {
+        let surface_id = surface.id().protocol_id();
+        self.update_metadata(surface, surface_id);
+
+        let Some(committed) = buffers::take_committed(surface) else {
+            return;
+        };
+
+        let texture_id = {
+            let mut reg = self.registry.lock().unwrap();
+
+            // Windows and popups both composite; anything else that commits --
+            // subsurfaces, cursors -- is part of some surface's content rather
+            // than a surface of its own. Registering those produced phantom
+            // entries with no title.
+            let Some(buf) = reg.buffer_mut(surface_id) else {
+                return;
+            };
+
+            let crop = committed
+                .crop
+                .map(|c| (c.loc.x, c.loc.y, c.size.w, c.size.h))
+                .unwrap_or(buf.crop);
+
+            // A surface's size reaches us only by committing a buffer, so the
+            // shell has to be told the list changed when it does. Without this
+            // a popup is announced before it has any pixels, reports a size of
+            // zero, and is never heard from again -- and a client that resizes
+            // itself keeps the shell's old geometry.
+            let resized = (buf.width, buf.height, buf.crop) != (committed.width, committed.height, crop);
+            if resized {
+                eprintln!(
+                    "[wayland] surface {surface_id} buffer {}x{} visible {crop:?}",
+                    committed.width, committed.height
+                );
+            }
+
+            buf.width = committed.width;
+            buf.height = committed.height;
+            buf.crop = crop;
+            buf.content = committed.content;
+            buf.generation += 1;
+
+            let texture_id = buf.texture_id;
+            reg.list_dirty |= resized;
+            texture_id
+        };
+
+        // Remembered so input routing can turn a texture id back into the
+        // surface it belongs to.
+        self.surfaces.insert(texture_id, surface.clone());
+
+        crate::frame_debug::count(&crate::frame_debug::COMMITS);
+        self.frame_available.store(true, Ordering::Release);
+        let _ = self.proxy.send_event(KlakuEvent::WaylandUpdate);
+    }
+}
+
+impl ServerState {
+    /// Titles arrive after mapping, so they are re-read on every commit.
+    fn update_metadata(&mut self, surface: &WlSurface, surface_id: u32) {
+        let meta = with_states(surface, |states| {
+            states
+                .data_map
+                .get::<XdgToplevelSurfaceData>()
+                .and_then(|d| d.lock().ok())
+                .map(|d| (d.title.clone(), d.app_id.clone()))
+        });
+
+        let Some((title, app_id)) = meta else {
+            return;
+        };
+        let mut reg = self.registry.lock().unwrap();
+        if let Some(title) = title {
+            if reg.set_title(surface_id, title.clone()) {
+                eprintln!("[wayland] surface {surface_id} titled {title:?}");
+            }
+        }
+        if let Some(app_id) = app_id {
+            reg.set_app_id(surface_id, app_id);
+        }
+    }
+}
+
+impl SeatHandler for ServerState {
+    type KeyboardFocus = WlSurface;
+    type PointerFocus = WlSurface;
+    type TouchFocus = WlSurface;
+
+    fn seat_state(&mut self) -> &mut SeatState<ServerState> {
+        &mut self.seat_state
+    }
+
+    fn focus_changed(&mut self, _seat: &Seat<Self>, _focused: Option<&WlSurface>) {}
+    fn cursor_image(&mut self, _seat: &Seat<Self>, _image: CursorImageStatus) {}
+}
+
+impl OutputHandler for ServerState {}
+
+impl DmabufHandler for ServerState {
+    fn dmabuf_state(&mut self) -> &mut DmabufState {
+        &mut self.dmabuf_state
+    }
+
+    /// Accepting here only promises the buffer is well-formed. The real import
+    /// happens on the raster thread, where a GL context exists.
+    fn dmabuf_imported(
+        &mut self,
+        _global: &DmabufGlobal,
+        _dmabuf: Dmabuf,
+        notifier: ImportNotifier,
+    ) {
+        let _ = notifier.successful::<ServerState>();
+    }
+}
+
+// GTK refuses to map a window without a data device, even if nothing is ever
+// dragged. Empty implementations satisfy the handshake.
+impl SelectionHandler for ServerState {
+    type SelectionUserData = ();
+}
+
+impl DataDeviceHandler for ServerState {
+    fn data_device_state(&self) -> &DataDeviceState {
+        &self.data_device
+    }
+}
+
+impl ClientDndGrabHandler for ServerState {}
+impl ServerDndGrabHandler for ServerState {}
+
+impl BufferHandler for ServerState {
+    fn buffer_destroyed(&mut self, _buffer: &WlBuffer) {}
+}
+
+impl ShmHandler for ServerState {
+    fn shm_state(&self) -> &ShmState {
+        &self.shm
+    }
+}
+
+delegate_compositor!(ServerState);
+delegate_shm!(ServerState);
+delegate_seat!(ServerState);
+delegate_output!(ServerState);
+delegate_data_device!(ServerState);
+delegate_dmabuf!(ServerState);

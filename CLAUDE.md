@@ -23,7 +23,8 @@ fails a view with no story. The steps for a new screen are the
 `new-screen` skill. What differs by platform is the
 app's `Environment` (`lib/src/data/services/environment.dart`), made once
 per platform: Android's and the desktop's in `native_environment.dart`,
-the web demo's in `main_web.dart` or the class itself. The calculator has
+the web demo's in `main_web.dart` or the class itself; Klaku Desktop's,
+the compositor's windows or invented ones. The calculator has
 no services, so it has no Environment; Notes on a phone, a different app
 (pages, shared storage), still makes what it runs over in `main.dart`.
 
@@ -35,6 +36,11 @@ no services, so it has no Environment; Notes on a phone, a different app
   phone's home.
 - `apps/keyboard`: **Klaku Keyboard**, an Android keyboard that suggests,
   corrects and learns words, with emoji.
+- `apps/desktop`: **Klaku Desktop**, the desktop environment's shell:
+  windows, their frames and the panel, drawn by Flutter in the compositor.
+- `compositor`: the desktop's **Wayland compositor**, in Rust, embedding
+  the Flutter engine that draws the shell; `klaku-desktop-run` runs it
+  nested, with hot reload.
 - `packages/klaku_ui`: the **design system** every app draws with, on
   Flutter's widgets layer, and its Widgetbook.
 - `packages/klaku_window`: the frame a **frameless window** draws for
