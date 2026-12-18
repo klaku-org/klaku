@@ -1,20 +1,19 @@
 ---
-paths:
-  - "apps/*/lib/src/ui/**"
-  - "apps/*/lib/views.dart"
-  - "packages/klaku_ui/widgetbook/lib/apps/**"
+name: new-screen
+description: Adds a screen to a Klaku app, or a new state of one, split into a view drawn from values, a thin page, an export for the Widgetbook and a story there. Use when making or reshaping anything under an app's lib/src/ui, its lib/views.dart, or the Widgetbook's apps folder.
 ---
 
-# An app's screens
+# A screen, or a state of one
 
 Each screen is a view the Widgetbook can draw from values, and a page that
-runs it (see `CLAUDE.md`). A new screen, or a new state of one:
+runs it (see the root `CLAUDE.md`). A new screen, or a new state of one:
 
 1. `<screen>_view.dart`: draws from values and `on…` callbacks alone; a null
    callback leaves its command out. Many values go in an immutable
    `<screen>_state.dart`, which the view model gives as `state`. What is
    the view's own (focus, a menu open, a field's controller where nothing
-   else edits it) stays in the view.
+   else edits it) stays in the view. It draws with `klaku_ui` alone; a
+   piece the design system lacks is added there, not made in the app.
 2. `<screen>_page.dart`: thin. A `ListenableBuilder` over the view model,
    handing the view its state and callbacks; the platform (clipboard,
    dialogs over services, the window) is wired here, not in the view.
@@ -26,9 +25,14 @@ runs it (see `CLAUDE.md`). A new screen, or a new state of one:
    framed at the window's or phone's size (`framed`, `ignore` from
    `frame.dart`); its paths in `widgetbook/test/widgetbook_test.dart`.
    `widgetbook/test/apps_test.dart` fails a view with no story.
-5. A change in look: `flutter test --update-goldens` in the app and look
-   at `test/screens/`.
+5. The screen in the app's `test/screens_test.dart`, light and dark, and
+   in its `test/agent_test.dart` (`expectAgentReady`: everything pressable
+   labelled, every field focusable, no name twice).
+6. A change in look: the `golden-review` skill.
 
 A service that differs by platform is a field on the app's `Environment`
 (`lib/src/data/services/environment.dart`), given by each platform's
 factory, never chosen inside a view model or view.
+
+Then, from the app and from `packages/klaku_ui/widgetbook`: `flutter
+analyze` and `flutter test`.
