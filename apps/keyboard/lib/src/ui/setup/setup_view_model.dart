@@ -3,19 +3,21 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../data/repositories/personal_words_store.dart';
+import '../../data/repositories/settings_store.dart';
 import '../../data/services/keyboard_setup.dart';
 import '../../domain/personal_words.dart';
 
-/// Setting the keyboard up, and the words it has learned: how far it is,
-/// and the words, read again whenever the app comes back from the system's
-/// screens, or from typing elsewhere.
+/// Setting the keyboard up, its settings, and the words it has learned:
+/// how far it is, and the words, read again whenever the app comes back
+/// from the system's screens, or from typing elsewhere.
 class SetupViewModel extends ChangeNotifier {
-  SetupViewModel(this._setup, this.words) {
+  SetupViewModel(this._setup, this.words, this.settings) {
     _changes = _setup.changes.listen((_) => refresh());
   }
 
   final KeyboardSetup _setup;
   final PersonalWordsStore words;
+  final SettingsStore settings;
   late final StreamSubscription<void> _changes;
 
   SetupStep? get step => _step;
@@ -23,6 +25,7 @@ class SetupViewModel extends ChangeNotifier {
 
   Future<void> refresh() async {
     unawaited(words.load());
+    unawaited(settings.load());
     final step = await _setup.step();
     if (step == _step) return;
     _step = step;
@@ -42,6 +45,8 @@ class SetupViewModel extends ChangeNotifier {
   }
 
   void forget(String word) => words.forget(word);
+
+  void setAutocorrect(bool on) => settings.autocorrect = on;
 
   @override
   void dispose() {

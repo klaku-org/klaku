@@ -185,8 +185,10 @@ class KeyboardView extends StatelessWidget {
   }
 }
 
-/// The words suggested, in a row from the keys' left edge, as Metro's
-/// keyboard set them; pressed, one takes the place of the word typed. One
+/// The words suggested, in a row from the keys' left edge; pressed, one
+/// takes the place of the word typed. A word not known comes first as
+/// typed, in quotes, to keep it so and learn it; a correction, what a
+/// space will write, in the accent, so a word is never changed unseen. One
 /// learned from the person typing, held, asks whether to forget it.
 /// Nothing in it takes the focus from the field typed into.
 class _Suggestions extends StatelessWidget {
@@ -197,6 +199,7 @@ class _Suggestions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
+    final colors = theme.colors;
     final state = view.state;
     final words = state.suggestions;
     if (state.forgetting case final word?) {
@@ -211,22 +214,33 @@ class _Suggestions extends StatelessWidget {
         ),
       );
     }
+    Widget word(String word, {required String label, required String id, required Color color, String? shown}) => KSurface(
+          onPressed: () => view.onChoose(word),
+          onLongPress: state.own.contains(word) ? () => view.onAskToForget(word) : null,
+          takesFocus: false,
+          semanticLabel: label,
+          semanticIdentifier: id,
+          height: KeyboardView.stripHeight,
+          padding: const EdgeInsets.symmetric(horizontal: KSpace.s12),
+          alignment: Alignment.center,
+          child: Text(shown ?? word, style: theme.typography.title.copyWith(color: color)),
+        );
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: KLayoutGrid.tight),
       child: Row(
         children: [
-          for (final (i, word) in words.indexed)
-            KSurface(
-              onPressed: () => view.onChoose(word),
-              onLongPress: state.own.contains(word) ? () => view.onAskToForget(word) : null,
-              takesFocus: false,
-              semanticLabel: word,
-              semanticIdentifier: 'suggestion.$i',
-              height: KeyboardView.stripHeight,
-              padding: const EdgeInsets.symmetric(horizontal: KSpace.s12),
-              alignment: Alignment.center,
-              child: Text(word, style: theme.typography.title.copyWith(color: i == 0 ? theme.colors.ink : theme.colors.inkMuted)),
+          if (state.typed case final typed?) word(typed, label: 'keep “$typed”', id: 'suggestion.typed', color: colors.inkMuted, shown: '“$typed”'),
+          for (final (i, suggestion) in words.indexed)
+            word(
+              suggestion,
+              label: suggestion,
+              id: 'suggestion.$i',
+              color: suggestion == state.correction
+                  ? colors.accentInk
+                  : i == 0 && state.typed == null
+                      ? colors.ink
+                      : colors.inkMuted,
             ),
         ],
       ),

@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_keyboard/src/data/services/keyboard_setup.dart';
 import 'package:klaku_keyboard/src/ui/setup/setup_page.dart';
-import 'package:klaku_keyboard/src/ui/setup/setup_view_model.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_ui/testing.dart';
@@ -16,7 +15,7 @@ void main() {
   testScreens('letters, suggestions, digits and symbols', (tester, scheme) async {
     await Fixture().pump(tester);
     await expectScreen(tester, 'letters', scheme);
-    await typeOut(tester, 'he');
+    await typeOut(tester, 'teh');
     await expectScreen(tester, 'suggestions', scheme);
     await press(tester, 'key.symbols');
     await expectScreen(tester, 'symbols', scheme);
@@ -32,7 +31,7 @@ void main() {
       await tester.pumpWidget(KlakuApp(
         id: 'test',
         density: KDensity.comfortable,
-        home: SetupPage(key: ValueKey(step), viewModel: SetupViewModel(FakeSetup(step), Fixture().personal..add('Klaku')..add('Atlanta'))),
+        home: SetupPage(key: ValueKey(step), viewModel: setupOver(FakeSetup(step))),
       ));
       await expectScreen(tester, 'setup_${step.name}', scheme);
     }

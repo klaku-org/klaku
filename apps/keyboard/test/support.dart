@@ -4,12 +4,16 @@ import 'package:file/memory.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_keyboard/src/data/repositories/personal_words_store.dart';
-import 'package:klaku_keyboard/src/data/services/personal_words_file.dart';
+import 'package:klaku_keyboard/src/data/repositories/settings_store.dart';
+import 'package:klaku_keyboard/src/data/services/json_file.dart';
+import 'package:klaku_keyboard/src/data/services/keyboard_setup.dart';
 import 'package:klaku_keyboard/src/data/services/text_input.dart';
 import 'package:klaku_keyboard/src/domain/field.dart';
+import 'package:klaku_keyboard/src/domain/personal_words.dart';
 import 'package:klaku_keyboard/src/domain/words.dart';
 import 'package:klaku_keyboard/src/ui/demo/demo_page.dart';
 import 'package:klaku_keyboard/src/ui/keyboard/keyboard_view_model.dart';
+import 'package:klaku_keyboard/src/ui/setup/setup_view_model.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
@@ -23,12 +27,16 @@ final testEmoji = KEmojiGroup.parse(File('../../packages/klaku_ui/assets/emoji/e
 /// phone's screen.
 class Fixture {
   Fixture({Field field = Field.prose}) : input = ControllerTextInput(TextEditingController(), field: field) {
-    viewModel = KeyboardViewModel(input: input, words: Future.value(testWords), emoji: Future.value(testEmoji), personal: personal);
+    viewModel = KeyboardViewModel(input: input, words: Future.value(testWords), emoji: Future.value(testEmoji), personal: personal, settings: settings);
   }
 
   /// The words learned, in a file kept in memory.
-  final wordsFile = PersonalWordsFile(MemoryFileSystem().file('/keyboard/words.json'));
+  late final wordsFile = JsonFile(_files.file('/keyboard/words.json'));
   late final personal = PersonalWordsStore(wordsFile);
+
+  /// The settings, in a file kept in memory.
+  late final settings = SettingsStore(JsonFile(_files.file('/keyboard/settings.json')));
+  final _files = MemoryFileSystem();
 
   final ControllerTextInput input;
   late final KeyboardViewModel viewModel;
@@ -62,4 +70,16 @@ Future<void> typeOut(WidgetTester tester, String letters) async {
       await press(tester, letter == ' ' ? 'key.space' : 'key.$letter');
     }
   }
+}
+
+/// The words in [file], as the store would read them.
+Future<PersonalWords> wordsIn(JsonFile file) async => PersonalWords.fromJson(await file.read());
+
+/// Setting the keyboard up over [setup], with two words learned.
+SetupViewModel setupOver(KeyboardSetup setup) {
+  final f = Fixture();
+  f.personal
+    ..add('Klaku')
+    ..add('Atlanta');
+  return SetupViewModel(setup, f.personal, f.settings);
 }

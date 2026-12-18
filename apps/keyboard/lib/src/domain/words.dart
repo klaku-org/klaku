@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'layout.dart';
+
 /// The words the keyboard knows, and how common each is: what it suggests
 /// from as a word is typed.
 class Words {
@@ -111,15 +113,75 @@ class Words {
     }
   }
 
+  /// What [typed], ended, is corrected to, if anything: the word it was
+  /// surely meant to be. Nothing for a word known, the list's or [own], or
+  /// one too short to tell; a shortcut for one that is no word (`im`,
+  /// I'm); else the likeliest word a finger's slip away (a key beside the
+  /// one meant, two swapped, or, in a longer word, a letter missed or one
+  /// too many), if it is a common word and clearly likelier than the next.
+  /// A word [typed] begins is no correction: it may be cut short on
+  /// purpose.
+  String? correction(String typed, {Map<String, int> own = const {}}) {
+    final lower = typed.toLowerCase();
+    final ownByTyping = {for (final MapEntry(key: word, value: frequency) in own.entries) word.toLowerCase(): (word, frequency)};
+    if (lower.isEmpty || _frequency.containsKey(lower) || ownByTyping.containsKey(lower)) return null;
+    if (_shortcuts[lower] case final shortcut?) return _inCaseOf(typed, shortcut);
+    if (lower.length < _shortestCorrected) return null;
+
+    // An apostrophe left out is no slip but a shortcut taken: `theyre` is
+    // they're, though `there` is commoner and a letter over.
+    for (var i = 1; i < lower.length; i++) {
+      final apostrophe = "${lower.substring(0, i)}'${lower.substring(i)}";
+      if ((_frequency[apostrophe] ?? 0) >= _commonEnough) return _inCaseOf(typed, _spelling[apostrophe]!);
+    }
+
+    final scores = <String, int>{};
+    for (final (slip, beside) in _slipsBeside(lower)) {
+      if (!beside || slip.startsWith(lower)) continue;
+      // A short word a letter longer or shorter is as likely a word one
+      // has not got as a slip: `thx`, `pls`.
+      if (slip.length != lower.length && lower.length < _shortestResized) continue;
+      final (String, int)? found = ownByTyping[slip] ?? (_frequency[slip] != null ? (_spelling[slip]!, _frequency[slip]!) : null);
+      final cost = slip.length == lower.length ? 0 : _resizeCost;
+      if (found case (final word, final frequency) when frequency - cost > (scores[word] ?? -1)) scores[word] = frequency - cost;
+    }
+    final ranked = scores.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    if (ranked.isEmpty || ranked.first.value < _commonEnough) return null;
+    if (ranked.length > 1 && ranked.first.value - ranked[1].value < _clearlyLikelier) return null;
+    return _inCaseOf(typed, ranked.first.key);
+  }
+
+  /// A word shorter is corrected only by a shortcut: two letters are one
+  /// slip from too many words to tell which was meant.
+  static const _shortestCorrected = 3;
+
+  /// How much less likely a letter missed or one too many is than a key
+  /// beside the one meant or two swapped, which leave a word as long.
+  static const _resizeCost = 40;
+
+  /// A word shorter is corrected only to one as long.
+  static const _shortestResized = 4;
+
+  /// How common a word is to be corrected to, on the list's scale of 0 to
+  /// 255: the commonest twelve thousand or so, and one's own.
+  static const _commonEnough = 100;
+
+  /// How much likelier than the next a word is to be corrected to.
+  static const _clearlyLikelier = 20;
+
   /// Every string one slip from [word].
-  static Iterable<String> _slips(String word) sync* {
+  static Iterable<String> _slips(String word) => _slipsBeside(word).map((slip) => slip.$1);
+
+  /// Every string one slip from [word], and whether a finger makes the
+  /// slip: all but a key pressed for one across the keyboard from it.
+  static Iterable<(String, bool)> _slipsBeside(String word) sync* {
     for (var i = 0; i <= word.length; i++) {
       final (head, tail) = (word.substring(0, i), word.substring(i));
-      if (tail.isNotEmpty) yield head + tail.substring(1);
-      if (tail.length > 1) yield head + tail[1] + tail[0] + tail.substring(2);
+      if (tail.isNotEmpty) yield (head + tail.substring(1), true);
+      if (tail.length > 1) yield (head + tail[1] + tail[0] + tail.substring(2), true);
       for (final letter in _letters) {
-        if (tail.isNotEmpty && tail[0] != letter) yield head + letter + tail.substring(1);
-        yield head + letter + tail;
+        if (tail.isNotEmpty && tail[0] != letter) yield (head + letter + tail.substring(1), besideKey(tail[0], letter));
+        yield (head + letter + tail, true);
       }
     }
   }

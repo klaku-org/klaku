@@ -4,7 +4,6 @@ import 'package:klaku_agent/testing.dart';
 
 import 'package:klaku_keyboard/src/data/services/keyboard_setup.dart';
 import 'package:klaku_keyboard/src/ui/setup/setup_page.dart';
-import 'package:klaku_keyboard/src/ui/setup/setup_view_model.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
@@ -29,7 +28,7 @@ void main() {
 
   testWidgets('setting it up, at each step', (tester) async {
     for (final step in SetupStep.values) {
-      await tester.pumpWidget(KlakuApp(id: 'test', density: KDensity.comfortable, home: SetupPage(key: ValueKey(step), viewModel: SetupViewModel(FakeSetup(step), Fixture().personal..add('Klaku')..add('Atlanta')))));
+      await tester.pumpWidget(KlakuApp(id: 'test', density: KDensity.comfortable, home: SetupPage(key: ValueKey(step), viewModel: setupOver(FakeSetup(step)))));
       await tester.pumpAndSettle();
       await expectAgentReady(tester);
     }

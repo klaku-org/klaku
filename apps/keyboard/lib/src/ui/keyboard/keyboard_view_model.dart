@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../data/repositories/personal_words_store.dart';
+import '../../data/repositories/settings_store.dart';
 import '../../data/services/text_input.dart';
 import '../../domain/field.dart';
 import '../../domain/layout.dart';
@@ -20,9 +21,10 @@ import 'keyboard_state.dart';
 /// to know where a sentence starts, and takes the platform's word for it
 /// whenever the cursor moves.
 class KeyboardViewModel extends ChangeNotifier {
-  KeyboardViewModel({required this.input, Future<Words>? words, Future<List<KEmojiGroup>>? emoji, this.personal}) {
+  KeyboardViewModel({required this.input, Future<Words>? words, Future<List<KEmojiGroup>>? emoji, this.personal, this.settings}) {
     _events = input.events.listen(_heard);
-    personal?.addListener(_ownChanged);
+    personal?.addListener(_keptChanged);
+    settings?.addListener(_keptChanged);
     words?.then((words) {
       _words = words;
       _wordsRead = true;
@@ -46,6 +48,9 @@ class KeyboardViewModel extends ChangeNotifier {
   /// The words learned from the person typing, if the keyboard keeps them.
   final PersonalWordsStore? personal;
 
+  /// Whether it corrects a word as it is ended; it does without them.
+  final SettingsStore? settings;
+
   /// A word of one's own, held in the suggestions, asked whether to forget.
   String? get forgetting => _forgetting;
   String? _forgetting;
@@ -62,6 +67,20 @@ class KeyboardViewModel extends ChangeNotifier {
   /// Words for the one being typed, likeliest first.
   List<String> get suggestions => _suggestions;
   List<String> _suggestions = const [];
+
+  /// The word being typed, not one known: offered as typed, to keep and
+  /// learn.
+  String? get typed => _typed;
+  String? _typed;
+
+  /// What the word being typed becomes when ended, if it is corrected:
+  /// first of [suggestions].
+  String? get correction => _correction;
+  String? _correction;
+
+  /// The last word corrected, while the correction and the stop after it
+  /// are the last thing written: backspace puts back what was typed.
+  ({String typed, String written})? _corrected;
 
   List<List<Keycap>> get rows => rowsOf(_page, _field);
 
@@ -83,6 +102,8 @@ class KeyboardViewModel extends ChangeNotifier {
         page: _page,
         shift: _shift,
         suggestions: _suggestions,
+        typed: _typed,
+        correction: _correction,
         own: {for (final word in _suggestions) if (isOwn(word)) word},
         forgetting: _forgetting,
         emoji: _emoji,
@@ -114,6 +135,7 @@ class KeyboardViewModel extends ChangeNotifier {
       case FieldStarted(:final field, :final before):
         // Read again: the app may have added or deleted words since.
         personal?.load();
+        settings?.load();
         _field = field;
         _forgetting = null;
         _page = field.numeric ? KeyPage.symbols : KeyPage.letters;
@@ -133,6 +155,7 @@ class KeyboardViewModel extends ChangeNotifier {
     _shiftChosen = false;
     _spaced = false;
     _lastSpace = null;
+    _corrected = null;
   }
 
   /// The text before the cursor is now [before]: shift set for a sentence
@@ -146,36 +169,79 @@ class KeyboardViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Words for the one being typed; one not known offered as typed; and
+  /// what it is corrected to, if it is, put first.
   void _suggest() {
-    _suggestions = _field.suggests && _page == KeyPage.letters
-        ? _words.suggest(wordBefore(_before), own: personal?.words.frequencies ?? const {})
-        : const [];
+    _typed = null;
+    _correction = null;
+    // Not under the emoji, where the strip is not drawn: what space does
+    // to a word is shown before it is done.
+    if (!_field.suggests || _page == KeyPage.emoji) {
+      _suggestions = const [];
+      return;
+    }
+    final word = wordBefore(_before);
+    final own = personal?.words.frequencies ?? const <String, int>{};
+    final known = _words.contains(word) || (personal?.words.knows(word) ?? false);
+    if (_wordsRead && !known && isLearnable(word)) _typed = word;
+    if (_corrects(word)) _correction = _words.correction(word, own: own);
+    final words = _words.suggest(word, own: own);
+    _suggestions = [
+      ?_correction,
+      for (final w in words)
+        if (w != _correction) w,
+    ].take(_typed == null ? 3 : 2).toList();
+  }
+
+  /// Whether [word], ended, may be corrected: with the setting on, in a
+  /// field of words, and not a name, which a capital in mid-sentence or
+  /// capitals throughout say it may be.
+  bool _corrects(String word) {
+    if (!_wordsRead || !(settings?.autocorrect ?? true) || _field.kind != FieldKind.text || word.isEmpty) return false;
+    if (word == word.toLowerCase()) return true;
+    final start = _before.substring(0, _before.length - word.length);
+    return word.substring(1) == word.substring(1).toLowerCase() && startsCapital(start, Caps.sentences);
   }
 
   void _write(String text, {int replacing = 0}) {
-    if (replacing == 0 && text.isNotEmpty && !_wordCharacter.hasMatch(text[0])) _finishWord();
+    ({String typed, String written})? corrected;
+    if (replacing == 0 && text.isNotEmpty && !_wordCharacter.hasMatch(text[0])) {
+      final word = wordBefore(_before);
+      if (_correction case final correction?) {
+        replacing = word.length;
+        text = '$correction$text';
+        corrected = (typed: word, written: text);
+      } else {
+        _used(word);
+      }
+    }
     _forgetting = null;
     unawaited(input.write(text, replacing: replacing));
     _forget();
+    _corrected = corrected;
     if (_shift == ShiftState.once) _shift = ShiftState.off;
     _moved(_before.substring(0, _before.length - replacing) + text);
   }
 
   static final _wordCharacter = RegExp(r"[\p{L}'-]", unicode: true);
 
-  /// The word before the cursor typed to its end: one not in the list is
-  /// counted toward learning it, but never in a password or a field that
-  /// asks for no suggestions.
-  void _finishWord() {
+  /// [word], before the cursor, ended: one learned is counted, to suggest
+  /// it sooner, but never in a password or a field that asks for no
+  /// suggestions.
+  void _used(String word) {
     final personal = this.personal;
-    if (personal == null || !_wordsRead || !_field.suggests) return;
-    final word = wordBefore(_before);
-    if (!isLearnable(word) || _words.contains(word)) return;
+    if (personal == null || !_field.suggests || !personal.words.knows(word)) return;
     final start = _before.substring(0, _before.length - word.length);
-    personal.typed(word, atStart: startsCapital(start, Caps.sentences));
+    personal.used(word, atStart: startsCapital(start, Caps.sentences));
   }
 
-  void _ownChanged() {
+  /// [word] kept as typed, over a correction or a suggestion: learned, but
+  /// never in a password or a field that asks for no suggestions.
+  void _learn(String word) {
+    if (_field.suggests && isLearnable(word)) personal?.add(word);
+  }
+
+  void _keptChanged() {
     _suggest();
     notifyListeners();
   }
@@ -215,17 +281,35 @@ class KeyboardViewModel extends ChangeNotifier {
 
   static final _wordThenSpace = RegExp(r'[\p{L}\p{N}] $', unicode: true);
 
+  /// Backspace: the last character taken back, or, straight after a word
+  /// corrected, the word as typed put back, and learned.
   void backspace() {
     input.tap();
+    if (_corrected case (:final typed, :final written) when _before.endsWith(written)) {
+      _write('$typed${_stopAfter(written)}', replacing: written.length);
+      _learn(typed);
+      return;
+    }
     unawaited(input.backspace());
     _forget();
     _moved(_before.characters.skipLast(1).string);
   }
 
+  /// What follows the word at the start of [written]: the stop it was
+  /// ended by.
+  static String _stopAfter(String written) => written.substring(written.indexOf(RegExp(r"[^\p{L}'-]", unicode: true)));
+
+  /// Enter: a new line, or the field's own action, the word before it
+  /// corrected first.
   void enter() {
     input.tap();
     if (_field.enter == Enter.newline) return _write('\n');
-    _finishWord();
+    final word = wordBefore(_before);
+    if (_correction case final correction?) {
+      _write(correction, replacing: word.length);
+    } else {
+      _used(word);
+    }
     unawaited(input.enter());
   }
 
@@ -265,9 +349,10 @@ class KeyboardViewModel extends ChangeNotifier {
   }
 
   /// A suggestion chosen: the word being typed becomes it, and a space
-  /// follows.
+  /// follows. The word as typed, chosen, is kept so, and learned.
   void choose(String word) {
     input.tap();
+    if (word == _typed) _learn(word);
     _write('$word ', replacing: wordBefore(_before).length);
     _spaced = true;
   }
@@ -303,7 +388,8 @@ class KeyboardViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    personal?.removeListener(_ownChanged);
+    personal?.removeListener(_keptChanged);
+    settings?.removeListener(_keptChanged);
     _events.cancel();
     _chosen.dispose();
     super.dispose();

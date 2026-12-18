@@ -6,11 +6,14 @@ import '../../domain/setup_step.dart';
 
 /// The app as opened from the launcher on the phone, drawn from values
 /// alone: the two steps the system asks for before a keyboard can be typed
-/// with, a field to try it in, and the words it has learned.
+/// with, a field to try it in, whether it corrects words, and the words it
+/// has learned.
 class SetupView extends StatelessWidget {
   const SetupView({
     required this.step,
     required this.words,
+    this.autocorrect = true,
+    this.onAutocorrect,
     required this.onTurnOn,
     required this.onChoose,
     required this.onAdd,
@@ -30,6 +33,11 @@ class SetupView extends StatelessWidget {
   /// A word typed by hand to add: whether it was one, and was added.
   final bool Function(String word) onAdd;
   final ValueChanged<String> onForget;
+
+  /// Whether a word is corrected as it is ended, and turning that on or
+  /// off; null leaves the setting out.
+  final bool autocorrect;
+  final ValueChanged<bool>? onAutocorrect;
 
   @override
   Widget build(BuildContext context) {
@@ -64,9 +72,22 @@ class SetupView extends StatelessWidget {
                   done: false,
                   action: const KTextField(placeholder: 'Type here', maxLines: 4, minLines: 2, textCapitalization: TextCapitalization.sentences),
                 ),
-                _YourWords(words: words, onAdd: onAdd, onForget: onForget),
               ],
             ),
+          ),
+          if (onAutocorrect case final onAutocorrect?)
+            KListRow(
+              title: const Text('Correct typos'),
+              subtitle: const Text('As a word is ended; backspace undoes it'),
+              semanticIdentifier: 'setup.autocorrect',
+              semanticsToggled: autocorrect,
+              onPressed: () => onAutocorrect(!autocorrect),
+              trailing: ExcludeSemantics(child: KSwitch(value: autocorrect, onChanged: onAutocorrect)),
+            ),
+          const SizedBox(height: KSpace.s32),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: grid.margin),
+            child: _YourWords(words: words, onAdd: onAdd, onForget: onForget),
           ),
         ],
       ),
@@ -119,7 +140,7 @@ class _YourWordsState extends State<_YourWords> {
         ),
         const SizedBox(height: KSpace.s8),
         Text(
-          'Words of your own, learned once you have typed one twice, and suggested as you type. They stay on this phone, out of its backups.',
+          'Words of your own, suggested as you type and never corrected. Tap a word in quotes above the keys to keep it as you typed it, and it is learned. They stay on this phone, out of its backups.',
           style: theme.typography.body.copyWith(color: colors.inkMuted),
         ),
         const SizedBox(height: KSpace.s12),

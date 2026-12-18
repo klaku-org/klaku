@@ -3,14 +3,12 @@ import 'dart:io' show FileSystemMoveEvent;
 
 import 'package:file/file.dart';
 
-import '../../domain/personal_words.dart';
-
-/// The words learned from the person typing, in a JSON file:
-/// `words.json` in the keyboard's own folder.
+/// Something the keyboard keeps, in a JSON file in its own folder: the
+/// words it has learned, `words.json`, and its settings, `settings.json`.
 ///
-/// Read leniently: a missing or broken file is no words learned.
-class PersonalWordsFile {
-  PersonalWordsFile(this.file);
+/// Read leniently: a missing or broken file is null, nothing kept.
+class JsonFile {
+  JsonFile(this.file);
 
   final File file;
 
@@ -26,21 +24,21 @@ class PersonalWordsFile {
         .map((_) {});
   }
 
-  Future<PersonalWords> read() async {
+  Future<Object?> read() async {
     try {
-      if (await file.exists()) return PersonalWords.fromJson(jsonDecode(await file.readAsString()));
+      if (await file.exists()) return jsonDecode(await file.readAsString());
     } on FormatException {
       // A broken file is as good as none.
     }
-    return const PersonalWords();
+    return null;
   }
 
-  /// Keeps [words], written to a file beside it and moved over, so a write
+  /// Keeps [json], written to a file beside it and moved over, so a write
   /// cut short leaves the last one whole.
-  Future<void> write(PersonalWords words) async {
+  Future<void> write(Object json) async {
     await file.parent.create(recursive: true);
     final temp = file.fileSystem.file('${file.path}.tmp');
-    await temp.writeAsString(const JsonEncoder.withIndent('  ').convert(words.toJson()), flush: true);
+    await temp.writeAsString(const JsonEncoder.withIndent('  ').convert(json), flush: true);
     await temp.rename(file.path);
   }
 }

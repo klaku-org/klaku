@@ -93,3 +93,31 @@ List<List<Keycap>> rowsOf(KeyPage page, Field field) {
     ],
   };
 }
+
+/// Whether the letters [a] and [b] are keys side by side, or touching in
+/// the row above or below: the slips a finger makes, as the letters' page
+/// lays them out.
+bool besideKey(String a, String b) {
+  final (pa, pb) = (_letterCentres[a], _letterCentres[b]);
+  if (pa == null || pb == null || a == b) return false;
+  final (rows, across) = ((pa.$1 - pb.$1).abs(), (pa.$2 - pb.$2).abs());
+  // A key is two columns wide: beside it in its row is two over, and a row
+  // above or below is offset by half a key or more.
+  return rows == 0 ? across == 2 : rows == 1 && across <= 2;
+}
+
+/// Each letter's row, and the column its key is centred over.
+final Map<String, (int, int)> _letterCentres = {
+  for (final (row, keys) in rowsOf(KeyPage.letters, Field.prose).indexed)
+    ..._centres(row, keys),
+};
+
+Map<String, (int, int)> _centres(int row, List<Keycap> keys) {
+  var column = 0;
+  final centres = <String, (int, int)>{};
+  for (final key in keys) {
+    if (key is Character) centres[key.text] = (row, column + key.span ~/ 2);
+    column += key.span;
+  }
+  return centres;
+}

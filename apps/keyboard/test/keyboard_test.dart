@@ -115,4 +115,67 @@ void main() {
     await tester.pump();
     expect(f.viewModel.shift, ShiftState.once);
   });
+
+  group('a typo', () {
+    testWidgets('is shown corrected as it is typed, and corrected as it is ended', (tester) async {
+      final f = Fixture(field: const Field());
+      await f.pump(tester);
+      await typeOut(tester, 'teh');
+      expect(f.viewModel.typed, 'teh');
+      expect(f.viewModel.correction, 'the');
+      expect(f.viewModel.suggestions.first, 'the');
+      await typeOut(tester, ' wprld');
+      await press(tester, 'key..');
+      expect(f.text, 'the world.');
+    });
+
+    testWidgets('corrected, backspace puts it back as typed, and learns it', (tester) async {
+      final f = Fixture(field: const Field());
+      await f.pump(tester);
+      await typeOut(tester, 'teh ');
+      expect(f.text, 'the ');
+      await press(tester, 'key.backspace');
+      expect(f.text, 'teh ');
+      expect(f.personal.words.learned, ['teh']);
+      await typeOut(tester, 'teh ');
+      expect(f.text, 'teh teh ');
+    });
+
+    testWidgets('kept as typed from the strip is not corrected', (tester) async {
+      final f = Fixture(field: const Field());
+      await f.pump(tester);
+      await typeOut(tester, 'teh');
+      await press(tester, 'suggestion.typed');
+      expect(f.text, 'teh ');
+    });
+
+    testWidgets('is corrected before enter sends it', (tester) async {
+      final f = Fixture(field: const Field(enter: Enter.send));
+      await f.pump(tester);
+      await typeOut(tester, 'teh');
+      await press(tester, 'key.enter');
+      expect(f.text, 'the');
+      expect(f.input.actions, [Enter.send]);
+    });
+
+    testWidgets('is left alone with it turned off, in an address, or as a name', (tester) async {
+      final off = Fixture(field: const Field());
+      off.settings.autocorrect = false;
+      await off.pump(tester);
+      await typeOut(tester, 'teh ');
+      expect(off.text, 'teh ');
+
+      final address = Fixture(field: const Field(kind: FieldKind.url));
+      await address.pump(tester);
+      await typeOut(tester, 'teh ');
+      expect(address.text, 'teh ');
+
+      final name = Fixture(field: const Field());
+      await name.pump(tester);
+      await typeOut(tester, 'ok ');
+      await press(tester, 'key.shift');
+      await typeOut(tester, 'teh ');
+      expect(name.text, 'ok Teh ');
+    });
+  });
 }

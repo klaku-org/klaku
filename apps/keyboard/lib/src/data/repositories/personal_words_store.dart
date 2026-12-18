@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../domain/personal_words.dart';
-import '../services/personal_words_file.dart';
+import '../services/json_file.dart';
 
 /// The words learned from the person typing, kept in their file at each
 /// change. The keyboard and the app each have one over the same file, and
@@ -11,7 +11,7 @@ import '../services/personal_words_file.dart';
 class PersonalWordsStore extends ChangeNotifier {
   PersonalWordsStore(this._file);
 
-  final PersonalWordsFile _file;
+  final JsonFile _file;
 
   PersonalWords get words => _words;
   PersonalWords _words = const PersonalWords();
@@ -33,12 +33,12 @@ class PersonalWordsStore extends ChangeNotifier {
 
   Future<void> load() async {
     await _saving;
-    _words = await _file.read();
+    _words = PersonalWords.fromJson(await _file.read());
     notifyListeners();
   }
 
-  /// [word] typed to its end: see [PersonalWords.typed].
-  void typed(String word, {bool atStart = false}) => _change(_words.typed(word, atStart: atStart));
+  /// [word] written again: see [PersonalWords.used].
+  void used(String word, {bool atStart = false}) => _change(_words.used(word, atStart: atStart));
 
   void add(String word) => _change(_words.add(word));
 
@@ -47,7 +47,7 @@ class PersonalWordsStore extends ChangeNotifier {
   void _change(PersonalWords words) {
     _words = words;
     notifyListeners();
-    _saving = _saving.then((_) => _file.write(words));
+    _saving = _saving.then((_) => _file.write(words.toJson()));
   }
 
   /// Done once every change is written.

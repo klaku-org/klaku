@@ -24,6 +24,28 @@ void main() {
       expect(words.suggest('hllo'), contains('hello'));
     });
 
+    test('a typo ended is corrected to the word surely meant', () {
+      expect(words.correction('teh'), 'the');
+      expect(words.correction('Teh'), 'The');
+      expect(words.correction('hwllo'), 'hello');
+      expect(words.correction('im'), "I'm");
+    });
+
+    test('not a word known, a word begun, a short one, or one too close to call', () {
+      expect(words.correction('the'), isNull);
+      expect(words.correction('thw', own: {'thw': 140}), isNull);
+      expect(words.correction('hel'), isNull);
+      expect(words.correction('th'), isNull);
+      // `thne` is two swapped from `then`, a letter over from `the`.
+      expect(words.correction('thne'), isNull);
+      // A key across the keyboard is no slip: `qello` is not `hello`.
+      expect(words.correction('qello'), isNull);
+    });
+
+    test('to a word of one\'s own as to the list\'s', () {
+      expect(words.correction('klsku', own: {'Klaku': 140}), 'Klaku');
+    });
+
     test("in the typed word's case", () {
       expect(words.suggest('Th').first, 'The');
       expect(words.suggest('THE').first, 'THE');

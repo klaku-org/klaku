@@ -17,6 +17,8 @@ class KeyboardState {
     this.page = KeyPage.letters,
     this.shift = ShiftState.off,
     this.suggestions = const [],
+    this.typed,
+    this.correction,
     this.own = const {},
     this.forgetting,
     this.emoji = const [],
@@ -30,6 +32,14 @@ class KeyboardState {
 
   /// Words for the one being typed, likeliest first.
   final List<String> suggestions;
+
+  /// The word being typed, not one known: offered as typed, to keep it so
+  /// and learn it.
+  final String? typed;
+
+  /// What the word being typed becomes when ended, first of [suggestions]:
+  /// what a space or a stop writes.
+  final String? correction;
 
   /// Those of [suggestions] learned from the person typing, which they may
   /// ask the keyboard to forget.

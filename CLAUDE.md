@@ -67,8 +67,11 @@ no services, so it has no Environment; Notes on a phone, a different app
 - `apps/keyboard`: **Klaku Keyboard**, an Android keyboard after Metro's:
   `klaku_ui`'s `KKeys`, words suggested from `assets/words/en.txt` (AOSP's
   English list, Apache 2.0, made by `tool/words.dart`) and from the
-  words it learns (`PersonalWords`: typed twice, kept in `words.json` in
-  the app's files, out of backups, listed in the app), no autocorrect;
+  words it learns (`PersonalWords`: kept as typed from the strip, or put
+  back by backspace after a correction; in `words.json` in the app's files,
+  out of backups, listed in the app); a typo corrected as it is ended
+  (`Words.correction`, a slip a finger makes to a common word), shown first
+  in the strip, and turned off in the app (`settings.json`);
   emoji from `klaku_ui`'s `KEmojiPicker` (Unicode's list, made by its
   `tool/emoji.dart`), only those the phone's Android draws, their skin
   tones held.

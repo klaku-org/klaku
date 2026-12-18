@@ -14,16 +14,21 @@ import 'support.dart';
 
 void main() {
   group('the words', () {
-    test('a word typed to its end twice is learned', () {
-      var words = const PersonalWords().typed('Klaku');
+    test('a word is learned when added, never by being written', () {
+      var words = const PersonalWords().used('Klaku');
       expect(words.knows('klaku'), isFalse);
-      words = words.typed('Klaku');
+      words = words.add('Klaku');
       expect(words.knows('klaku'), isTrue);
       expect(words.learned, ['Klaku']);
     });
 
+    test('one used often is suggested sooner', () {
+      final words = const PersonalWords().add('klaku');
+      expect(words.used('klaku').frequencies['klaku'], greaterThan(words.frequencies['klaku']!));
+    });
+
     test('a capital that only starts a sentence does not change its spelling', () {
-      final words = const PersonalWords().typed('ngl').typed('Ngl', atStart: true);
+      final words = const PersonalWords().add('ngl').used('Ngl', atStart: true);
       expect(words.learned, ['ngl']);
     });
 
@@ -34,11 +39,23 @@ void main() {
     });
 
     test('kept as JSON, and a broken file is none', () {
-      final words = const PersonalWords().add('Klaku').typed('yeet');
+      final words = const PersonalWords().add('Klaku').used('Klaku');
       final read = PersonalWords.fromJson(words.toJson());
       expect(read.learned, ['Klaku']);
-      expect(read.typed('yeet').knows('yeet'), isTrue);
+      expect(read.frequencies, words.frequencies);
       expect(PersonalWords.fromJson('nonsense').learned, isEmpty);
+    });
+
+    // Before, every word not in the list was counted, and learned at two:
+    // one counted once was never learned, and is not kept.
+    test('a file of before keeps the words it had learned', () {
+      final read = PersonalWords.fromJson({
+        'words': {
+          'klaku': {'spelling': 'Klaku', 'uses': 3},
+          'teh': {'spelling': 'teh', 'uses': 1},
+        },
+      });
+      expect(read.learned, ['Klaku']);
     });
 
     test('a word to learn is letters, two or more', () {
@@ -64,37 +81,44 @@ void main() {
   });
 
   group('the keyboard', () {
-    testWidgets('learns a word typed twice, keeps it, and suggests it', (tester) async {
+    testWidgets('a word kept as typed is learned, and suggested', (tester) async {
       final f = Fixture(field: const Field());
       await f.pump(tester);
-      await typeOut(tester, 'klaku klaku ');
+      await typeOut(tester, 'klaku');
+      expect(f.viewModel.typed, 'klaku');
+      await press(tester, 'suggestion.typed');
+      expect(f.text, 'klaku ');
       await typeOut(tester, 'kla');
       expect(f.viewModel.suggestions, ['klaku']);
+      expect(f.viewModel.typed, 'kla');
       await f.personal.saved;
-      expect((await f.wordsFile.read()).knows('klaku'), isTrue);
+      expect((await wordsIn(f.wordsFile)).knows('klaku'), isTrue);
     });
 
     testWidgets('a hyphenated word is learned whole, and suggested whole', (tester) async {
       final f = Fixture(field: const Field());
       await f.pump(tester);
-      await typeOut(tester, 'e-bike e-bike ');
+      await typeOut(tester, 'e-bike');
+      await press(tester, 'suggestion.typed');
       expect(f.personal.words.learned, ['e-bike']);
       await typeOut(tester, 'e-b');
       expect(f.viewModel.suggestions, ['e-bike']);
       await tester.tap(find.text('e-bike'));
       await tester.pump();
-      expect(f.text, 'e-bike e-bike e-bike ');
+      expect(f.text, 'e-bike e-bike ');
     });
 
-    testWidgets('learns nothing in the list, in a password, or a field that asks for no suggestions', (tester) async {
+    testWidgets('learns nothing only written, however often, nor in a password', (tester) async {
       final f = Fixture(field: const Field(kind: FieldKind.password, suggests: false));
       await f.pump(tester);
-      await typeOut(tester, 'hunter hunter ');
+      await typeOut(tester, 'hunter');
+      expect(f.viewModel.typed, isNull);
+      await typeOut(tester, ' hunter ');
       expect(f.personal.words.learned, isEmpty);
 
       final g = Fixture(field: const Field());
       await g.pump(tester);
-      await typeOut(tester, 'hello hello ');
+      await typeOut(tester, 'klaku klaku hello ');
       expect(g.personal.words.learned, isEmpty);
     });
 
@@ -115,7 +139,7 @@ void main() {
     testWidgets('a field focused reads the words again, as the app may have changed them', (tester) async {
       final f = Fixture(field: const Field());
       await f.pump(tester);
-      await f.wordsFile.write(const PersonalWords().add('Atlanta'));
+      await f.wordsFile.write(const PersonalWords().add('Atlanta').toJson());
       f.input.start();
       await tester.pump();
       await typeOut(tester, 'atl');
@@ -127,8 +151,9 @@ void main() {
     tester.view.physicalSize = const Size(390, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final store = Fixture().personal..add('Klaku');
-    await tester.pumpWidget(KlakuApp(id: 'test', density: KDensity.comfortable, home: SetupPage(viewModel: SetupViewModel(FakeSetup(SetupStep.chosen), store))));
+    final fixture = Fixture();
+    final store = fixture.personal..add('Klaku');
+    await tester.pumpWidget(KlakuApp(id: 'test', density: KDensity.comfortable, home: SetupPage(viewModel: SetupViewModel(FakeSetup(SetupStep.chosen), store, fixture.settings))));
     await tester.pumpAndSettle();
     expect(find.text('Klaku'), findsOneWidget);
     await tester.enterText(find.byType(EditableText).last, 'Atlanta');

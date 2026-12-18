@@ -15,6 +15,10 @@ final keyboard = WidgetbookFolder(name: 'Keyboard', children: [
       builder: (context) => _keyboard(const KeyboardState(suggestions: ['Lisbon', 'list', 'listen', 'lit'], own: {'Lisbon'})),
     ),
     WidgetbookUseCase(
+      name: 'a word corrected',
+      builder: (context) => _keyboard(const KeyboardState(suggestions: ['the', 'they'], typed: 'teh', correction: 'the')),
+    ),
+    WidgetbookUseCase(
       name: 'asked whether to forget a word',
       builder: (context) => _keyboard(const KeyboardState(suggestions: ['Lisbon', 'list'], own: {'Lisbon'}, forgetting: 'Lisbon')),
     ),
@@ -34,6 +38,7 @@ final keyboard = WidgetbookFolder(name: 'Keyboard', children: [
           labelBuilder: (s) => s.name,
         );
         final words = context.knobs.boolean(label: 'words learned', initialValue: true);
+        final autocorrect = context.knobs.boolean(label: 'correct typos', initialValue: true);
         return framed(
           phone,
           SetupView(
@@ -43,6 +48,8 @@ final keyboard = WidgetbookFolder(name: 'Keyboard', children: [
             onChoose: ignore,
             onAdd: (_) => true,
             onForget: ignore,
+            autocorrect: autocorrect,
+            onAutocorrect: ignore,
           ),
         );
       },

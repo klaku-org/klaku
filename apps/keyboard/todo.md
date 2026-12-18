@@ -10,6 +10,10 @@
 - **The text before the cursor** is kept in Dart as it types, and replaced
   by Android's on every cursor move. Typed fast, Android's word may lag a
   key behind; watch for suggestions that flicker, or a double space missed.
+- **Corrections judged by hand**, typing real messages: how common a
+  word must be to be corrected to, and how much likelier than the next
+  (`Words._commonEnough`, `_clearlyLikelier`, `_resizeCost`), and whether
+  the accent on the correction in the strip is seen at a glance.
 - **Dark**, and the colours of function and character keys, which are
   close in the light.
 - **A key's alternatives held**: é, ñ, and the symbols on the letters,
