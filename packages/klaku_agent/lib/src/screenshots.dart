@@ -17,6 +17,31 @@ abstract final class Screenshots {
           if (view.layer case final OffsetLayer layer) await _shot(view, layer, longest),
       ];
 
+  /// Every window again and again, for what moves (a page opening, a list
+  /// scrolling): a picture each [every] for [during], the first at once,
+  /// each with `t`, the milliseconds since the first. Smaller than one
+  /// picture, at [longest], and no more than [most] times, since an agent
+  /// reads every one.
+  static Future<List<Map<String, Object?>>> series({
+    required Duration every,
+    required Duration during,
+    int longest = 800,
+    int most = 40,
+  }) async {
+    final clock = Stopwatch()..start();
+    final shots = <Map<String, Object?>>[];
+    for (var n = 0; n < most && clock.elapsed <= during; n++) {
+      final t = clock.elapsedMilliseconds;
+      for (final shot in await windows(longest: longest)) {
+        shots.add({...shot, 't': t});
+      }
+      // Kept to the beat, however long a picture took.
+      final wait = every * (n + 1) - clock.elapsed;
+      if (wait > Duration.zero) await Future<void>.delayed(wait);
+    }
+    return shots;
+  }
+
   static Future<Map<String, Object?>> _shot(RenderView view, OffsetLayer layer, int longest) async {
     // In the window's own pixels, which the root layer scales to.
     final bounds = view.paintBounds;

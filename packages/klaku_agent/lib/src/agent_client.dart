@@ -53,13 +53,22 @@ abstract final class AgentClient {
 
   /// Each window of the app [name] answers to, as drawn: a PNG in [folder]
   /// a window, `calculator.4242.0.png`, its longest side no more than
-  /// [longest] pixels.
-  static Future<List<File>> screenshot(String name, Directory folder, {int? longest}) async {
-    final answer = await ask(name, {'op': 'screenshot', 'longest': ?longest});
+  /// [longest] pixels. With [every] and [during], in milliseconds, a series
+  /// of them, `calculator.4242.0.t0350.png`.
+  static Future<List<File>> screenshot(String name, Directory folder, {int? longest, int? every, int? during}) async =>
+      save(await ask(name, {'op': 'screenshot', 'longest': ?longest, 'every': ?every, 'for': ?during}), folder);
+
+  /// The pictures in [answer], a `screenshot`'s or an `act`'s with a
+  /// series, written into [folder]: the files, in the order taken.
+  static Future<List<File>> save(Map<String, Object?> answer, Directory folder) async {
     await folder.create(recursive: true);
     return [
-      for (final shot in (answer['shots'] as List).cast<Map<String, Object?>>())
-        await File('${folder.path}/${answer['app']}.${answer['pid']}.${shot['window']}.png').writeAsBytes(base64Decode(shot['png']! as String)),
+      for (final shot in (answer['shots'] as List? ?? const []).cast<Map<String, Object?>>())
+        await File([
+          '${folder.path}/${answer['app']}.${answer['pid']}.${shot['window']}',
+          if (shot['t'] case final int t) '.t${'$t'.padLeft(4, '0')}',
+          '.png',
+        ].join()).writeAsBytes(base64Decode(shot['png']! as String)),
     ];
   }
 

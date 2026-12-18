@@ -35,4 +35,31 @@ void main() {
     final shot = (await tester.runAsync(() => Screenshots.windows(longest: 800)))!.single;
     expect(sizeOf(base64Decode(shot['png']! as String)), (400, 800));
   });
+
+  testWidgets('a series, a picture each beat, its time on each', (tester) async {
+    tester.view.physicalSize = const Size(1600, 1000);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const ColoredBox(color: Color(0xFF336699)));
+
+    final shots = (await tester.runAsync(
+      () => Screenshots.series(every: const Duration(milliseconds: 60), during: const Duration(milliseconds: 130)),
+    ))!;
+    final times = [for (final shot in shots) shot['t']! as int];
+    // However slow a picture, never two in one beat, and never past the end.
+    expect(times.length, inInclusiveRange(2, 3));
+    expect(times.first, lessThan(60));
+    for (var i = 1; i < times.length; i++) {
+      expect(times[i], greaterThanOrEqualTo(60 * i));
+    }
+    expect(times.last, lessThanOrEqualTo(130));
+    expect(sizeOf(base64Decode(shots.first['png']! as String)), (800, 500));
+  });
+
+  testWidgets('a series stops at its most', (tester) async {
+    await tester.pumpWidget(const ColoredBox(color: Color(0xFF336699)));
+    final shots = (await tester.runAsync(
+      () => Screenshots.series(every: Duration.zero, during: const Duration(seconds: 5), most: 3),
+    ))!;
+    expect(shots, hasLength(3));
+  });
 }

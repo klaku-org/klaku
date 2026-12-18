@@ -13,10 +13,13 @@ it by a node's `semanticIdentifier`, id or label.
 `klaku apps | tree <app> | shot <app> [folder] | act <app> <node> <action>
 [text]` (`bin/klaku.dart`, plain Dart, in the flake's shell) is the
 agent's side, and `klaku mcp` the same as an MCP server, which `.mcp.json`
-declares (`klaku_screenshot` gives the pictures themselves). It finds the
-phone's apps over `adb` (their sockets in `/proc/net/unix`), named
-`notes.4242@<serial>`, and reaches each through a port `adb forward`
-opens for the one request.
+declares (`klaku_screenshot` gives the pictures themselves). `--every <ms>
+--for <ms>` on `shot` makes a series, for what moves, taken in the app at
+its own pace (`Screenshots.series`); on `act`, from the moment of the
+action. It finds the phone's apps over `adb` (their sockets in
+`/proc/net/unix`), named `notes.4242@<serial>`, and reaches each through
+a port `adb forward` opens for the one request. A clip of the whole
+screen, to watch, is the `record-clip` skill.
 
 Each app's `test/agent_test.dart` runs `expectAgentReady` (`testing.dart`:
 nothing to press unlabelled, no field that cannot be focused, no name

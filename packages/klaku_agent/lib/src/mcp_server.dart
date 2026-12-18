@@ -30,7 +30,7 @@ Future<void> serveMcp(Stream<List<int>> input, StringSink output) async {
 const _protocolVersions = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
 const _instructions = '''
-Klaku apps (Notes, Calculator, Files, Keyboard) running on this desktop, or on a phone on USB, read and used through their semantics tree, the tree a screen reader reads, and seen as drawn. An app is open to agents only when the user started it with KLAKU_AGENT=1 (on a phone, after `adb shell setprop debug.klaku.agent 1`, which a restart of the phone clears); klaku_apps lists those, a phone's as name.pid@serial. klaku_tree shows an app's windows a node a line: role, id, #identifier, "label", = "value", (state), [actions]. klaku_screenshot shows each window as drawn, to see how it looks. klaku_act does an action on a node and returns the tree after it. Name nodes by their #identifier where they have one (ids change as the app redraws).''';
+Klaku apps (Notes, Calculator, Files, Keyboard) running on this desktop, or on a phone on USB, read and used through their semantics tree, the tree a screen reader reads, and seen as drawn. An app is open to agents only when the user started it with KLAKU_AGENT=1 (on a phone, after `adb shell setprop debug.klaku.agent 1`, which a restart of the phone clears); klaku_apps lists those, a phone's as name.pid@serial. klaku_tree shows an app's windows a node a line: role, id, #identifier, "label", = "value", (state), [actions]. klaku_screenshot shows each window as drawn, to see how it looks, or a series of pictures with every and for (milliseconds), as klaku_act can after its action, to see a transition. klaku_act does an action on a node and returns the tree after it. Name nodes by their #identifier where they have one (ids change as the app redraws).''';
 
 Future<Map<String, Object?>> _handle(String? method, Map<String, Object?> params) async {
   switch (method) {
@@ -74,32 +74,43 @@ Future<List<Map<String, Object?>>> _call(String? tool, Map<String, Object?> argu
     case 'klaku_tree':
       return [_content(AgentClient.describe(await AgentClient.ask(argument('app'), {'op': 'tree'})))];
     case 'klaku_screenshot':
-      final longest = arguments['longest'];
-      final answer = await AgentClient.ask(argument('app'), {'op': 'screenshot', if (longest is int) 'longest': longest});
-      return [
-        for (final shot in (answer['shots'] as List).cast<Map<String, Object?>>()) ...[
-          _content('${answer['app']}.${answer['pid']}, window ${shot['window']}, ${shot['width']}×${shot['height']}'),
-          {'type': 'image', 'data': shot['png'], 'mimeType': 'image/png'},
-        ],
-      ];
+      final answer = await AgentClient.ask(argument('app'), {'op': 'screenshot', ..._shots(arguments)});
+      return _images(answer);
     case 'klaku_act':
       final text = arguments['text'];
-      return [
-        _content(AgentClient.describe(
-          await AgentClient.ask(argument('app'), {
-            'op': 'act',
-            'node': argument('node'),
-            'action': argument('action'),
-            if (text is String) 'argument': text,
-          }),
-        )),
-      ];
+      final answer = await AgentClient.ask(argument('app'), {
+        'op': 'act',
+        'node': argument('node'),
+        'action': argument('action'),
+        if (text is String) 'argument': text,
+        ..._shots(arguments),
+      });
+      return [_content(AgentClient.describe(answer)), ..._images(answer)];
     default:
       throw _RpcError(-32602, 'No tool $tool');
   }
 }
 
 Map<String, Object?> _content(String text) => {'type': 'text', 'text': text};
+
+/// The pictures a tool asks for: `longest`, and `every` and `for` for a
+/// series.
+Map<String, Object?> _shots(Map<String, Object?> arguments) => {
+      for (final name in ['longest', 'every', 'for'])
+        if (arguments[name] case final int value) name: value,
+    };
+
+/// Each picture in [answer], said which window, how big and, in a series,
+/// when, then shown.
+List<Map<String, Object?>> _images(Map<String, Object?> answer) => [
+      for (final shot in (answer['shots'] as List? ?? const []).cast<Map<String, Object?>>()) ...[
+        _content([
+          '${answer['app']}.${answer['pid']}, window ${shot['window']}, ${shot['width']}×${shot['height']}',
+          if (shot['t'] case final int t) ', at ${t}ms',
+        ].join()),
+        {'type': 'image', 'data': shot['png'], 'mimeType': 'image/png'},
+      ],
+    ];
 
 Map<String, Object?> _text(String text, {bool error = false}) => {
       'content': [_content(text)],
@@ -109,6 +120,12 @@ Map<String, Object?> _text(String text, {bool error = false}) => {
 const _app = {
   'type': 'string',
   'description': 'The app: its name, "calculator", or name.pid from klaku_apps where two are running (name.pid@serial on a phone).',
+};
+
+/// A series of pictures, for what moves.
+const _series = {
+  'every': {'type': 'integer', 'description': 'With "for": a picture each this many milliseconds, for what moves.'},
+  'for': {'type': 'integer', 'description': 'With "every": for this many milliseconds; at most 40 pictures.'},
 };
 
 const _tools = [
@@ -134,12 +151,14 @@ const _tools = [
   {
     'name': 'klaku_screenshot',
     'title': 'See a Klaku app',
-    'description': "Each of a Klaku app's windows as it is drawn, a PNG: how it looks, which the tree does not say.",
+    'description': "Each of a Klaku app's windows as it is drawn, a PNG: how it looks, which the tree does not say; "
+        'with "every" and "for", a series of them, for what moves.',
     'inputSchema': {
       'type': 'object',
       'properties': {
         'app': _app,
-        'longest': {'type': 'integer', 'description': 'The longest side in pixels, at most; 1600 unless given.'},
+        'longest': {'type': 'integer', 'description': 'The longest side in pixels, at most; 1600 unless given, 800 in a series.'},
+        ..._series,
       },
       'required': ['app'],
     },
@@ -149,7 +168,8 @@ const _tools = [
     'name': 'klaku_act',
     'title': 'Act in a Klaku app',
     'description': 'Does an action on a node of a Klaku app, as a screen reader would, without the pointer or '
-        'keyboard, then returns the tree after it, as klaku_tree does.',
+        'keyboard, then returns the tree after it, as klaku_tree does; with "every" and "for", pictures of '
+        'what the action sets moving, from the moment it is done.',
     'inputSchema': {
       'type': 'object',
       'properties': {
@@ -164,6 +184,7 @@ const _tools = [
               'scrollUp, scrollDown, focus… or a custom one, such as "Move up".',
         },
         'text': {'type': 'string', 'description': 'The text, for setText: it replaces what the field holds.'},
+        ..._series,
       },
       'required': ['app', 'node', 'action'],
     },

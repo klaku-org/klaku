@@ -88,30 +88,46 @@ void _serve(String app, Socket client) {
 /// with an `"argument"` for an action that takes one: the tree, after.
 /// `{"op": "screenshot"}`: each window as drawn, a PNG in base64, with a
 /// `"longest"` side in pixels where it should be smaller than 1600.
+/// `"every"` and `"for"`, in milliseconds, make it a series, for what moves;
+/// on an `act`, a series from the moment the action is done, beside the tree.
 Future<Map<String, Object?>> _answer(String app, String line) async {
   try {
     final request = jsonDecode(line);
+    List<Map<String, Object?>>? shots;
     switch (request) {
       case {'op': 'tree'}:
         break;
       case {'op': 'act', 'node': final Object node, 'action': final String action}:
         await SemanticsTree.settled();
         await SemanticsTree.act('$node', action, argument: request['argument']);
+        shots = await _series(request);
       case {'op': 'screenshot'}:
         await SemanticsTree.settled();
-        final longest = switch (request['longest']) {
-          final int n when n > 0 => n,
-          _ => 1600,
-        };
-        return {'app': app, 'pid': pid, 'shots': await Screenshots.windows(longest: longest)};
+        return {'app': app, 'pid': pid, 'shots': await _series(request) ?? await Screenshots.windows(longest: _longest(request) ?? 1600)};
       default:
         throw AgentError('Not a request: $line');
     }
     await SemanticsTree.settled();
-    return {'app': app, 'pid': pid, 'windows': SemanticsTree.windows()};
+    return {'app': app, 'pid': pid, 'windows': SemanticsTree.windows(), 'shots': ?shots};
   } on AgentError catch (e) {
     return {'error': e.message};
   } on FormatException catch (e) {
     return {'error': 'Not JSON: ${e.message}'};
   }
 }
+
+int? _longest(Map<Object?, Object?> request) => switch (request['longest']) {
+      final int n when n > 0 => n,
+      _ => null,
+    };
+
+/// The series [request] asks for, with `"every"` and `"for"`, or null.
+Future<List<Map<String, Object?>>?> _series(Map<Object?, Object?> request) async => switch ((request['every'], request['for'])) {
+      (final int every, final int during) when every > 0 && during >= 0 => await Screenshots.series(
+          every: Duration(milliseconds: every),
+          during: Duration(milliseconds: during),
+          longest: _longest(request) ?? 800,
+        ),
+      (null, null) => null,
+      _ => throw AgentError('A series takes "every" and "for", both in milliseconds'),
+    };
