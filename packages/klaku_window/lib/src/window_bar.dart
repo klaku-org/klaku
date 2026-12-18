@@ -11,8 +11,17 @@ import 'package:klaku_ui/klaku_ui.dart';
 /// Measured as the list's header is, so every window has the same top: a
 /// band padded 8px about its buttons, the first and last icons on the
 /// gutter the words below start and end on, and a hairline across under it.
+///
+/// Over a page beside a sidebar (`KSidebarPage`), it is the window's one
+/// line of chrome, its end icons [iconInset] from the
+/// window's edges: on the page's ground with no [rule],
+/// back and forward, then the trail ending in the place itself
+/// (`KTrail(here:)`) taking the room, then search, the page's commands and
+/// close last; over the sidebar, a bar of its own as the sidebar's header,
+/// holding its `KSidebarToggle`. The page's large title is under it, and
+/// scrolls.
 class WindowBar extends StatelessWidget {
-  const WindowBar({required this.children, this.rule, this.visible = true, this.onDragStart, super.key});
+  const WindowBar({required this.children, this.rule, this.visible = true, this.onDragStart, this.iconInset, super.key});
 
   /// How tall the bar is at the density of [context].
   static double heightOf(BuildContext context) => KIconButton.heightOf(context) + 2 * _band(context);
@@ -31,13 +40,21 @@ class WindowBar extends StatelessWidget {
   final bool visible;
   final VoidCallback? onDragStart;
 
+  /// How far in from the bar's ends its first and last icons sit: the
+  /// gutter, where the words below start, when null. Beside a sidebar,
+  /// `KSidebar.iconInset`, as the sidebar's own icons sit: there the bar
+  /// follows the window's edges, and the page under it its measure.
+  final double? iconInset;
+
   @override
   Widget build(BuildContext context) {
     final rule = this.rule;
     final gutter = KLayoutGrid.of(context).margin;
     // The buttons hang out past the gutter by their icons' inset, so the
     // icons are what line up with the words.
-    final side = gutter - KIconButton.opticalInset(context);
+    // No nearer the edge than the button itself: under a finger its icon
+    // sits farther in than [iconInset].
+    final side = max(0.0, (iconInset ?? gutter) - KIconButton.opticalInset(context));
     return SizedBox(
       height: heightOf(context),
       child: AnimatedOpacity(

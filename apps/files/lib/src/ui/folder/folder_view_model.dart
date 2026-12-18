@@ -44,6 +44,7 @@ class FolderViewModel extends ChangeNotifier {
 
   final _notices = StreamController<FilesNotice>.broadcast();
   final _back = <String>[];
+  final _forward = <String>[];
   var _places = const <Place>[];
   var _settings = const FilesSettings();
   var _look = FolderLook.list;
@@ -59,6 +60,9 @@ class FolderViewModel extends ChangeNotifier {
 
   /// Whether there is a folder to go back to.
   bool get canGoBack => _back.isNotEmpty;
+
+  /// Whether there is a folder gone back from to go to again.
+  bool get canGoForward => _forward.isNotEmpty;
 
   /// The folder open, as the views draw it: what the search finds, in the
   /// order asked for, folders first.
@@ -169,7 +173,12 @@ class FolderViewModel extends ChangeNotifier {
 
   /// Opens the folder at [path], the one open now kept to go back to.
   Future<void> go(String path) async {
-    if (store.path case final from? when from != path) _back.add(from);
+    if (store.path case final from? when from != path) {
+      _back.add(from);
+      // Somewhere new: what was gone back from is no longer ahead, as in a
+      // browser.
+      _forward.clear();
+    }
     _query = '';
     await store.open(path);
   }
@@ -177,8 +186,17 @@ class FolderViewModel extends ChangeNotifier {
   /// Back to the folder open before.
   Future<void> back() async {
     if (_back.isEmpty) return;
+    if (store.path case final here?) _forward.add(here);
     _query = '';
     await store.open(_back.removeLast());
+  }
+
+  /// On to the folder gone back from.
+  Future<void> forward() async {
+    if (_forward.isEmpty) return;
+    if (store.path case final here?) _back.add(here);
+    _query = '';
+    await store.open(_forward.removeLast());
   }
 
   /// Up to the folder this one is in, as its trail's last step.

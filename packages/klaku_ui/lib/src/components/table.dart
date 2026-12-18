@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/widgets.dart';
 
 import '../app/localizations.dart';
@@ -69,6 +70,7 @@ class KTable<T> extends StatefulWidget {
     this.dragDataOf,
     this.onDropOn,
     this.canDropOn,
+    this.lead,
     super.key,
   });
 
@@ -121,6 +123,11 @@ class KTable<T> extends StatefulWidget {
   /// Whether a row takes what is over it; every row, when null.
   final bool Function(T row, Object data)? canDropOn;
 
+  /// Above the header, scrolling away with the rows while the header stays:
+  /// the page's title, under a window's bar ([KSidebarPage]), as a note's
+  /// title scrolls with the note.
+  final Widget? lead;
+
   /// The least a column is dragged down to.
   static const minColumnWidth = KSpace.s48;
 
@@ -154,28 +161,31 @@ class _KTableState<T> extends State<KTable<T>> {
     return LayoutBuilder(builder: (context, constraints) {
       final box = ticking ? theme.density.iconSize + KSpace.s12 : 0.0;
       final widths = _widths(constraints.maxWidth - grid.margin * 2 - box);
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _Header<T>(table: widget, widths: widths, box: box, onResize: _resize),
-          if (widget.loading)
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: grid.margin, vertical: KSpace.s16),
-              child: KProgress(label: KLocalizations.of(context).loading),
-            )
-          else if (widget.rows.isEmpty && widget.empty != null)
-            Expanded(child: SingleChildScrollView(child: widget.empty!))
-          else
-          Expanded(
-            child: KRovingGroup(
-              length: widget.rows.length,
-              builder: (context, focusNodeFor) => ListView.builder(
+      // One scroll: the lead going up out of it, the header pinned at the
+      // top, on the ground so rows scrolling under it do not show through.
+      final header = ColoredBox(color: theme.colors.background, child: _Header<T>(table: widget, widths: widths, box: box, onResize: _resize));
+      return KRovingGroup(
+        length: widget.rows.length,
+        builder: (context, focusNodeFor) => CustomScrollView(
+          slivers: [
+            if (widget.lead case final lead?) SliverToBoxAdapter(child: lead),
+            PinnedHeaderSliver(child: header),
+            if (widget.loading)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: grid.margin, vertical: KSpace.s16),
+                  child: KProgress(label: KLocalizations.of(context).loading),
+                ),
+              )
+            else if (widget.rows.isEmpty && widget.empty != null)
+              SliverToBoxAdapter(child: widget.empty!)
+            else
+              SliverList.builder(
                 itemCount: widget.rows.length,
                 itemBuilder: (context, i) => _Row<T>(table: widget, row: widget.rows[i], widths: widths, focusNode: focusNodeFor(i)),
               ),
-            ),
-          ),
-        ],
+          ],
+        ),
       );
     });
   }
@@ -289,6 +299,9 @@ class _ResizeHandleState extends State<_ResizeHandle> {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           excludeFromSemantics: true,
+          // Measured from the press: in the table's scroll the drag is only
+          // its own past the slop, and the column would lag the pointer.
+          dragStartBehavior: DragStartBehavior.down,
           onHorizontalDragStart: (d) {
             _from = widget.width;
             _at = d.globalPosition.dx;

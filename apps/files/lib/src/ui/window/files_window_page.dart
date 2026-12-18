@@ -13,7 +13,7 @@ import 'files_window_view.dart';
 
 /// Files in a window at work: [FilesWindowView], drawn from the view model
 /// as it changes, its presses going to it, its notices shown as toasts,
-/// and the window's moves to [window]. Alt+← goes back, Alt+↑ up, F5 reads
+/// and the window's moves to [window]. Alt+← goes back, Alt+→ on, Alt+↑ up, F5 reads
 /// the folder again.
 class FilesWindowPage extends StatefulWidget {
   const FilesWindowPage({required this.viewModel, this.window = const FramedWindow(), super.key});
@@ -84,6 +84,7 @@ class _FilesWindowPageState extends State<FilesWindowPage> {
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true): vm.back,
+        const SingleActivator(LogicalKeyboardKey.arrowRight, alt: true): vm.forward,
         const SingleActivator(LogicalKeyboardKey.arrowUp, alt: true): vm.up,
         const SingleActivator(LogicalKeyboardKey.f5): vm.store.reload,
       },
@@ -96,6 +97,8 @@ class _FilesWindowPageState extends State<FilesWindowPage> {
             places: vm.places,
             onOpen: vm.open,
             onGo: vm.go,
+            onBack: vm.canGoBack ? vm.back : null,
+            onForward: vm.canGoForward ? vm.forward : null,
             onSearch: vm.search,
             onLook: vm.showAs,
             onSort: vm.sort,

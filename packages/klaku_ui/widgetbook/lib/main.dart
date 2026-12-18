@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
+import 'package:klaku_window/klaku_window.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 import 'apps/calculator.dart';
@@ -58,8 +59,14 @@ class KlakuWidgetbook extends StatelessWidget {
             WidgetbookComponent(name: 'KWallpaper', useCases: [WidgetbookUseCase(name: 'a picture behind pages', builder: (_) => framed(phone, const _Wallpaper()))]),
           ]),
           WidgetbookCategory(name: 'Files and places', children: [
-            WidgetbookComponent(name: 'KTrail', useCases: [WidgetbookUseCase(name: 'a folder in folders', builder: _trail)]),
-            WidgetbookComponent(name: 'KSidebar', useCases: [WidgetbookUseCase(name: 'places', builder: _sidebar)]),
+            WidgetbookComponent(name: 'KTrail', useCases: [
+              WidgetbookUseCase(name: 'a folder in folders', builder: _trail),
+              WidgetbookUseCase(name: 'ending in the place itself', builder: _trailHere),
+            ]),
+            WidgetbookComponent(name: 'KSidebar', useCases: [
+              WidgetbookUseCase(name: 'places', builder: _sidebar),
+              WidgetbookUseCase(name: 'a window with one line of chrome', builder: (_) => framed(const Size(1024, 680), const _SidebarWindow())),
+            ]),
             WidgetbookComponent(name: 'KFileTile', useCases: [WidgetbookUseCase(name: 'each kind', builder: _fileTile)]),
             WidgetbookComponent(name: 'KTable', useCases: [WidgetbookUseCase(name: 'the files of a folder', builder: _table)]),
             WidgetbookComponent(name: 'KTileBoard', useCases: [WidgetbookUseCase(name: 'arranged and an empty cell held', builder: (_) => _page(const _Board()))]),
@@ -134,6 +141,92 @@ Widget _sidebar(BuildContext context) {
     ),
     const Expanded(child: SizedBox()),
   ]);
+}
+
+Widget _trailHere(BuildContext context) {
+  final depth = context.knobs.int.slider(label: 'places above', initialValue: 2, min: 0, max: 5);
+  final width = context.knobs.double.slider(label: 'width', initialValue: 480, min: 120, max: 720);
+  const names = ['Home', 'Documents', 'Desktop', 'Trips', 'A folder with a long name'];
+  return Align(
+    alignment: Alignment.topLeft,
+    child: Padding(
+      padding: const EdgeInsets.all(KSpace.s16),
+      child: SizedBox(
+        width: width,
+        child: KTrail(here: 'Lisbon', crumbs: [for (final name in names.take(depth)) KCrumb(label: name, onPressed: () {})]),
+      ),
+    ),
+  );
+}
+
+/// A window with a sidebar: one line of chrome across the
+/// top, the sidebar's head and the page's bar; the title scrolling with the
+/// table it heads; the sidebar shut by its toggle.
+class _SidebarWindow extends StatefulWidget {
+  const _SidebarWindow();
+
+  @override
+  State<_SidebarWindow> createState() => _SidebarWindowState();
+}
+
+class _SidebarWindowState extends State<_SidebarWindow> {
+  var _open = true;
+
+  @override
+  Widget build(BuildContext context) {
+    void toggle() => setState(() => _open = !_open);
+    const rows = [
+      ('Lisbon', 'Folder', '1 week ago'),
+      ('Packing.md', 'Note', '3 hours ago'),
+      ('Tickets.pdf', 'PDF', '2 weeks ago'),
+      ('Harbour.jpg', 'Picture', '2 weeks ago'),
+      ('Itinerary.md', 'Note', 'Yesterday'),
+    ];
+    return KSidebarPage(
+      open: _open,
+      sidebar: KSidebar(
+        label: 'Places',
+        header: WindowBar(iconInset: KSidebar.iconInset, children: [KSidebarToggle(open: true, onPressed: toggle)]),
+        sections: [
+          KSidebarSection(items: [
+            KSidebarItem(label: 'Desktop', icon: KIcons.layoutGrid, onPressed: () {}),
+            KSidebarItem(label: 'Documents', icon: KIcons.fileText, onPressed: () {}),
+            KSidebarItem(label: 'Downloads', icon: KIcons.download, onPressed: () {}),
+          ]),
+          KSidebarSection(title: 'kept', items: [KSidebarItem(label: 'Trips', icon: KIcons.folder, selected: true, onPressed: () {})]),
+        ],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        WindowBar(iconInset: KSidebar.iconInset, children: [
+          if (!_open) KSidebarToggle(open: false, onPressed: toggle),
+          KIconButton(icon: KIcons.arrowLeft, tooltip: 'Back', onPressed: () {}),
+          const KIconButton(icon: KIcons.arrowRight, tooltip: 'Forward', onPressed: null),
+          const SizedBox(width: KSpace.s8),
+          Expanded(child: KTrail(here: 'Trips', crumbs: [KCrumb(label: 'Home', onPressed: () {}), KCrumb(label: 'Desktop', onPressed: () {})])),
+          const SizedBox(width: 220, child: KSearchField(placeholder: 'Search Trips')),
+          const SizedBox(width: KSpace.s8),
+          KIconButton(icon: KIcons.plus, tooltip: 'Add here', onPressed: () {}),
+          KIconButton(icon: KIcons.layoutGrid, tooltip: 'Show as tiles', onPressed: () {}),
+          KIconButton(icon: KIcons.ellipsisVertical, tooltip: 'More', onPressed: () {}),
+          KIconButton(icon: KIcons.x, tooltip: 'Close', onPressed: () {}),
+        ]),
+        Expanded(
+          child: KMeasure(
+            child: KTable<(String, String, String)>(
+              lead: const KPageTitle(title: 'Trips', underBar: true),
+              columns: [
+                KColumn(label: 'Name', cell: (_, f) => Text(f.$1)),
+                KColumn(label: 'Kind', width: 100, muted: true, cell: (_, f) => Text(f.$2)),
+                KColumn(label: 'Modified', width: 120, muted: true, cell: (_, f) => Text(f.$3)),
+              ],
+              rows: [for (var i = 0; i < 6; i++) ...rows],
+              onPressed: (_) {},
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
 }
 
 Widget _fileTile(BuildContext context) {
@@ -759,6 +852,7 @@ class _Menus extends StatefulWidget {
 class _MenusState extends State<_Menus> {
   final _context = KMenuController();
   String _last = 'Nothing yet.';
+  var _sortBy = 'name';
 
   List<Widget> _items() => [
         KMenuItem(icon: KIcons.externalLink, label: 'Open', onPressed: () => setState(() => _last = 'Open')),
@@ -778,6 +872,16 @@ class _MenusState extends State<_Menus> {
           KMenuAnchor(
             items: _items(),
             builder: (context, menu, _) => KButton(label: 'Open menu', icon: KIcons.chevronDown, onPressed: () => menu.isOpen ? menu.close() : menu.open()),
+          ),
+        ),
+        _Specimen(
+          'A choice: the one chosen ticked',
+          KMenuAnchor(
+            items: [
+              for (final by in const ['name', 'kind', 'date modified'])
+                KMenuItem(label: 'Sort by $by', checked: _sortBy == by, onPressed: () => setState(() => _sortBy = by)),
+            ],
+            builder: (context, menu, _) => KButton(label: 'Sort by $_sortBy', icon: KIcons.chevronDown, onPressed: () => menu.isOpen ? menu.close() : menu.open()),
           ),
         ),
         _Specimen(

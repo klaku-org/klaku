@@ -1,9 +1,12 @@
 import 'package:flutter/widgets.dart';
 
+import '../app/localizations.dart';
+import '../foundation/icons.g.dart';
 import '../foundation/metrics.dart';
 import '../interaction/roving.dart';
 import '../theme/theme.dart';
 import '../theme/tone.dart';
+import 'button.dart';
 import 'drag.dart';
 import 'list_row.dart';
 import 'menu.dart';
@@ -72,16 +75,32 @@ class KSidebarSection {
 ///
 /// For a window with room beside its content; on a phone a screen's
 /// [KTrail] and its first screen do this.
+///
+/// [header] is a band across its top, level with the bar across the top
+/// of what is beside it, so the window's top is one line: in a frameless
+/// window, a `WindowBar` holding the [KSidebarToggle], which the window
+/// moves by as it does by the other. The places start under it.
 class KSidebar extends StatelessWidget {
-  const KSidebar({required this.sections, required this.label, this.semanticIdentifier, super.key});
+  const KSidebar({required this.sections, required this.label, this.header, this.semanticIdentifier, super.key});
 
   final List<KSidebarSection> sections;
 
   /// What a screen reader calls it: `Places`.
   final String label;
 
+  /// Across its top, above the places, and not one of them.
+  final Widget? header;
+
   /// See [KPressable.semanticIdentifier]: the group's.
   final String? semanticIdentifier;
+
+  /// How far in from its edge its places' icons sit: its own padding and a
+  /// place's. A bar beside it ([KSidebarPage]) sets its end icons as far in
+  /// from the window's edges, so the chrome follows the window's edges and
+  /// the content its measure.
+  static const iconInset = _side + _placePadding;
+  static const _side = KSpace.s4;
+  static const _placePadding = KSpace.s8;
 
   /// Under this width, names give way to icons alone.
   static const iconsOnlyBelow = 120.0;
@@ -91,43 +110,74 @@ class KSidebar extends StatelessWidget {
     final items = [for (final section in sections) ...section.items];
     final selected = items.indexWhere((item) => item.selected);
     // Frosted where the window behind lets it be, on the sunken ground.
+    final places = Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: label,
+      identifier: semanticIdentifier,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final iconsOnly = constraints.maxWidth < iconsOnlyBelow;
+          return KRovingGroup(
+            length: items.length,
+            active: selected < 0 ? null : selected,
+            builder: (context, focusNodeFor) {
+              var index = 0;
+              return SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: _side, vertical: KSpace.s8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, section) in sections.indexed) ...[
+                      if (section.title case final title? when !iconsOnly)
+                        KSectionLabel(title, padding: EdgeInsets.fromLTRB(KSpace.s12, i == 0 ? KSpace.s8 : KSpace.s20, KSpace.s12, KSpace.s4))
+                      else if (i > 0)
+                        const Padding(padding: EdgeInsets.symmetric(vertical: KSpace.s8), child: KDivider(indent: KSpace.s8)),
+                      for (final item in section.items) _Place(item: item, iconsOnly: iconsOnly, focusNode: focusNodeFor(index++)),
+                    ],
+                  ],
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+    final header = this.header;
     return KTone.sunken(
       fill: false,
       child: KFrosted(
-        child: Semantics(
-          container: true,
-          explicitChildNodes: true,
-          label: label,
-          identifier: semanticIdentifier,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final iconsOnly = constraints.maxWidth < iconsOnlyBelow;
-              return KRovingGroup(
-                length: items.length,
-                active: selected < 0 ? null : selected,
-                builder: (context, focusNodeFor) {
-                  var index = 0;
-                  return SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: KSpace.s4, vertical: KSpace.s8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final (i, section) in sections.indexed) ...[
-                          if (section.title case final title? when !iconsOnly)
-                            KSectionLabel(title, padding: EdgeInsets.fromLTRB(KSpace.s12, i == 0 ? KSpace.s8 : KSpace.s20, KSpace.s12, KSpace.s4))
-                          else if (i > 0)
-                            const Padding(padding: EdgeInsets.symmetric(vertical: KSpace.s8), child: KDivider(indent: KSpace.s8)),
-                          for (final item in section.items) _Place(item: item, iconsOnly: iconsOnly, focusNode: focusNodeFor(index++)),
-                        ],
-                      ],
-                    ),
-                  );
-                },
-              );
-            },
-          ),
-        ),
+        child: header == null
+            ? places
+            : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [header, Expanded(child: places)]),
       ),
+    );
+  }
+}
+
+/// The button that folds a [KSidebarPage]'s sidebar away and brings it
+/// back: at the head of the sidebar
+/// while it is open ([KSidebar.header]), and first in the bar beside it
+/// while it is shut, where the sidebar's head was, so it stays under the
+/// pointer.
+class KSidebarToggle extends StatelessWidget {
+  const KSidebarToggle({required this.open, required this.onPressed, this.semanticIdentifier = 'sidebar', super.key});
+
+  /// Whether the sidebar is showing, which the button would hide.
+  final bool open;
+  final VoidCallback onPressed;
+
+  /// See [KPressable.semanticIdentifier].
+  final String? semanticIdentifier;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = KLocalizations.of(context);
+    return KIconButton(
+      icon: KIcons.panelLeft,
+      tooltip: open ? words.hideSidebar : words.showSidebar,
+      semanticIdentifier: semanticIdentifier,
+      onPressed: onPressed,
     );
   }
 }
@@ -155,7 +205,7 @@ class _Place extends StatelessWidget {
       enlargeHitArea: false,
       focusInset: true,
       height: KMenuSizes.itemHeight(density),
-      padding: const EdgeInsets.symmetric(horizontal: KSpace.s8),
+      padding: const EdgeInsets.symmetric(horizontal: KSidebar._placePadding),
       child: Row(
         mainAxisAlignment: iconsOnly ? MainAxisAlignment.center : MainAxisAlignment.start,
         children: [
@@ -188,12 +238,26 @@ class _Place extends StatelessWidget {
 /// wide, and [child] beside it on the page's ground. Where the window is
 /// see-through (`KApp.seeThrough`), the page is clear behind the sidebar
 /// alone, so it is frosted and what is beside it solid.
+///
+/// Shut ([open] false), the sidebar slides away under its own edge and
+/// [child] has the window; a [KSidebarToggle] brings it
+/// back. Shut, it takes no focus and a screen reader does not find it.
+///
+/// The window's top is one line across both: a [KSidebar.header] over the
+/// sidebar, and over [child] a bar of the same height, its commands on the
+/// page's ground with no rule under it, so the page reads as one surface
+/// from its bar down. The page's own title is the first thing under the
+/// bar and scrolls away with what it heads ([KPageTitle.underBar],
+/// [KTable.lead]), set in a [KMeasure].
 class KSidebarPage extends StatelessWidget {
-  const KSidebarPage({required this.sidebar, required this.child, this.width = defaultWidth, super.key});
+  const KSidebarPage({required this.sidebar, required this.child, this.width = defaultWidth, this.open = true, super.key});
 
   final Widget sidebar;
   final Widget child;
   final double width;
+
+  /// Whether the sidebar shows.
+  final bool open;
 
   /// How wide the sidebar is, unless [width] says otherwise.
   static const defaultWidth = 220.0;
@@ -204,7 +268,20 @@ class KSidebarPage extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(width: width, child: sidebar),
+            TweenAnimationBuilder<double>(
+              tween: Tween(end: open ? width : 0),
+              duration: KMotion.of(context).standard,
+              curve: open ? KMotion.enter : KMotion.exit,
+              // Kept at its width and clipped as it goes, not squeezed into
+              // its column of icons on the way.
+              builder: (context, shown, sidebar) => SizedBox(
+                width: shown,
+                child: shown == 0
+                    ? null
+                    : ClipRect(child: OverflowBox(alignment: AlignmentDirectional.centerEnd, minWidth: width, maxWidth: width, child: sidebar)),
+              ),
+              child: ExcludeFocus(excluding: !open, child: ExcludeSemantics(excluding: !open, child: sidebar)),
+            ),
             Expanded(child: ColoredBox(color: KlakuTheme.of(context).colors.background, child: child)),
           ],
         ),

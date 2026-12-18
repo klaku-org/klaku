@@ -47,6 +47,9 @@
   thing, what is playing (a media session), notification counts, Klaku's
   own apps.
 - **Search across more than apps**: people, notes, settings, a sum.
+- **Tabs in the window**, a folder each (the canvas
+  "Files window header", board I): the tabs take the top row, and the
+  trail and the folder's commands go down into a row of their own.
 - **People**, a pivot of home.
 
 ## Open questions

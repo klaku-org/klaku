@@ -403,13 +403,10 @@ class EntryMenu extends StatelessWidget {
 
 /// Tiles or a list, at the end of the row under a folder's name.
 class LookChoice extends StatelessWidget {
-  const LookChoice({required this.look, required this.onLook, this.leading, super.key});
+  const LookChoice({required this.look, required this.onLook, super.key});
 
   final FolderLook look;
   final ValueChanged<FolderLook>? onLook;
-
-  /// What goes at the start of the same row: a window's search.
-  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -417,7 +414,6 @@ class LookChoice extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(grid.margin, 0, grid.margin, grid.gutter),
       child: Row(children: [
-        ?leading,
         const Spacer(),
         if (onLook != null)
           KSegmented<FolderLook>(

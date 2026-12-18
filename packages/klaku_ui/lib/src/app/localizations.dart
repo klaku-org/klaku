@@ -112,6 +112,11 @@ abstract class KLocalizations {
   /// its ends behind: a screen reader's name for it.
   String get placesBetween;
 
+  /// The button that folds a window's sidebar away, and the one that
+  /// brings it back.
+  String get hideSidebar;
+  String get showSidebar;
+
   /// What holding an empty spot on a board offers.
   String get addHere;
 
@@ -278,6 +283,10 @@ class KLocalizationsEn extends KLocalizations {
   @override
   String get placesBetween => 'Places in between';
   @override
+  String get hideSidebar => 'Hide the sidebar';
+  @override
+  String get showSidebar => 'Show the sidebar';
+  @override
   String get addHere => 'Add here';
   @override
   String selectedCount(int count) => '$count selected';
@@ -409,6 +418,10 @@ class KLocalizationsDe extends KLocalizations {
   String contentsOf(String place) => 'Inhalt von $place';
   @override
   String get placesBetween => 'Orte dazwischen';
+  @override
+  String get hideSidebar => 'Seitenleiste ausblenden';
+  @override
+  String get showSidebar => 'Seitenleiste einblenden';
   @override
   String get addHere => 'Hier hinzufügen';
   @override

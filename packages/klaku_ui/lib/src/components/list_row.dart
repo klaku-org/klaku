@@ -249,7 +249,7 @@ class KListRow extends StatelessWidget {
 /// The words let presses through, so what is behind them can be a strip
 /// that moves a window.
 class KPageTitle extends StatelessWidget {
-  const KPageTitle({required this.title, this.meta, this.actions = const [], this.trail = const [], super.key});
+  const KPageTitle({required this.title, this.meta, this.actions = const [], this.trail = const [], this.underBar = false, super.key});
 
   final String title;
   final String? meta;
@@ -260,6 +260,11 @@ class KPageTitle extends StatelessWidget {
 
   /// The places above this one, the farthest first.
   final List<KCrumb> trail;
+
+  /// Whether it heads a page under a window's bar, as in a [KSidebarPage]:
+  /// the bar is most of its room above, so it starts half a margin down,
+  /// not a whole one.
+  final bool underBar;
 
   @override
   Widget build(BuildContext context) {
@@ -296,7 +301,7 @@ class KPageTitle extends StatelessWidget {
     final band = theme.density == KDensity.compact ? KSpace.s8 : KSpace.s4;
     return Padding(
       padding: actions.isEmpty
-          ? EdgeInsets.fromLTRB(gutter, under ? 0 : gutter, gutter, KSpace.s16)
+          ? EdgeInsets.fromLTRB(gutter, under ? 0 : (underBar ? gutter / 2 : gutter), gutter, KSpace.s16)
           : EdgeInsets.fromLTRB(gutter, band, gutter - hang, band),
       child: Row(
         children: [
@@ -308,6 +313,9 @@ class KPageTitle extends StatelessWidget {
                 Flexible(
                   child: IgnorePointer(
                     child: Semantics(
+                      // Its own node: merged up, the route itself became the
+                      // heading, and everything under it with it.
+                      container: true,
                       header: true,
                       // A screen reader says it as the screen opens, as
                       // Material's AppBar does; VoiceOver finds the screen

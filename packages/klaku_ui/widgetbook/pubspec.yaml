@@ -21,6 +21,7 @@ dependencies:
   klaku_keyboard: any
   klaku_notes: any
   klaku_ui: any
+  klaku_window: any
   widgetbook: ^3.25.0
 
 dev_dependencies:

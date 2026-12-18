@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -25,6 +27,26 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pump();
     expect(Focus.of(tester.element(find.text('after'))).hasFocus, isTrue, reason: 'one Tab leaves it');
+  });
+
+  testWidgets('a choice in a menu ticks the one chosen, and a screen reader hears it', (tester) async {
+    await tester.pumpWidget(KApp(
+      home: Column(children: [
+        KMenuAnchor(
+          items: [
+            KMenuItem(label: 'Name', checked: true, onPressed: () {}),
+            KMenuItem(label: 'Kind', checked: false, onPressed: () {}),
+          ],
+          builder: (context, menu, _) => KButton(label: 'open', onPressed: menu.open),
+        ),
+      ]),
+    ));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(KIcons.check), findsOneWidget);
+    expect(tester.getTopLeft(find.text('Name')).dx, tester.getTopLeft(find.text('Kind')).dx, reason: 'the words line up, ticked or not');
+    expect(tester.getSemantics(find.text('Name')).flagsCollection.isChecked, ui.CheckedState.isTrue);
+    expect(tester.getSemantics(find.text('Kind')).flagsCollection.isChecked, ui.CheckedState.isFalse);
   });
 
   testWidgets('a menu closes on a press outside it, as a popover does', (tester) async {

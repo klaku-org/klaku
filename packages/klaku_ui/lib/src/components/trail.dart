@@ -46,10 +46,18 @@ class KCrumb {
 /// and the places between go behind an ellipsis that opens them as a menu;
 /// narrower still, the first goes there too. A screen reader hears it as one group, named
 /// "Path", a button a step and a button a chevron.
+///
+/// With [here], the trail ends in the place itself, after the last chevron,
+/// in ink: for a window's bar,
+/// where the trail is the whole of where the window is, the large title
+/// being the page's to scroll away. It is never folded away.
 class KTrail extends StatelessWidget {
-  const KTrail({required this.crumbs, super.key});
+  const KTrail({required this.crumbs, this.here, super.key});
 
   final List<KCrumb> crumbs;
+
+  /// The place the trail leads to, after its steps: words, not a button.
+  final String? here;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -59,14 +67,15 @@ class KTrail extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final (first, from) = _fit(context, constraints.maxWidth);
-            final hidden = [if (!first) crumbs.first, ...crumbs.sublist(1, from)];
+            final hidden = crumbs.isEmpty ? const <KCrumb>[] : [if (!first) crumbs.first, ...crumbs.sublist(1, from)];
             return ClipRect(
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (first) ..._step(crumbs.first),
+                  if (first && crumbs.isNotEmpty) ..._step(crumbs.first),
                   if (hidden.isNotEmpty) ...[_Between(hidden: hidden), const _Glyph()],
                   for (final crumb in crumbs.skip(from)) ..._step(crumb),
+                  if (here case final here?) Flexible(child: _Here(label: here)),
                 ],
               ),
             );
@@ -86,9 +95,9 @@ class KTrail extends StatelessWidget {
   /// all, where they fit; otherwise the first and as many of the last as
   /// fit beside the button for those between, the first folding too where
   /// even that does not fit, and the nearest always showing.
-  (bool, int) _fit(BuildContext context, double width) {
+  (bool, int) _fit(BuildContext context, double room) {
     final n = crumbs.length;
-    if (n == 0 || !width.isFinite) return (true, n == 0 ? 0 : 1);
+    if (n == 0 || !room.isFinite) return (true, n == 0 ? 0 : 1);
     final theme = KlakuTheme.of(context);
     final density = theme.density;
     final scaler = MediaQuery.textScalerOf(context);
@@ -102,14 +111,20 @@ class KTrail extends StatelessWidget {
     }
 
     final widths = [for (final crumb in crumbs) widthOf(crumb)];
+    // The place itself always shows: what is left for the steps is the rest.
+    if (here case final here?) {
+      final painter = TextPainter(text: TextSpan(text: here, style: theme.typography.label), textDirection: TextDirection.ltr, textScaler: scaler)..layout();
+      room -= painter.width + KSpace.s8;
+      painter.dispose();
+    }
     final all = widths.fold(0.0, (a, b) => a + b);
-    if (all <= width) return (true, 1);
+    if (all <= room) return (true, 1);
     final between = atLeast(density.iconSize + KSpace.s8) + density.iconSize;
     // The first, the button for those between, and as many of the last as fit.
     var used = widths.first + between + widths.last;
-    if (used > width) return (false, n - 1);
+    if (used > room) return (false, n - 1);
     var from = n - 1;
-    while (from > 1 && used + widths[from - 1] <= width) {
+    while (from > 1 && used + widths[from - 1] <= room) {
       used += widths[--from];
     }
     return (true, from);
@@ -137,6 +152,29 @@ class _Step extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: KSpace.s4),
       alignment: Alignment.center,
       child: Text(crumb.label, maxLines: 1, style: theme.typography.label.copyWith(color: colors.inkMuted)),
+    );
+  }
+}
+
+/// The place a trail leads to: where the window is, in ink, not a button;
+/// cut short with an ellipsis when even it does not fit.
+class _Here extends StatelessWidget {
+  const _Here({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KlakuTheme.of(context);
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: theme.density.controlHeight),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: KSpace.s4),
+        child: Align(
+          widthFactor: 1,
+          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.typography.label.copyWith(color: theme.colors.ink)),
+        ),
+      ),
     );
   }
 }

@@ -288,20 +288,26 @@ class _KTextFieldState extends State<KTextField> implements TextSelectionGesture
         // A second pixel of edge while focused, outside, so nothing moves.
         boxShadow: [if (focused || error != null) BoxShadow(color: edge, spreadRadius: 1)],
       ),
-      alignment: multiline ? Alignment.topLeft : Alignment.centerLeft,
-      child: Row(
-        crossAxisAlignment: multiline ? CrossAxisAlignment.start : CrossAxisAlignment.center,
-        children: [
-          if (widget.leading case final leading?) ...[
-            IconTheme.merge(data: IconThemeData(color: colors.inkMuted, size: theme.density.iconSize), child: leading),
-            const SizedBox(width: KSpace.s8),
+      // Aligned within, not by the container: a container with an alignment
+      // grows to fill a bounded parent, and a field in a window's bar would
+      // stand as tall as the bar.
+      child: Align(
+        alignment: multiline ? Alignment.topLeft : Alignment.centerLeft,
+        heightFactor: 1,
+        child: Row(
+          crossAxisAlignment: multiline ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+          children: [
+            if (widget.leading case final leading?) ...[
+              IconTheme.merge(data: IconThemeData(color: colors.inkMuted, size: theme.density.iconSize), child: leading),
+              const SizedBox(width: KSpace.s8),
+            ],
+            Expanded(child: field),
+            if (widget.trailing case final trailing?) ...[
+              const SizedBox(width: KSpace.s8),
+              IconTheme.merge(data: IconThemeData(color: colors.inkMuted, size: theme.density.iconSize), child: trailing),
+            ],
           ],
-          Expanded(child: field),
-          if (widget.trailing case final trailing?) ...[
-            const SizedBox(width: KSpace.s8),
-            IconTheme.merge(data: IconThemeData(color: colors.inkMuted, size: theme.density.iconSize), child: trailing),
-          ],
-        ],
+        ),
       ),
     );
     if (error == null) return box;

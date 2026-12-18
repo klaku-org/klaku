@@ -73,6 +73,7 @@ final files = WidgetbookFolder(name: 'Files', children: [
     WidgetbookUseCase(name: 'the desktop folder', builder: (context) => _window(context, _desktopFolder)),
     WidgetbookUseCase(name: 'a folder on the desktop', builder: (context) => _window(context, (look) => _trips(look))),
     WidgetbookUseCase(name: 'nothing in it', builder: (context) => _window(context, (look) => FolderState(name: 'Letters', trail: _homeTrail, look: look))),
+    WidgetbookUseCase(name: 'its sidebar shut', builder: (context) => _window(context, (look) => _trips(look), sidebarOpen: false)),
   ]),
 ]);
 
@@ -209,21 +210,23 @@ class _Picture extends ImageProvider<_Picture> {
 /// A window of Files on the desktop, as big as one opens.
 const _desk = Size(1024, 680);
 
-Widget _window(BuildContext context, FolderState Function(FolderLook look) state) {
+Widget _window(BuildContext context, FolderState Function(FolderLook look) state, {bool sidebarOpen = true}) {
   final look = context.knobs.object.dropdown(label: 'show as', options: FolderLook.values, initialOption: FolderLook.list, labelBuilder: (l) => l.name);
   final frameless = context.knobs.boolean(label: 'frameless window', initialValue: true);
+  final sidebar = context.knobs.boolean(label: 'sidebar open', initialValue: sidebarOpen);
   return framed(
     _desk,
-    _SortedWindow(state: state(look), frameless: frameless),
+    _SortedWindow(state: state(look), frameless: frameless, sidebarOpen: sidebar),
   );
 }
 
 /// A window whose table sorts as its headers are pressed.
 class _SortedWindow extends StatefulWidget {
-  const _SortedWindow({required this.state, required this.frameless});
+  const _SortedWindow({required this.state, required this.frameless, this.sidebarOpen = true});
 
   final FolderState state;
   final bool frameless;
+  final bool sidebarOpen;
 
   @override
   State<_SortedWindow> createState() => _SortedWindowState();
@@ -247,6 +250,8 @@ class _SortedWindowState extends State<_SortedWindow> {
       places: _places,
       onOpen: ignore,
       onGo: ignore,
+      onBack: ignore,
+      sidebarOpen: widget.sidebarOpen,
       onSearch: ignore,
       onLook: ignore,
       onSort: (by, ascending) => setState(() {

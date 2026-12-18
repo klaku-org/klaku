@@ -109,6 +109,21 @@ After Metro, with what has been learned since.
   it opens what is in it, to go sideways. Names people gave keep their
   case: only chrome is lower case. On a desktop, places go down a window's
   side (`KSidebar`); on a phone, the trail and a first screen do that.
+- **A window with a sidebar spends one line on chrome,**
+  The top is one band across: over the sidebar, its head
+  (`KSidebar(header:)`) with the `KSidebarToggle`; over the page, a bar of
+  the same height on the page's own ground, no rule under it: back,
+  forward, the trail ending in the place itself (`KTrail(here:)`), then
+  search, the page's few commands, and close last. Both are the strip the
+  window moves by. Their end icons sit as far in from the window's edges
+  as the sidebar's own (`WindowBar(iconInset: KSidebar.iconInset)`): the
+  chrome follows the window, the page its measure. The page's large title
+  is the first thing under the
+  bar (`KPageTitle(underBar:)`), not chrome: it scrolls away with what it
+  heads (`KTable(lead:)`, or first in the scroll), and the page is set in a centred measure (`KMeasure`) on a
+  wide window. Shut, the sidebar slides away
+  (`KSidebarPage(open:)`) and its toggle goes first in the bar, in the
+  same place.
 - **Pivots for views of one thing.** `KPivot` sets views side by side under
   large, light, lower-case headers that run off the window's edge, the
   shown one in the ink and underlined, as Metro's pivot did; a swipe, a
@@ -175,7 +190,7 @@ Lucide, as `KIcons`.
 picture tinted or as it ships), `KTileBoard` (with `KTileBoardController`,
 over a `KTileLayout` of `KTilePlace`s), `KPivot` over `KPager` (with
 `KPagerController`),
-`KMenuAnchor` (with `KMenuItem`, `KMenuDivider`, `KMenuSection`,
+`KMenuAnchor` (with `KMenuItem`, `checked` for one of a choice, `KMenuDivider`, `KMenuSection`,
 `KMenuController`), `KTooltip`, `KDialog` with `showKDialog` and
 `showKConfirm`, `KPage`, `KNarrowest`, `KReachScroll`, `KList`, `KTimeAgo`,
 `KToday` (the time large and the day under it, for a home screen or a
@@ -192,8 +207,11 @@ one thing that is not square: a square one reads as a checkbox),
 `KSheet` by `showKSheet` (rising from the foot under a finger, by its opener
 under a mouse). Files and places: `KPageTitle(trail:)` with `KCrumb`s
 (`KTrail`: the places above, each a way back, its chevron a menu of what is
-in it), `KSidebar` (places down a window's side, one Tab stop, icons when
-narrow), `KFileTile` (a picture, a text, a folder, a document) and
+in it; with `here`, ending in the place itself, for a window's bar),
+`KSidebar` (places down a window's side, one Tab stop, icons when narrow,
+a `header` band over them) in a `KSidebarPage` (`open`, with a
+`KSidebarToggle`), `KMeasure` (a page's content centred, no wider than a
+reading measure), `KFileTile` (a picture, a text, a folder, a document) and
 `KFileIcon`, `KTable` (columns sorted and widened, rows dragged and dropped
 on), `KSelection` with
 `KSelectionBar` (things chosen to act on together; `KTile`, `KAppTile` and

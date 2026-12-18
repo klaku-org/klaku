@@ -10,9 +10,12 @@ import '../folder/folder_state.dart';
 import '../folder/folder_view.dart';
 
 /// Files in a window on the desktop, drawn from values alone: the places
-/// down the side, and the folder open beside them, its trail small over its
-/// name, as tiles where they sit or a table to sort. The search is over
-/// what is in the folder; the window's close on the band it is moved by.
+/// down the side, and beside them one bar, the
+/// window's only line of chrome (back and forward, the trail ending in the
+/// folder, its search, add, tiles or list, more, close), then the folder,
+/// its name large at its head and scrolling away with what is in it, set
+/// in a centred measure. The sidebar shuts by the button at its head, which
+/// then goes first in the bar. The window moves by either bar.
 ///
 /// A press opens a thing; its menu opens it, chooses it, renames it or
 /// moves it to the trash. While things are chosen a press ticks, and the
@@ -23,6 +26,8 @@ class FilesWindowView extends StatefulWidget {
     required this.places,
     required this.onOpen,
     required this.onGo,
+    this.onBack,
+    this.onForward,
     this.onSearch,
     this.onLook,
     this.onSort,
@@ -41,6 +46,7 @@ class FilesWindowView extends StatefulWidget {
     this.onBeginMove,
     this.onBeginResize,
     this.selection,
+    this.sidebarOpen = true,
     super.key,
   });
 
@@ -57,16 +63,23 @@ class FilesWindowView extends StatefulWidget {
   /// beside it.
   final ValueChanged<String> onGo;
 
+  /// To the folder open before this one, and to the one gone back from;
+  /// greyed when null.
+  final VoidCallback? onBack;
+  final VoidCallback? onForward;
+
   final ValueChanged<String>? onSearch;
   final ValueChanged<FolderLook>? onLook;
 
-  /// The table put in order of a column, one way or the other.
+  /// The folder put in order, one way or the other: by a column of the
+  /// table, or from the bar's more.
   final void Function(EntrySort by, bool ascending)? onSort;
 
   final ValueChanged<KTileLayout>? onArrange;
   final void Function(String name, KTileSize size)? onResize;
   final AddHere? onAdd;
   final ValueChanged<Entry>? onRename;
+
   /// Things chosen, by name, to be moved to a folder asked for.
   final ValueChanged<Set<String>>? onMove;
 
@@ -94,8 +107,12 @@ class FilesWindowView extends StatefulWidget {
   /// See [FolderView.selection].
   final KSelection<String>? selection;
 
-  /// How wide the search is, at the start of the row over the folder.
-  static const searchWidth = 240.0;
+  /// Whether the places show as it opens; the button at their head shuts
+  /// them from then on.
+  final bool sidebarOpen;
+
+  /// How wide the search is, in the bar.
+  static const searchWidth = 220.0;
 
   @override
   State<FilesWindowView> createState() => _FilesWindowViewState();
@@ -109,8 +126,15 @@ class _FilesWindowViewState extends State<FilesWindowView> {
   Place? _placeMenuFor;
   late final _search = TextEditingController(text: widget.folder.query);
   String? _menuFor;
+  late bool _sidebarOpen = widget.sidebarOpen;
 
   KSelection<String> get _selection => widget.selection ?? (_ownSelection ??= KSelection<String>());
+
+  @override
+  void didUpdateWidget(FilesWindowView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.sidebarOpen != widget.sidebarOpen) _sidebarOpen = widget.sidebarOpen;
+  }
 
   @override
   void dispose() {
@@ -148,47 +172,12 @@ class _FilesWindowViewState extends State<FilesWindowView> {
       child: ListenableBuilder(
         listenable: Listenable.merge([_selection, _board]),
         builder: (context, _) => KSidebarPage(
+          open: _sidebarOpen,
           sidebar: _places(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              WindowBar(
-                onDragStart: view.onBeginMove,
-                children: [
-                  const Spacer(),
-                  if (view.onAdd case final onAdd?) Builder(builder: (context) => KIconButton(icon: KIcons.plus, tooltip: 'Add here', semanticIdentifier: 'add', onPressed: () => onAdd(context, null))),
-                  if (view.onClose case final onClose?) KIconButton(icon: KIcons.x, tooltip: 'Close', semanticIdentifier: 'close', onPressed: onClose),
-                ],
-              ),
-              KPageTitle(
-                title: folder.name,
-                meta: folder.loading ? null : thingsCount(folder.total ?? folder.entries.length),
-                trail: [
-                  for (final crumb in folder.trail)
-                    KCrumb(
-                      label: crumb.name,
-                      onPressed: () => view.onGo(crumb.path),
-                      onDrop: view.onMoveTo == null ? null : (data) {
-                        if (data is Dragged) view.onMoveTo!(data.names, crumb.path);
-                      },
-                      semanticIdentifier: 'trail.${crumb.name}',
-                      items: [
-                        for (final name in crumb.folders) KMenuItem(label: name, icon: KIcons.folder, onPressed: () => view.onGo('${crumb.path}/$name')),
-                      ],
-                    ),
-                ],
-              ),
-              if (view.onLook != null || view.onSearch != null)
-                LookChoice(
-                  look: folder.look,
-                  onLook: view.onLook,
-                  leading: view.onSearch == null
-                      ? null
-                      : SizedBox(
-                          width: FilesWindowView.searchWidth,
-                          child: KSearchField(controller: _search, placeholder: 'Search ${folder.name}', onChanged: view.onSearch, semanticIdentifier: 'search'),
-                        ),
-                ),
+              _bar(),
               Expanded(
                 child: EntryMenu(
                   controller: _menu,
@@ -200,7 +189,9 @@ class _FilesWindowViewState extends State<FilesWindowView> {
                   onMove: view.onMove == null ? null : (entry) => view.onMove!({entry.name}),
                   onKeep: view.onKeep,
                   onTrash: view.onTrash == null ? null : (entry) => view.onTrash!({entry.name}),
-                  child: _body(context),
+                  // Set in a measure: on a wide window the folder keeps a
+                  // width the eye takes in, centred, as a note does.
+                  child: KMeasure(child: Builder(builder: _body)),
                 ),
               ),
               KSelectionBar(selection: _selection, semanticIdentifier: 'selection.clear', actions: [
@@ -213,6 +204,95 @@ class _FilesWindowViewState extends State<FilesWindowView> {
       ),
     );
   }
+
+  void _toggleSidebar() => setState(() => _sidebarOpen = !_sidebarOpen);
+
+  /// The window's one line of chrome over the folder: the way back and on,
+  /// where the folder is, what to do in it, and close.
+  Widget _bar() {
+    final view = widget;
+    final folder = view.folder;
+    final look = folder.look;
+    return WindowBar(
+      onDragStart: view.onBeginMove,
+      // As far in from the window's edges as the sidebar's icons: chrome
+      // follows the window, the folder under it its measure.
+      iconInset: KSidebar.iconInset,
+      children: [
+        // Where the sidebar's head had it, while the sidebar is shut.
+        if (!_sidebarOpen) KSidebarToggle(open: false, onPressed: _toggleSidebar),
+        KIconButton(icon: KIcons.arrowLeft, tooltip: 'Back', semanticIdentifier: 'back', onPressed: view.onBack),
+        KIconButton(icon: KIcons.arrowRight, tooltip: 'Forward', semanticIdentifier: 'forward', onPressed: view.onForward),
+        const SizedBox(width: KSpace.s8),
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: KTrail(
+              here: folder.name,
+              crumbs: [
+                for (final crumb in folder.trail)
+                  KCrumb(
+                    label: crumb.name,
+                    onPressed: () => view.onGo(crumb.path),
+                    onDrop: view.onMoveTo == null
+                        ? null
+                        : (data) {
+                            if (data is Dragged) view.onMoveTo!(data.names, crumb.path);
+                          },
+                    semanticIdentifier: 'trail.${crumb.name}',
+                    items: [for (final name in crumb.folders) KMenuItem(label: name, icon: KIcons.folder, onPressed: () => view.onGo('${crumb.path}/$name'))],
+                  ),
+              ],
+            ),
+          ),
+        ),
+        if (view.onSearch case final onSearch?) ...[
+          const SizedBox(width: KSpace.s8),
+          SizedBox(
+            width: FilesWindowView.searchWidth,
+            child: KSearchField(controller: _search, placeholder: 'Search ${folder.name}', onChanged: onSearch, semanticIdentifier: 'search'),
+          ),
+          const SizedBox(width: KSpace.s8),
+        ],
+        if (view.onAdd case final onAdd?)
+          Builder(
+            builder: (context) => KIconButton(icon: KIcons.plus, tooltip: 'Add here', semanticIdentifier: 'add', onPressed: () => onAdd(context, null)),
+          ),
+        if (view.onLook case final onLook?)
+          KIconButton(
+            icon: look == FolderLook.tiles ? KIcons.list : KIcons.layoutGrid,
+            tooltip: look == FolderLook.tiles ? 'Show as a list' : 'Show as tiles',
+            semanticIdentifier: 'look',
+            onPressed: () => onLook(look == FolderLook.tiles ? FolderLook.list : FolderLook.tiles),
+          ),
+        if (view.onSort case final onSort?) _more(onSort),
+        if (view.onClose case final onClose?) KIconButton(icon: KIcons.x, tooltip: 'Close', semanticIdentifier: 'close', onPressed: onClose),
+      ],
+    );
+  }
+
+  /// The bar's more: what the folder is put in order by, and which way,
+  /// the one it is ticked, for tiles as for the list.
+  Widget _more(void Function(EntrySort by, bool ascending) onSort) {
+    final folder = widget.folder;
+    final words = KLocalizations.of(context);
+    return KMenuAnchor(
+      items: [
+        for (final by in EntrySort.values)
+          KMenuItem(label: 'Sort by ${_sortName(by)}', checked: folder.sortBy == by, semanticIdentifier: 'sort.${by.name}', onPressed: () => onSort(by, folder.ascending)),
+        const KMenuDivider(),
+        KMenuItem(label: words.ascending, checked: folder.ascending, semanticIdentifier: 'sort.ascending', onPressed: () => onSort(folder.sortBy, true)),
+        KMenuItem(label: words.descending, checked: !folder.ascending, semanticIdentifier: 'sort.descending', onPressed: () => onSort(folder.sortBy, false)),
+      ],
+      builder: (context, menu, _) => KIconButton(icon: KIcons.ellipsisVertical, tooltip: 'More', semanticIdentifier: 'more', onPressed: () => menu.isOpen ? menu.close() : menu.open()),
+    );
+  }
+
+  static String _sortName(EntrySort by) => switch (by) {
+    EntrySort.name => 'name',
+    EntrySort.kind => 'kind',
+    EntrySort.modified => 'date modified',
+  };
 
   Widget _places() {
     final view = widget;
@@ -246,11 +326,17 @@ class _FilesWindowViewState extends State<FilesWindowView> {
         if (placeMenuFor != null && unkeep != null)
           KMenuItem(label: 'Remove from the sidebar', icon: KIcons.pinOff, semanticIdentifier: 'menu.unkeep', onPressed: () => unkeep(placeMenuFor)),
       ],
-      child: KSidebar(label: 'Places', semanticIdentifier: 'places', sections: [
-        KSidebarSection(items: [for (final place in places.where((p) => !p.isKept && !p.isDevice)) item(place)]),
-        if (places.any((p) => p.isKept)) KSidebarSection(title: 'kept', items: [for (final place in places.where((p) => p.isKept)) item(place)]),
-        if (places.any((p) => p.isDevice)) KSidebarSection(title: 'devices', items: [for (final place in places.where((p) => p.isDevice)) item(place)]),
-      ]),
+      child: KSidebar(
+        label: 'Places',
+        semanticIdentifier: 'places',
+        // Level with the bar beside it: the window's top is one line.
+        header: WindowBar(onDragStart: view.onBeginMove, iconInset: KSidebar.iconInset, children: [KSidebarToggle(open: true, onPressed: _toggleSidebar)]),
+        sections: [
+          KSidebarSection(items: [for (final place in places.where((p) => !p.isKept && !p.isDevice)) item(place)]),
+          if (places.any((p) => p.isKept)) KSidebarSection(title: 'kept', items: [for (final place in places.where((p) => p.isKept)) item(place)]),
+          if (places.any((p) => p.isDevice)) KSidebarSection(title: 'devices', items: [for (final place in places.where((p) => p.isDevice)) item(place)]),
+        ],
+      ),
     );
   }
 
@@ -265,32 +351,62 @@ class _FilesWindowViewState extends State<FilesWindowView> {
   Widget _body(BuildContext context) {
     final view = widget;
     final folder = view.folder;
-    if (folder.loading) return Center(child: KProgress(label: 'Reading ${folder.name}'));
-    if (folder.entries.isEmpty && folder.query.isNotEmpty) return NothingFound(state: folder);
+    // The folder's name heads it, not the chrome: the first thing under the
+    // bar, scrolling away with what it heads.
+    final title = KPageTitle(title: folder.name, underBar: true);
+    if (folder.loading) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          title,
+          Expanded(
+            child: Center(child: KProgress(label: 'Reading ${folder.name}')),
+          ),
+        ],
+      );
+    }
+    if (folder.entries.isEmpty && folder.query.isNotEmpty) {
+      return ListView(
+        children: [
+          title,
+          NothingFound(state: folder),
+        ],
+      );
+    }
     final grid = KLayoutGrid.of(context);
     switch (folder.look) {
       case FolderLook.tiles:
         return SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(grid.margin, 0, grid.margin, grid.margin),
-          child: EntryBoard(
-            state: folder,
-            controller: _board,
-            checkedOf: _selection.checkedOf,
-            onPressed: _press,
-            onMenu: _openMenu,
-            onArrange: view.onArrange,
-            onResize: view.onResize,
-            onAdd: view.onAdd,
-            onDropInto: view.onMoveInto == null
-                ? null
-                : (name, folder) {
-                    final entry = view.folder.entry(name);
-                    if (entry != null) view.onMoveInto!(Dragged.of(entry, _selection).names, folder);
-                  },
+          padding: EdgeInsets.only(bottom: grid.margin),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              title,
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: grid.margin),
+                child: EntryBoard(
+                  state: folder,
+                  controller: _board,
+                  checkedOf: _selection.checkedOf,
+                  onPressed: _press,
+                  onMenu: _openMenu,
+                  onArrange: view.onArrange,
+                  onResize: view.onResize,
+                  onAdd: view.onAdd,
+                  onDropInto: view.onMoveInto == null
+                      ? null
+                      : (name, folder) {
+                          final entry = view.folder.entry(name);
+                          if (entry != null) view.onMoveInto!(Dragged.of(entry, _selection).names, folder);
+                        },
+                ),
+              ),
+            ],
           ),
         );
       case FolderLook.list:
         return KTable<Entry>(
+          lead: title,
           columns: [
             KColumn(
               label: 'Name',

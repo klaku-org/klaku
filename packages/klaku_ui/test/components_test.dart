@@ -785,6 +785,70 @@ void main() {
     expect(alphaUnder('folder'), 1.0, reason: 'what is beside it solid');
   });
 
+  testWidgets('a sidebar shuts by its toggle, and shut it is out of the way', (tester) async {
+    var open = true;
+    await tester.pumpWidget(StatefulBuilder(
+      builder: (context, setState) => KApp(
+        home: KSidebarPage(
+          open: open,
+          sidebar: KSidebar(
+            label: 'Places',
+            header: KSidebarToggle(open: true, onPressed: () => setState(() => open = false)),
+            sections: [KSidebarSection(items: [KSidebarItem(label: 'Desktop', icon: KIcons.layoutGrid, onPressed: () {})])],
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (!open) KSidebarToggle(open: false, onPressed: () => setState(() => open = true)),
+            const Text('folder'),
+          ]),
+        ),
+      ),
+    ));
+    expect(find.text('Desktop'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Hide the sidebar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Desktop'), findsNothing, reason: 'gone once it has slid away');
+    expect(tester.getTopLeft(find.text('folder')).dx, 0, reason: 'the page has the window');
+    await tester.tap(find.bySemanticsLabel('Show the sidebar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Desktop'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('folder')).dx, KSidebarPage.defaultWidth);
+  });
+
+  testWidgets("a table's lead scrolls away and its header stays", (tester) async {
+    await pumpK(
+      tester,
+      SizedBox(
+        width: 600,
+        height: 400,
+        child: KTable<int>(
+          lead: const KPageTitle(title: 'Trips', underBar: true),
+          columns: [KColumn(label: 'Name', cell: (_, i) => Text('File $i'))],
+          rows: [for (var i = 0; i < 60; i++) i],
+        ),
+      ),
+    );
+    final headerAt = tester.getTopLeft(find.text('Name')).dy;
+    expect(tester.getTopLeft(find.text('Trips')).dy, lessThan(headerAt), reason: 'the title heads the table');
+    await tester.drag(find.text('File 3'), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(find.text('Trips'), findsNothing, reason: 'scrolled away with the rows');
+    expect(tester.getTopLeft(find.text('Name')).dy - tester.getTopLeft(find.byType(KTable<int>)).dy, lessThan(KSpace.s16), reason: 'the header pinned at the top');
+  });
+
+  testWidgets('a measure centres content on a wide window and leaves a narrow one be', (tester) async {
+    late KLayoutGrid wide;
+    late KLayoutGrid narrow;
+    await pumpK(
+      tester,
+      Column(children: [
+        SizedBox(width: 760, child: KMeasure(maxWidth: 400, child: Builder(builder: (context) => Text('${wide = KLayoutGrid.of(context)}')))),
+        SizedBox(width: 300, child: KMeasure(maxWidth: 400, child: Builder(builder: (context) => Text('${narrow = KLayoutGrid.of(context)}')))),
+      ]),
+    );
+    expect(wide.margin, 180, reason: 'the room beside the measure is margin');
+    expect(narrow.margin, KLayoutGrid.forWidth(300).margin, reason: 'narrower than the measure, the margin is the grid\'s');
+  });
+
   testWidgets('a tile over a picture is stained glass, and its swatch, solid, where transparency is off', (tester) async {
     final picture = MemoryImage(Uint8List(1));
     Future<bool> glass({ImageProvider? image, bool transparency = true}) async {

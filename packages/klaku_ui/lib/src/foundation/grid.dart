@@ -104,6 +104,41 @@ class KLayoutScope extends StatelessWidget {
       );
 }
 
+/// Sets [child]'s content no wider than [maxWidth], centred in what it is
+/// given: on a wide window the content keeps a measure the eye can take in, and
+/// the room either side is margin.
+///
+/// It widens the grid's [KLayoutGrid.margin] rather than boxing [child] in,
+/// so what reads the margin (a [KPageTitle], a [KTable]'s rows, the padding
+/// round a board) lines up on the column, while a scroll view still spans
+/// the width and scrolls under a pointer anywhere across it. A window's bar
+/// stays outside it, across the whole width.
+class KMeasure extends StatelessWidget {
+  const KMeasure({required this.child, this.maxWidth = defaultMaxWidth, super.key});
+
+  final Widget child;
+
+  /// The widest the content between the margins is.
+  final double maxWidth;
+
+  /// About seven of a board's 110px cells and their gaps, or a table whose
+  /// name column still reads as one with the columns at its end.
+  static const defaultMaxWidth = 880.0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.hasBoundedWidth ? constraints.maxWidth : MediaQuery.sizeOf(context).width;
+          final grid = KLayoutGrid.forWidth(width);
+          final centred = (width - maxWidth) / 2;
+          return _KLayoutGridScope(
+            grid: KLayoutGrid(columns: grid.columns, gutter: grid.gutter, margin: centred > grid.margin ? centred : grid.margin),
+            child: child,
+          );
+        },
+      );
+}
+
 class _KLayoutGridScope extends InheritedWidget {
   const _KLayoutGridScope({required this.grid, required super.child});
 

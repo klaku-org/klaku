@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../app/localizations.dart';
+import '../foundation/icons.g.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 import '../theme/tone.dart';
@@ -295,7 +296,7 @@ class _MenuLayout extends SingleChildLayoutDelegate {
 /// for a command that destroys. Under the keyboard, focus washes it as hover
 /// does, rather than ringing it.
 class KMenuItem extends StatelessWidget {
-  const KMenuItem({required this.label, required this.onPressed, this.icon, this.shortcut, this.danger = false, this.disabledReason, this.semanticIdentifier, super.key});
+  const KMenuItem({required this.label, required this.onPressed, this.icon, this.checked, this.shortcut, this.danger = false, this.disabledReason, this.semanticIdentifier, super.key});
 
   /// See [KPressable.semanticIdentifier].
   final String? semanticIdentifier;
@@ -310,6 +311,12 @@ class KMenuItem extends StatelessWidget {
   final String? disabledReason;
 
   final IconData? icon;
+
+  /// Whether it is the one chosen, for an item that is one of a choice (what
+  /// a list is sorted by): a tick where its icon goes when true, the room
+  /// kept when false so the words of the choice line up, and a screen reader
+  /// hears which is checked. Null for a plain command.
+  final bool? checked;
 
   /// The keys that do it too, shown in the app's language: `Ctrl+,`. Only
   /// shown: the app binds them, as it binds every shortcut.
@@ -332,6 +339,7 @@ class KMenuItem extends StatelessWidget {
           focusableWhenDisabled: disabledReason != null,
           semanticsHint: onPressed == null ? disabledReason : null,
           semanticIdentifier: semanticIdentifier,
+          semanticsChecked: checked,
           onPressed: onPressed == null
               ? null
               : () {
@@ -348,7 +356,10 @@ class KMenuItem extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: KSpace.s8),
           child: Row(
             children: [
-              if (icon case final icon?) ...[
+              if (checked case final checked?) ...[
+                SizedBox.square(dimension: density.iconSize, child: checked ? Icon(KIcons.check, size: density.iconSize, color: ink) : null),
+                const SizedBox(width: KSpace.s12),
+              ] else if (icon case final icon?) ...[
                 Icon(icon, size: density.iconSize, color: danger ? ink : colors.inkMuted),
                 const SizedBox(width: KSpace.s12),
               ],
