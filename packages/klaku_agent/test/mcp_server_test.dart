@@ -30,7 +30,7 @@ void main() {
     expect(init['protocolVersion'], '2025-06-18');
     expect(init['capabilities'], {'tools': {}});
     final tools = (replies[1]['result'] as Map)['tools'] as List;
-    expect([for (final t in tools) (t as Map)['name']], ['klaku_apps', 'klaku_tree', 'klaku_act']);
+    expect([for (final t in tools) (t as Map)['name']], ['klaku_apps', 'klaku_tree', 'klaku_screenshot', 'klaku_act']);
   });
 
   test('answers a version it does not know with its own', () async {

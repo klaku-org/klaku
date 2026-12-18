@@ -4,8 +4,9 @@ import 'dart:convert';
 import 'agent_client.dart';
 
 /// The Klaku apps open to agents as an MCP server: JSON-RPC a line each way,
-/// over [input] and [output] (stdin and stdout), with three tools, `apps`,
-/// `tree` and `act`, over [AgentClient]. Ends when [input] does.
+/// over [input] and [output] (stdin and stdout), with four tools, `apps`,
+/// `tree`, `screenshot` and `act`, over [AgentClient]. Ends when [input]
+/// does.
 Future<void> serveMcp(Stream<List<int>> input, StringSink output) async {
   void send(Map<String, Object?> message) => output.writeln(jsonEncode({'jsonrpc': '2.0', ...message}));
 
@@ -29,7 +30,7 @@ Future<void> serveMcp(Stream<List<int>> input, StringSink output) async {
 const _protocolVersions = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
 const _instructions = '''
-Klaku apps (Notes, Calculator, Files, Keyboard) running on this desktop, read and used through their semantics tree, the tree a screen reader reads. An app is open to agents only when the user started it with KLAKU_AGENT=1; klaku_apps lists those. klaku_tree shows an app's windows a node a line: role, id, #identifier, "label", = "value", (state), [actions]. klaku_act does an action on a node and returns the tree after it. Name nodes by their #identifier where they have one (ids change as the app redraws). Not apps on a phone: the agent is a desktop's alone.''';
+Klaku apps (Notes, Calculator, Files, Keyboard) running on this desktop, or on a phone on USB, read and used through their semantics tree, the tree a screen reader reads, and seen as drawn. An app is open to agents only when the user started it with KLAKU_AGENT=1 (on a phone, after `adb shell setprop debug.klaku.agent 1`, which a restart of the phone clears); klaku_apps lists those, a phone's as name.pid@serial. klaku_tree shows an app's windows a node a line: role, id, #identifier, "label", = "value", (state), [actions]. klaku_screenshot shows each window as drawn, to see how it looks. klaku_act does an action on a node and returns the tree after it. Name nodes by their #identifier where they have one (ids change as the app redraws).''';
 
 Future<Map<String, Object?>> _handle(String? method, Map<String, Object?> params) async {
   switch (method) {
@@ -48,7 +49,7 @@ Future<Map<String, Object?>> _handle(String? method, Map<String, Object?> params
     case 'tools/call':
       final arguments = (params['arguments'] as Map?)?.cast<String, Object?>() ?? const {};
       try {
-        return _text(await _call(params['name'] as String?, arguments));
+        return {'content': await _call(params['name'] as String?, arguments)};
       } on AgentFailure catch (e) {
         return _text(e.message, error: true);
       }
@@ -57,7 +58,7 @@ Future<Map<String, Object?>> _handle(String? method, Map<String, Object?> params
   }
 }
 
-Future<String> _call(String? tool, Map<String, Object?> arguments) async {
+Future<List<Map<String, Object?>>> _call(String? tool, Map<String, Object?> arguments) async {
   String argument(String name) => switch (arguments[name]) {
         final String value when value.isNotEmpty => value,
         _ => throw AgentFailure('$tool needs "$name"'),
@@ -65,38 +66,56 @@ Future<String> _call(String? tool, Map<String, Object?> arguments) async {
   switch (tool) {
     case 'klaku_apps':
       final apps = await AgentClient.apps();
-      return apps.isEmpty ? 'No Klaku app is open to agents. One is when started with KLAKU_AGENT=1.' : apps.join('\n');
+      return [
+        _content(apps.isEmpty
+            ? 'No Klaku app is open to agents. One is when started with KLAKU_AGENT=1; on a phone, after adb shell setprop debug.klaku.agent 1.'
+            : apps.join('\n')),
+      ];
     case 'klaku_tree':
-      return AgentClient.describe(await AgentClient.ask(argument('app'), {'op': 'tree'}));
+      return [_content(AgentClient.describe(await AgentClient.ask(argument('app'), {'op': 'tree'})))];
+    case 'klaku_screenshot':
+      final longest = arguments['longest'];
+      final answer = await AgentClient.ask(argument('app'), {'op': 'screenshot', if (longest is int) 'longest': longest});
+      return [
+        for (final shot in (answer['shots'] as List).cast<Map<String, Object?>>()) ...[
+          _content('${answer['app']}.${answer['pid']}, window ${shot['window']}, ${shot['width']}×${shot['height']}'),
+          {'type': 'image', 'data': shot['png'], 'mimeType': 'image/png'},
+        ],
+      ];
     case 'klaku_act':
       final text = arguments['text'];
-      return AgentClient.describe(
-        await AgentClient.ask(argument('app'), {
-          'op': 'act',
-          'node': argument('node'),
-          'action': argument('action'),
-          if (text is String) 'argument': text,
-        }),
-      );
+      return [
+        _content(AgentClient.describe(
+          await AgentClient.ask(argument('app'), {
+            'op': 'act',
+            'node': argument('node'),
+            'action': argument('action'),
+            if (text is String) 'argument': text,
+          }),
+        )),
+      ];
     default:
       throw _RpcError(-32602, 'No tool $tool');
   }
 }
 
+Map<String, Object?> _content(String text) => {'type': 'text', 'text': text};
+
 Map<String, Object?> _text(String text, {bool error = false}) => {
-      'content': [
-        {'type': 'text', 'text': text},
-      ],
+      'content': [_content(text)],
       if (error) 'isError': true,
     };
 
-const _app = {'type': 'string', 'description': 'The app: its name, "calculator", or name.pid from klaku_apps where two are running.'};
+const _app = {
+  'type': 'string',
+  'description': 'The app: its name, "calculator", or name.pid from klaku_apps where two are running (name.pid@serial on a phone).',
+};
 
 const _tools = [
   {
     'name': 'klaku_apps',
     'title': 'Klaku apps',
-    'description': 'Lists the Klaku apps open to agents, a name.pid a line.',
+    'description': 'Lists the Klaku apps open to agents, a name.pid a line (name.pid@serial on a phone).',
     'inputSchema': {'type': 'object', 'properties': <String, Object?>{}},
     'annotations': {'readOnlyHint': true},
   },
@@ -108,6 +127,20 @@ const _tools = [
     'inputSchema': {
       'type': 'object',
       'properties': {'app': _app},
+      'required': ['app'],
+    },
+    'annotations': {'readOnlyHint': true},
+  },
+  {
+    'name': 'klaku_screenshot',
+    'title': 'See a Klaku app',
+    'description': "Each of a Klaku app's windows as it is drawn, a PNG: how it looks, which the tree does not say.",
+    'inputSchema': {
+      'type': 'object',
+      'properties': {
+        'app': _app,
+        'longest': {'type': 'integer', 'description': 'The longest side in pixels, at most; 1600 unless given.'},
+      },
       'required': ['app'],
     },
     'annotations': {'readOnlyHint': true},

@@ -41,8 +41,9 @@ no services, so it has no Environment; Notes on a phone, a different app
   itself, and `AppScreen`, a screen laid out by input and by width.
 - `packages/klaku_app`: **`KlakuApp`**, every app's root, in the system's
   accent and Klaku's own settings.
-- `packages/klaku_agent`: every app **open to agents**, its semantics tree
-  over a socket, and the `klaku` command and MCP server that read it.
+- `packages/klaku_agent`: every app **open to agents**, on the desktop or
+  a phone: its semantics tree and its windows as drawn, over a socket, and
+  the `klaku` command and MCP server that read, see and act on it.
 - `site`: **klaku.org**, built with 11ty, and the apps' web demos.
 
 Skills in `.claude/skills`: `new-screen` (a screen, or a state of one),

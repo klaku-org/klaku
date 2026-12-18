@@ -6,38 +6,61 @@ import 'agent_dir.dart';
 /// The agent's side: the apps open to agents, and asking one of them.
 /// Plain Dart, for the `klaku` command and its MCP server.
 abstract final class AgentClient {
-  /// The apps listening, by name, `calculator.4242`. A socket that takes no
-  /// connection was left by an app that has gone, and is taken away.
+  /// The apps listening, by name: `calculator.4242` on this desktop,
+  /// `notes.4242@<serial>` on a phone on USB (as `adb devices` lists it). A
+  /// socket that takes no connection was left by an app that has gone, and
+  /// is taken away.
   static Future<List<String>> apps() async => [for (final app in await _apps()) app.name];
 
-  /// Sends [request] to the app [name] answers to, `calculator` or
-  /// `calculator.4242`, and returns its answer: the app and its windows'
-  /// trees. Throws an [AgentFailure] for what the app could not do.
+  /// Sends [request] to the app [name] answers to, `calculator`,
+  /// `calculator.4242`, `notes@<serial>` or `notes.4242@<serial>`, and
+  /// returns its answer: the app and its windows' trees, or their pictures.
+  /// Throws an [AgentFailure] for what the app could not do.
   static Future<Map<String, Object?>> ask(String name, Map<String, Object?> request) async {
     final apps = await _apps();
-    final matches = apps.where((a) => a.name == name || a.name.split('.').first == name).toList();
+    final matches = apps.where((a) {
+      // Without its process: `notes`, or `notes@<serial>` on a phone.
+      final short = a.name.replaceFirst(RegExp(r'\.[\d.]+'), '');
+      return name == a.name || name == short || name == short.split('@').first;
+    }).toList();
     if (matches.isEmpty) {
       throw AgentFailure(
         'no app "$name" open to agents; '
-        '${apps.isEmpty ? 'none is (an app opens with KLAKU_AGENT=1)' : 'there is ${apps.map((a) => a.name).join(', ')}'}',
+        '${apps.isEmpty ? 'none is (an app opens with KLAKU_AGENT=1; on a phone, after adb shell setprop debug.klaku.agent 1)' : 'there is ${apps.map((a) => a.name).join(', ')}'}',
       );
     }
     if (matches.length > 1) throw AgentFailure('${matches.length} apps answer to "$name": ${matches.map((a) => a.name).join(', ')}');
     final app = matches.single;
-    final socket = await Socket.connect(InternetAddress(app.socket.path, type: InternetAddressType.unix), 0);
-    socket.writeln(jsonEncode(request));
-    final reply = await socket
-        .cast<List<int>>()
-        .transform(utf8.decoder)
-        .transform(const LineSplitter())
-        .cast<String?>()
-        .firstWhere((_) => true, orElse: () => null);
-    socket.destroy();
-    // As it does when the action was to close it.
-    if (reply == null) throw AgentFailure('${app.name} ended without answering');
-    final answer = jsonDecode(reply) as Map<String, Object?>;
-    if (answer['error'] case final String error) throw AgentFailure(error);
-    return answer;
+    final (socket, close) = await app.connect();
+    try {
+      socket.writeln(jsonEncode(request));
+      final reply = await socket
+          .cast<List<int>>()
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .cast<String?>()
+          .firstWhere((_) => true, orElse: () => null);
+      // As it does when the action was to close it.
+      if (reply == null) throw AgentFailure('${app.name} ended without answering');
+      final answer = jsonDecode(reply) as Map<String, Object?>;
+      if (answer['error'] case final String error) throw AgentFailure(error);
+      return answer;
+    } finally {
+      socket.destroy();
+      await close();
+    }
+  }
+
+  /// Each window of the app [name] answers to, as drawn: a PNG in [folder]
+  /// a window, `calculator.4242.0.png`, its longest side no more than
+  /// [longest] pixels.
+  static Future<List<File>> screenshot(String name, Directory folder, {int? longest}) async {
+    final answer = await ask(name, {'op': 'screenshot', 'longest': ?longest});
+    await folder.create(recursive: true);
+    return [
+      for (final shot in (answer['shots'] as List).cast<Map<String, Object?>>())
+        await File('${folder.path}/${answer['app']}.${answer['pid']}.${shot['window']}.png').writeAsBytes(base64Decode(shot['png']! as String)),
+    ];
   }
 
   /// [ask]'s answer as text, a node a line as it would be said, nested:
@@ -67,13 +90,20 @@ abstract final class AgentClient {
     return out.toString();
   }
 
-  static Future<List<({String name, File socket})>> _apps() async {
+  static Future<List<_App>> _apps() async {
+    final apps = [...await _desktopApps(), ...await _phoneApps()];
+    apps.sort((a, b) => a.name.compareTo(b.name));
+    return apps;
+  }
+
+  static Future<List<_App>> _desktopApps() async {
     final dir = agentDir();
     if (!dir.existsSync()) return const [];
-    final apps = <({String name, File socket})>[];
+    final apps = <_App>[];
     for (final socket in dir.listSync().whereType<File>().where((f) => f.path.endsWith('.sock'))) {
+      final address = InternetAddress(socket.path, type: InternetAddressType.unix);
       try {
-        final connection = await Socket.connect(InternetAddress(socket.path, type: InternetAddressType.unix), 0);
+        final connection = await Socket.connect(address, 0);
         connection.destroy();
       } on SocketException {
         try {
@@ -84,12 +114,53 @@ abstract final class AgentClient {
         continue;
       }
       final file = socket.uri.pathSegments.last;
-      apps.add((name: file.substring(0, file.length - '.sock'.length), socket: socket));
+      apps.add((
+        name: file.substring(0, file.length - '.sock'.length),
+        connect: () async => (await Socket.connect(address, 0), () async {}),
+      ));
     }
-    apps.sort((a, b) => a.name.compareTo(b.name));
+    return apps;
+  }
+
+  /// The apps open to agents on each phone `adb` reaches: the names of
+  /// their sockets, which the kernel lists, each reached through a port
+  /// `adb forward` opens for the one request.
+  static Future<List<_App>> _phoneApps() async {
+    final String devices;
+    try {
+      devices = '${(await Process.run('adb', ['devices'])).stdout}';
+    } on ProcessException {
+      // No adb: no phones.
+      return const [];
+    }
+    final apps = <_App>[];
+    for (final line in const LineSplitter().convert(devices).skip(1)) {
+      final [serial, state, ...] = line.split('\t') + ['', ''];
+      if (state != 'device') continue;
+      final sockets = '${(await Process.run('adb', ['-s', serial, 'shell', 'cat', '/proc/net/unix'])).stdout}';
+      for (final name in {for (final m in RegExp(r'@klaku-agent\.(\S+)').allMatches(sockets)) m[1]!}) {
+        apps.add((
+          name: '$name@$serial',
+          connect: () async {
+            final forward = await Process.run('adb', ['-s', serial, 'forward', 'tcp:0', 'localabstract:klaku-agent.$name']);
+            final port = int.tryParse('${forward.stdout}'.trim());
+            if (port == null) throw AgentFailure('adb could not reach $name on $serial: ${'${forward.stderr}'.trim()}');
+            final socket = await Socket.connect(InternetAddress.loopbackIPv4, port);
+            return (socket, () async => Process.run('adb', ['-s', serial, 'forward', '--remove', 'tcp:$port']).then((_) {}));
+          },
+        ));
+      }
+    }
     return apps;
   }
 }
+
+/// An app open to agents, and how to reach it: a socket, and what to undo
+/// once the request is answered.
+typedef _App = ({
+  String name,
+  Future<(Socket, Future<void> Function())> Function() connect,
+});
 
 /// What an app could not do, or no app to do it.
 class AgentFailure implements Exception {

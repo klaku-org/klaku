@@ -25,5 +25,3 @@
   find them.
 - **Notes' windows by an agent.** Each note is a window in the tree; try
   it live, a note opened, written and closed through `klaku`.
-- **Android**: no socket there; TalkBack's tree is the same one, for
-  whatever reads it.
