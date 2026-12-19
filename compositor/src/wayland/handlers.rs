@@ -4,6 +4,7 @@
 //! client does X". The policy is deliberately thin: state lives in
 //! [`ServerState`], buffer work lives in [`super::buffers`].
 
+use log::debug;
 use std::sync::atomic::Ordering;
 
 use smithay::backend::allocator::dmabuf::Dmabuf;
@@ -113,8 +114,8 @@ impl CompositorHandler for ServerState {
             let resized =
                 (buf.width, buf.height, buf.crop) != (committed.width, committed.height, crop);
             if resized {
-                eprintln!(
-                    "[wayland] surface {surface_id} buffer {}x{} visible {crop:?}",
+                debug!(
+                    "surface {surface_id} buffer {}x{} visible {crop:?}",
                     committed.width, committed.height
                 );
             }
@@ -213,7 +214,7 @@ impl ServerState {
                 return;
             };
             let texture_id = reg.add_subsurface(surface_id, parent);
-            eprintln!("[wayland] new subsurface (surface {surface_id}) of texture {parent}");
+            debug!("new subsurface (surface {surface_id}) of texture {parent}");
             drop(reg);
             self.surfaces.insert(texture_id, surface.clone());
             reg = self.registry.lock().unwrap();
@@ -237,7 +238,7 @@ impl ServerState {
         let mut reg = self.registry.lock().unwrap();
         if let Some(title) = title {
             if reg.set_title(surface_id, title.clone()) {
-                eprintln!("[wayland] surface {surface_id} titled {title:?}");
+                debug!("surface {surface_id} titled {title:?}");
             }
         }
         if let Some(app_id) = app_id {

@@ -1,5 +1,6 @@
 //! Server state and the globals clients discover.
 
+use log::{info, warn};
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
@@ -161,13 +162,13 @@ fn new_dmabuf_state(dh: &DisplayHandle) -> (DmabufState, DmabufGlobal) {
                     state.create_global_with_default_feedback::<ServerState>(dh, &feedback)
                 }
                 Err(e) => {
-                    eprintln!("[wayland] dmabuf feedback unavailable ({e}); shm only");
+                    warn!("dmabuf feedback unavailable ({e}); shm only");
                     state.create_global::<ServerState>(dh, formats.iter().copied())
                 }
             }
         }
         None => {
-            eprintln!("[wayland] no DRM render node found; shm only");
+            warn!("no DRM render node found; shm only");
             state.create_global::<ServerState>(dh, formats.iter().copied())
         }
     };
@@ -197,7 +198,7 @@ fn render_node_device() -> Option<u64> {
 
     let node = nodes.first()?;
     let rdev = std::fs::metadata(node).ok()?.rdev();
-    eprintln!("[wayland] dmabuf main device: {}", node.display());
+    info!("dmabuf main device: {}", node.display());
     Some(rdev)
 }
 

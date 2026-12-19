@@ -23,9 +23,9 @@ struct Pending {
     target_nanos: u64,
 }
 
-// FlutterTask is an opaque runner pointer plus an id. It is only ever created
-// by the engine and handed straight back, and only touched on the thread that
-// drains the queue.
+// SAFETY: a FlutterTask is an opaque runner pointer plus an id, never
+// dereferenced here: the engine makes it and is handed it back, on the
+// thread that drains the queue.
 unsafe impl Send for Pending {}
 
 pub struct TaskQueue {
@@ -78,14 +78,27 @@ impl TaskQueue {
     }
 }
 
+/// The engine asking whether it is on the platform thread.
+///
+/// # Safety
+///
+/// `user_data` must be the `TaskQueue` that `Engine::run` gave the engine,
+/// which holds it for the life of the process.
 pub unsafe extern "C" fn runs_task_on_current_thread(user_data: *mut std::ffi::c_void) -> bool {
-    (*(user_data as *const TaskQueue)).runs_on_current_thread()
+    // SAFETY: the caller's contract.
+    unsafe { &*(user_data as *const TaskQueue) }.runs_on_current_thread()
 }
 
+/// The engine posting a task for the platform thread.
+///
+/// # Safety
+///
+/// As for [`runs_task_on_current_thread`].
 pub unsafe extern "C" fn post_task(
     task: ffi::FlutterTask,
     target_time_nanos: u64,
     user_data: *mut std::ffi::c_void,
 ) {
-    (*(user_data as *const TaskQueue)).post(task, target_time_nanos);
+    // SAFETY: the caller's contract.
+    unsafe { &*(user_data as *const TaskQueue) }.post(task, target_time_nanos);
 }

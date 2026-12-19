@@ -6,6 +6,7 @@
 //! Making it current on the main thread would make every engine call fail with
 //! EGL_BAD_ACCESS.
 
+use log::{info, warn};
 use std::ffi::c_void;
 use std::sync::Once;
 
@@ -39,11 +40,14 @@ pub struct Gl {
     wl_window: *mut c_void,
 }
 
-// The whole point: these handles are handed to engine callbacks that run on
-// the raster thread. EGL objects are usable from any thread provided the
-// context is current on at most one at a time, which the engine guarantees by
-// pairing make_current with clear_current.
+// SAFETY: these handles are handed to engine callbacks on the raster
+// thread. EGL objects may be used from any thread so long as a context is
+// current on at most one at a time, which the engine keeps by pairing
+// make_current with clear_current. `wl_window` is touched only by `resize`
+// and `drop`, on the thread that owns the window.
 unsafe impl Send for Gl {}
+// SAFETY: as for Send; nothing here is mutated through a shared reference
+// but the swap interval, which `Once` guards.
 unsafe impl Sync for Gl {}
 
 impl Gl {
@@ -66,6 +70,8 @@ impl Gl {
             other => return Err(format!("unsupported display handle: {other:?}")),
         };
 
+        // SAFETY: `native_display` is the live display of the window winit
+        // made, which outlives this `Gl`.
         let display = unsafe {
             egl.get_platform_display(platform, native_display, &[egl::ATTRIB_NONE])
                 .map_err(|e| format!("eglGetPlatformDisplay: {e}"))?
@@ -74,7 +80,7 @@ impl Gl {
         let (major, minor) = egl
             .initialize(display)
             .map_err(|e| format!("eglInitialize: {e}"))?;
-        eprintln!("[gl] EGL {major}.{minor}");
+        info!("EGL {major}.{minor}");
 
         egl.bind_api(egl::OPENGL_ES_API)
             .map_err(|e| format!("eglBindAPI: {e}"))?;
@@ -114,6 +120,8 @@ impl Gl {
 
         let (native_window, wl_window) = match window_handle {
             RawWindowHandle::Wayland(h) => {
+                // SAFETY: the surface is the live window's, which outlives
+                // the wl_egl_window destroyed in `drop`.
                 let w = unsafe { wl_egl_window_create(h.surface.as_ptr(), width, height) };
                 if w.is_null() {
                     return Err("wl_egl_window_create returned null".into());
@@ -124,6 +132,8 @@ impl Gl {
             other => return Err(format!("unsupported window handle: {other:?}")),
         };
 
+        // SAFETY: `native_window` is the live window just made (or winit's
+        // X11 window), on the display and config chosen above.
         let surface = unsafe {
             egl.create_window_surface(display, config, native_window, None)
                 .map_err(|e| format!("eglCreateWindowSurface: {e}"))?
@@ -157,9 +167,9 @@ impl Gl {
         if ok {
             self.swap_interval.call_once(|| {
                 if self.egl.swap_interval(self.display, 0).is_err() {
-                    eprintln!("[gl] could not disable vsync; presents will block on the host");
+                    warn!("could not disable vsync; presents will block on the host");
                 } else {
-                    eprintln!("[gl] swap interval 0");
+                    info!("swap interval 0");
                 }
             });
         }
@@ -209,6 +219,8 @@ impl Gl {
     /// Wayland surfaces have to be told their new size; X11 tracks the window.
     pub fn resize(&self, width: i32, height: i32) {
         if !self.wl_window.is_null() {
+            // SAFETY: `wl_window` is non-null, made in `new` and destroyed
+            // only in `drop`.
             unsafe { wl_egl_window_resize(self.wl_window, width, height, 0, 0) };
         }
     }
@@ -222,6 +234,8 @@ impl Drop for Gl {
             .egl
             .destroy_context(self.display, self.resource_context);
         if !self.wl_window.is_null() {
+            // SAFETY: made in `new`, destroyed once, after the EGL surface
+            // over it.
             unsafe { wl_egl_window_destroy(self.wl_window) };
         }
         let _ = self.egl.terminate(self.display);

@@ -23,7 +23,8 @@ clients asked for on its socket, and runs `flutter attach` against the
 shell's VM service: `r` hot-reloads the window manager while the clients
 stay connected. A Rust change needs the command again. **Ctrl+Alt+Q** quits
 (not Escape, which clients need more than we do). The log is
-`$XDG_RUNTIME_DIR/klaku/desktop.log`; `KLAKU_FRAME_DEBUG=1` adds the
+`$XDG_RUNTIME_DIR/klaku/desktop.log`; `RUST_LOG=klaku_compositor=debug`
+adds every surface and event to it, and `KLAKU_FRAME_DEBUG=1` the
 pipeline's rates, below.
 
 The shell reads `KLAKU_COMPOSITOR=1`, which the compositor sets in the

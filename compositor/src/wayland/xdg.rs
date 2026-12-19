@@ -15,6 +15,7 @@
 //! and `set_min_size` land in `SurfaceCachedState` without ever reaching the
 //! handler, so the fact that we ignore them is recorded in TODO.txt instead.
 
+use log::{debug, warn};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use smithay::reexports::wayland_protocols::xdg::decoration::zv1::server::zxdg_toplevel_decoration_v1::Mode as DecorationMode;
@@ -38,7 +39,7 @@ impl ServerState {
     pub fn unhandled(&mut self, request: &'static str, surface: &wl_surface::WlSurface) {
         let surface_id = surface.id().protocol_id();
         if self.unhandled_requests.insert((request, surface_id)) {
-            eprintln!("[wayland] unhandled {request} (surface {surface_id})");
+            warn!("unhandled {request} (surface {surface_id})");
         }
     }
 
@@ -69,7 +70,7 @@ impl XdgShellHandler for ServerState {
         surface.send_configure();
 
         let _ = self.proxy.send_event(KlakuEvent::WaylandUpdate);
-        eprintln!("[wayland] new toplevel (surface {surface_id})");
+        debug!("new toplevel (surface {surface_id})");
     }
 
     /// The client wants its window moved. Only the shell knows where windows
@@ -84,7 +85,7 @@ impl XdgShellHandler for ServerState {
             .map(|(id, _)| *id);
 
         if let Some(texture_id) = texture_id {
-            eprintln!("[wayland] client asked to move texture {texture_id}");
+            debug!("client asked to move texture {texture_id}");
             let _ = self.proxy.send_event(KlakuEvent::MoveRequest(texture_id));
         }
     }
@@ -100,7 +101,7 @@ impl XdgShellHandler for ServerState {
         }
         self.unhandled_requests.retain(|(_, id)| *id != surface_id);
         let _ = self.proxy.send_event(KlakuEvent::WaylandUpdate);
-        eprintln!("[wayland] toplevel gone (surface {surface_id})");
+        debug!("toplevel gone (surface {surface_id})");
     }
 
     /// Menus, tooltips, combo boxes.
@@ -121,7 +122,7 @@ impl XdgShellHandler for ServerState {
         // Dismissing it immediately is better than leaving the client waiting
         // on a configure that will never come.
         let Some(parent_texture) = parent_texture else {
-            eprintln!("[wayland] popup (surface {surface_id}) has no known parent; dismissing");
+            warn!("popup (surface {surface_id}) has no known parent; dismissing");
             surface.send_popup_done();
             return;
         };
@@ -141,15 +142,15 @@ impl XdgShellHandler for ServerState {
 
         // A popup may not attach a buffer before it is configured.
         if let Err(e) = surface.send_configure() {
-            eprintln!("[wayland] popup configure rejected: {e}");
+            warn!("popup configure rejected: {e}");
             self.registry.lock().unwrap().remove_popup(surface_id);
             self.popups.remove(&texture_id);
             return;
         }
 
         let _ = self.proxy.send_event(KlakuEvent::WaylandUpdate);
-        eprintln!(
-            "[wayland] new popup (surface {surface_id}) {}x{} at {},{} of texture {parent_texture}",
+        debug!(
+            "new popup (surface {surface_id}) {}x{} at {},{} of texture {parent_texture}",
             geometry.size.w, geometry.size.h, geometry.loc.x, geometry.loc.y
         );
     }
@@ -197,7 +198,7 @@ impl XdgShellHandler for ServerState {
         surface.send_repositioned(token);
 
         if let Err(e) = surface.send_configure() {
-            eprintln!("[wayland] popup reposition rejected: {e}");
+            warn!("popup reposition rejected: {e}");
             return;
         }
         let _ = self.proxy.send_event(KlakuEvent::WaylandUpdate);
@@ -241,7 +242,7 @@ impl XdgShellHandler for ServerState {
             .find(|(_, t)| t.wl_surface().id().protocol_id() == surface_id)
             .map(|(id, _)| *id);
         if let Some(texture_id) = texture_id {
-            eprintln!("[wayland] client asked to resize texture {texture_id} by {edge}");
+            debug!("client asked to resize texture {texture_id} by {edge}");
             let _ = self
                 .proxy
                 .send_event(KlakuEvent::ResizeRequest(texture_id, edge));
@@ -334,7 +335,7 @@ impl XdgDecorationHandler for ServerState {
     }
 
     fn request_mode(&mut self, toplevel: ToplevelSurface, mode: DecorationMode) {
-        eprintln!("[wayland] client asked for {mode:?} decorations");
+        debug!("client asked for {mode:?} decorations");
         toplevel.with_pending_state(|state| {
             state.decoration_mode = Some(mode);
         });

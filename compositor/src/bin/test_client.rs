@@ -394,6 +394,8 @@ fn main() {
     const MAX: usize = 4096 * 2160 * 4;
     let file = tempfile().expect("shm file");
     file.set_len(MAX as u64).expect("size shm file");
+    // SAFETY: the file is ours, just made and sized; the compositor reads
+    // it, and only this process writes it.
     let mut map = unsafe { MmapMut::map_mut(&file).expect("mmap shm file") };
     let pool = shm.create_pool(file.as_fd(), MAX as i32, &qh, ());
 

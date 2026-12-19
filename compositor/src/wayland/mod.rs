@@ -12,6 +12,7 @@ mod requests;
 mod state;
 mod xdg;
 
+use log::{info, warn};
 use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 
@@ -107,8 +108,8 @@ fn run(
                 .dh
                 .insert_client(client_stream, Arc::new(KlakuClientState::default()))
             {
-                Ok(_) => eprintln!("[wayland] client connected"),
-                Err(e) => eprintln!("[wayland] client rejected: {e}"),
+                Ok(_) => info!("client connected"),
+                Err(e) => warn!("client rejected: {e}"),
             },
         )
         .map_err(|e| format!("insert socket source: {e}"))?;
@@ -119,8 +120,8 @@ fn run(
         .insert_source(
             Generic::new(display, Interest::READ, Mode::Level),
             |_, display, state: &mut ServerState| {
-                // Safety: calloop hands back the same Display we inserted, and
-                // dispatching is confined to this thread.
+                // SAFETY: calloop hands back the Display inserted above, and
+                // clients are dispatched only on this thread.
                 unsafe {
                     display
                         .get_mut()

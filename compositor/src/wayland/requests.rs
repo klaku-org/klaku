@@ -6,6 +6,7 @@
 //! suggestion the client acknowledges at its own pace. Nothing here should
 //! update shell state directly — the change comes back as a commit.
 
+use log::debug;
 use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
 
 use super::state::ServerState;
@@ -16,7 +17,7 @@ impl ServerState {
         match request {
             ShellRequest::Close { texture_id } => {
                 if let Some(toplevel) = self.toplevels.get(&texture_id) {
-                    eprintln!("[request] close texture {texture_id}");
+                    debug!("close texture {texture_id}");
                     toplevel.send_close();
                 }
             }

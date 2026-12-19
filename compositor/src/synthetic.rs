@@ -17,6 +17,7 @@
 //! the shell, so a drag here is a drag there. Off unless asked for: it lets
 //! any process of the user's act as their pointer.
 
+use log::{info, warn};
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::PathBuf;
@@ -44,11 +45,11 @@ pub fn spawn(proxy: EventLoopProxy<KlakuEvent>) {
     let listener = match UnixListener::bind(&path) {
         Ok(listener) => listener,
         Err(e) => {
-            eprintln!("[input] cannot listen on {}: {e}", path.display());
+            warn!("cannot listen on {}: {e}", path.display());
             return;
         }
     };
-    eprintln!("[input] synthetic input on {}", path.display());
+    info!("synthetic input on {}", path.display());
     std::thread::spawn(move || {
         for stream in listener.incoming().flatten() {
             let proxy = proxy.clone();

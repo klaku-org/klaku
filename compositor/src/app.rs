@@ -1,5 +1,6 @@
 //! The winit application: owns the window, the engine, and input dispatch.
 
+use log::{debug, error, info, warn};
 use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -47,10 +48,12 @@ pub struct Paths {
 
 pub struct App {
     paths: Paths,
-    window: Option<Window>,
+    // Dropped in this order: the engine stops drawing, then the EGL surface
+    // goes, and only then the window it was made over.
     engine: Option<Engine>,
     /// Also held by the engine; kept here to resize the EGL surface.
     gl: Option<Arc<Gl>>,
+    window: Option<Window>,
 
     registry: SharedRegistry,
     layout: SharedLayout,
@@ -147,7 +150,7 @@ impl App {
         for id in &texture_ids {
             if self.registered.insert(*id) {
                 engine.register_external_texture(*id);
-                eprintln!("[main] registered external texture {id}");
+                debug!("registered external texture {id}");
             }
         }
         let live: HashSet<i64> = texture_ids.iter().copied().collect();
@@ -164,7 +167,7 @@ impl App {
         if list_changed {
             match serde_json::to_vec(&message) {
                 Ok(payload) => engine.send_platform_message(WINDOWS_CHANNEL, &payload),
-                Err(e) => eprintln!("[main] could not encode window list: {e}"),
+                Err(e) => warn!("could not encode window list: {e}"),
             }
         }
 
@@ -189,7 +192,7 @@ impl App {
 
     fn send_to_client(&self, event: ClientInput) {
         if self.to_client.send(event).is_err() {
-            eprintln!("[main] wayland thread is gone; input dropped");
+            warn!("wayland thread is gone; input dropped");
         }
     }
 
@@ -215,7 +218,7 @@ impl App {
         };
         match serde_json::to_vec(&message) {
             Ok(payload) => engine.send_platform_message(GESTURES_CHANNEL, &payload),
-            Err(e) => eprintln!("[main] could not encode gesture: {e}"),
+            Err(e) => warn!("could not encode gesture: {e}"),
         }
     }
 
@@ -308,10 +311,10 @@ impl App {
         let whose = if self.over_client { "client" } else { "shell" };
         match &show {
             ClientCursor::Image { width, height, .. } => {
-                eprintln!("[cursor] {whose}: an image {width}x{height}")
+                debug!("{whose}: an image {width}x{height}")
             }
-            ClientCursor::Named(icon) => eprintln!("[cursor] {whose}: {icon:?}"),
-            ClientCursor::Hidden => eprintln!("[cursor] {whose}: hidden"),
+            ClientCursor::Named(icon) => debug!("{whose}: {icon:?}"),
+            ClientCursor::Hidden => debug!("{whose}: hidden"),
         }
         match show {
             ClientCursor::Hidden => window.set_cursor_visible(false),
@@ -329,7 +332,7 @@ impl App {
                 match CustomCursor::from_rgba(rgba, width, height, hotspot.0, hotspot.1) {
                     Ok(source) => window.set_cursor(event_loop.create_custom_cursor(source)),
                     Err(e) => {
-                        eprintln!("[cursor] a client's cursor could not be shown: {e}");
+                        warn!("a client's cursor could not be shown: {e}");
                         window.set_cursor(CursorIcon::Default);
                     }
                 }
@@ -495,7 +498,7 @@ impl ApplicationHandler<KlakuEvent> for App {
         let window = match event_loop.create_window(attrs) {
             Ok(w) => w,
             Err(e) => {
-                eprintln!("[main] could not create window: {e}");
+                error!("could not create window: {e}");
                 event_loop.exit();
                 return;
             }
@@ -510,7 +513,7 @@ impl ApplicationHandler<KlakuEvent> for App {
         ) {
             Ok(gl) => Arc::new(gl),
             Err(e) => {
-                eprintln!("[main] EGL setup failed: {e}");
+                error!("EGL setup failed: {e}");
                 event_loop.exit();
                 return;
             }
@@ -519,7 +522,7 @@ impl ApplicationHandler<KlakuEvent> for App {
         let ctx = match RenderContext::new(Arc::clone(&gl), Arc::clone(&self.registry)) {
             Ok(ctx) => Arc::new(ctx),
             Err(e) => {
-                eprintln!("[main] render context failed: {e}");
+                error!("render context failed: {e}");
                 event_loop.exit();
                 return;
             }
@@ -544,7 +547,7 @@ impl ApplicationHandler<KlakuEvent> for App {
                             // with the pointer perfectly still.
                             let _ = layout_proxy.send_event(KlakuEvent::LayoutChanged);
                         }
-                        Err(e) => eprintln!("[main] bad layout message: {e}"),
+                        Err(e) => warn!("bad layout message: {e}"),
                     }
                     None
                 }
@@ -554,10 +557,10 @@ impl ApplicationHandler<KlakuEvent> for App {
                     match serde_json::from_slice::<ShellRequest>(payload) {
                         Ok(request) => {
                             if to_requests.send(request).is_err() {
-                                eprintln!("[main] wayland thread is gone; request dropped");
+                                warn!("wayland thread is gone; request dropped");
                             }
                         }
-                        Err(e) => eprintln!("[main] bad shell request: {e}"),
+                        Err(e) => warn!("bad shell request: {e}"),
                     }
                     None
                 }
@@ -572,7 +575,7 @@ impl ApplicationHandler<KlakuEvent> for App {
                 // Flutter's other channels (platform, textinput) arrive here
                 // too; they are answered "not implemented" in engine.rs.
                 other if !other.starts_with("flutter/") => {
-                    eprintln!("[main] message on unknown channel {other}");
+                    warn!("message on unknown channel {other}");
                     None
                 }
                 _ => None,
@@ -580,7 +583,7 @@ impl ApplicationHandler<KlakuEvent> for App {
         ) {
             Ok(engine) => engine,
             Err(e) => {
-                eprintln!("[main] engine failed to start: {e}");
+                error!("engine failed to start: {e}");
                 event_loop.exit();
                 return;
             }
@@ -591,8 +594,8 @@ impl ApplicationHandler<KlakuEvent> for App {
             size.height as usize,
             window.scale_factor(),
         );
-        eprintln!(
-            "[main] engine running, {}x{} @ {}x",
+        info!(
+            "engine running, {}x{} @ {}x",
             size.width,
             size.height,
             window.scale_factor()

@@ -4,6 +4,7 @@
 //! time an event arrives here it names a texture and carries surface-local
 //! coordinates. This module only has to speak `wl_seat`.
 
+use log::debug;
 use smithay::backend::input::{ButtonState, KeyState};
 use smithay::input::keyboard::{FilterResult, Keycode};
 use smithay::input::pointer::{ButtonEvent, MotionEvent};
@@ -71,7 +72,7 @@ impl ServerState {
                 popup.send_popup_done();
             }
             self.surfaces.remove(&popup_texture);
-            eprintln!("[wayland] dismissed popup (surface {surface_id})");
+            debug!("dismissed popup (surface {surface_id})");
         }
 
         let _ = self.proxy.send_event(KlakuEvent::WaylandUpdate);
@@ -153,7 +154,7 @@ impl ServerState {
             return;
         };
         let surface = texture_id.and_then(|id| self.surfaces.get(&id).cloned());
-        eprintln!("[input] keyboard focus -> texture {texture_id:?}");
+        debug!("keyboard focus -> texture {texture_id:?}");
         keyboard.set_focus(self, surface, SERIAL_COUNTER.next_serial());
 
         // The window with the keyboard is the one in use, and told so; every

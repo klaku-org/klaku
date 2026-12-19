@@ -4,6 +4,7 @@
 //! texture callback, with the GL context already current. That is the one
 //! place we are allowed to touch GL, so it is the one place that does.
 
+use log::{debug, warn};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -95,6 +96,8 @@ impl TextureManager {
 
         let entry = self.entries.entry(texture_id).or_insert_with(|| {
             let mut name = 0u32;
+            // SAFETY: called with the GL context current (see above); `name`
+            // is the one texture asked for.
             unsafe {
                 glGenTextures(1, &mut name);
                 glBindTexture(GL_TEXTURE_2D, name);
@@ -115,6 +118,9 @@ impl TextureManager {
         if entry.generation != window.generation {
             let first_for_texture = entry.generation == 0;
             match &window.content {
+                // SAFETY: the context is current, and `pixels` holds
+                // width * height RGBA texels: `copy_shm` made it so, and the
+                // registry sets the size and the content together.
                 Content::Shm(pixels) => unsafe {
                     glBindTexture(GL_TEXTURE_2D, entry.name);
                     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
@@ -138,15 +144,20 @@ impl TextureManager {
                     let image = match egl_display.create_image_from_dmabuf(dmabuf) {
                         Ok(image) => image,
                         Err(e) => {
-                            eprintln!("[tex] dmabuf import failed: {e}");
+                            warn!("dmabuf import failed: {e}");
                             return None;
                         }
                     };
+                    // SAFETY: the context is current, `image` was just made
+                    // on its display, and the function pointer was resolved
+                    // for this name in `RenderContext::new`.
                     unsafe {
                         glBindTexture(GL_TEXTURE_2D, entry.name);
                         (image_target_texture)(GL_TEXTURE_2D, image);
                     }
                     if let Some(old) = entry.image.replace(image) {
+                        // SAFETY: `old` was made on this display, and the
+                        // texture no longer points at it.
                         unsafe { (destroy_image)(raw_display, old) };
                     }
                 }
@@ -164,8 +175,8 @@ impl TextureManager {
                     Content::Shm(_) => "shm",
                     Content::None => "none",
                 };
-                eprintln!(
-                    "[tex] upload {n} ({kind}): texture {texture_id} <- {}x{} (gen {})",
+                debug!(
+                    "upload {n} ({kind}): texture {texture_id} <- {}x{} (gen {})",
                     window.width, window.height, window.generation
                 );
             }
@@ -178,6 +189,9 @@ impl TextureManager {
 impl Drop for TextureManager {
     fn drop(&mut self) {
         for entry in self.entries.values() {
+            // SAFETY: each name came from glGenTextures and is deleted once;
+            // with no context current, as after the engine stops, GL ignores
+            // the call.
             unsafe { glDeleteTextures(1, &entry.name) };
         }
     }
@@ -185,7 +199,6 @@ impl Drop for TextureManager {
 
 /// What every engine callback receives as `user_data`.
 pub struct RenderContext {
-    pub gl: Arc<Gl>,
     pub registry: SharedRegistry,
     textures: Mutex<TextureManager>,
     /// Smithay's wrapper around the same EGL display `gl` uses, purely for its
@@ -193,11 +206,16 @@ pub struct RenderContext {
     egl_display: EGLDisplay,
     image_target_texture: ImageTargetTexture2D,
     destroy_image: DestroyImage,
+    /// Last, so it is dropped after the textures and the display wrapper
+    /// that lean on it.
+    pub gl: Arc<Gl>,
 }
 
-// The EGL display and the resolved extension pointer are used only from the
-// raster thread, inside callbacks the engine serialises.
+// SAFETY: the EGL display, the images and the resolved function pointers
+// are used only on the raster thread, inside callbacks the engine
+// serialises, and the texture table is behind a mutex.
 unsafe impl Send for RenderContext {}
+// SAFETY: as for Send.
 unsafe impl Sync for RenderContext {}
 
 impl RenderContext {
@@ -205,6 +223,8 @@ impl RenderContext {
         // Wrapping the existing display rather than creating one: the imported
         // images have to live in the same EGL display as the context that
         // samples them.
+        // SAFETY: the display and config are `gl`'s, which this context
+        // holds and drops after the wrapper.
         let egl_display = unsafe { EGLDisplay::from_raw(gl.raw_display(), gl.raw_config()) }
             .map_err(|e| format!("EGLDisplay::from_raw: {e}"))?;
 
@@ -212,12 +232,16 @@ impl RenderContext {
         if proc.is_null() {
             return Err("glEGLImageTargetTexture2DOES missing — no OES_EGL_image".into());
         }
+        // SAFETY: non-null, and resolved for this name, whose signature
+        // `ImageTargetTexture2D` is.
         let image_target_texture: ImageTargetTexture2D = unsafe { std::mem::transmute(proc) };
 
         let proc = gl.proc_address("eglDestroyImage");
         if proc.is_null() {
             return Err("eglDestroyImage missing".into());
         }
+        // SAFETY: non-null, and resolved for this name, whose signature
+        // `DestroyImage` is.
         let destroy_image: DestroyImage = unsafe { std::mem::transmute(proc) };
 
         Ok(RenderContext {

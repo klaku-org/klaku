@@ -79,23 +79,33 @@ pub fn take_committed(surface: &WlSurface) -> Option<Committed> {
 
 fn copy_shm(buffer: &WlBuffer, crop: Option<Rectangle<i32, Logical>>) -> Option<Committed> {
     with_buffer_contents(buffer, |pool, pool_len, data| {
-        let width = data.width;
-        let height = data.height;
-        let stride = data.stride as usize;
+        // Every size here is the client's to choose, so each sum is checked:
+        // one that overflows is a buffer refused, not a read out of bounds.
+        let (Ok(width), Ok(height), Ok(stride), Ok(offset)) = (
+            usize::try_from(data.width),
+            usize::try_from(data.height),
+            usize::try_from(data.stride),
+            usize::try_from(data.offset),
+        ) else {
+            return None;
+        };
         // The pointer is to the start of the client's whole pool, which may
         // hold several buffers: this one starts at its offset. A client that
         // keeps more than one buffer in a pool would otherwise be read from
         // another buffer, or from memory nothing has drawn in.
-        let offset = data.offset as usize;
-        if width <= 0
-            || height <= 0
-            || offset + stride * height as usize > pool_len
-            || stride < width as usize * 4
-        {
+        let end = stride
+            .checked_mul(height)
+            .and_then(|n| n.checked_add(offset));
+        let len = width.checked_mul(height).and_then(|n| n.checked_mul(4));
+        let (Some(end), Some(len)) = (end, len) else {
+            return None;
+        };
+        if width == 0 || height == 0 || end > pool_len || stride < width * 4 {
             return None;
         }
+        // SAFETY: `offset` is inside the pool, checked above.
         let ptr = unsafe { pool.add(offset) };
-        let mut rgba = vec![0u8; (width * height * 4) as usize];
+        let mut rgba = vec![0u8; len];
         // XRGB's fourth byte is padding, whatever it holds (often 0): an
         // opaque window read as alpha would be drawn see-through.
         let opaque = data.format == wl_shm::Format::Xrgb8888;
@@ -103,11 +113,15 @@ fn copy_shm(buffer: &WlBuffer, crop: Option<Rectangle<i32, Logical>>) -> Option<
         // shm gives ARGB8888/XRGB8888, which on a little-endian machine is
         // B,G,R,A in memory. Swizzle on the CPU rather than relying on
         // GL_BGRA_EXT being present.
-        for y in 0..height as usize {
+        for y in 0..height {
+            // SAFETY: row `y` ends at offset + (y + 1) * stride, at most
+            // `end`, inside the pool. The client may write to the pool while
+            // it is read, as shared memory always allows; a torn frame is
+            // the most that costs.
             let row = unsafe { std::slice::from_raw_parts(ptr.add(y * stride), stride) };
-            for x in 0..width as usize {
+            for x in 0..width {
                 let src = x * 4;
-                let dst = (y * width as usize + x) * 4;
+                let dst = (y * width + x) * 4;
                 rgba[dst] = row[src + 2];
                 rgba[dst + 1] = row[src + 1];
                 rgba[dst + 2] = row[src];
@@ -117,8 +131,8 @@ fn copy_shm(buffer: &WlBuffer, crop: Option<Rectangle<i32, Logical>>) -> Option<
 
         Some(Committed {
             buffer: buffer.clone(),
-            width,
-            height,
+            width: data.width,
+            height: data.height,
             content: Content::Shm(rgba),
             crop,
         })

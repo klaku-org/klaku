@@ -1,5 +1,6 @@
 //! Thin safe-ish wrapper over the Flutter embedder API.
 
+use log::debug;
 use std::ffi::{c_void, CString};
 use std::path::Path;
 use std::sync::atomic::{AtomicPtr, AtomicU64, Ordering};
@@ -38,14 +39,20 @@ unsafe extern "C" fn on_platform_message(
     message: *const ffi::FlutterPlatformMessage,
     user_data: *mut c_void,
 ) {
-    let ctx = &*(user_data as *const MessageContext);
-    let message = &*message;
-
-    let channel = std::ffi::CStr::from_ptr(message.channel).to_string_lossy();
-    let payload = if message.message.is_null() {
-        &[][..]
-    } else {
-        std::slice::from_raw_parts(message.message, message.message_size)
+    // SAFETY: see `messages`.
+    let ctx = unsafe { messages(user_data) };
+    // SAFETY: the engine passes a message that is valid for this call; its
+    // channel is a NUL-terminated string and its payload, when not null,
+    // `message_size` bytes long.
+    let (message, channel, payload) = unsafe {
+        let message = &*message;
+        let channel = std::ffi::CStr::from_ptr(message.channel).to_string_lossy();
+        let payload = if message.message.is_null() {
+            &[][..]
+        } else {
+            std::slice::from_raw_parts(message.message, message.message_size)
+        };
+        (message, channel, payload)
     };
 
     let reply = (ctx.handler)(&channel, payload);
@@ -59,35 +66,43 @@ unsafe extern "C" fn on_platform_message(
         let engine = ctx.engine.load(Ordering::Acquire);
         if !engine.is_null() {
             let reply = reply.unwrap_or_default();
-            ffi::FlutterEngineSendPlatformMessageResponse(
-                engine as ffi::FlutterEngine,
-                message.response_handle,
-                if reply.is_empty() {
-                    std::ptr::null()
-                } else {
-                    reply.as_ptr()
-                },
-                reply.len(),
-            );
+            // SAFETY: `engine` is the running engine's handle, stored once
+            // `FlutterEngineRun` returned; the response handle is answered
+            // once, here, and the engine copies the reply before returning.
+            unsafe {
+                ffi::FlutterEngineSendPlatformMessageResponse(
+                    engine as ffi::FlutterEngine,
+                    message.response_handle,
+                    if reply.is_empty() {
+                        std::ptr::null()
+                    } else {
+                        reply.as_ptr()
+                    },
+                    reply.len(),
+                );
+            }
         }
     }
 }
 
-// The engine calls into the context from its raster thread; everything the
-// context holds is Send + Sync, and the handle is only used through
-// thread-safe embedder entry points.
+// SAFETY: the handle is an opaque pointer the embedder API lets any thread
+// call into, and only through entry points it documents as thread-safe;
+// everything else `Engine` holds is Send + Sync.
 unsafe impl Send for Engine {}
 
 unsafe extern "C" fn make_current(user_data: *mut c_void) -> bool {
-    ctx(user_data).gl.make_current()
+    // SAFETY: see `ctx`.
+    unsafe { ctx(user_data) }.gl.make_current()
 }
 
 unsafe extern "C" fn clear_current(user_data: *mut c_void) -> bool {
-    ctx(user_data).gl.clear_current()
+    // SAFETY: see `ctx`.
+    unsafe { ctx(user_data) }.gl.clear_current()
 }
 
 unsafe extern "C" fn make_resource_current(user_data: *mut c_void) -> bool {
-    ctx(user_data).gl.make_resource_current()
+    // SAFETY: see `ctx`.
+    unsafe { ctx(user_data) }.gl.make_resource_current()
 }
 
 /// Counts presented frames so a run can be verified as actually rendering,
@@ -96,10 +111,11 @@ pub static FRAMES_PRESENTED: AtomicU64 = AtomicU64::new(0);
 
 unsafe extern "C" fn present(user_data: *mut c_void) -> bool {
     crate::frame_debug::count(&crate::frame_debug::PRESENTS);
-    let ok = ctx(user_data).gl.present();
+    // SAFETY: see `ctx`.
+    let ok = unsafe { ctx(user_data) }.gl.present();
     let n = FRAMES_PRESENTED.fetch_add(1, Ordering::Relaxed) + 1;
     if n == 1 || n.is_multiple_of(120) {
-        eprintln!("[gl] presented frame {n} (swap ok: {ok})");
+        debug!("presented frame {n} (swap ok: {ok})");
     }
     ok
 }
@@ -113,8 +129,10 @@ unsafe extern "C" fn gl_proc_resolver(
     user_data: *mut c_void,
     name: *const std::os::raw::c_char,
 ) -> *mut c_void {
-    let name = std::ffi::CStr::from_ptr(name).to_string_lossy();
-    ctx(user_data).gl.proc_address(&name)
+    // SAFETY: the engine passes a NUL-terminated name, valid for this call.
+    let name = unsafe { std::ffi::CStr::from_ptr(name) }.to_string_lossy();
+    // SAFETY: see `ctx`.
+    unsafe { ctx(user_data) }.gl.proc_address(&name)
 }
 
 /// Called on the raster thread when Flutter paints a `Texture` widget. The GL
@@ -127,23 +145,44 @@ unsafe extern "C" fn external_texture_frame(
     texture_out: *mut ffi::FlutterOpenGLTexture,
 ) -> bool {
     crate::frame_debug::count(&crate::frame_debug::TEXTURE_CALLBACKS);
-    let Some((name, w, h)) = ctx(user_data).texture_for(texture_id) else {
+    // SAFETY: see `ctx`.
+    let Some((name, w, h)) = unsafe { ctx(user_data) }.texture_for(texture_id) else {
         return false;
     };
 
-    *texture_out = ffi::FlutterOpenGLTexture {
-        target: TEXTURE_TARGET_2D,
-        name,
-        format: TEXTURE_FORMAT_RGBA8,
-        width: w as usize,
-        height: h as usize,
-        ..Default::default()
-    };
+    // SAFETY: the engine passes a texture for this call to fill in.
+    unsafe {
+        *texture_out = ffi::FlutterOpenGLTexture {
+            target: TEXTURE_TARGET_2D,
+            name,
+            format: TEXTURE_FORMAT_RGBA8,
+            width: w as usize,
+            height: h as usize,
+            ..Default::default()
+        };
+    }
     true
 }
 
-unsafe fn ctx<'a>(user_data: *mut c_void) -> &'a RenderContext {
-    &(*(user_data as *const MessageContext)).render
+/// The context every engine callback is handed back as its `user_data`.
+///
+/// # Safety
+///
+/// `user_data` must be what `Engine::run` gave `FlutterEngineRun`: a
+/// `MessageContext` leaked for the life of the process.
+unsafe fn messages(user_data: *mut c_void) -> &'static MessageContext {
+    // SAFETY: the caller's contract.
+    unsafe { &*(user_data as *const MessageContext) }
+}
+
+/// The render context of a callback's `user_data`.
+///
+/// # Safety
+///
+/// As for [`messages`].
+unsafe fn ctx(user_data: *mut c_void) -> &'static RenderContext {
+    // SAFETY: the caller's contract.
+    &unsafe { messages(user_data) }.render
 }
 
 impl Engine {
@@ -237,6 +276,9 @@ impl Engine {
         };
 
         let mut handle: ffi::FlutterEngine = std::ptr::null_mut();
+        // SAFETY: the configs and paths are read during the call; what the
+        // engine keeps past it (the message context, the task runner and the
+        // switches) is leaked above, for the life of the process.
         let result = unsafe {
             ffi::FlutterEngineRun(
                 ffi::FLUTTER_ENGINE_VERSION as usize,
@@ -270,6 +312,7 @@ impl Engine {
             pixel_ratio,
             ..Default::default()
         };
+        // SAFETY: `self.handle` is the running engine's until `drop`, and the event is copied during the call.
         unsafe { ffi::FlutterEngineSendWindowMetricsEvent(self.handle, &event) };
     }
 
@@ -290,6 +333,7 @@ impl Engine {
             buttons,
             ..Default::default()
         };
+        // SAFETY: `self.handle` is the running engine's until `drop`; the one event is copied during the call.
         unsafe { ffi::FlutterEngineSendPointerEvent(self.handle, &event, 1) };
     }
 
@@ -313,32 +357,40 @@ impl Engine {
             synthesized: false,
             device_type: ffi::FlutterKeyEventDeviceType_kFlutterKeyEventDeviceTypeKeyboard,
         };
+        // SAFETY: `self.handle` is the running engine's until `drop`; the event
+        // and its character, alive to the end of this function, are copied
+        // during the call.
         unsafe { ffi::FlutterEngineSendKeyEvent(self.handle, &event, None, std::ptr::null_mut()) };
     }
 
     /// Announces a texture id. Dart can then render it with `Texture(textureId:)`.
     pub fn register_external_texture(&self, texture_id: i64) {
+        // SAFETY: `self.handle` is the running engine's until `drop`.
         unsafe { ffi::FlutterEngineRegisterExternalTexture(self.handle, texture_id) };
     }
 
     pub fn unregister_external_texture(&self, texture_id: i64) {
+        // SAFETY: `self.handle` is the running engine's until `drop`.
         unsafe { ffi::FlutterEngineUnregisterExternalTexture(self.handle, texture_id) };
     }
 
     /// Tells the engine new pixels exist, which schedules a frame and leads to
     /// `external_texture_frame` being called.
     pub fn mark_texture_frame_available(&self, texture_id: i64) {
+        // SAFETY: `self.handle` is the running engine's until `drop`.
         unsafe { ffi::FlutterEngineMarkExternalTextureFrameAvailable(self.handle, texture_id) };
     }
 
     /// Runs a task the engine posted to the platform runner. Must be called on
     /// the thread that started the engine.
     pub fn run_task(&self, task: &ffi::FlutterTask) {
+        // SAFETY: `self.handle` is the running engine's until `drop`, and the task is one it posted.
         unsafe { ffi::FlutterEngineRunTask(self.handle, task) };
     }
 
     /// The engine's clock, which task deadlines are expressed in.
     pub fn current_time() -> u64 {
+        // SAFETY: takes nothing, and reads a clock.
         unsafe { ffi::FlutterEngineGetCurrentTime() }
     }
 
@@ -355,12 +407,15 @@ impl Engine {
             message_size: payload.len(),
             ..Default::default()
         };
+        // SAFETY: `self.handle` is the running engine's until `drop`; the channel and payload outlive the call, which
+        // copies them.
         unsafe { ffi::FlutterEngineSendPlatformMessage(self.handle, &message) };
     }
 }
 
 impl Drop for Engine {
     fn drop(&mut self) {
+        // SAFETY: the handle is the running engine's, and is not used again.
         unsafe { ffi::FlutterEngineShutdown(self.handle) };
     }
 }

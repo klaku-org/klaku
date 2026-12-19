@@ -19,6 +19,7 @@ mod tasks;
 mod textures;
 mod wayland;
 
+use log::{error, info};
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
@@ -51,6 +52,15 @@ pub enum KlakuEvent {
 }
 
 fn main() {
+    // RUST_LOG picks what is shown: by default the compositor's startup
+    // and its trouble, and only trouble from the libraries under it (Smithay
+    // is chatty at info); `RUST_LOG=klaku_compositor=debug` shows every
+    // surface and event.
+    env_logger::Builder::from_env(
+        env_logger::Env::default().default_filter_or("warn,klaku_compositor=info"),
+    )
+    .init();
+
     // The shell shares this process, so it reads this to know it draws a
     // desktop rather than invented windows. Set before any thread starts.
     std::env::set_var("KLAKU_COMPOSITOR", "1");
@@ -58,10 +68,7 @@ fn main() {
     let paths = match resolve_paths() {
         Ok(paths) => paths,
         Err(e) => {
-            eprintln!("[main] {e}");
-            eprintln!(
-                "       run `flutter build bundle` in apps/desktop first, or klaku-desktop-run"
-            );
+            error!("{e}; run `flutter build bundle` in apps/desktop first, or klaku-desktop-run");
             std::process::exit(1);
         }
     };
@@ -91,12 +98,12 @@ fn main() {
     ) {
         Ok(server) => server,
         Err(e) => {
-            eprintln!("[main] wayland server failed to start: {e}");
+            error!("wayland server failed to start: {e}");
             std::process::exit(1);
         }
     };
-    eprintln!(
-        "[main] wayland server on {} — try: WAYLAND_DISPLAY={} <app>",
+    info!(
+        "wayland server on {} — try: WAYLAND_DISPLAY={} <app>",
         server.socket_name, server.socket_name
     );
 
