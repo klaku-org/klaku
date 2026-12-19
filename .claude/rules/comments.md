@@ -20,6 +20,10 @@ without it.
 A design's source belongs in the design itself (a canvas, a board); a todo
 can point to that instead of to the product.
 
+Products worth comparing against as a whole, kept for later decisions, go
+in a `prior-art.md` beside the part they are about (such as
+`apps/desktop/prior-art.md`), and nowhere else in the repository.
+
 ## Voice
 
 Write doc comments and comments in plain, conventional English, the way

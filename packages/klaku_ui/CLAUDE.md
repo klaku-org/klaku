@@ -11,3 +11,7 @@ tools by `dart run tool/tokens.dart`. After a change in look, the goldens
 are written again here (`test/goldens/`) and in the apps (`test/screens/`,
 each app's screens light and dark) and looked at: the `golden-review`
 skill.
+
+A control's story, or a comparison of designs for it, shows every state:
+at rest, hovered, focused, filled, in error and disabled, light and dark.
+An option that looks right at rest can fail in error or disabled.

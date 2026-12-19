@@ -6,7 +6,12 @@ Flutter (the flake's). Apps live in `apps/`, what they share in `packages/`.
 `LICENSE` (GPL-3.0) covers the repository. Before each commit,
 `.githooks/pre-commit` analyzes and tests what it touches (the flake's
 shell sets `core.hooksPath`); `--no-verify` skips it. `flutter pub get`
-anywhere in the repository resolves the whole workspace.
+anywhere in the repository resolves the whole workspace. A tool the shell
+lacks (python, jq) is used through `nix shell nixpkgs#<tool>` rather than
+worked around.
+
+How every app looks is in `packages/klaku_ui/README.md`, under "The
+look"; read it before changing a screen.
 
 Each app and package has a `CLAUDE.md` of its own, read when working in it:
 its layout, its parts, how to run it, where its open work is. Below is only
