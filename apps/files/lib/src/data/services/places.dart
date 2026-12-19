@@ -2,26 +2,26 @@ import 'package:file/file.dart';
 
 import '../../domain/place.dart';
 
-/// The places down the side: a home's own folders, as XDG names them in
-/// `user-dirs.dirs` (`~/Desktop`, `~/Documents`, …), the trash, and what is
-/// mounted under [media]: a stick, a card.
+/// The places in the sidebar: the home's standard folders as named in XDG's
+/// `user-dirs.dirs` (`~/Desktop`, `~/Documents`, …), the trash, and removable
+/// devices mounted under [media].
 class XdgPlaces {
   XdgPlaces({required this.fs, required this.home, required this.trash, this.media, this.folders = desktopFolders});
 
   final FileSystem fs;
   final String home;
 
-  /// The trash's folder of files, which is a place like any other.
+  /// The trash's `files` folder, which is shown as a place like any other.
   final String trash;
 
-  /// Where removable things are mounted for this person: `/run/media/me`.
+  /// Where this user's removable devices are mounted, e.g. `/run/media/me`.
   final String? media;
 
-  /// A home's own folders, by the key `user-dirs.dirs` names each by and
-  /// the folder it is where it names none.
+  /// The home's standard folders, each as (its `user-dirs.dirs` key, its
+  /// default folder if unset, its kind).
   final List<(String, String, PlaceKind)> folders;
 
-  /// The desktop's, as XDG has them.
+  /// The desktop's standard folders, per XDG.
   static const desktopFolders = [
     ('XDG_DESKTOP_DIR', 'Desktop', PlaceKind.desktop),
     ('XDG_DOCUMENTS_DIR', 'Documents', PlaceKind.documents),
@@ -31,8 +31,8 @@ class XdgPlaces {
     ('XDG_DOWNLOAD_DIR', 'Downloads', PlaceKind.downloads),
   ];
 
-  /// A phone's, as Android names them in shared storage, the desktop
-  /// folder first, as Files makes it the home screen's.
+  /// A phone's standard folders, as Android names them in shared storage, with
+  /// the desktop folder first, since Files uses it for the home screen.
   static const androidFolders = [
     ('', 'Documents/Desktop', PlaceKind.desktop),
     ('', 'Documents', PlaceKind.documents),
@@ -43,8 +43,8 @@ class XdgPlaces {
     ('', 'Download', PlaceKind.downloads),
   ];
 
-  /// Every place there is now: the home's folders that are there, the
-  /// trash, and each device mounted.
+  /// Every current place: the standard folders that exist, the trash, and each
+  /// mounted device.
   Future<List<Place>> read() async {
     final named = await _userDirs();
     final places = <Place>[];
@@ -69,8 +69,8 @@ class XdgPlaces {
     return places;
   }
 
-  /// `~/.config/user-dirs.dirs`: `XDG_DESKTOP_DIR="$HOME/Desktop"`, a line
-  /// each.
+  /// Parses `~/.config/user-dirs.dirs`, which has one
+  /// `XDG_DESKTOP_DIR="$HOME/Desktop"` line per folder.
   Future<Map<String, String>> _userDirs() async {
     final file = fs.file(fs.path.join(home, '.config', 'user-dirs.dirs'));
     final named = <String, String>{};

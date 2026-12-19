@@ -1,5 +1,5 @@
-/// Klaku Files' screens drawn from values alone, with the things in a
-/// folder to make them from: what the Widgetbook shows them by.
+/// Klaku Files' views, which draw from plain values, plus the folder entry
+/// types needed to build those values. Used by the Widgetbook.
 library;
 
 export 'src/domain/app.dart';

@@ -13,22 +13,22 @@ import '../../domain/settings.dart';
 import 'entries.dart';
 import 'folder_state.dart';
 
-/// Something to tell the person, a toast's worth: a thing done that can be
-/// undone, or a thing that could not be done.
+/// A message for the user, shown as a toast: something done that can be undone,
+/// or something that failed.
 @immutable
 class FilesNotice {
   const FilesNotice(this.message, {this.action, this.onAction});
 
   final String message;
 
-  /// The action's words, lower case: `undo`.
+  /// The action's label, in lowercase, e.g. `undo`.
   final String? action;
   final VoidCallback? onAction;
 }
 
-/// Files at work over one folder at a time: which is open and how it is
-/// shown, where it was before, and what is done to what is in it. Opens
-/// at the home.
+/// Files' logic over one folder at a time: which folder is open and how it's
+/// shown, the back/forward history, and operations on its contents. Opens at
+/// the home folder.
 class FolderViewModel extends ChangeNotifier {
   FolderViewModel(this.environment)
     : store = FolderStore(files: environment.files, home: environment.home, named: {environment.trash.files: 'Trash'}) {
@@ -48,20 +48,20 @@ class FolderViewModel extends ChangeNotifier {
   var _ascending = true;
   var _query = '';
 
-  /// What to tell the person, as it happens.
+  /// Messages for the user, as they occur.
   Stream<FilesNotice> get notices => _notices.stream;
 
-  /// The places down the side.
+  /// The sidebar places.
   List<Place> get places => _places;
 
-  /// Whether there is a folder to go back to.
+  /// Whether there's a folder to go back to.
   bool get canGoBack => _back.isNotEmpty;
 
-  /// Whether there is a folder gone back from to go to again.
+  /// Whether there's a folder to go forward to.
   bool get canGoForward => _forward.isNotEmpty;
 
-  /// The folder open, as the views draw it: what the search finds, in the
-  /// order asked for, folders first.
+  /// The open folder as the views draw it: the search results, in the chosen
+  /// sort order, folders first.
   FolderState get state {
     final query = _query.toLowerCase();
     final shown = [
@@ -102,19 +102,19 @@ class FolderViewModel extends ChangeNotifier {
 
   static int _byName(Entry a, Entry b) => a.name.toLowerCase().compareTo(b.name.toLowerCase());
 
-  /// Reads the settings and the places, and opens the home.
+  /// Reads the settings and places, and opens the home folder.
   Future<void> start() => startAt(environment.home);
 
-  /// Reads the settings and the places, and opens the folder at [path]: a
-  /// phone's page of one folder.
+  /// Reads the settings and places, and opens the folder at [path], for a
+  /// phone's single-folder page.
   Future<void> startAt(String path) async {
     _settings = await environment.settings.read();
     _look = _settings.tiles ? FolderLook.tiles : FolderLook.list;
     await Future.wait([store.open(path), _readPlaces()]);
   }
 
-  /// The home's own folders and the trash, then the folders kept, then
-  /// the devices, as the sidebar has them.
+  /// Reads the sidebar places: the home's standard folders and the trash, then
+  /// the user's added folders, then devices.
   Future<void> _readPlaces() async {
     final fs = environment.files.fs;
     final read = await environment.places.read();
@@ -127,8 +127,8 @@ class FolderViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Ejects [place], a device; where a folder on it is open, the home
-  /// opens first, so nothing of it is in use.
+  /// Ejects the device [place]. If a folder on it is open, opens home first, so
+  /// nothing on it is in use.
   Future<void> eject(Place place) async {
     final p = environment.files.fs.path;
     if (store.path case final here? when p.equals(here, place.path) || p.isWithin(place.path, here)) {
@@ -143,10 +143,10 @@ class FolderViewModel extends ChangeNotifier {
     await _readPlaces();
   }
 
-  /// Whether the folder at [path] is kept in the sidebar.
+  /// Whether the folder at [path] is in the sidebar.
   bool isKept(String path) => _settings.kept.contains(path);
 
-  /// Keeps the folder [entry], in the folder open, in the sidebar.
+  /// Adds the folder [entry], in the open folder, to the sidebar.
   Future<void> keep(Entry entry) async {
     final path = store.pathOf(entry.name);
     if (entry is! FolderEntry || isKept(path)) return;
@@ -154,7 +154,7 @@ class FolderViewModel extends ChangeNotifier {
     await _readPlaces();
   }
 
-  /// Takes [place] out of the sidebar; the folder stays where it is.
+  /// Removes [place] from the sidebar. The folder itself isn't touched.
   Future<void> unkeep(Place place) async {
     await _saveSettings(
       _settings.copyWith(
@@ -176,7 +176,7 @@ class FolderViewModel extends ChangeNotifier {
     }
   }
 
-  /// Opens the folder at [path], the one open now kept to go back to.
+  /// Opens the folder at [path], pushing the current one onto the back history.
   Future<void> go(String path) async {
     if (store.path case final from? when from != path) {
       _back.add(from);
@@ -188,7 +188,7 @@ class FolderViewModel extends ChangeNotifier {
     await store.open(path);
   }
 
-  /// Back to the folder open before.
+  /// Goes back to the previously open folder.
   Future<void> back() async {
     if (_back.isEmpty) return;
     if (store.path case final here?) _forward.add(here);
@@ -196,7 +196,7 @@ class FolderViewModel extends ChangeNotifier {
     await store.open(_back.removeLast());
   }
 
-  /// On to the folder gone back from.
+  /// Goes forward to the folder last gone back from.
   Future<void> forward() async {
     if (_forward.isEmpty) return;
     if (store.path case final here?) _back.add(here);
@@ -204,12 +204,12 @@ class FolderViewModel extends ChangeNotifier {
     await store.open(_forward.removeLast());
   }
 
-  /// Up to the folder this one is in, as its trail's last step.
+  /// Opens the parent folder, the last step of the trail.
   Future<void> up() async {
     if (store.trail.lastOrNull case final parent?) await go(parent.path);
   }
 
-  /// Opens [entry]: a folder in place, anything else in the app made for
+  /// Opens [entry]: a folder in place, anything else in the app that handles
   /// it.
   Future<void> open(Entry entry) async {
     final path = store.pathOf(entry.name);
@@ -221,14 +221,14 @@ class FolderViewModel extends ChangeNotifier {
     }
   }
 
-  /// Keeps the tiles where they were put, at the board's width.
+  /// Saves the tile arrangement at the board's width.
   Future<void> arrange(KTileLayout layout) => store.arrange(layout);
 
-  /// Makes [name]'s tile [size], the rest making way.
+  /// Resizes [name]'s tile to [size], moving other tiles out of the way.
   Future<void> resize(String name, KTileSize size) =>
       store.resize(name, size, [for (final e in state.entries) (e.name, FolderState.sizeOf(e))]);
 
-  /// [name] coloured [swatch]; its own colour again where null.
+  /// Sets [name]'s tile color to [swatch], or back to its default when null.
   Future<void> recolour(String name, KSwatchName? swatch) => store.recolour(name, swatch);
 
   void search(String query) {
@@ -248,20 +248,19 @@ class FolderViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Makes a folder here called [name], or the next free name.
+  /// Creates a folder here named [name], or the next free name.
   Future<void> newFolder(String name) => _try(() => store.newFolder(name.trim().isEmpty ? 'New folder' : name.trim()));
 
-  /// Makes an empty note here, and opens it.
+  /// Creates an empty note here and opens it.
   Future<void> newNote() => _try(() async {
     final name = await store.newNote();
     await environment.opener.open(store.pathOf(name));
   });
 
-  /// Renames [entry] to [to]; fails with the reason in words, for the
-  /// dialog that asked to say.
+  /// Renames [entry] to [to]. Fails with a message for the dialog to show.
   Future<void> rename(Entry entry, String to) => store.rename(entry.name, to.trim());
 
-  /// Moves [names] to the trash, with a way to put them back.
+  /// Moves [names] to the trash, with an undo.
   Future<void> trash(Set<String> names) async {
     final thrown = <Trashed>[];
     for (final name in names) {
@@ -277,8 +276,8 @@ class FolderViewModel extends ChangeNotifier {
     _tell(FilesNotice('$what moved to the trash', action: 'undo', onAction: () => _putBack(thrown)));
   }
 
-  /// Moves [names] into the folder at [path], with a way to move them
-  /// back; to the trash, where that is the trash.
+  /// Moves [names] into the folder at [path], with an undo. If [path] is the
+  /// trash, trashes them instead.
   Future<void> moveTo(Set<String> names, String path) async {
     final p = environment.files.fs.path;
     if (p.equals(path, environment.trash.files)) return trash(names);
@@ -296,7 +295,7 @@ class FolderViewModel extends ChangeNotifier {
     _tell(FilesNotice('$what moved to $where', action: 'undo', onAction: () => _moveBack(moved)));
   }
 
-  /// Moves [names] into [folder], a folder in the one open.
+  /// Moves [names] into [folder], a subfolder of the open folder.
   Future<void> moveInto(Set<String> names, String folder) => moveTo(names, store.pathOf(folder));
 
   Future<void> _moveBack(List<(String, String)> moved) async {
@@ -310,8 +309,9 @@ class FolderViewModel extends ChangeNotifier {
     await store.reload();
   }
 
-  /// Where [names] could be moved to from here: the folders above, the
-  /// folders here but those moving, and the places but the trash and here.
+  /// Where [names] could be moved from here: the folders above, the subfolders
+  /// here except those being moved, and the places except the trash and the
+  /// current folder.
   List<({String name, String path})> destinationsFor(Set<String> names) {
     final here = store.path;
     final seen = <String>{?here};

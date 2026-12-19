@@ -11,26 +11,26 @@ import '../core/name_dialog.dart';
 import 'folder_view.dart';
 import 'folder_view_model.dart';
 
-/// One folder on a phone at work: [FolderView] over a view model of its
-/// own, a screen gone into and come back out of. A folder in it opens as
-/// the next page; a step of the trail goes back to its page, or, where it
-/// is above the first, opens in place of it. Its notices are toasts.
+/// One folder on a phone: [FolderView] over its own view model, as a screen
+/// pushed and popped. Opening a subfolder pushes the next page; a trail step
+/// goes back to its page, or replaces this one if it's above where the pages
+/// started. Notices show as toasts.
 class FolderPage extends StatefulWidget {
   const FolderPage({required this.environment, required this.path, super.key});
 
   final FilesEnvironment environment;
 
-  /// The folder it shows.
+  /// The folder to show.
   final String path;
 
-  /// The page of the folder at [path], named by it, so a step of the trail
-  /// finds it.
+  /// A route to the folder page at [path], named with the path, so trail steps
+  /// can find it.
   static Route<void> route(FilesEnvironment environment, String path) => KPageRoute<void>(
     settings: RouteSettings(name: path, arguments: _folder),
     builder: (_) => FolderPage(environment: environment, path: path),
   );
 
-  /// What marks a route as a folder's page, from what is under them.
+  /// Marks a route as a folder page, as opposed to what's beneath them.
   static const _folder = #folder;
 
   @override
@@ -64,10 +64,10 @@ class _FolderPageState extends State<FolderPage> {
     }
   }
 
-  /// Back to the page of [path], where it is under this one; else that
-  /// folder in place of the folders' pages, as it is above where they
-  /// began. What is under them, not a folder's page, stays: home. The first
-  /// page stays too, as there is nothing to go back to under it.
+  /// Goes back to [path]'s page if it's on the stack; otherwise replaces the
+  /// folder pages with that folder, since it's above where they started.
+  /// Whatever is beneath the folder pages (home) stays, as does the first
+  /// folder page, since there's nothing below it to go back to.
   void _go(String path) {
     final navigator = Navigator.of(context);
     var found = false;
@@ -102,7 +102,8 @@ class _FolderPageState extends State<FolderPage> {
     onMove: (path) => _vm.moveTo(names, path),
   );
 
-  /// `Documents/Desktop` rather than the whole of the path, as it reads.
+  /// [path] relative to the home folder, e.g. `Documents/Desktop` instead of
+  /// the full path.
   String _shortened(String path) {
     final home = widget.environment.home;
     return path.startsWith('$home/') ? path.substring(home.length + 1) : path;

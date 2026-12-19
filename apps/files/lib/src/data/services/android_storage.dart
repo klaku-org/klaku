@@ -5,8 +5,8 @@ import 'package:flutter/services.dart';
 
 import 'opener.dart';
 
-/// Where Files keeps things on Android, the user's leave to use shared
-/// storage, and opening a file in the app made for it, from `MainActivity`.
+/// Android storage, from `MainActivity`: where Files keeps its data, the
+/// all-files access permission, and opening files in other apps.
 class AndroidStorage implements Opener {
   AndroidStorage._(this.appDir, this.sharedDir);
 
@@ -17,26 +17,29 @@ class AndroidStorage implements Opener {
     return AndroidStorage._(Directory(dirs!['app']!), Directory(dirs['shared']!));
   }
 
-  /// The app's own folder, which nothing else can reach: its settings.
+  /// The app's private folder, inaccessible to other apps, which holds its
+  /// settings.
   final Directory appDir;
 
-  /// The top of shared storage: what a file manager calls internal storage.
+  /// The root of shared storage: what file managers call internal storage.
   final Directory sharedDir;
 
   Future<bool> hasAccess() async => await _channel.invokeMethod<bool>('hasAllFilesAccess') ?? false;
 
-  /// Asks for the access: from Android 11, Android's page for all-files
-  /// access, answered as the app resumes; before it, the storage permission
-  /// dialog, answered when this returns.
+  /// Requests access. From Android 11, opens Android's all-files access
+  /// settings page, and the result arrives when the app resumes. Before that,
+  /// shows the storage permission dialog, and the result is known when this
+  /// returns.
   Future<void> askForAccess() => _channel.invokeMethod<void>('askAllFilesAccess');
 
-  /// Hands the file at [path] to the app made for it; fails where there is
-  /// none. A folder's is the file manager, which opens at it in its own task.
+  /// Opens the file at [path] in the app that handles it; fails if there is
+  /// none. For a folder that's this file manager, which opens at it in its own
+  /// task.
   @override
   Future<void> open(String path) => _channel.invokeMethod<void>('open', {'path': path});
 
-  /// The folder the file manager was opened at by [open]; none when it was
-  /// started as an app.
+  /// The folder this file manager was asked to open by [open], or null if it
+  /// was launched as an app.
   Future<String?> folder() => _channel.invokeMethod<String>('folder');
 
   /// Each folder opened by [open] while the file manager is running.

@@ -10,13 +10,13 @@ import '../../domain/place.dart';
 import '../services/desktop_file.dart';
 import '../services/folder_files.dart';
 
-/// The folder open, and what is in it, kept as the folder is: read again
-/// when anything in it changes, by Files or anything else, a moment after
-/// the changes stop. The folders above it make its trail, from [home] or,
-/// outside it, from the root.
+/// The open folder and its contents, kept in sync with the file system: re-read
+/// shortly after any change stops, whether made by Files or anything else. The
+/// folders above it form its trail, starting at [home], or at the root for
+/// folders outside it.
 ///
-/// What [named] names is a place of its own, called that and with no trail
-/// above it: the trash, whose folder is deep in the home.
+/// A folder listed in [named] is shown as a place of its own, with that name
+/// and no trail: the trash, whose folder is deep inside the home.
 class FolderStore extends ChangeNotifier {
   FolderStore({
     required this.files,
@@ -29,8 +29,8 @@ class FolderStore extends ChangeNotifier {
   final String home;
   final Map<String, String> named;
 
-  /// How long the folder is left to settle after a change before it is
-  /// read again, so a copy of many files reads once.
+  /// How long to wait after a change before re-reading the folder, so copying
+  /// many files triggers only one read.
   final Duration settle;
 
   String? _path;
@@ -42,24 +42,25 @@ class FolderStore extends ChangeNotifier {
   Timer? _settling;
   var _reading = 0;
 
-  /// The folder open; none until [open].
+  /// The open folder's path. Null until [open] is called.
   String? get path => _path;
 
-  /// What is in it, as it was last read, in no order, each in the colour
-  /// its tile was given.
+  /// The folder's contents as last read, unordered, each with its tile color
+  /// applied.
   List<Entry> get entries => _entries;
 
-  /// How its tiles are arranged.
+  /// How the folder's tiles are arranged.
   FolderLayout get layout => _layout;
 
-  /// The folders above it, the farthest first.
+  /// The folders above this one, outermost first.
   List<Crumb> get trail => _trail;
 
-  /// Being read for the first time: nothing to show yet.
+  /// Whether the folder is being read for the first time, with nothing to show
+  /// yet.
   bool get loading => _loading;
 
-  /// The folder's name, as its title: a place's own, `Home`, or its last
-  /// part.
+  /// The folder's display name: a place's own name such as `Home`, or the last
+  /// path segment.
   String get name {
     final path = _path;
     if (path == null) return '';
@@ -69,7 +70,8 @@ class FolderStore extends ChangeNotifier {
     return files.fs.path.basename(path);
   }
 
-  /// Opens the folder at [path]: reads it and its trail, and watches it.
+  /// Opens the folder at [path]: reads its contents and trail, and starts
+  /// watching it.
   Future<void> open(String path) async {
     final absolute = files.fs.path.normalize(files.fs.path.absolute(path));
     if (absolute == _path) return reload();
@@ -85,7 +87,7 @@ class FolderStore extends ChangeNotifier {
     await Future.wait([reload(), _readTrail(absolute)]);
   }
 
-  /// Reads the folder again, now.
+  /// Re-reads the folder immediately.
   Future<void> reload() async {
     final path = _path;
     if (path == null) return;
@@ -131,19 +133,19 @@ class FolderStore extends ChangeNotifier {
 
   bool _same(String a, String b) => files.fs.path.equals(a, b);
 
-  /// The path of [name] in the folder open.
+  /// The path of [name] in the open folder.
   String pathOf(String name) => files.fs.path.join(_path!, name);
 
-  /// Makes a folder here; its name.
+  /// Creates a folder here and returns its name.
   Future<String> newFolder([String name = 'New folder']) => _changing(() => files.newFolder(_path!, name));
 
-  /// Makes an empty note here; its name.
+  /// Creates an empty note here and returns its name.
   Future<String> newNote() => _changing(() => files.newNote(_path!));
 
-  /// Puts [app] here as a `.desktop` file; its name.
+  /// Adds [app] here as a `.desktop` file and returns its name.
   Future<String> newApp(DesktopFile app) => _changing(() => files.newApp(_path!, app));
 
-  /// Renames [from] to [to], its tile kept where it was.
+  /// Renames [from] to [to], keeping its tile in place.
   Future<void> rename(String from, String to) => _changing(() async {
     await files.rename(_path!, from, to);
     await reload();
@@ -154,22 +156,23 @@ class FolderStore extends ChangeNotifier {
     }
   });
 
-  /// Where its tiles are on a board [columns] wide, [shown] in the order
-  /// they go in where it has not been arranged, each at the size it starts.
+  /// Tile positions on a board [columns] wide. [shown] lists each tile with its
+  /// default size, in the order to place them where the folder hasn't been
+  /// arranged.
   KTileLayout layoutFor(int columns, List<(String, KTileSize)> shown) => _layout.layoutFor(columns, shown);
 
-  /// Keeps [layout] as the folder arranged at its width.
+  /// Saves [layout] as the folder's arrangement at its width.
   Future<void> arrange(KTileLayout layout) => _keep(_layout.arranged(layout));
 
-  /// Makes [name]'s tile [size], at each width arranged on.
+  /// Sets [name]'s tile to [size] at every width it's been arranged at.
   Future<void> resize(String name, KTileSize size, List<(String, KTileSize)> shown) =>
       _keep(_layout.resized(name, size, shown));
 
   Future<void> recolour(String name, KSwatchName? swatch) => _keep(_layout.recoloured(name, swatch));
 
-  /// [layout] kept, without what has gone from the folder, and shown at
-  /// once; written in the folder, where a folder that cannot be written
-  /// to keeps it until it is left.
+  /// Applies [layout] immediately, dropping entries that no longer exist, and
+  /// saves it in the folder. If the folder isn't writable, the layout is kept
+  /// in memory until the folder is closed.
   Future<void> _keep(FolderLayout layout) async {
     final path = _path!;
     _layout = layout.keeping({for (final e in _entries) e.name});
@@ -186,8 +189,8 @@ class FolderStore extends ChangeNotifier {
   Future<List<(String, String)>> move(Iterable<String> names, String to) =>
       _changing(() => files.move(_path!, names, to));
 
-  /// A change, then the folder read at once: a file system that cannot
-  /// watch would not say, and one that can says later.
+  /// Runs [change], then re-reads the folder immediately: a file system that
+  /// can't watch wouldn't report it, and one that can reports it only later.
   Future<T> _changing<T>(Future<T> Function() change) async {
     try {
       return await change();

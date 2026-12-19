@@ -10,15 +10,15 @@ import '../folder/folder_state.dart';
 import '../folder/folder_view.dart';
 import '../folder/view_menu.dart';
 
-/// Files in a window on the desktop, drawn from values alone: an
-/// [AppScreen], so the window keeps its pointer at any size and loses only
-/// room. One bar (back and forward, where the folder is, search, add, how
-/// it shows, close), the places beside it where the window is wide, and the
-/// folder in a centred measure, its name heading it where there is room.
+/// Files in a desktop window, drawn from plain values, as an [AppScreen], so
+/// the window keeps pointer-sized controls at any size and only loses room. One
+/// bar (back, forward, location, search, add, view options, close), the places
+/// beside it when the window is wide enough, and the folder in a centred
+/// column, headed by its name when there's room.
 ///
-/// A press opens a thing; its menu opens it, chooses it, renames it or
-/// moves it to the trash. While things are chosen a press ticks, and the
-/// bar at the foot, which F6 goes to, is what to do with them all.
+/// Pressing an item opens it. Its menu can open, select, rename or trash it.
+/// While items are selected, a press toggles selection, and the bottom bar
+/// (focusable with F6) shows actions for the selection.
 class FilesWindowView extends StatefulWidget {
   const FilesWindowView({
     required this.folder,
@@ -51,26 +51,24 @@ class FilesWindowView extends StatefulWidget {
 
   final FolderState folder;
 
-  /// Every place down the side: a home's own folders, those kept there, and
-  /// devices.
+  /// Every sidebar place: the home's standard folders, the user's added
+  /// folders, and devices.
   final List<Place> places;
 
   final ValueChanged<Entry> onOpen;
 
-  /// A folder to go to, by its path: a place, a step of the trail, or one
-  /// beside it.
+  /// Navigates to a folder by path: a place, a trail step, or a sibling of one.
   final ValueChanged<String> onGo;
 
-  /// To the folder open before this one, and to the one gone back from;
-  /// greyed when null.
+  /// Go back and forward. Disabled when null.
   final VoidCallback? onBack;
   final VoidCallback? onForward;
 
   final ValueChanged<String>? onSearch;
   final ValueChanged<FolderLook>? onLook;
 
-  /// The folder put in order, one way or the other: by a column of the
-  /// table, or from the bar's more.
+  /// Sets the sort column and direction, from a table header or the bar's More
+  /// menu.
   final void Function(EntrySort by, bool ascending)? onSort;
 
   final ValueChanged<KTileLayout>? onArrange;
@@ -78,26 +76,26 @@ class FilesWindowView extends StatefulWidget {
   final AddHere? onAdd;
   final ValueChanged<Entry>? onRename;
 
-  /// Things chosen, by name, to be moved to a folder asked for.
+  /// Moves the selected items, by name, to a folder the user picks.
   final ValueChanged<Set<String>>? onMove;
 
-  /// Things dropped on a step of the trail or a place; see [MoveTo].
+  /// Items dropped on a trail step or a place. See [MoveTo].
   final MoveTo? onMoveTo;
 
-  /// Things dropped on a folder in this one; see [MoveInto].
+  /// Items dropped on a subfolder. See [MoveInto].
   final MoveInto? onMoveInto;
   final ValueChanged<Set<String>>? onTrash;
 
-  /// A folder to keep in the sidebar.
+  /// Adds a folder to the sidebar.
   final ValueChanged<Entry>? onKeep;
 
-  /// A folder kept in the sidebar to take out of it.
+  /// Removes a folder from the sidebar.
   final ValueChanged<Place>? onUnkeep;
 
-  /// A device to be ejected.
+  /// Ejects a device.
   final ValueChanged<Place>? onEject;
 
-  /// For a frameless window: its close, its move and its resize.
+  /// For a frameless window: close, move and resize.
   final VoidCallback? onClose;
   final VoidCallback? onBeginMove;
   final ValueChanged<WindowEdge>? onBeginResize;
@@ -105,8 +103,8 @@ class FilesWindowView extends StatefulWidget {
   /// See [FolderView.selection].
   final KSelection<String>? selection;
 
-  /// Whether the places show as it opens: as wide as the window is when
-  /// null. The button at their head shuts them from then on.
+  /// Whether the sidebar starts open. If null, depends on the window width. The
+  /// toggle at its top closes it from then on.
   final bool? sidebarOpen;
 
   @override
@@ -307,8 +305,8 @@ class _FilesWindowViewState extends State<FilesWindowView> {
     );
   }
 
-  /// Whether [place] is the folder open: the last step of the trail's path
-  /// and the folder's name make its path.
+  /// Whether [place] is the open folder, comparing its path with the trail's
+  /// last path plus the folder's name.
   bool _isOpen(Place place) {
     final trail = widget.folder.trail;
     final path = trail.isEmpty ? widget.folder.name : '${trail.last.path}/${widget.folder.name}';

@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'ejector.dart';
 
-/// The desktop's: the block device mounted at a path, found in
-/// `/proc/mounts`, unmounted by udisks, which mounted it, as any person
-/// may for what they plugged in.
+/// The desktop's ejector: finds the block device mounted at a path in
+/// `/proc/mounts` and unmounts it with udisks, which mounted it and lets any
+/// user unmount devices they plugged in.
 class UdisksEjector implements Ejector {
   const UdisksEjector();
 
@@ -18,8 +18,8 @@ class UdisksEjector implements Ejector {
     }
   }
 
-  /// The device mounted at [path], as [mounts] (`/proc/mounts`) has it; its
-  /// paths escape a space as `\040`.
+  /// The device mounted at [path], according to [mounts] (the contents of
+  /// `/proc/mounts`), where spaces in paths are escaped as `\040`.
   static String? deviceAt(String path, String mounts) {
     String unescape(String s) =>
         s.replaceAllMapped(RegExp(r'\\([0-7]{3})'), (m) => String.fromCharCode(int.parse(m[1]!, radix: 8)));

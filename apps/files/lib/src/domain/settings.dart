@@ -1,15 +1,15 @@
 import 'package:flutter/foundation.dart';
 
-/// What Files keeps between runs: the folders kept down the side, and
+/// Settings persisted between runs: the folders added to the sidebar, and
 /// whether folders show as tiles or a list.
 @immutable
 class FilesSettings {
   const FilesSettings({this.kept = const [], this.tiles = false});
 
-  /// Folders kept in the sidebar, by path, in the order they were kept.
+  /// Folders added to the sidebar, by path, in the order they were added.
   final List<String> kept;
 
-  /// Whether folders show as tiles; a list where not.
+  /// Whether folders show as tiles. False means a list.
   final bool tiles;
 
   FilesSettings copyWith({List<String>? kept, bool? tiles}) =>

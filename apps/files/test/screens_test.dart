@@ -10,7 +10,7 @@ import 'package:klaku_ui/testing.dart';
 
 import 'support.dart';
 
-/// Every screen of Files, light and dark, as goldens in `test/screens/`.
+/// Goldens of every Files screen, light and dark, in `test/screens/`.
 void main() {
   Future<void> show(WidgetTester tester, FolderState state) async {
     tester.view.physicalSize = const Size(390, 844);

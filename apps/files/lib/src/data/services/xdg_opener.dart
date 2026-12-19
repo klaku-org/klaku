@@ -5,9 +5,9 @@ import 'package:file/file.dart';
 import 'desktop_file.dart';
 import 'opener.dart';
 
-/// The desktop's: a `.desktop` file's app started from its `Exec=`, and
-/// anything else handed to `xdg-open`, which knows which app is made for
-/// it. Each is left to run on its own.
+/// The desktop's opener: launches a `.desktop` file's app from its `Exec=`, and
+/// hands any other file to `xdg-open`, which picks the right app. Launched
+/// processes run detached.
 class XdgOpener implements Opener {
   XdgOpener(this.fs);
 

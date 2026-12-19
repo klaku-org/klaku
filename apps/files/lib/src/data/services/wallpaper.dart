@@ -1,17 +1,17 @@
 import 'package:flutter/widgets.dart';
 
-/// The picture behind home: the phone's wallpaper on Android, as chosen in
-/// the system's settings; none elsewhere yet.
+/// The image behind home: the phone's wallpaper on Android, as set in system
+/// settings. None on other platforms yet.
 abstract interface class Wallpaper {
-  /// The picture as it is now, at the screen's size; none where there is
-  /// none, or it cannot be read.
+  /// The current wallpaper at screen size, or null if there's none or it can't
+  /// be read.
   Future<ImageProvider?> read();
 
-  /// An event each time the picture changes.
+  /// Emits whenever the wallpaper changes.
   Stream<void> get changes;
 }
 
-/// No picture: the desktop and the web demo, and tests.
+/// No wallpaper, for the desktop, the web demo and tests.
 class NoWallpaper implements Wallpaper {
   const NoWallpaper();
 

@@ -1,26 +1,26 @@
 import 'package:flutter/foundation.dart';
 
-/// A folder above the one open, as the trail over its name shows it: one
-/// to go back to, and the folders in it, which its chevron lists.
+/// A folder above the open one, as shown in the trail over its name: somewhere
+/// to go back to, plus the subfolders its chevron menu lists.
 @immutable
 class Crumb {
   const Crumb({required this.name, required this.path, this.folders = const []});
 
   final String name;
 
-  /// Where it is, which going back to it opens.
+  /// Its path, which going back to it opens.
   final String path;
 
-  /// The names of the folders in it: the one below it in the trail and
-  /// those beside that one.
+  /// The names of its subfolders: the next folder down the trail and its
+  /// siblings.
   final List<String> folders;
 }
 
-/// What a place in the sidebar is: one of the folders every home has, a
-/// folder kept there, or a device.
+/// The kind of a sidebar place: a standard home folder, a folder the user
+/// added, or a device.
 enum PlaceKind { desktop, documents, pictures, music, videos, downloads, trash, folder, device }
 
-/// A place to go in one press, down the side of the window.
+/// A place in the sidebar, one press away.
 @immutable
 class Place {
   const Place({required this.name, required this.path, required this.kind, this.count, this.removable = false});
@@ -29,14 +29,13 @@ class Place {
   final String path;
   final PlaceKind kind;
 
-  /// How many things are in it, where that is worth showing: the desktop's.
+  /// The number of items in it, where it's worth showing (the desktop).
   final int? count;
 
-  /// A device that can be ejected.
+  /// Whether it's a device that can be ejected.
   final bool removable;
 
-  /// Whether it is one of a home's own folders, kept or a device: the
-  /// sidebar's sections.
+  /// The sidebar section it belongs to: a folder the user added, or a device.
   bool get isKept => kind == PlaceKind.folder;
   bool get isDevice => kind == PlaceKind.device;
 }

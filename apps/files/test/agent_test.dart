@@ -8,9 +8,9 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import 'support.dart';
 
-/// Files as an agent, or a screen reader, has it: a folder as tiles and as
-/// a list, a thing's menu, things chosen, the desktop as home, and a
-/// window, all usable through their semantics.
+/// Files as an agent or screen reader sees it: a folder as tiles and as a list,
+/// an item's menu, a selection, the desktop as home, and a window, all usable
+/// through their semantics.
 void main() {
   Future<void> show(WidgetTester tester, Widget home, {Size size = const Size(390, 844)}) async {
     tester.view.physicalSize = size;

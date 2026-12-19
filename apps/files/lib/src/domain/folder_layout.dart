@@ -4,16 +4,16 @@ import 'package:klaku_ui/klaku_ui.dart';
 /// Each tile's top-left cell, by name, on a board arranged at one width.
 typedef TilePlaces = Map<String, (int, int)>;
 
-/// How a folder's tiles are arranged, as it keeps it in its own hidden
-/// `.layout.json`, so the arrangement goes where the folder goes: each
-/// tile's size and colour where one was chosen, and, for each count of
-/// columns it has been arranged on, where each tile was put.
+/// How a folder's tiles are arranged, stored in the folder's own hidden
+/// `.layout.json` so the arrangement moves with the folder: each tile's chosen
+/// size and color, and for each column count the folder has been arranged at,
+/// where each tile was placed.
 ///
-/// Turning a phone sideways never rearranges the folder it has upright: a
-/// width not yet arranged on is worked out from the nearest one that has
-/// been ([KTileLayout.fitted]), and kept only once arranged on. A thing new
-/// in the folder goes at the foot; a thing gone is forgotten when the
-/// layout is next kept.
+/// Rotating a phone never rearranges the portrait layout: a width that hasn't
+/// been arranged yet is derived from the nearest one that has
+/// ([KTileLayout.fitted]), and only saved once the user arranges it. New items
+/// go at the bottom; removed items are forgotten the next time the layout is
+/// saved.
 @immutable
 class FolderLayout {
   const FolderLayout({this.sizes = const {}, this.swatches = const {}, this.places = const {}});
@@ -22,9 +22,9 @@ class FolderLayout {
   final Map<String, KSwatchName> swatches;
   final Map<int, TilePlaces> places;
 
-  /// Where the tiles of [shown] are, each by name and the size it starts
-  /// at, on a board [columns] wide; in [shown]'s order where it has not
-  /// been arranged.
+  /// Tile positions for [shown] (each name with its default size) on a board
+  /// [columns] wide, placed in [shown]'s order where the folder hasn't been
+  /// arranged.
   KTileLayout layoutFor(int columns, List<(String, KTileSize)> shown) {
     final sized = [for (final (name, size) in shown) (name, sizes[name] ?? size)];
     final kept = places[columns];
@@ -45,14 +45,15 @@ class FolderLayout {
     return KTileLayout.packed(columns, sized);
   }
 
-  /// [layout] kept at its width; what is not in it keeps its places there.
+  /// Saves [layout] at its width. Tiles not in it keep their places there.
   FolderLayout arranged(KTileLayout layout) => FolderLayout(
     sizes: {...sizes, for (final MapEntry(key: name, value: p) in layout.places.entries) name: p.size},
     swatches: swatches,
     places: _with(layout, places),
   );
 
-  /// [name] made [size], at every width arranged on, the rest making way.
+  /// Resizes [name] to [size] at every width it's been arranged at, moving
+  /// other tiles out of the way.
   FolderLayout resized(String name, KTileSize size, List<(String, KTileSize)> shown) {
     var all = places;
     for (final columns in places.keys) {
@@ -61,16 +62,16 @@ class FolderLayout {
     return FolderLayout(sizes: {...sizes, name: size}, swatches: swatches, places: all);
   }
 
-  /// [name] coloured [swatch]; its own colour again, its kind's or its
-  /// icon's, where null.
+  /// Sets [name]'s color to [swatch], or back to its default (its kind's or its
+  /// icon's) when null.
   FolderLayout recoloured(String name, KSwatchName? swatch) => FolderLayout(
     sizes: sizes,
     swatches: swatch == null ? ({...swatches}..remove(name)) : {...swatches, name: swatch},
     places: places,
   );
 
-  /// [from]'s size, colour and places given to [to]: a rename keeps its
-  /// tile where it was.
+  /// Transfers [from]'s size, color and positions to [to], so a renamed item
+  /// keeps its tile in place.
   FolderLayout renamed(String from, String to) {
     Map<String, V> moved<V>(Map<String, V> map) => {for (final e in map.entries) e.key == from ? to : e.key: e.value};
     return FolderLayout(
@@ -80,7 +81,8 @@ class FolderLayout {
     );
   }
 
-  /// Only what is in [names]: what has gone from the folder forgotten.
+  /// Keeps only the entries in [names], forgetting items removed from the
+  /// folder.
   FolderLayout keeping(Set<String> names) => FolderLayout(
     sizes: {
       for (final e in sizes.entries)
@@ -113,8 +115,8 @@ class FolderLayout {
     };
   }
 
-  /// The count of columns arranged on nearest [columns], the narrower of two
-  /// as near; none when it has not been arranged.
+  /// The arranged column count nearest to [columns], preferring the narrower of
+  /// two equally near. Null if the folder has never been arranged.
   int? _nearest(int columns) {
     int? nearest;
     for (final c in places.keys) {
@@ -137,8 +139,8 @@ class FolderLayout {
     },
   };
 
-  /// A layout as [toJson] wrote it; what cannot be read, a size or colour
-  /// this version does not know, a width, a place, is left out.
+  /// Parses a layout as written by [toJson]. Anything unreadable (an unknown
+  /// size or color, a bad width or position) is skipped.
   static FolderLayout fromJson(Object? json) {
     if (json is! Map<String, Object?>) return const FolderLayout();
     T? named<T extends Enum>(List<T> values, Object? name) => values.where((v) => v.name == name).firstOrNull;

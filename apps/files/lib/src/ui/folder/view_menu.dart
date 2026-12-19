@@ -4,18 +4,18 @@ import 'package:klaku_ui/klaku_ui.dart';
 import 'entries.dart';
 import 'folder_state.dart';
 
-/// How a folder shows, in one menu beside its title, on a phone as in a
-/// window: tiles or a list, what it is put in order by, and which way.
-/// Each is set once and left, so they are a menu, not a row of their own.
+/// A folder's view options in one menu next to its title, on a phone and in a
+/// window: tiles or list, sort column, and sort direction. They're set rarely,
+/// so they live in a menu rather than a toolbar row.
 class FolderViewMenu extends StatelessWidget {
   const FolderViewMenu({required this.state, this.onLook, this.onSort, super.key});
 
   final FolderState state;
 
-  /// Tiles or a list; that choice is left out when null.
+  /// Switches between tiles and list. Omitted when null.
   final ValueChanged<FolderLook>? onLook;
 
-  /// What the folder is put in order by, and which way; left out when null.
+  /// Sets the sort column and direction. Omitted when null.
   final void Function(EntrySort by, bool ascending)? onSort;
 
   static String _sortName(EntrySort by) => switch (by) {

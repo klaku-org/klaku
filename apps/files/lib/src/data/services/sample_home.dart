@@ -1,7 +1,7 @@
 import 'package:file/file.dart';
 
-/// A home with a few things in it, written to [fs] at [home]: what the web
-/// demo shows and the tests run over.
+/// Writes a home folder with some sample files to [fs] at [home], for the web
+/// demo and tests.
 Future<void> writeSampleHome(FileSystem fs, String home) async {
   Future<void> write(String path, String text) async {
     final file = fs.file(fs.path.join(home, path));

@@ -1,21 +1,21 @@
 import '../../domain/app.dart';
 import 'opener.dart';
 
-/// Where the apps installed come from, and how one is started: the phone's
-/// own on Android; none elsewhere, where an app is a `.desktop` file and
-/// its `Exec=` starts it.
+/// The source of installed apps and how to launch them: the phone's apps on
+/// Android. None elsewhere, where apps are `.desktop` files launched by their
+/// `Exec=`.
 abstract interface class AppSource {
-  /// Every app there is to start, in no order.
+  /// All launchable apps, unordered.
   Future<List<InstalledApp>> apps();
 
-  /// An event each time the apps change: one installed, removed or updated.
+  /// Emits whenever apps change: installed, removed or updated.
   Stream<void> get changes;
 
-  /// Starts the app [id] names; fails where it is not installed.
+  /// Launches the app with [id]; fails if it isn't installed.
   Future<void> launch(String id);
 }
 
-/// No apps: the desktop and the web demo, and tests that need none.
+/// No apps: for the desktop, the web demo, and tests that don't need any.
 class NoApps implements AppSource {
   const NoApps();
 

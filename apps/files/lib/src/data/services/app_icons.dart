@@ -3,15 +3,15 @@ import 'package:flutter/painting.dart';
 
 import 'file_image.dart';
 
-/// An app's icon by its name, looked for as the freedesktop.org icon theme
-/// spec looks: in `hicolor`'s pictures of each size, then `pixmaps`, in each
-/// of [dataDirs]. Pictures only: an SVG is not drawn yet.
+/// Looks up an app's icon by name, following the freedesktop.org icon theme
+/// spec: `hicolor` at each size, then `pixmaps`, in each of [dataDirs]. Raster
+/// images only; SVG isn't supported yet.
 class AppIcons {
   AppIcons({required this.fs, required this.dataDirs});
 
   final FileSystem fs;
 
-  /// `$XDG_DATA_HOME` and `$XDG_DATA_DIRS`, the nearest first.
+  /// `$XDG_DATA_HOME` and `$XDG_DATA_DIRS`, highest priority first.
   final List<String> dataDirs;
 
   final _found = <String, ImageProvider?>{};

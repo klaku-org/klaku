@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-/// Asks for a name: a new folder's, or a new one for a thing. Starts with
-/// [initial], its stem chosen so typing replaces it and keeps the
-/// extension. [onName] does the naming; where it fails, its reason shows
-/// under the field and the dialog stays.
+/// Asks for a name, for a new folder or to rename an item. Starts with
+/// [initial] with its stem selected, so typing replaces the name but keeps the
+/// extension. [onName] applies the name; if it fails, its message shows under
+/// the field and the dialog stays open.
 Future<void> showNameDialog(
   BuildContext context, {
   required String title,

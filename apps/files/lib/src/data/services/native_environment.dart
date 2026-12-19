@@ -16,10 +16,11 @@ import 'trash.dart';
 import 'udisks_ejector.dart';
 import 'xdg_opener.dart';
 
-/// The desktop's: the disk, from `$HOME`; the trash in
-/// `$XDG_DATA_HOME/Trash`; apps' icons from the icon theme in
-/// `$XDG_DATA_DIRS`; what is mounted in `/run/media/$USER`; settings in
-/// `$XDG_CONFIG_HOME/klaku/files`; `xdg-open` to open things; and udisks to eject.
+/// The desktop environment: the disk, starting at `$HOME`; the trash in
+/// `$XDG_DATA_HOME/Trash`; app icons from the icon theme in `$XDG_DATA_DIRS`;
+/// removable devices under `/run/media/$USER`; settings in
+/// `$XDG_CONFIG_HOME/klaku/files`; `xdg-open` to open files; and udisks to
+/// eject.
 FilesEnvironment desktopEnvironment() {
   const fs = LocalFileSystem();
   final env = Platform.environment;
@@ -49,11 +50,11 @@ FilesEnvironment desktopEnvironment() {
   );
 }
 
-/// Android's: shared storage as the home, which [storage] has leave to use;
-/// a trash kept by the same spec in its hidden `.Trash`; the phone's own
-/// folders as the places; settings in the app's own folder; files opened
-/// in the app Android picks; and home, `Documents/Desktop`, its apps
-/// Android's.
+/// The Android environment: shared storage as the home folder, which [storage]
+/// has access to; a trash following the same spec in a hidden `.Trash`; the
+/// phone's standard folders as places; settings in the app's private folder;
+/// files opened in the app Android chooses; and `Documents/Desktop` as the home
+/// screen, with Android's installed apps.
 FilesEnvironment androidEnvironment(AndroidStorage storage) {
   const fs = LocalFileSystem();
   final home = storage.sharedDir.path;

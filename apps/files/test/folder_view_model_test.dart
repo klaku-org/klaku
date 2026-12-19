@@ -7,7 +7,7 @@ import 'package:klaku_files/src/domain/place.dart';
 import 'package:klaku_files/src/ui/folder/entries.dart';
 import 'package:klaku_files/src/ui/folder/folder_view_model.dart';
 
-/// Ejects nothing, and keeps what it was asked to eject.
+/// A fake ejector that ejects nothing and records what it was asked to eject.
 class _Ejector implements Ejector {
   final ejected = <String>[];
 
@@ -15,7 +15,7 @@ class _Ejector implements Ejector {
   Future<void> eject(String path) async => ejected.add(path);
 }
 
-/// Opens nothing, and keeps what it was asked to open.
+/// A fake opener that opens nothing and records what it was asked to open.
 class _Opener implements Opener {
   final opened = <String>[];
 

@@ -7,9 +7,9 @@ import '../../domain/app.dart';
 import 'app_source.dart';
 import 'opener.dart';
 
-/// The phone's apps, over a channel to `MainActivity`, which asks Android's
-/// `LauncherApps` for them, their icons drawn to pictures there; and the
-/// Home button, pressed while Files is home.
+/// The phone's apps, from a channel to `MainActivity`, which queries Android's
+/// `LauncherApps` and renders their icons to images. Also reports Home button
+/// presses while Files is the home screen.
 class AndroidApps implements AppSource {
   static const _channel = MethodChannel('org.klaku.files/apps');
   static const _changes = EventChannel('org.klaku.files/apps/changes');
@@ -20,8 +20,8 @@ class AndroidApps implements AppSource {
 
   var _known = const <String, InstalledApp>{};
 
-  /// The app [id] names, as last read; none before the apps are read, or
-  /// where it is not installed. What a pinned app's tile draws its icon by.
+  /// The app with [id] as last read, or null before the apps are read or if it
+  /// isn't installed. Used to draw a pinned app's icon.
   InstalledApp? known(String id) => _known[id];
 
   @override
@@ -50,8 +50,9 @@ class AndroidApps implements AppSource {
     if (!started) throw const OpenFailure('It is not installed.');
   }
 
-  /// Presses of Home while Files is home already, which `MainActivity`
-  /// hears as a new intent: one listener, as the channel has room for one.
+  /// Home button presses while Files is already the home screen, which
+  /// `MainActivity` receives as new intents. Supports only one listener, since
+  /// the channel only has one handler.
   static Stream<void> homePresses() {
     late final StreamController<void> presses;
     presses = StreamController<void>(

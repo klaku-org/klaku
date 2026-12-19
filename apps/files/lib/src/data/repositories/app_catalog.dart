@@ -5,9 +5,9 @@ import 'package:flutter/foundation.dart';
 import '../../domain/app.dart';
 import '../services/app_source.dart';
 
-/// Every app installed, by name, kept rather than asked for again: read
-/// once, and read again only when the source says the apps changed.
-/// Drawing a hundred icons each time home is shown would make it slow.
+/// All installed apps, by name, cached instead of fetched each time: read once,
+/// and re-read only when the source reports a change. Loading a hundred icons
+/// every time home is shown would make it slow.
 class AppCatalog extends ChangeNotifier {
   AppCatalog(this._source);
 
@@ -18,15 +18,16 @@ class AppCatalog extends ChangeNotifier {
   Map<String, InstalledApp> _byId = const {};
   bool _loaded = false;
 
-  /// Every app, by name.
+  /// All installed apps, sorted by name.
   List<InstalledApp> get apps => _apps;
 
   bool get loaded => _loaded;
 
-  /// The app [id] names; none where it is not installed, or not yet read.
+  /// The app with [id], or null if it isn't installed or the apps haven't been
+  /// read yet.
   InstalledApp? app(String id) => _byId[id];
 
-  /// Reads the apps, and reads them again whenever they change.
+  /// Reads the apps, and re-reads them whenever they change.
   Future<void> load() async {
     _changes ??= _source.changes.listen((_) => _read());
     await _read();

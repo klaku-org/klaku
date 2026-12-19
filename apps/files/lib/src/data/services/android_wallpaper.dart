@@ -3,9 +3,9 @@ import 'package:flutter/widgets.dart';
 
 import 'wallpaper.dart';
 
-/// The phone's wallpaper, over a channel to `HomeActivity`, which asks
-/// Android's `WallpaperManager` for it, drawn to the screen's size there; it
-/// can, as Files has the use of shared storage.
+/// The phone's wallpaper, from a channel to `HomeActivity`, which reads it from
+/// Android's `WallpaperManager` scaled to the screen size. Reading it requires
+/// the shared storage access Files already has.
 class AndroidWallpaper implements Wallpaper {
   static const _channel = MethodChannel('org.klaku.files/wallpaper');
   static const _changes = EventChannel('org.klaku.files/wallpaper/changes');

@@ -1,8 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-/// What Files shows until Android lets it use shared storage, drawn from
-/// values alone: why it asks, and the way to Android's page for saying yes.
+/// What Files shows until Android grants access to shared storage, drawn from
+/// plain values: why it's needed, and a button that opens Android's permission
+/// page.
 class StorageAccessView extends StatelessWidget {
   const StorageAccessView({required this.onAllow, super.key});
 

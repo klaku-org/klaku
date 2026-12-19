@@ -11,9 +11,9 @@ import 'home_settings_view.dart';
 import 'home_view.dart';
 import 'home_view_model.dart';
 
-/// Files as a phone's home at work: [HomeView] over [viewModel]. A folder
-/// on the desktop opens as a page over it, which the Home button closes.
-/// Its notices are toasts.
+/// Files as a phone's home screen: [HomeView] over [viewModel]. A folder on the
+/// desktop opens as a page on top, which the Home button closes. Notices show
+/// as toasts.
 class HomePage extends StatefulWidget {
   const HomePage({required this.viewModel, super.key});
 

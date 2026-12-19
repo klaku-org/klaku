@@ -1,38 +1,38 @@
 import 'dart:convert';
 
-/// A `.desktop` file, as the freedesktop.org Desktop Entry spec has it:
-/// the app it names, its icon and how it is started. What a desktop keeps
-/// an app on it as, and Files shows as the app's tile. One file can start
-/// the app on Linux, by `Exec=`, and on Android, by `X-Klaku-Android=`.
+/// A `.desktop` file per the freedesktop.org Desktop Entry spec: the app it
+/// names, its icon and how to launch it. This is how a desktop stores an app
+/// shortcut, and Files shows it as the app's tile. One file can launch the app
+/// on Linux (`Exec=`) and on Android (`X-Klaku-Android=`).
 class DesktopFile {
   const DesktopFile({required this.name, this.icon, this.exec, this.android, this.hidden = false});
 
-  /// An Android app's, as pinning it to home writes it: its name and the
-  /// [component] that starts it.
+  /// An Android app's entry, as written when it's pinned to home: its name and
+  /// the [component] that launches it.
   const DesktopFile.forAndroid({required this.name, required String component})
     : android = component,
       icon = null,
       exec = null,
       hidden = false;
 
-  /// What it is called: `Name=`, not localized.
+  /// The app's name: `Name=`, unlocalized.
   final String name;
 
-  /// Its icon's name in the icon theme, or a path: `Icon=`.
+  /// The icon's name in the icon theme, or a path: `Icon=`.
   final String? icon;
 
-  /// The command it runs: `Exec=`, its field codes and all.
+  /// The command to run: `Exec=`, including field codes.
   final String? exec;
 
-  /// The Android app it starts, by its activity's component name
-  /// (`com.example/.MainActivity`): `X-Klaku-Android=`, Klaku's own key.
+  /// The Android app to launch, by activity component name
+  /// (`com.example/.MainActivity`): `X-Klaku-Android=`, a Klaku-specific key.
   final String? android;
 
-  /// Whether it is not to be shown: `Hidden=true` or `NoDisplay=true`.
+  /// Whether the entry should be hidden: `Hidden=true` or `NoDisplay=true`.
   final bool hidden;
 
-  /// [text] read as a desktop entry; null where it is not one, or names
-  /// nothing.
+  /// Parses [text] as a desktop entry. Returns null if it isn't one, or has no
+  /// name.
   static DesktopFile? parse(String text) {
     final keys = <String, String>{};
     var inEntry = false;
@@ -59,7 +59,7 @@ class DesktopFile {
     );
   }
 
-  /// It as a file's text: what pinning an app to home writes.
+  /// The entry as file contents, as written when pinning an app to home.
   String get text => [
     '[Desktop Entry]',
     'Type=Application',
@@ -71,8 +71,8 @@ class DesktopFile {
     '',
   ].join('\n');
 
-  /// [exec] as words to run, its field codes taken out (`%f`, `%U`, …) and
-  /// its quoting undone, as the spec says; null where there is none.
+  /// [exec] split into arguments, with field codes (`%f`, `%U`, …) removed and
+  /// quoting undone per the spec. Null if there is no command.
   List<String>? get command {
     final exec = this.exec;
     if (exec == null || exec.isEmpty) return null;

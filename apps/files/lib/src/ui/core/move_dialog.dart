@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-/// Asks where [what] should go, from [destinations]: the folders above,
-/// those here and the places. The way to move things for a keyboard and a
-/// screen reader, which do not drag.
+/// Asks where [what] should go, from [destinations]: the folders above, the
+/// folders here, and the places. This is how to move items with a keyboard or
+/// screen reader, which can't drag.
 Future<void> showMoveDialog(
   BuildContext context, {
   required String what,

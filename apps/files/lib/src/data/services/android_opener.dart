@@ -4,9 +4,9 @@ import 'app_source.dart';
 import 'desktop_file.dart';
 import 'opener.dart';
 
-/// The phone's: a `.desktop` file's app started by its `X-Klaku-Android=`
-/// from [apps], and anything else handed to [files], the app Android picks
-/// for it.
+/// The phone's opener: a `.desktop` file's app is launched by its
+/// `X-Klaku-Android=` key through [apps], and any other file is handed to
+/// [files], which opens it in the app Android chooses.
 class AndroidOpener implements Opener {
   AndroidOpener({required this.fs, required this.files, required this.apps});
 

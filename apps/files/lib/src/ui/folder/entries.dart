@@ -4,22 +4,23 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/entry.dart';
 
-/// Something to be added to a folder: a note, a folder, an app. [cell] is the
-/// empty one held for it, a column and a row; null from a button. [anchor]
-/// is what asked, for a sheet to open by under a mouse.
+/// Adds something to a folder: a note, a folder or an app. [cell] is the empty
+/// cell (column, row) long-pressed for it, or null when started from a button.
+/// [anchor] is the widget that asked, for positioning a sheet when using a
+/// mouse.
 typedef AddHere = Future<void> Function(BuildContext anchor, (int, int)? cell);
 
-/// How a folder's things are shown: as tiles, where they sit, or as a list.
+/// How a folder's items are shown: as positioned tiles, or as a list.
 enum FolderLook { tiles, list }
 
-/// What a list of a folder is in order of: its table's columns.
+/// A folder list's sort order: its table's columns.
 enum EntrySort { name, kind, modified }
 
-/// How many items there are, in words: the line under a folder's name.
+/// The item count as text, shown under a folder's name.
 String itemsCount(int count) => count == 1 ? '1 item' : '$count items';
 
-/// An entry's tile colour: the one chosen for it, or its kind's; an app's,
-/// its icon's, as far as that is known yet.
+/// An entry's tile color: the one chosen for it, or its kind's default; for an
+/// app, its icon's color as far as it's known yet.
 KSwatchName swatchOf(Entry entry) =>
     entry.swatch ??
     switch (entry) {
@@ -32,8 +33,8 @@ KSwatchName swatchOf(Entry entry) =>
       PictureEntry() || DocumentEntry() => KSwatchName.stone,
     };
 
-/// An entry as a tile, as a folder or the desktop shows it: what is in it
-/// rather than an icon for its kind.
+/// An entry as a tile, as a folder or the desktop shows it: a preview of its
+/// contents rather than an icon for its kind.
 Widget entryTile(
   Entry entry, {
   KTileSize size = KTileSize.medium,
@@ -105,7 +106,7 @@ Widget entryTile(
   };
 }
 
-/// An entry's small mark, for a row.
+/// An entry's small icon, for a list row.
 Widget entryIcon(Entry entry) => switch (entry) {
   AppEntry(:final icon, :final image, :final tinted, :final colourImage) => KAppIcon(
     swatch: entry.swatch,
@@ -121,7 +122,7 @@ Widget entryIcon(Entry entry) => switch (entry) {
   DocumentEntry() => entry.extension.isEmpty ? const KFileIcon(icon: KIcons.file) : KFileIcon(type: entry.extension),
 };
 
-/// A folder tile's mark for one of the things in it.
+/// The mark a folder's tile shows for one of its items.
 KFileIcon markIcon(EntryMark mark) => switch (mark) {
   EntryMark.folder => const KFileIcon(swatch: KSwatchName.sky, icon: KIcons.folder),
   EntryMark.text => const KFileIcon(swatch: KSwatchName.butter, icon: KIcons.stickyNote),
@@ -130,15 +131,15 @@ KFileIcon markIcon(EntryMark mark) => switch (mark) {
   EntryMark.app => const KFileIcon(swatch: KSwatchName.lilac, icon: KIcons.appWindow),
 };
 
-/// When [entry] last changed, as people say it: `2 days ago`.
+/// When [entry] was last modified, in relative words, e.g. `2 days ago`.
 String? modifiedOf(BuildContext context, Entry entry) {
   final modified = entry.modified;
   if (modified == null) return null;
   return KLocalizations.of(context).ago(agoOf(modified, clock.now()));
 }
 
-/// What a row says under an entry's name: its kind, and how much is in it
-/// or when it changed.
+/// The detail line under an entry's name in a list: its kind, plus its item
+/// count or modification time.
 String entryDetail(BuildContext context, Entry entry) {
   final more = switch (entry) {
     FolderEntry(count: final count?) => itemsCount(count),
@@ -148,8 +149,8 @@ String entryDetail(BuildContext context, Entry entry) {
   return more == null ? entry.kind : '${entry.kind} · $more';
 }
 
-/// An entry as a row of a list: its mark, its name cut in the middle where
-/// it is long, and what it is.
+/// An entry as a list row: its icon, its name (truncated in the middle when
+/// long), and its details.
 KListRow entryRow(
   BuildContext context,
   Entry entry, {
@@ -166,26 +167,26 @@ KListRow entryRow(
   semanticIdentifier: 'entry.${entry.name}',
 );
 
-/// What is picked up and dropped elsewhere: things in the folder open, by
-/// name.
+/// Items in the open folder being dragged, by name.
 @immutable
 class Dragged {
   const Dragged(this.names);
 
   final Set<String> names;
 
-  /// What a drag of [entry] picks up: everything chosen where it is one of
-  /// them, else it alone.
+  /// What dragging [entry] picks up: everything selected if it's part of the
+  /// selection, otherwise just it.
   static Dragged of(Entry entry, KSelection<String> selection) =>
       Dragged(selection.active && selection.contains(entry.name) ? selection.chosen : {entry.name});
 
-  /// Whether it can go into [folder]: not a folder into itself.
+  /// Whether these items can be dropped into [folder]: it must be a folder, and
+  /// not one of the items being dragged.
   bool canGoInto(Entry folder) => folder is FolderEntry && !names.contains(folder.name);
 }
 
-/// Things dropped on a folder elsewhere, by its path: a step of the trail,
-/// a place in the sidebar.
+/// Items dropped on a folder elsewhere (a trail step or a sidebar place),
+/// identified by path.
 typedef MoveTo = void Function(Set<String> names, String path);
 
-/// Things dropped on a folder in the folder open, by its name.
+/// Items dropped on a folder inside the open folder, identified by name.
 typedef MoveInto = void Function(Set<String> names, String folder);

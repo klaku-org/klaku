@@ -14,9 +14,9 @@ import 'src/ui/home/home_page.dart';
 import 'src/ui/home/home_view_model.dart';
 import 'src/ui/window/files_window_page.dart';
 
-/// The file manager. On Linux, a window over the home. On Android, a page
-/// for each folder of shared storage, once Android allows it; an app on
-/// the phone's home like any other. The web demo is `main_web.dart`.
+/// The file manager. On Linux, a window opened at the home folder. On Android,
+/// one page per folder of shared storage, once Android grants access, launched
+/// from the home screen like any other app. The web demo is `main_web.dart`.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (defaultTargetPlatform == TargetPlatform.android) {
@@ -52,8 +52,8 @@ Future<void> main() async {
   await viewModel.start();
 }
 
-/// The phone's home screen, the desktop folder, which `HomeActivity` starts
-/// over an engine of its own.
+/// The phone's home screen, showing the desktop folder, which `HomeActivity`
+/// starts in its own engine.
 @pragma('vm:entry-point')
 Future<void> homeMain() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -71,7 +71,8 @@ Future<void> homeMain() async {
   });
 }
 
-/// [run] over shared storage, once Android allows it, asked for first.
+/// Runs [run] over shared storage, first asking Android for access if it hasn't
+/// been granted.
 Future<void> _runAndroid(Future<void> Function(FilesEnvironment environment, AndroidStorage storage) run) async {
   final storage = await AndroidStorage.connect();
   final environment = androidEnvironment(storage);

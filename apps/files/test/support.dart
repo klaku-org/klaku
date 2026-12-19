@@ -2,7 +2,7 @@ import 'package:klaku_files/views.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_ui/testing.dart';
 
-/// A folder on the desktop, as the tests draw it: one of each kind of thing.
+/// A desktop folder as the tests draw it, with one item of each kind.
 FolderState trips({FolderLook look = FolderLook.tiles}) => FolderState(
   name: 'Trips',
   trail: const [
@@ -37,7 +37,7 @@ FolderState trips({FolderLook look = FolderLook.tiles}) => FolderState(
 
 DateTime _ago({int days = 0, int hours = 0}) => screenTime.subtract(Duration(days: days, hours: hours));
 
-/// What is on a desktop lived with.
+/// A typical desktop folder in everyday use.
 FolderState desktop() => FolderState(
   name: 'Desktop',
   trail: const [
@@ -76,8 +76,8 @@ FolderState desktop() => FolderState(
   ],
 );
 
-/// The desktop as home, and the apps installed, Phone and Messages
-/// among them on the desktop already.
+/// The desktop as home, plus the installed apps, with Phone and Messages
+/// already on the desktop.
 HomeState home() => HomeState(
   desktop: desktop(),
   apps: const [

@@ -1,12 +1,12 @@
-/// What takes a device out safely: unmounts what is mounted at a path, so a
-/// stick or a card can be pulled. Nothing to eject in the web demo.
+/// Safely removes a device by unmounting what's mounted at a path, so a USB
+/// stick or card can be pulled out. Not available in the web demo.
 abstract interface class Ejector {
-  /// Unmounts what is mounted at [path]; fails, saying why, where it is in
-  /// use or cannot be.
+  /// Unmounts what's mounted at [path]. Fails with a reason if it's busy or
+  /// can't be unmounted.
   Future<void> eject(String path);
 }
 
-/// Ejects nothing: where nothing is mounted.
+/// Ejects nothing, for where nothing is mounted.
 class NoEjector implements Ejector {
   const NoEjector();
 

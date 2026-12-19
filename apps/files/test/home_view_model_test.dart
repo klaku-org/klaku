@@ -14,7 +14,7 @@ import 'package:klaku_files/src/domain/entry.dart';
 import 'package:klaku_files/src/ui/folder/folder_view_model.dart';
 import 'package:klaku_files/src/ui/home/home_view_model.dart';
 
-/// A phone's apps, kept here: what was started, and a change to say.
+/// Fake phone apps: records launches and can report a change.
 class _Apps implements AppSource {
   final installed = <InstalledApp>[
     const InstalledApp(id: 'org.example.podcasts/.Podcasts', label: 'Podcasts'),
@@ -40,7 +40,7 @@ class _Apps implements AppSource {
   }
 }
 
-/// The phone's wallpaper, kept here: the picture, and a change to say.
+/// A fake phone wallpaper: an image, and a way to report a change.
 class _Wallpaper implements Wallpaper {
   ImageProvider? picture = MemoryImage(Uint8List(1));
   final _changes = StreamController<void>.broadcast();
@@ -57,7 +57,7 @@ class _Wallpaper implements Wallpaper {
   Stream<void> get changes => _changes.stream;
 }
 
-/// What hands a file to another app, kept here: what was handed.
+/// A fake opener that records the files handed to other apps.
 class _Files implements Opener {
   final opened = <String>[];
 

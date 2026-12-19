@@ -4,8 +4,8 @@ import '../../domain/app.dart';
 import '../../domain/entry.dart';
 import '../folder/folder_state.dart';
 
-/// What home shows: the desktop folder, and, a swipe across, the apps
-/// installed that the search finds.
+/// What home shows: the desktop folder, and one swipe across, the installed
+/// apps matching the search.
 @immutable
 class HomeState {
   const HomeState({
@@ -16,22 +16,23 @@ class HomeState {
     this.transparency = true,
   });
 
-  /// The desktop folder: what is on it and where.
+  /// The desktop folder: its contents and their positions.
   final FolderState desktop;
 
-  /// The apps the search finds, by name; every one where it is empty.
+  /// The apps matching the search, sorted by name; all apps when the search is
+  /// empty.
   final List<InstalledApp> apps;
 
-  /// What the apps are narrowed to.
+  /// The current app search text.
   final String query;
 
-  /// The picture behind home; the page's colour where there is none.
+  /// The wallpaper behind home. The page background color is used when null.
   final ImageProvider? wallpaper;
 
-  /// Whether the person lets surfaces be frosted, Klaku's setting: what
-  /// home's settings show.
+  /// Whether the user allows frosted surfaces (a Klaku-wide setting), shown in
+  /// home's settings.
   final bool transparency;
 
-  /// Whether [app] is on the desktop already, as a file that starts it.
+  /// Whether [app] is already on the desktop, as a file that launches it.
   bool isPinned(InstalledApp app) => desktop.entries.any((e) => e is AppEntry && e.android == app.id);
 }

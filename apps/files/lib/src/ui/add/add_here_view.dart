@@ -1,14 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-/// What can be added to a folder, in the sheet an empty cell held, or the
-/// add button, opens: a note, a folder, an app, or a file from elsewhere.
-/// Each is a file in [folder] once added, which the sheet says, as that is
-/// what the desktop is. What has no callback is left out.
+/// What can be added to a folder, in the sheet opened by long-pressing an empty
+/// cell or by the add button: a note, a folder, an app, or a file from
+/// elsewhere. Each becomes a file in [folder], which the sheet says, since
+/// that's what the desktop is. Options without a callback are omitted.
 class AddHereView extends StatelessWidget {
   const AddHereView({required this.folder, this.onNote, this.onFolder, this.onApp, this.onFile, super.key});
 
-  /// Where it goes, as a person would find it: `Documents/Desktop`.
+  /// Where the item goes, as the user would find it, e.g. `Documents/Desktop`.
   final String folder;
 
   final VoidCallback? onNote;

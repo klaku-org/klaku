@@ -7,17 +7,17 @@ import 'entries.dart';
 import 'folder_state.dart';
 import 'view_menu.dart';
 
-/// A folder open on a phone, drawn from [state] alone, as an [AppScreen]:
-/// back to the folder above and its name on the top line with how it shows,
-/// what is in it as tiles where they sit or as a list, and search and add
-/// at the foot, within reach. Each folder is a screen of its
-/// own, gone into and come back out of, as a route.
+/// An open folder on a phone, drawn from [state] alone, as an [AppScreen]: a
+/// back button to the parent folder, the folder's name and view options in the
+/// top row, the contents as positioned tiles or a list, and search and add at
+/// the bottom within reach. Each folder is a separate screen, pushed and popped
+/// as a route.
 ///
-/// A press opens a thing; its menu (a right click, or a long press in the
-/// list) opens it, chooses it, renames it or moves it to the trash. Held,
-/// a tile lifts to be put somewhere else, and an empty cell held asks what
-/// to add there. While things are chosen, a press ticks, and the foot is
-/// what to do with them all; back stops choosing.
+/// Pressing an item opens it. Its menu (right-click, or long-press in the list)
+/// can open, select, rename or trash it. Long-pressing a tile lifts it so it
+/// can be moved, and long-pressing an empty cell asks what to add there. While
+/// items are selected, a press toggles selection and the bottom bar shows
+/// actions for the selection; back exits selection.
 class FolderView extends StatefulWidget {
   const FolderView({
     required this.state,
@@ -43,44 +43,42 @@ class FolderView extends StatefulWidget {
 
   final ValueChanged<Entry> onOpen;
 
-  /// A folder to go to, by its path: one in the trail, or one beside it.
+  /// Navigates to a folder by path: one in the trail or a sibling of one.
   final ValueChanged<String> onGo;
 
-  /// What the folder is to be narrowed to, as it is typed; no search when
-  /// null.
+  /// Filters the folder as the search text changes. No search when null.
   final ValueChanged<String>? onSearch;
 
-  /// Tiles or a list; no choice of the two when null.
+  /// Switches between tiles and list. Not offered when null.
   final ValueChanged<FolderLook>? onLook;
 
-  /// What the folder is put in order by, and which way; no choice when null.
+  /// Sets the sort column and direction. Not offered when null.
   final void Function(EntrySort by, bool ascending)? onSort;
 
-  /// The tiles arranged as they are to be kept, at the board's width.
+  /// Saves the tile arrangement at the board's width.
   final ValueChanged<KTileLayout>? onArrange;
   final void Function(String name, KTileSize size)? onResize;
   final void Function(String name, KSwatchName? swatch)? onRecolour;
 
-  /// Something to be added: a note, a folder, an app; see [AddHere].
+  /// Adds a note, folder or app. See [AddHere].
   final AddHere? onAdd;
 
   final ValueChanged<Entry>? onRename;
 
-  /// Things chosen, by name, to be moved elsewhere.
-  /// Things chosen, by name, to be moved to a folder asked for.
+  /// Moves the selected items, by name, to a folder the user picks.
   final ValueChanged<Set<String>>? onMove;
 
-  /// Things dropped on a step of the trail or a place; see [MoveTo].
+  /// Items dropped on a trail step or a place. See [MoveTo].
   final MoveTo? onMoveTo;
 
-  /// Things dropped on a folder in this one; see [MoveInto].
+  /// Items dropped on a subfolder. See [MoveInto].
   final MoveInto? onMoveInto;
 
-  /// Things chosen, by name, to go to the trash.
+  /// Moves the selected items, by name, to the trash.
   final ValueChanged<Set<String>>? onTrash;
 
-  /// The selection, when something outside the view sets it, such as a
-  /// story that starts with items chosen; when null, the view keeps its own.
+  /// An externally controlled selection, e.g. from a Widgetbook story that
+  /// starts with items selected. If null, the view manages its own selection.
   final KSelection<String>? selection;
 
   @override
@@ -253,8 +251,8 @@ class _FolderViewState extends State<FolderView> {
   }
 }
 
-/// A folder's things as tiles where they sit, which can be held to be put
-/// elsewhere, and whose empty cells can be held to add something.
+/// A folder's items as positioned tiles, which can be long-pressed to move, and
+/// whose empty cells can be long-pressed to add something.
 class EntryBoard extends StatefulWidget {
   const EntryBoard({
     required this.state,
@@ -279,11 +277,12 @@ class EntryBoard extends StatefulWidget {
   final void Function(String name, KTileSize size)? onResize;
   final AddHere? onAdd;
 
-  /// The layout the tiles were last laid out by, for what shows their sizes.
+  /// Reports the layout the tiles were last laid out with, for anything showing
+  /// their sizes.
   final ValueChanged<KTileLayout>? onLaidOut;
 
-  /// A tile let go over a folder's tile: the name of what was held and
-  /// of the folder. No tile goes into another when null.
+  /// Called when a tile is dropped on a folder's tile, with the dropped item's
+  /// name and the folder's. Tiles can't be dropped into others when null.
   final void Function(String name, String folder)? onDropInto;
 
   @override
@@ -325,9 +324,9 @@ class _EntryBoardState extends State<EntryBoard> {
   }
 }
 
-/// The menu of one thing in a folder: open it, choose it, size and colour
-/// its tile, arrange it, rename it, move it to another folder, or to the
-/// trash. What has no callback is left out.
+/// The menu for one item in a folder: open, select, set tile size and color,
+/// arrange, rename, move to another folder, or move to the trash. Options
+/// without a callback are omitted.
 class EntryMenu extends StatelessWidget {
   const EntryMenu({
     required this.controller,
@@ -346,17 +345,17 @@ class EntryMenu extends StatelessWidget {
     super.key,
   });
 
-  /// The sizes a tile is offered, in its menu and its resize corner.
+  /// The tile sizes offered, in the menu and the resize handle.
   static const sizes = [(KTileSize.small, 'Small'), (KTileSize.medium, 'Medium'), (KTileSize.wide, 'Wide')];
 
-  /// The size [entry]'s tile is, to tick in the menu.
+  /// The entry's current tile size, to check in the menu.
   final KTileSize? size;
   final void Function(String name, KTileSize size)? onResize;
   final void Function(String name, KSwatchName? swatch)? onRecolour;
 
   final KMenuController controller;
 
-  /// The thing the menu is of; an empty menu when null.
+  /// The item the menu is for. The menu is empty when null.
   final Entry? entry;
   final ValueChanged<Entry> onOpen;
   final ValueChanged<Entry>? onChoose;
@@ -365,7 +364,7 @@ class EntryMenu extends StatelessWidget {
   final ValueChanged<Entry>? onMove;
   final ValueChanged<Entry>? onTrash;
 
-  /// A folder to keep in the sidebar.
+  /// Adds a folder to the sidebar.
   final ValueChanged<Entry>? onKeep;
   final Widget child;
 
@@ -466,8 +465,8 @@ class EntryMenu extends StatelessWidget {
   }
 }
 
-/// A search that finds nothing. A folder with nothing in it shows nothing:
-/// it is empty, as its count says, and that is all.
+/// Shown when a search finds nothing. An empty folder shows nothing at all: its
+/// count already says it's empty.
 class NothingFound extends StatelessWidget {
   const NothingFound({required this.state, super.key});
 

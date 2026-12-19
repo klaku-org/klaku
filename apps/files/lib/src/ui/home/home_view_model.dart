@@ -12,9 +12,9 @@ import '../../domain/entry.dart';
 import '../folder/folder_view_model.dart';
 import 'home_state.dart';
 
-/// Files as a phone's home: the desktop folder at work, as any folder is,
-/// and the apps installed, which are found by a search, started, and put
-/// on the desktop as files that start them.
+/// Files as a phone's home screen: the desktop folder, handled like any folder,
+/// and the installed apps, which can be searched, launched and pinned to the
+/// desktop as files that launch them.
 class HomeViewModel extends ChangeNotifier {
   HomeViewModel(this.environment) : desktop = FolderViewModel(environment), _catalog = AppCatalog(environment.apps) {
     desktop.addListener(notifyListeners);
@@ -27,7 +27,7 @@ class HomeViewModel extends ChangeNotifier {
 
   final FilesEnvironment environment;
 
-  /// The desktop folder, open: what is done to what is on it.
+  /// The open desktop folder and operations on it.
   final FolderViewModel desktop;
 
   final AppCatalog _catalog;
@@ -43,15 +43,15 @@ class HomeViewModel extends ChangeNotifier {
 
   SettingsSource get _settings => environment.klaku ?? SettingsSource.platform();
 
-  /// What to tell the person, as it happens: the desktop's, and home's.
+  /// Messages for the user, as they occur: the desktop's and home's own.
   Stream<FilesNotice> get notices => _notices.stream;
 
-  /// An event each time home should show the desktop again: the Home
-  /// button pressed while home is showing.
+  /// Emits whenever home should return to the desktop: when the Home button is
+  /// pressed while home is showing.
   Stream<void> get toDesktop => _toDesktop.stream;
 
-  /// The apps with a word in their name that starts with the query, by
-  /// name: "ca" finds Calculator and Camera, not Podcasts.
+  /// The apps with a word in their name starting with the search text, sorted
+  /// by name: "ca" matches Calculator and Camera, but not Podcasts.
   List<InstalledApp> get found {
     final query = _query.trim().toLowerCase();
     if (query.isEmpty) return _catalog.apps;
@@ -69,7 +69,7 @@ class HomeViewModel extends ChangeNotifier {
     transparency: _klaku.transparency,
   );
 
-  /// Makes the desktop folder where there is none, opens it, and reads the
+  /// Creates the desktop folder if missing, opens it, and reads the installed
   /// apps.
   Future<void> start() async {
     _desktopNotices = desktop.notices.listen(_tell);
@@ -89,7 +89,7 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The picture behind home, again; as it was where it cannot be read.
+  /// Re-reads the wallpaper, keeping the previous one if it can't be read.
   Future<void> _readWallpaper() async {
     try {
       _wallpaper = await environment.wallpaper.read();
@@ -99,7 +99,7 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Lets surfaces be frosted, or not, in every Klaku app.
+  /// Enables or disables frosted surfaces in every Klaku app.
   Future<void> setTransparency(bool on) => _settings.write(_klaku.copyWith(transparency: on));
 
   void search(String query) {
@@ -107,8 +107,9 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Opens what is on the desktop in the app made for it: a folder too, in
-  /// the file manager, as Files from the apps opens, not over home.
+  /// Opens a desktop item in the app that handles it. A folder opens in the
+  /// file manager, as when Files is opened from the app list, rather than on
+  /// top of home.
   Future<void> open(Entry entry) async {
     if (entry is! FolderEntry) return desktop.open(entry);
     try {
@@ -126,7 +127,7 @@ class HomeViewModel extends ChangeNotifier {
     }
   }
 
-  /// Puts [app] on the desktop, as a file that starts it.
+  /// Pins [app] to the desktop, as a file that launches it.
   Future<void> pin(InstalledApp app) async {
     try {
       await desktop.store.newApp(DesktopFile.forAndroid(name: app.label, component: app.id));

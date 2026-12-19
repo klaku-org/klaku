@@ -11,37 +11,39 @@ import '../../domain/folder_layout.dart';
 import 'desktop_file.dart';
 import 'file_image.dart';
 
-/// Folders on a [FileSystem], read as Files shows them, and changed as a
-/// person asks: the disk's on the desktop and the phone, one in memory for
-/// the web demo and tests. Nothing about which folder is open, or how what
-/// is in it is ordered: the repository's.
+/// Folders on a [FileSystem], read the way Files displays them and modified on
+/// the user's behalf: the real disk on desktop and phone, an in-memory one for
+/// the web demo and tests. It doesn't track which folder is open or how
+/// contents are sorted; the repository does that.
 class FolderFiles {
   FolderFiles(this.fs, {this.iconOf, this.androidAppOf});
 
   final FileSystem fs;
 
-  /// An app's icon as a picture, by the name its `.desktop` file gives;
-  /// none where there is no theme to look in, or it has none.
+  /// Looks up an app's icon by the name in its `.desktop` file. Null if there's
+  /// no icon theme, or no matching icon.
   final ImageProvider? Function(String name)? iconOf;
 
-  /// The Android app a `.desktop` file names by `X-Klaku-Android=`, for its
-  /// icon; none where this is not a phone, or it is not installed.
+  /// Looks up the Android app a `.desktop` file names with `X-Klaku-Android=`,
+  /// for its icon. Null if this isn't a phone, or the app isn't installed.
   final InstalledApp? Function(String component)? androidAppOf;
 
-  /// How much of a text is read for its tile: its title and first lines.
+  /// How many bytes of a text file are read for its tile: enough for its title
+  /// and first lines.
   static const _peek = 2048;
 
-  /// How long an excerpt runs.
+  /// Maximum excerpt length, in characters.
   static const _excerpt = 200;
 
   static const _pictures = {'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'};
   static const _texts = {'md', 'txt', 'markdown'};
 
-  /// A name shown in a folder: not hidden, as a dot starts it.
+  /// Whether [name] is shown in folder listings, i.e. it doesn't start with a
+  /// dot.
   static bool isShown(String name) => !name.startsWith('.');
 
-  /// What is in the folder at [path], each read as what it is; nothing
-  /// where the folder is gone or cannot be read.
+  /// The contents of the folder at [path], each read as its kind of entry.
+  /// Empty if the folder is gone or unreadable.
   Future<List<Entry>> list(String path) async {
     final dir = fs.directory(path);
     final entries = <Entry>[];
@@ -56,7 +58,7 @@ class FolderFiles {
     return entries;
   }
 
-  /// The names of the folders in [path], by name: what a step of the trail
+  /// The names of the subfolders of [path], sorted: what a trail step's menu
   /// lists.
   Future<List<String>> folders(String path) async {
     final names = <String>[];
@@ -70,8 +72,8 @@ class FolderFiles {
     return names..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
   }
 
-  /// One thing, read as what it is; null where it is gone between being
-  /// listed and read.
+  /// Reads one entry. Returns null if it was deleted between being listed and
+  /// being read.
   Future<Entry?> read(FileSystemEntity entity) async {
     final name = entity.basename;
     try {
@@ -146,7 +148,7 @@ class FolderFiles {
     );
   }
 
-  /// A file's mark by its name alone, for a folder's tile.
+  /// The mark for a file shown on a folder's tile, from its name alone.
   static EntryMark markOf(String name) {
     final extension = _extensionOf(name);
     if (_texts.contains(extension)) return EntryMark.text;
@@ -160,8 +162,8 @@ class FolderFiles {
     return dot <= 0 ? '' : name.substring(dot + 1).toLowerCase();
   }
 
-  /// A text's title, its first line where that is a `# ` heading, and what
-  /// follows it as one line of words, its markdown marks taken off.
+  /// A text file's title (its first line, if that's a `# ` heading) and an
+  /// excerpt of what follows as a single line, with markdown syntax removed.
   static ({String? title, String excerpt}) peekText(String text) {
     final lines = const LineSplitter().convert(text).map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
     String? title;
@@ -172,7 +174,7 @@ class FolderFiles {
     return (title: title, excerpt: words.length > _excerpt ? '${words.substring(0, _excerpt).trimRight()}…' : words);
   }
 
-  /// A size as people say it: `24 KB`, `3.1 MB`.
+  /// A human-readable file size, e.g. `24 KB` or `3.1 MB`.
   static String sizeInWords(int bytes) {
     const units = ['bytes', 'KB', 'MB', 'GB', 'TB'];
     var size = bytes.toDouble();
@@ -185,8 +187,8 @@ class FolderFiles {
     return '${size < 10 ? size.toStringAsFixed(1) : size.round()} ${units[unit]}';
   }
 
-  /// A name not yet taken in [folder]: [name], or `name 2`, `name 3`,
-  /// before its extension.
+  /// A name not yet used in [folder]: [name], or `name 2`, `name 3`, … with the
+  /// number before the extension.
   Future<String> freeName(String folder, String name) async {
     final dot = name.lastIndexOf('.');
     final stem = dot <= 0 ? name : name.substring(0, dot);
@@ -198,29 +200,31 @@ class FolderFiles {
     return candidate;
   }
 
-  /// Makes a folder in [folder]; its name, which is [name] or the next free.
+  /// Creates a folder in [folder] and returns its name: [name], or the next
+  /// free variant.
   Future<String> newFolder(String folder, String name) async {
     final free = await freeName(folder, name);
     await fs.directory(fs.path.join(folder, free)).create();
     return free;
   }
 
-  /// Makes an empty note in [folder]; its name.
+  /// Creates an empty note in [folder] and returns its name.
   Future<String> newNote(String folder, {String name = 'Untitled.md'}) async {
     final free = await freeName(folder, name);
     await fs.file(fs.path.join(folder, free)).create();
     return free;
   }
 
-  /// Puts [app] in [folder] as a `.desktop` file named for it; its name.
+  /// Adds [app] to [folder] as a `.desktop` file named after it, and returns
+  /// the file name.
   Future<String> newApp(String folder, DesktopFile app) async {
     final free = await freeName(folder, '${app.name.replaceAll('/', ' ')}.desktop');
     await fs.file(fs.path.join(folder, free)).writeAsString(app.text, flush: true);
     return free;
   }
 
-  /// Renames [from] in [folder] to [to]. Fails where [to] is taken, or not
-  /// a name.
+  /// Renames [from] in [folder] to [to]. Fails if [to] is taken or isn't a
+  /// valid name.
   Future<void> rename(String folder, String from, String to) async {
     if (to.isEmpty || to.contains('/') || to == '.' || to == '..') {
       throw FolderFilesException('“$to” is not a name a file can have.');
@@ -233,8 +237,8 @@ class FolderFiles {
     await _entity(fs.path.join(folder, from)).rename(target);
   }
 
-  /// Moves [names] from [folder] into [to], each under a free name there;
-  /// where each went, from where, to put them back by.
+  /// Moves [names] from [folder] into [to], each under a free name there.
+  /// Returns each item's (from, to) paths, for undoing the move.
   Future<List<(String, String)>> move(String folder, Iterable<String> names, String to) async {
     if (fs.path.equals(folder, to)) return const [];
     final moved = <(String, String)>[];
@@ -250,8 +254,7 @@ class FolderFiles {
     return moved;
   }
 
-  /// Moves what is at [from] back to [to], unless something has taken its
-  /// place.
+  /// Moves the item at [from] back to [to], unless something else is there now.
   Future<void> putBack(String from, String to) async {
     if (await fs.type(to) != FileSystemEntityType.notFound) {
       throw FolderFilesException('Something else is where “${fs.path.basename(to)}” was.');
@@ -261,21 +264,21 @@ class FolderFiles {
 
   FileSystemEntity _entity(String path) => fs.isDirectorySync(path) ? fs.directory(path) : fs.file(path);
 
-  /// The hidden file a folder keeps its arrangement in.
+  /// The hidden file in which a folder stores its tile arrangement.
   static const layoutName = '.layout.json';
 
-  /// How [folder]'s tiles are arranged; as none is, where it has not been,
-  /// or its file cannot be read.
+  /// How [folder]'s tiles are arranged. Empty if it was never arranged, or the
+  /// file is unreadable.
   Future<FolderLayout> readLayout(String folder) async => FolderLayout.fromJson(await _layoutFile(folder).read());
 
-  /// Keeps [layout] in [folder], which it does not make again if it has
-  /// gone.
+  /// Saves [layout] in [folder]. Does not recreate the folder if it's been
+  /// deleted.
   Future<void> writeLayout(String folder, FolderLayout layout) => _layoutFile(folder).write(layout.toJson());
 
   JsonFile _layoutFile(String folder) => JsonFile(fs.file(fs.path.join(folder, layoutName)), makesFolder: false);
 
-  /// That something in [path] changed: made, written, renamed, deleted. A
-  /// file system that cannot watch says nothing, as when nothing changes.
+  /// Emits when something in [path] changes: created, written, renamed or
+  /// deleted. On a file system that can't watch, it never emits.
   Stream<void> watch(String path) async* {
     final Stream<FileSystemEvent> events;
     try {
@@ -289,7 +292,7 @@ class FolderFiles {
   }
 }
 
-/// A change to a folder that could not be made, in words to show.
+/// A folder change that couldn't be made, with a message for display.
 class FolderFilesException implements Exception {
   FolderFilesException(this.message);
 

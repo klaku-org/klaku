@@ -11,16 +11,16 @@ import '../core/name_dialog.dart';
 import '../folder/folder_view_model.dart';
 import 'files_window_view.dart';
 
-/// Files in a window at work: [FilesWindowView], drawn from the view model
-/// as it changes, its presses going to it, its notices shown as toasts,
-/// and the window's moves to [window]. Alt+← goes back, Alt+→ on, Alt+↑ up, F5 reads
-/// the folder again.
+/// Files in a desktop window: draws [FilesWindowView] from the view model as it
+/// changes, sends presses to it, shows its notices as toasts, and sends window
+/// moves to [window]. Alt+← goes back, Alt+→ forward, Alt+↑ up, and F5 reloads
+/// the folder.
 class FilesWindowPage extends StatefulWidget {
   const FilesWindowPage({required this.viewModel, this.window = const FramedWindow(), super.key});
 
   final FolderViewModel viewModel;
 
-  /// The window the page fills. Frameless, the page draws its frame.
+  /// The window the page fills. If frameless, the page draws its own frame.
   final AppWindow window;
 
   @override
@@ -72,7 +72,8 @@ class _FilesWindowPageState extends State<FilesWindowPage> {
   Future<void> _newFolder() =>
       showNameDialog(context, title: 'New folder', action: 'Make', initial: 'New folder', onName: vm.newFolder);
 
-  /// `~/Desktop` rather than `/home/someone/Desktop`, as it reads.
+  /// [path] with the home folder abbreviated, e.g. `~/Desktop` instead of
+  /// `/home/someone/Desktop`.
   String _shortened(String path) {
     final home = vm.environment.home;
     return path == home ? '~' : (path.startsWith('$home/') ? '~${path.substring(home.length)}' : path);

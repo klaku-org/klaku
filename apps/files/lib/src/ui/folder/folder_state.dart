@@ -5,9 +5,9 @@ import '../../domain/entry.dart';
 import '../../domain/place.dart';
 import 'entries.dart';
 
-/// A folder open, as values: its name, the folders above it, what is in it
-/// and how it is shown. A view model gives one as its `state`; a story
-/// makes one.
+/// An open folder as plain values: its name, the folders above it, its contents
+/// and how they're shown. A view model provides one as its `state`; Widgetbook
+/// stories build their own.
 @immutable
 class FolderState {
   const FolderState({
@@ -23,49 +23,49 @@ class FolderState {
     this.ascending = true,
   });
 
-  /// The folder's own name, as its title.
+  /// The folder's own name, shown as its title.
   final String name;
 
-  /// The folders above it, the farthest first.
+  /// The folders above it, outermost first.
   final List<Crumb> trail;
 
-  /// What is shown of it: everything in it, or what the search finds.
+  /// The items to show: all of the folder's contents, or the search results.
   final List<Entry> entries;
 
-  /// How many things are in it, searched or not; [entries]' count when
-  /// null.
+  /// The folder's total item count, whether or not a search is active. Defaults
+  /// to [entries]' length when null.
   final int? total;
 
   final FolderLook look;
 
-  /// Where its tiles sit, on a board that many columns wide, as it was
-  /// arranged; packed in order, each its kind's size, when null.
+  /// Tile positions on a board with the given column count, as arranged. When
+  /// null, tiles are packed in order at their default sizes.
   final KTileLayout Function(int columns)? layoutOf;
 
-  /// Still being read: nothing to show yet.
+  /// Whether the folder is still being read, with nothing to show yet.
   final bool loading;
 
-  /// What the search is narrowed to; empty when nothing is.
+  /// The current search text. Empty when not searching.
   final String query;
 
-  /// What a list of it is in order of, and which way: a table's
-  /// sorted column. The view shows [entries] in the order given.
+  /// The list's sort column, and [ascending] its direction. The view shows
+  /// [entries] in the order given.
   final EntrySort sortBy;
   final bool ascending;
 
-  /// The entry called [name], where there is one.
+  /// The entry named [name], if there is one.
   Entry? entry(String name) => entries.where((e) => e.name == name).firstOrNull;
 
-  /// Where its tiles sit on a board [columns] wide. A search shows what it
-  /// finds packed, as there is nothing of the arrangement to keep.
+  /// Tile positions on a board [columns] wide. Search results are packed in
+  /// order, since there's no arrangement to preserve.
   KTileLayout layout(int columns) {
     final layoutOf = this.layoutOf;
     if (layoutOf != null && query.isEmpty) return layoutOf(columns);
     return KTileLayout.packed(columns, [for (final entry in entries) (entry.name, sizeOf(entry))]);
   }
 
-  /// The size a tile of [entry] starts at: a picture, a note, a folder and a
-  /// document show what is in them, an app is small.
+  /// The default tile size for [entry]: medium for pictures, notes, folders and
+  /// documents, which preview their contents; small for apps.
   static KTileSize sizeOf(Entry entry) => switch (entry) {
     FolderEntry() || TextEntry() || PictureEntry() || DocumentEntry() => KTileSize.medium,
     AppEntry() => KTileSize.small,

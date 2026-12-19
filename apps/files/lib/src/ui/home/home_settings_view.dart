@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-/// What home's settings sheet holds: whether the wallpaper shows through,
-/// frosted, behind every app. It is Klaku's setting, not home's alone, as
-/// Windows' "Transparency effects" are the system's, which the sheet says.
+/// Home's settings sheet: whether the wallpaper shows through frosted surfaces
+/// in every app. It's a Klaku-wide setting rather than home's own, and the
+/// sheet says so.
 class HomeSettingsView extends StatelessWidget {
   const HomeSettingsView({required this.transparency, this.onTransparency, super.key});
 

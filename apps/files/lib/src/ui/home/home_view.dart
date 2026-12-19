@@ -10,19 +10,18 @@ import '../folder/entries.dart';
 import '../folder/folder_view.dart';
 import 'home_state.dart';
 
-/// The desktop folder as a phone's home screen, drawn from [state] alone:
-/// the time and the day, what is on the desktop as tiles low under them,
-/// within reach, and at the foot a search and every app; and, a swipe
-/// across, every app by name, Files among them. No name over the desktop:
-/// home is where it is.
+/// The desktop folder as a phone's home screen, drawn from [state] alone: the
+/// time and date, the desktop's tiles below them within reach, and a search and
+/// all-apps button at the bottom. One swipe across shows every app by name,
+/// including Files. There's no title over the desktop: home is where you are.
 ///
-/// A tile opens what it is; its menu is a folder's (open, rename, move, to
-/// the trash) with its size and colour. An app is a file on the desktop
-/// like any other: pinned, a `.desktop` file is put there; moved to the
-/// trash, it is gone from home, and the app stays installed. Held, a tile
-/// lifts to be put elsewhere, and an empty cell held asks what to add
-/// there. Back while arranging is done arranging; back from apps comes to
-/// the desktop; back at home does nothing, as home is where back ends.
+/// Pressing a tile opens it. Its menu is the same as in a folder (open, rename,
+/// move, trash) plus tile size and color. An app is a file on the desktop like
+/// any other: pinning puts a `.desktop` file there, and trashing it removes it
+/// from home without uninstalling the app. Long-pressing a tile lifts it so it
+/// can be moved, and long-pressing an empty cell asks what to add there. Back
+/// while arranging ends arranging; back from the app list returns to the
+/// desktop; back on the desktop does nothing, since home is where back ends.
 class HomeView extends StatefulWidget {
   const HomeView({
     required this.state,
@@ -45,16 +44,16 @@ class HomeView extends StatefulWidget {
 
   final HomeState state;
 
-  /// A thing on the desktop opened: an app started, a file in its app.
+  /// Opens an item on the desktop: launches an app, or opens a file in its app.
   final ValueChanged<Entry> onOpen;
 
-  /// An app started from every app.
+  /// Launches an app from the app list.
   final ValueChanged<InstalledApp> onLaunch;
 
-  /// What the apps are to be narrowed to, as it is typed.
+  /// Filters the app list as the search text changes.
   final ValueChanged<String> onSearch;
 
-  /// An app put on the desktop.
+  /// Pins an app to the desktop.
   final ValueChanged<InstalledApp>? onPin;
 
   final ValueChanged<KTileLayout>? onArrange;
@@ -62,31 +61,31 @@ class HomeView extends StatefulWidget {
   final void Function(String name, KSwatchName? swatch)? onRecolour;
   final ValueChanged<Entry>? onRename;
 
-  /// A thing on the desktop to be moved to a folder asked for.
+  /// Moves a desktop item to a folder the user picks.
   final ValueChanged<Entry>? onMove;
   final ValueChanged<Entry>? onTrash;
 
-  /// Something to be added: a note, a folder, an app; see [AddHere].
+  /// Adds a note, folder or app. See [AddHere].
   final AddHere? onAdd;
 
-  /// Home's settings, to be shown: whether surfaces are frosted.
+  /// Shows home's settings (whether surfaces are frosted).
   final VoidCallback? onSettings;
 
-  /// An event each time home should show the desktop again, with its search
-  /// put away: the Home button pressed while home is showing.
+  /// Emits whenever home should return to the desktop with the search closed:
+  /// when the Home button is pressed while home is showing.
   final Stream<void>? toDesktop;
 
-  /// The page shown first: the desktop, 0, or every app, [appsPage].
+  /// The page shown first: 0 for the desktop, or [appsPage] for the app list.
   final int initialPage;
 
-  /// The page of every app, for what asks to show it.
+  /// The index of the app list page.
   static const appsPage = 1;
 
   @override
   State<HomeView> createState() => HomeViewState();
 }
 
-/// [HomeView]'s own: which page shows, and what is arranged.
+/// [HomeView]'s state: the current page, and the arrangement in progress.
 class HomeViewState extends State<HomeView> {
   late final _pages = KPagerController(initialPage: widget.initialPage);
   final _search = FocusNode(debugLabel: 'search apps');
@@ -115,10 +114,10 @@ class HomeViewState extends State<HomeView> {
     super.dispose();
   }
 
-  /// Shows the desktop, page 0, or every app, [HomeView.appsPage].
+  /// Shows the desktop (page 0) or the app list ([HomeView.appsPage]).
   void show(int page) => _pages.show(page);
 
-  /// How far across to every app the pages are, from 0 to 1.
+  /// How far the pager has scrolled toward the app list, from 0 to 1.
   double get _across {
     if (!_pages.hasClients || !_pages.position.haveDimensions) return _page.toDouble();
     return (_pages.page ?? 0) / HomeView.appsPage;
@@ -183,8 +182,8 @@ class HomeViewState extends State<HomeView> {
   }
 }
 
-/// The day and time, the desktop's tiles low under them, and a bar at the
-/// foot to search or go to every app.
+/// The date and time, the desktop's tiles below them, and a bar at the bottom
+/// to search or open the app list.
 class _Desktop extends StatefulWidget {
   const _Desktop({required this.view, required this.board, required this.onSearch, required this.onAllApps});
 
@@ -281,7 +280,7 @@ class _DesktopState extends State<_Desktop> {
   }
 }
 
-/// A search to press, as wide as the foot leaves it.
+/// A search button filling the remaining width of the bottom bar.
 class _SearchButton extends StatelessWidget {
   const _SearchButton({required this.onPressed});
 
@@ -309,14 +308,14 @@ class _SearchButton extends StatelessWidget {
   }
 }
 
-/// Every app by name, a search above them; one not on the desktop can be
-/// pinned there from its menu.
+/// Every app by name, with a search above. Apps not on the desktop can be
+/// pinned from their menu.
 class _Apps extends StatefulWidget {
   const _Apps({required this.view, required this.search});
 
   final HomeView view;
 
-  /// The search field's focus, which the desktop's search asks for.
+  /// The search field's focus node, which the desktop's search button requests.
   final FocusNode search;
 
   @override

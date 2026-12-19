@@ -1,25 +1,25 @@
 import 'package:file/file.dart';
 
-/// The trash, as the freedesktop.org Trash spec keeps it: what is thrown
-/// away is moved into [root]'s `files`, and a `.trashinfo` beside it in
-/// `info` says where it was and when, so it can be put back, by Files or
-/// by any file manager that follows the spec.
+/// The trash, following the freedesktop.org Trash spec: a deleted item is moved
+/// into [root]'s `files` folder, and a `.trashinfo` file in `info` records its
+/// original path and deletion time, so Files or any spec-compliant file manager
+/// can restore it.
 class Trash {
   Trash({required this.fs, required this.root, DateTime Function()? now}) : _now = now ?? DateTime.now;
 
   final FileSystem fs;
 
-  /// `~/.local/share/Trash`.
+  /// The trash folder, e.g. `~/.local/share/Trash`.
   final String root;
 
   final DateTime Function() _now;
 
-  /// Where what is in the trash is.
+  /// The folder holding trashed items.
   String get files => fs.path.join(root, 'files');
 
   String get _info => fs.path.join(root, 'info');
 
-  /// Moves [path] into the trash; where it went, to put it back by.
+  /// Moves [path] to the trash, and returns where it went, for restoring it.
   Future<Trashed> throwAway(String path) async {
     await fs.directory(files).create(recursive: true);
     await fs.directory(_info).create(recursive: true);
@@ -37,8 +37,8 @@ class Trash {
     return Trashed(from: path, at: to, info: info.path);
   }
 
-  /// Puts [trashed] back where it was, unless something has taken its
-  /// place.
+  /// Restores [trashed] to its original location, unless something else is
+  /// there now.
   Future<void> putBack(Trashed trashed) async {
     if (await fs.type(trashed.from) != FileSystemEntityType.notFound) {
       throw FileSystemException('Something else is where it was', trashed.from);
@@ -63,14 +63,16 @@ class Trash {
     return candidate;
   }
 
-  /// The path as a URI path, each byte outside the unreserved escaped.
+  /// [path] as a URI path, with every byte outside the unreserved set
+  /// percent-encoded.
   static String _encode(String path) => Uri(path: path).path;
 
-  /// Local time, to the second, as the spec has it: `2026-12-15T22:14:03`.
+  /// Local time to the second, as the spec requires, e.g.
+  /// `2026-12-15T22:14:03`.
   static String _date(DateTime t) => t.toIso8601String().split('.').first;
 }
 
-/// Something thrown away: where it was, where it is, and its info file.
+/// A trashed item: its original path, its current path, and its info file.
 class Trashed {
   const Trashed({required this.from, required this.at, required this.info});
 

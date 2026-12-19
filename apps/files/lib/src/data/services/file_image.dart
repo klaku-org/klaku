@@ -4,9 +4,9 @@ import 'package:file/file.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-/// A picture in a [File] on any [FileSystem], read when it is first drawn:
-/// Flutter's `FileImage`, which takes `dart:io`'s file alone, for the disk
-/// and a file system in memory both.
+/// An image in a [File] on any [FileSystem], read when first drawn. Like
+/// Flutter's `FileImage`, which only accepts `dart:io` files, but works for
+/// both the disk and an in-memory file system.
 @immutable
 class FsFileImage extends ImageProvider<FsFileImage> {
   const FsFileImage(this.file);

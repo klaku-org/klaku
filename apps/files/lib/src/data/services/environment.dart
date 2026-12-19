@@ -11,12 +11,12 @@ import 'settings_file.dart';
 import 'trash.dart';
 import 'wallpaper.dart';
 
-/// Everything Files runs over that differs by platform: the folders, the
-/// trash, the places, the settings and what opens a file; on a phone, the
-/// desktop as home and the apps installed. Each platform makes its own in
-/// one place: the desktop's in `native_environment.dart`, a home kept in
-/// memory by [FilesEnvironment.sample]. A service added here is one every
-/// platform has to say how it gives.
+/// Everything Files depends on that differs by platform: the file system, the
+/// trash, the places, the settings and the file opener; and on a phone, the
+/// desktop folder as the home screen and the installed apps. Each platform
+/// builds its environment in one place: the desktop's in
+/// `native_environment.dart`, an in-memory home with [FilesEnvironment.sample].
+/// Adding a service here means every platform must provide it.
 class FilesEnvironment {
   const FilesEnvironment({
     required this.home,
@@ -33,8 +33,8 @@ class FilesEnvironment {
     this.klaku,
   });
 
-  /// A home in memory, with a few things in it, which nothing opens: the
-  /// web demo and tests.
+  /// An in-memory home folder with some sample files, where opening does
+  /// nothing. For the web demo and tests.
   static Future<FilesEnvironment> sample() async {
     final fs = MemoryFileSystem();
     const home = '/home/you';
@@ -49,34 +49,34 @@ class FilesEnvironment {
     );
   }
 
-  /// Where Files opens, and what its trail starts from.
+  /// Where Files opens, and where its trails start.
   final String home;
 
   final FolderFiles files;
   final Trash trash;
   final XdgPlaces places;
 
-  /// What Files keeps between runs.
+  /// Settings persisted between runs.
   final SettingsFile settings;
   final Opener opener;
 
-  /// What takes a device out.
+  /// Ejects removable devices.
   final Ejector ejector;
 
-  /// The desktop folder, which Files shows as a phone's home screen; none
-  /// where Files is not home.
+  /// The desktop folder, which Files shows as a phone's home screen. Null where
+  /// Files isn't the home screen.
   final String? desktop;
 
-  /// The apps installed, which home lists and pins.
+  /// The installed apps, which home lists and can pin.
   final AppSource apps;
 
-  /// Presses of the Home button while Files is home already.
+  /// Home button presses while Files is already the home screen.
   final Stream<void> homePresses;
 
-  /// The picture behind home.
+  /// The wallpaper shown behind home.
   final Wallpaper wallpaper;
 
-  /// Klaku's own settings, which every Klaku app shares: the platform's
-  /// where none is given.
+  /// Klaku's own settings, shared by all Klaku apps. Uses the platform's source
+  /// when null.
   final SettingsSource? klaku;
 }
