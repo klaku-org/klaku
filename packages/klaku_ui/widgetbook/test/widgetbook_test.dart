@@ -60,6 +60,7 @@ void main() {
     'apps/files/fileswindowview/a-folder-on-the-desktop',
     'apps/files/fileswindowview/nothing-in-it',
     'apps/files/fileswindowview/its-sidebar-shut',
+    'apps/files/fileswindowview/a-note-edited-in-its-tile',
     'apps/keyboard/keyboardview/each-page',
     'apps/keyboard/keyboardview/words-suggested',
     'apps/keyboard/keyboardview/asked-whether-to-forget-a-word',

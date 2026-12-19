@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_files/views.dart';
+import 'package:klaku_notes/views.dart' show Note, NoteView;
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -145,6 +146,22 @@ final files = WidgetbookFolder(
           builder: (context) => _window(context, (look) => FolderState(name: 'Letters', trail: _homeTrail, look: look)),
         ),
         WidgetbookUseCase(name: 'its sidebar shut', builder: (context) => _window(context, _trips, sidebarOpen: false)),
+        WidgetbookUseCase(
+          name: 'a note edited in its tile',
+          builder: (context) => _window(
+            context,
+            (look) => _withEditing(_trips(look), 'Packing.md'),
+            look: FolderLook.tiles,
+            editor: NoteView(
+              note: Note(id: 'packing', text: '# Packing\n\nPassports, adapter, the good walking shoes, sun cream'),
+              active: true,
+              onTextChanged: ignore,
+              onColorChanged: ignore,
+              onDelete: ignore,
+              onClose: ignore,
+            ),
+          ),
+        ),
       ],
     ),
   ],
@@ -321,25 +338,32 @@ class _Picture extends ImageProvider<_Picture> {
 /// The size of a newly opened Files window on the desktop.
 const _desk = Size(1024, 680);
 
-Widget _window(BuildContext context, FolderState Function(FolderLook look) state, {bool sidebarOpen = true}) {
-  final look = context.knobs.object.dropdown(
+Widget _window(
+  BuildContext context,
+  FolderState Function(FolderLook look) state, {
+  bool sidebarOpen = true,
+  FolderLook look = FolderLook.list,
+  Widget? editor,
+}) {
+  final shown = context.knobs.object.dropdown(
     label: 'show as',
     options: FolderLook.values,
-    initialOption: FolderLook.list,
+    initialOption: look,
     labelBuilder: (l) => l.name,
   );
   final frameless = context.knobs.boolean(label: 'frameless window', initialValue: true);
   final sidebar = context.knobs.boolean(label: 'sidebar open', initialValue: sidebarOpen);
-  return framed(_desk, _SortedWindow(state: state(look), frameless: frameless, sidebarOpen: sidebar));
+  return framed(_desk, _SortedWindow(state: state(shown), frameless: frameless, sidebarOpen: sidebar, editor: editor));
 }
 
 /// A window whose table sorts when its headers are pressed.
 class _SortedWindow extends StatefulWidget {
-  const _SortedWindow({required this.state, required this.frameless, this.sidebarOpen = true});
+  const _SortedWindow({required this.state, required this.frameless, this.sidebarOpen = true, this.editor});
 
   final FolderState state;
   final bool frameless;
   final bool sidebarOpen;
+  final Widget? editor;
 
   @override
   State<_SortedWindow> createState() => _SortedWindowState();
@@ -369,8 +393,10 @@ class _SortedWindowState extends State<_SortedWindow> {
         query: state.query,
         sortBy: _by,
         ascending: _ascending,
+        editing: state.editing,
       ),
       places: _places,
+      editor: widget.editor,
       onOpen: ignore,
       onGo: ignore,
       onBack: ignore,
@@ -492,3 +518,7 @@ Widget _home(List<Entry> entries, {int page = 0, String query = '', ImageProvide
   onAdd: (_, _) async {},
   onSettings: ignore,
 );
+
+/// [state] with [name] being edited in its tile.
+FolderState _withEditing(FolderState state, String name) =>
+    FolderState(name: state.name, trail: state.trail, entries: state.entries, look: state.look, editing: name);
