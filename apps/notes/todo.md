@@ -1,5 +1,10 @@
 # Todo
 
+Notes is becoming a projection over Klaku Files: its list goes, and a note
+is opened and edited from Files. The steps are in `apps/files/todo.md`,
+"Notes as a projection over Files"; the list's own items below
+("Notes list at scale") wait on that.
+
 ## Onto the design system
 
 What is still drawn here rather than by `klaku_ui`:

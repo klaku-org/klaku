@@ -1,5 +1,29 @@
 # Todo
 
+## Notes as a projection over Files
+
+Files is the main app, and the others are projections over its folders: a
+note is a file Files shows, opens and lets you edit where it sits. Notes'
+own list duplicates the notes folder seen in Files, so it goes. For now
+Files builds the projections in, from shared packages; how an app built on
+its own would put its tile in Files (a description, its own surface) is
+decided later, behind the same small interface.
+
+1. **One store for what a folder keeps about its files**: the colour, size
+   and place of each tile, in the folder's `.layout.json`, shared through
+   `klaku_app` (`FolderLayout`, `FolderLayoutFile`). Notes keeps a note's
+   colour there, so Files and Notes show the same one.
+2. **`packages/klaku_notes`**: Notes' domain, store and the note view,
+   drawn at whatever bounds it is given; the app a thin shell over it.
+3. **Files hosts notes** through one interface, a projection: a note's
+   tile drawn by `klaku_notes` for every markdown file, "New note" opening
+   a live note in place (nothing written until it has text), and a note
+   edited in its tile, which grows while it is.
+4. **Notes' Android list deleted**; Notes opens a note.
+5. **One hosting interface in `klaku_window`**, served by the desktop's
+   windows and by Files' grid; Notes' own desk goes (`apps/desktop/todo.md`,
+   "On the web").
+
 ## First version
 
 - **Dragging on a phone's list**: a row is held for its menu, so moving
