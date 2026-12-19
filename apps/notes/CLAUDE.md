@@ -1,7 +1,8 @@
 # Klaku Notes
 
 **Klaku Notes**, sticky notes: on the desktop one window per note, on
-Android a list with a note open over it. Open work is in `todo.md`. The
+Android a note to take down, new each time it starts (`ui/mobile`); notes
+are found and opened in Klaku Files. Open work is in `todo.md`. The
 Chrome extension that puts notes on web pages lives on the `extension`
 branch, from before the workspace. Paths below are in `apps/notes`.
 

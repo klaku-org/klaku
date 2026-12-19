@@ -5,18 +5,23 @@ import '../../data/repositories/settings_store.dart';
 import '../../domain/note.dart';
 import '../core/fixed_note_host.dart';
 import '../note/note_view_model.dart';
-import '../notes_list/notes_list_view_model.dart';
 import '../settings/settings_view_model.dart';
 
-/// The phone app's pages: the notes list, always, with one note or the settings
-/// on top.
+/// The phone app: a note to take down, new when the app starts, with the
+/// settings over it.
 ///
-/// The list is home. A note opens on top of it and returns to it; as on the
-/// desktop, a note closed without text is never written.
+/// Notes are found and opened in Klaku Files, the phone's home; here one is
+/// written. Closing it leaves the app, and as on the desktop, a note closed
+/// without text is never written. New note starts another in its place.
 class MobileAppViewModel extends ChangeNotifier {
-  MobileAppViewModel({required this._store, required this.settings, required this._changeNotesFolder})
-    : list = NotesListViewModel(store: _store) {
+  MobileAppViewModel({
+    required this._store,
+    required this.settings,
+    required this._changeNotesFolder,
+    required this._leave,
+  }) {
     _store.addListener(_closeVanished);
+    newNote();
   }
 
   final NoteStore _store;
@@ -27,12 +32,14 @@ class MobileAppViewModel extends ChangeNotifier {
   /// Writes everything pending and restarts the app over the notes in a folder.
   final Future<void> Function(String path) _changeNotesFolder;
 
-  final NotesListViewModel list;
+  /// Leaves the app, once the note is closed.
+  final VoidCallback _leave;
 
   NoteViewModel? _note;
   SettingsViewModel? _settingsPage;
 
-  /// The note open on top of the list, if any.
+  /// The note being written. Null only once it has been closed, as the app
+  /// leaves.
   NoteViewModel? get note => _note;
 
   /// The settings page, while it's open.
@@ -40,27 +47,22 @@ class MobileAppViewModel extends ChangeNotifier {
 
   String get notesFolder => _store.folder;
 
-  /// Creates a new note in the default color from settings.
-  void newNote() => _show(_store.create(color: settings.settings.defaultColor), autofocus: true);
+  /// Starts a new note in the default color from settings, in place of the
+  /// one open.
+  void newNote() => _show(_store.create(color: settings.settings.defaultColor));
 
-  void openNote(String id) {
-    final note = _store[id];
-    if (note != null) _show(note);
-  }
-
-  void _show(Note note, {bool autofocus = false}) {
-    if (_note?.id == note.id) return;
+  void _show(Note note) {
     _putAway();
     _store.setOpen(note.id, open: true);
-    _note = NoteViewModel(book: _store, id: note.id, host: const FixedNoteHost(), autofocus: autofocus);
+    _note = NoteViewModel(book: _store, id: note.id, host: const FixedNoteHost(), autofocus: true);
     notifyListeners();
   }
 
-  /// Returns to the list. An empty note isn't kept.
+  /// Closes the note, and so the app. An empty note isn't kept.
   void closeNote() {
-    if (_note == null) return;
     _putAway();
     notifyListeners();
+    _leave();
   }
 
   void _putAway() {
@@ -75,13 +77,16 @@ class MobileAppViewModel extends ChangeNotifier {
     }
   }
 
+  /// Deletes note [id], and leaves the app if it was the one open.
   Future<void> deleteNote(String id) async {
-    if (_note?.id == id) {
+    final open = _note?.id == id;
+    if (open) {
       _note!.dispose();
       _note = null;
       notifyListeners();
     }
     await _store.delete(id);
+    if (open) _leave();
   }
 
   void showSettings() {
@@ -102,14 +107,15 @@ class MobileAppViewModel extends ChangeNotifier {
     page.dispose();
   }
 
-  /// Closes the note page if the note was deleted outside the app, e.g. by a
-  /// sync tool.
+  /// Leaves the app if the note was deleted outside it, e.g. by a sync tool or
+  /// in Files.
   void _closeVanished() {
     final note = _note;
     if (note == null || _store[note.id] != null) return;
     _note = null;
     notifyListeners();
     note.dispose();
+    _leave();
   }
 
   @override
@@ -117,7 +123,6 @@ class MobileAppViewModel extends ChangeNotifier {
     _store.removeListener(_closeVanished);
     _note?.dispose();
     _settingsPage?.dispose();
-    list.dispose();
     super.dispose();
   }
 }

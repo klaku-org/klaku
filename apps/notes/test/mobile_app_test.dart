@@ -13,6 +13,7 @@ import 'package:klaku_ui/klaku_ui.dart';
 void main() {
   late NoteStore store;
   late MobileAppViewModel app;
+  late int left;
 
   Future<void> pumpApp(WidgetTester tester) async {
     await tester.runAsync(() async {
@@ -27,7 +28,13 @@ void main() {
       );
     });
     addTearDown(() => store.dispose());
-    app = MobileAppViewModel(store: store, settings: SettingsStore.memory(), changeNotesFolder: (_) async {});
+    left = 0;
+    app = MobileAppViewModel(
+      store: store,
+      settings: SettingsStore.memory(),
+      changeNotesFolder: (_) async {},
+      leave: () => left++,
+    );
     addTearDown(app.dispose);
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
@@ -35,12 +42,8 @@ void main() {
     await tester.pumpWidget(MobileApp(viewModel: app));
   }
 
-  testWidgets('+ opens a new note over the list, and Back returns to it', (tester) async {
+  testWidgets('it opens on a new note, and Back closes it and leaves', (tester) async {
     await pumpApp(tester);
-    expect(find.text('No notes yet. Press + to start one.'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('New note'));
-    await tester.pumpAndSettle();
     expect(find.text('Take a note…'), findsOneWidget);
     await tester.enterText(find.byType(KTextField), 'Groceries');
 
@@ -48,23 +51,31 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(app.note, isNull);
-    expect(find.text('Take a note…'), findsNothing);
-    expect(find.text('Groceries'), findsWidgets, reason: 'the list shows the note just written');
+    expect(left, 1);
+    expect(store.notes.single.text, 'Groceries', reason: 'kept, having words');
     // Past the wait before the file is named for its title.
     await tester.pump(const Duration(seconds: 3));
   });
 
-  testWidgets("a note's back button returns to the list", (tester) async {
+  testWidgets("the note's back button leaves too, and an empty note is not kept", (tester) async {
     await pumpApp(tester);
-    await tester.tap(find.byTooltip('New note'));
-    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(app.note, isNull);
-    expect(find.text('Take a note…'), findsNothing);
+    expect(left, 1);
+    expect(store.notes, isEmpty);
   });
 
-  testWidgets('the settings open from the list menu, without start at login', (tester) async {
+  testWidgets('new note starts another in its place', (tester) async {
+    await pumpApp(tester);
+    final first = app.note!.id;
+    await tester.tap(find.byTooltip('New note'));
+    await tester.pumpAndSettle();
+    expect(app.note!.id, isNot(first));
+    expect(left, 0);
+  });
+
+  testWidgets("the settings open from the note's menu, without start at login, and Back closes them", (tester) async {
     await pumpApp(tester);
     await tester.tap(find.byTooltip('More'));
     await tester.pumpAndSettle();
@@ -76,5 +87,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(app.settingsPage, isNull);
+    expect(app.note, isNotNull, reason: 'back on the note');
+    expect(left, 0);
   });
 }

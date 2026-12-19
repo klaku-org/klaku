@@ -41,7 +41,7 @@ no services, so it has no Environment; Notes on a phone, a different app
 (pages, shared storage), still makes what it runs over in `main.dart`.
 
 - `apps/notes`: **Klaku Notes**, sticky notes: on the desktop one window per
-  note, on Android a list with a note open over it.
+  note, on Android a note to take down, the notes being found in Files.
 - `apps/calculator`: **Klaku Calculator**, a sum typed or tapped, worked out
   exactly and kept on a tape.
 - `apps/files`: **Klaku Files**, a file manager of tiles that is also a

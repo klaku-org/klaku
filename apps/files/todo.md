@@ -22,7 +22,7 @@ decided later, behind the same small interface.
 3. **Files hosts notes** through `NoteFolder` and `OpenNote`: done. Left:
    a new note, like a new folder, goes last rather than in the cell held
    for it (`AddHere`'s cell is not used yet).
-4. **Notes' Android list deleted**; Notes opens a note.
+4. **Notes' Android list deleted**: done; Notes opens on a new note.
 5. **One hosting interface in `klaku_window`**, served by the desktop's
    windows and by Files' grid; Notes' own desk goes (`apps/desktop/todo.md`,
    "On the web").

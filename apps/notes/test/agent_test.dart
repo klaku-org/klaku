@@ -24,7 +24,7 @@ import 'package:klaku_window/klaku_window.dart';
 void main() {
   const text = '# Groceries\n- [ ] **milk**\n- [x] bread\n\nSee https://klaku.org';
 
-  testWidgets('on a phone: the list, a note, the menu and the settings', (tester) async {
+  testWidgets('on a phone: a note, its menu and the settings', (tester) async {
     late NoteStore store;
     await tester.runAsync(() async {
       final root = await Directory.systemTemp.createTemp('klaku_notes_agent_test');
@@ -38,26 +38,20 @@ void main() {
       );
     });
     addTearDown(() => store.dispose());
-    final app = MobileAppViewModel(store: store, settings: SettingsStore.memory(), changeNotesFolder: (_) async {});
+    final app = MobileAppViewModel(
+      store: store,
+      settings: SettingsStore.memory(),
+      changeNotesFolder: (_) async {},
+      leave: () {},
+    );
     addTearDown(app.dispose);
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MobileApp(viewModel: app));
-
-    // Empty.
-    await expectAgentReady(tester);
-
-    // A note open over the list.
-    await tester.tap(find.byTooltip('New note'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(KTextField), text);
     await tester.pump();
-    await expectAgentReady(tester);
-
-    // The list, with the note in it.
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
     await expectAgentReady(tester);
 
     // Its menu, and the settings.

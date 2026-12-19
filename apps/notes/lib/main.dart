@@ -2,6 +2,7 @@
 
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/src/foundation/_features.dart' show isWindowingEnabled;
 import 'package:flutter/widgets.dart';
 import 'package:klaku_app/klaku_app.dart' show AskForAccess;
@@ -70,9 +71,9 @@ Future<void> main(List<String> args) async {
   runWidget(KlakuNotesApp(viewModel: app, requests: requests));
 }
 
-/// Android entry point: a single screen with the notes list, and a note or the
-/// settings on top of it. Notes are files in shared storage, which Android must
-/// grant access to first.
+/// Android entry point: a note to take down, and the settings over it; notes
+/// are found and opened in Klaku Files. Notes are files in shared storage,
+/// which Android must grant access to first.
 Future<void> _runAndroid() async {
   WidgetsFlutterBinding.ensureInitialized();
   final storage = await AndroidStorage.open();
@@ -102,6 +103,11 @@ Future<void> _runAndroid() async {
         await settings.setNotesDir(folder);
         await opened.flush();
         await run();
+      },
+      // The note closed, the app goes, its writes made first.
+      leave: () async {
+        await opened.flush();
+        await SystemNavigator.pop();
       },
     );
     runApp(MobileApp(viewModel: running));

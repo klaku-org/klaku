@@ -1,9 +1,10 @@
 # Todo
 
-Notes is becoming a projection over Klaku Files: its list goes, and a note
-is opened and edited from Files. The steps are in `apps/files/todo.md`,
-"Notes as a projection over Files"; the list's own items below
-("Notes list at scale") wait on that.
+Notes is becoming a projection over Klaku Files: a note is opened and
+edited from Files, and on Android Notes no longer has a list. The steps
+are in `apps/files/todo.md`, "Notes as a projection over Files"; the
+desktop list's own items below ("Notes list at scale") wait on whether it
+goes too.
 
 ## Onto the design system
 
@@ -146,9 +147,11 @@ After installing:
 
 ## Android
 
-A first pass: the list as home, a note full screen over it, notes as files
-in `Documents/Notes` behind all-files access (the storage permission on
-Android 10 and before, with legacy storage).
+A note to take down, full screen, new each time the app starts, with the
+settings in its menu; closing it leaves the app. Notes are found and
+opened in Klaku Files. They are files in `Documents/Notes` behind
+all-files access (the storage permission on Android 10 and before, with
+legacy storage).
 
 - **Tried on an LG G7 (Android 10)**: access, opening and writing a note,
   the keyboard over a long one, Back, settings, an empty note not kept.
@@ -173,7 +176,6 @@ Android 10 and before, with legacy storage).
 - **A home-screen widget** showing a note: the sticky note, on a phone.
 - **Icon** for the launcher (adaptive, from the same SVG as the desktop's)
   and a release signing key; now the Flutter defaults.
-- **Tablets and Chromebooks**: the list and the note side by side when wide.
 
 ## Web demo
 

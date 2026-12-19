@@ -21,7 +21,7 @@ import 'package:klaku_window/klaku_window.dart';
 void main() {
   const text = '# Groceries\n- [ ] **milk**\n- [x] bread\n\n> for the weekend\n\nSee https://klaku.org and `code`.';
 
-  testScreens('on a phone: the list, a note, the menu and the settings', (tester, scheme) async {
+  testScreens('on a phone: a note, its menu and the settings', (tester, scheme) async {
     // In memory, at a path that reads the same each run.
     late NoteStore store;
     await tester.runAsync(() async {
@@ -34,21 +34,20 @@ void main() {
       );
     });
     addTearDown(() => store.dispose());
-    final app = MobileAppViewModel(store: store, settings: SettingsStore.memory(), changeNotesFolder: (_) async {});
+    final app = MobileAppViewModel(
+      store: store,
+      settings: SettingsStore.memory(),
+      changeNotesFolder: (_) async {},
+      leave: () {},
+    );
     addTearDown(app.dispose);
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MobileApp(viewModel: app));
-    await expectScreen(tester, 'phone_empty', scheme);
-
-    await tester.tap(find.byTooltip('New note'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(KTextField), text);
     await expectScreen(tester, 'phone_note', scheme);
-
-    await tester.binding.handlePopRoute();
-    await expectScreen(tester, 'phone_list', scheme);
 
     await tester.tap(find.byTooltip('More'));
     await expectScreen(tester, 'phone_menu', scheme);
