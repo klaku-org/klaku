@@ -36,8 +36,7 @@ class KTypography {
   final Map<String, TextStyle> _styles;
 
   /// The largest, one word or figure that is the whole of a screen's top:
-  /// the time on a start screen. Light and set solid, as Metro set its
-  /// clock.
+  /// the time on a start screen. Light and set solid.
   TextStyle get hero => _styles['hero']!;
 
   /// A page's title: the large, light word at the top of a list or a screen.
@@ -53,8 +52,8 @@ class KTypography {
   /// A dialog's title, a section's heading.
   TextStyle get headline => _styles['headline']!;
 
-  /// A thing's name in a row over a line about it, large and light, as
-  /// Metro set a list: a file's, a note's, an app's.
+  /// A thing's name in a row over a line about it, large and light, so it
+  /// leads the row: a file's, a note's, an app's.
   TextStyle get name => _styles['name']!;
 
   /// Emphasis in a short line: a tile's title, a word that must stand out.

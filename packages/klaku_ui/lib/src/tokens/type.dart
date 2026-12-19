@@ -39,8 +39,8 @@ abstract final class KFaces {
 
 /// The type scale, by name, in one table.
 ///
-/// The large sizes are light and set tight: type is the chrome, as in Metro,
-/// a page's title doing what a toolbar would elsewhere. The small sizes are
+/// The large sizes are light and set tight: type is the chrome, a page's
+/// title doing what a toolbar would elsewhere. The small sizes are
 /// heavier and open, to hold up at the sizes a dense interface uses.
 const kTypeScale = {
   // One word or figure that is the whole of a screen's top: a clock.
@@ -51,12 +51,12 @@ const kTypeScale = {
   // under it, as what it heads is smaller.
   'heading': KTypeSpec(size: 32, weight: 300, line: 36, tracking: -1.0),
   // A piece of content's title, a note's; a header's title beside its
-  // actions. Metro's title level, 24px at weight 300.
+  // actions.
   'title': KTypeSpec(size: 24, weight: 300, line: 28, tracking: -0.5),
   // A dialog's title, a section's heading.
   'headline': KTypeSpec(size: 20, weight: 600, line: 28, tracking: -0.2),
   // A thing's name in a row over a line about it: a file, a note, an app.
-  // Large and light, as Metro set a list, so the name leads the row.
+  // Large and light, so the name leads the row.
   'name': KTypeSpec(size: 18, weight: 300, line: 24, tracking: -0.2),
   // Emphasis in a short line: a tile's title, a word that must stand out.
   'strong': KTypeSpec(size: 15, weight: 600, line: 20),

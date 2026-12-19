@@ -31,8 +31,7 @@ class KRadio<T> {
 /// will do. The keyboard reaches it as one ([KRovingGroup]): Tab to the
 /// chosen one, the arrows to choose another.
 ///
-/// Its mark is round, as Metro's was, where everything else is square: a
-/// square one would read as a checkbox, which allows any number.
+/// Its mark is round, where everything else is square: a square one would read as a checkbox, which allows any number.
 class KRadioGroup<T> extends StatelessWidget {
   const KRadioGroup({
     required this.choices,
@@ -128,8 +127,8 @@ class KRadioGroup<T> extends StatelessWidget {
 /// A value along a range, [min] to [max], moved by a finger or a pointer
 /// along its track, or by the keys: the arrows a [step], Page Up and Down a
 /// tenth, Home and End to its ends. Its track is the rule, filled with the
-/// accent to a thumb that is a short bar, square as everything is, as
-/// Metro's was. A screen reader hears [label] and [valueLabel], and moves
+/// accent to a thumb that is a short bar, square as everything is. A
+/// screen reader hears [label] and [valueLabel], and moves
 /// it a step at a time. Right to left, it runs the other way.
 class KSlider extends StatefulWidget {
   const KSlider({

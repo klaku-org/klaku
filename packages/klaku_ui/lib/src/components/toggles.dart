@@ -77,7 +77,7 @@ class KCheckbox extends StatelessWidget {
   }
 }
 
-/// A switch, after Metro's: a squared track with a square thumb that slides
+/// A switch: a squared track with a square thumb that slides
 /// over when on, and fills with the accent.
 class KSwitch extends StatelessWidget {
   const KSwitch({

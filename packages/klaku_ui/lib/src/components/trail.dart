@@ -23,7 +23,7 @@ class KCrumb {
   final VoidCallback? onPressed;
 
   /// What is in it, as [KMenuItem]s: the menu its chevron opens, to go
-  /// sideways without going up first, as Explorer's and Dolphin's paths do.
+  /// sideways without going up first.
   /// No menu, and a plain chevron, when null.
   final List<Widget>? items;
 
@@ -40,12 +40,11 @@ class KCrumb {
 /// chevron after each opening what is in it: the trail a [KPageTitle] sets
 /// over its title, which is where the screen is and is not in the trail.
 ///
-/// After Windows Phone's small trail over a large title, and the paths of
-/// Explorer and Dolphin, whose chevrons open a place's folders. A trail too
-/// long for its line keeps its first step and those nearest the screen,
-/// and the places between go behind an ellipsis that opens them as a menu;
-/// narrower still, the first goes there too. A screen reader hears it as one group, named
-/// "Path", a button a step and a button a chevron.
+/// A trail too long for its line keeps its first step and those nearest
+/// the screen, and the places between go behind an ellipsis that opens
+/// them as a menu; narrower still, the first goes there too. A screen
+/// reader hears it as one group, named "Path", a button a step and a
+/// button a chevron.
 ///
 /// With [here], the trail ends in the place itself, after the last chevron,
 /// in ink: for a window's bar,

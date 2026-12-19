@@ -53,7 +53,7 @@ class KTileBoardController extends ChangeNotifier {
 }
 
 /// Tiles where someone put them, and the arranging of them: a start
-/// screen, as Metro's was.
+/// screen.
 ///
 /// It lays out [layoutOf] for as many columns of [cell] as its width has
 /// room for, in square cells, holes and all, and draws each tile with
@@ -67,8 +67,8 @@ class KTileBoardController extends ChangeNotifier {
 /// board scrolls.
 ///
 /// While arranging, the cells show faintly; a tile is picked up by a tap
-/// and moved by a drag, at once, with no hold. The picked one has Metro's
-/// two corners: unpin at the top ([onRemove]) and resize at the foot, to
+/// and moved by a drag, at once, with no hold. The picked one has two
+/// corners: unpin at the top ([onRemove]) and resize at the foot, to
 /// the next of [sizes] ([onResize]). A tap on it again, or a right click on
 /// any, asks [onMenu] for its menu. A tap on an empty cell is done; what
 /// is around the board should be done on a tap too ([KTileBoardController.done]).
@@ -138,7 +138,7 @@ class KTileBoard extends StatefulWidget {
   static const hold = KMotion.hold;
 
   /// A cell's least side: a small tile's on a phone. A wider board has more
-  /// columns, as Metro's start did, rather than smaller tiles: a small one
+  /// columns rather than smaller tiles: a small one
   /// keeps the room for its name at any width.
   static const cell = 88.0;
 

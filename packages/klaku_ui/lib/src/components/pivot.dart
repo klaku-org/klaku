@@ -23,13 +23,13 @@ class KPivotItem {
   final WidgetBuilder builder;
 }
 
-/// Views side by side under headers, after Metro's pivot: each header a
+/// Views side by side under headers: each header a
 /// large, light word, the one shown in the ink and underlined, the others
 /// muted; the row of them runs off the window's edge, to say there is more.
 ///
 /// A swipe moves to the next view and its header with it; a header pressed,
-/// or the arrow keys on the headers, show its view. What Metro left to be
-/// found is shown: the headers are buttons, the shown one is underlined, and
+/// or the arrow keys on the headers, show its view. Nothing is left to be
+/// found: the headers are buttons, the shown one is underlined, and
 /// a screen reader hears tabs.
 class KPivot extends StatefulWidget {
   const KPivot({required this.items, this.initial = 0, this.onChanged, this.semanticIdentifier, super.key});

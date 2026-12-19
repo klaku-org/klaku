@@ -11,10 +11,9 @@ import 'running_dots.dart';
 import 'surface.dart';
 import 'tooltip.dart';
 
-/// A strip of commands along the foot of a window or screen, after Metro's
-/// app bar: each an icon with its label under it, set to the end, with a
-/// hairline above. Labels show, unlike Metro's, since an icon alone is a
-/// guess.
+/// A strip of commands along the foot of a window or screen, within reach
+/// of a thumb: each an icon with its label under it, set to the end, with a
+/// hairline above. Labels always show, since an icon alone is a guess.
 ///
 /// [children] are usually [KCommandButton]s, one of them perhaps a menu's
 /// anchor. Where they do not all fit, the last fold into a "more" menu,

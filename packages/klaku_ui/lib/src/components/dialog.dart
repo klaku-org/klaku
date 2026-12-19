@@ -75,7 +75,8 @@ Future<bool> showKConfirm(
 /// wider than [width].
 ///
 /// With [onClose], a close button ends the title's line, its icon on the
-/// panel's padding, as Primer's dialogs set it; for a dialog with no Cancel.
+/// panel's padding, so it lines up with the body's edge; for a dialog
+/// with no Cancel.
 class KDialog extends StatelessWidget {
   const KDialog({required this.title, this.body, this.actions = const [], this.onClose, this.width = 400, super.key});
 

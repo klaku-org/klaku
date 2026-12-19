@@ -12,8 +12,7 @@ import 'surface.dart';
 import 'tick.dart';
 import 'wallpaper.dart';
 
-/// How much of a [KGrid] a tile spans, in its cells: Metro's four
-/// sizes. A medium tile is two cells square, and four small ones fill the
+/// How much of a [KGrid] a tile spans, in its cells: four sizes. A medium tile is two cells square, and four small ones fill the
 /// room of one.
 enum KTileSize {
   small(1, 1),
@@ -151,21 +150,20 @@ class KTile extends StatelessWidget implements KGridItem {
   }
 }
 
-/// An app, a place, a note to open, as a [KTile]: Metro's tile, with what
-/// has been learned since.
+/// An app, a place, a note to open, as a [KTile].
 ///
-/// [label] sits at its foot, on the left, as Metro set it, on every size: a
+/// [label] sits at its foot, on the left, on every size: a
 /// small tile's [icon] moves to its top corner to leave the room, and its
-/// name is a size smaller, on two lines where it has two words, where
-/// Metro's small tiles had no name and left it to be guessed.
+/// name is a size smaller, on two lines where it has two words, rather
+/// than left off and left to be guessed.
 ///
 /// [icon], or [image] for another app's, sits in the middle of the tile.
 ///
 /// [child] is what the tile shows live, in place of the icon: the next thing
 /// on a calendar, a note's first lines, what is playing. It is updated in
-/// place; a tile never flips or slides to show something new, which in
-/// Metro drew the eye to every tile at once. [count] is a number of new
-/// things, set large and light at the top end, as Metro did.
+/// place; a tile never flips or slides to show something new, which would
+/// draw the eye to every tile at once. [count] is a number of new things,
+/// set large and light at the top end.
 class KAppTile extends StatelessWidget implements KGridItem {
   const KAppTile({
     required this.label,

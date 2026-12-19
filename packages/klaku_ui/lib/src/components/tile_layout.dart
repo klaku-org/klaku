@@ -30,7 +30,7 @@ class KTilePlace {
 }
 
 /// Tiles set where someone put them, on a grid [columns] wide: a start
-/// screen, as Metro's was, with holes left where they were left.
+/// screen, with holes left where they were left.
 ///
 /// Each tile has a place of its own; a cell no tile covers is a hole, and
 /// nothing moves up or across to fill one. What moves is what is in the

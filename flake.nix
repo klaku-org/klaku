@@ -1,8 +1,8 @@
 {
-  description = "Klaku — a suite of small desktop apps, starting with Klaku Notes";
+  description = "Klaku: a family of small Flutter apps, a design system, and a Linux desktop";
 
   inputs = {
-    # Flutter tracks unstable, same as ~/git/death-rattle, so the projects can
+    # Flutter tracks unstable, so projects on the same machine can
     # share one SDK in the store.
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 

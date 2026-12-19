@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
 
-/// Metro's dots, running along the width they are given in [color], for
+/// Dots running along the width they are given in [color], for
 /// something under way whose length is not known: [KProgress]'s, and a
 /// button's while what it started runs. With reduced motion they stand
 /// still in the middle and pulse.
@@ -47,7 +47,7 @@ class _RunningDotsState extends State<RunningDots> with SingleTickerProviderStat
 }
 
 /// Five dots that run in from the start, gather slowly in the middle and
-/// run out at the end, one after another: Metro's.
+/// run out at the end, one after another.
 class _Dots extends CustomPainter {
   _Dots(this.t, {required this.rtl, required this.still, required this.color});
 

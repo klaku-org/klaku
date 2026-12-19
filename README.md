@@ -1,10 +1,42 @@
 # Klaku
 
-A suite of small desktop apps, written in Flutter.
+A family of small apps, written in Flutter, that look and work as one:
+Linux first, then Android. No accounts, local files, open source.
 
-- [Klaku Notes](apps/notes): sticky notes on your desktop, one window per
-  note, kept as markdown files in a folder of your choosing.
+| | |
+|---|---|
+| [`apps/notes`](apps/notes) | **Notes**: sticky notes, kept as markdown files in a folder you choose |
+| [`apps/calculator`](apps/calculator) | **Calculator**: a sum typed or tapped, worked out exactly, kept on a tape |
+| [`apps/files`](apps/files) | **Files**: a file manager of tiles, and a phone's home screen |
+| [`apps/keyboard`](apps/keyboard) | **Keyboard**: an Android keyboard that suggests, corrects and learns words |
+| [`apps/desktop`](apps/desktop) | **Desktop**: the shell of a Linux desktop environment, drawn by Flutter |
+| [`compositor`](compositor) | the desktop's Wayland compositor, in Rust, embedding the Flutter engine |
+| [`packages/klaku_ui`](packages/klaku_ui) | the design system every app draws with, and its Widgetbook |
+| [`packages/klaku_app`](packages/klaku_app) | `KlakuApp`, every app's root; the files an app keeps |
+| [`packages/klaku_window`](packages/klaku_window) | frameless windows, and screens laid out by input and width |
+| [`packages/klaku_agent`](packages/klaku_agent) | every app open to AI agents through its semantics tree, and the `klaku` MCP server |
+| [`site`](site) | [klaku.org](https://klaku.org) (11ty), and the apps' web demos |
 
-The website, klaku.org, is in [`site`](site) (11ty).
+## Working on it
 
-Licensed under the GNU General Public License, version 3; see `LICENSE`.
+The flake has everything: Flutter, Rust, the Android SDK, Node.
+
+```sh
+nix develop
+flutter pub get            # anywhere: one workspace, one lockfile
+klaku-notes-run            # or klaku-calculator-run, klaku-files-run
+klaku-desktop-run          # the desktop, nested in a window, with hot reload
+flutter analyze            # the whole workspace, from the root
+flutter test               # from an app's or package's folder
+```
+
+The shell points git at `.githooks`, whose pre-commit checks the format of
+the Dart files staged, then analyzes and tests whatever the commit touches
+(and lints and tests the compositor when it is touched).
+
+Each app and package has a README or `CLAUDE.md` with its layout and how
+to run it, and a `todo.md` where it has open work.
+
+## License
+
+GPL-3.0; see [`LICENSE`](LICENSE).

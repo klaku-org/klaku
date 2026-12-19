@@ -15,7 +15,7 @@ import 'trail.dart';
 
 /// A row in a list: [leading], then [title] over [subtitle], then [meta] (a
 /// date, a count) and [trailing] (a control), centred on the row. The title
-/// is large and light, as Metro set a list: alone, the title size; over a
+/// is large and light, so the name leads the row: alone, the title size; over a
 /// subtitle, the name size, the subtitle small and muted. Each on one line.
 ///
 /// Plain, a row is words on the background: they start on the layout grid's
@@ -103,7 +103,7 @@ class KListRow extends StatelessWidget {
 
     final ink = colors.ink;
     final inkMuted = colors.inkMuted;
-    // The name leads, large and light, as Metro set a list: alone it is the
+    // The name leads, large and light: alone it is the
     // whole row; over a line about it, a size down, the line small and
     // muted under it, so size and ink carry the order, not weight. Two lines
     // sit closer than one: the pair is the row's height.
@@ -232,15 +232,12 @@ class KListRow extends StatelessWidget {
 /// No count beside it: a count goes where it says something, on what it
 /// counts.
 ///
-/// Alone, the title is Metro's large light word, the display style. With
-/// actions it is the title style, Metro's 24px light: near the size of the
-/// icons beside it, as in every header that sets the two together (Primer's
-/// dialog title is 14px by 16px icons, Fluent's and Carbon's 20px by 20px),
-/// and light, which is what keeps it Metro. A display title beside small
-/// icons makes them look stray.
+/// Alone, the title is a large light word, the display style. With actions
+/// it is the title style, 24px light: near the size of the icons beside it,
+/// so neither dwarfs the other, and light, so type is still the chrome. A
+/// display title beside small icons makes them look stray.
 ///
-/// Laid out as dialog and page headers are in Primer, Fluent and Carbon:
-/// one band, as much room above as at the sides, the actions centred on the
+/// One band, as much room above as at the sides, the actions centred on the
 /// title's line and set so the last icon ends on the gutter, as the words of
 /// the rows below do. Nothing hangs in a bar of its own above the title.
 /// See https://primer.style/product/components/dialog/guidelines.
@@ -253,7 +250,7 @@ class KListRow extends StatelessWidget {
 /// its path.
 ///
 /// The title names the screen to a screen reader, which says it as the
-/// screen opens (`namesRoute`, as Material's AppBar sets it), so going into
+/// screen opens (`namesRoute`), so going into
 /// a folder is heard as going into it.
 ///
 /// The words let presses through, so what is behind them can be a strip
@@ -322,7 +319,7 @@ class KPageTitle extends StatelessWidget {
     // its icon starts where the rows' words do.
     final lead = onBack == null ? 0.0 : KIconButton.opticalInset(context);
     final style = (header ? theme.typography.title : theme.typography.display).copyWith(color: colors.ink);
-    // With actions it is a header band, padded as Primer pads a dialog's: the
+    // With actions it is a header band: the
     // buttons 8px in from the top, the title centred on them, and as little
     // under. Under a finger the buttons' own hit area is the padding. A title
     // alone keeps the room of a page's heading.
@@ -354,9 +351,8 @@ class KPageTitle extends StatelessWidget {
                       // heading, and everything under it with it.
                       container: true,
                       header: true,
-                      // A screen reader says it as the screen opens, as
-                      // Material's AppBar does; VoiceOver finds the screen
-                      // otherwise.
+                      // A screen reader says it as the screen opens;
+                      // VoiceOver finds the screen otherwise.
                       namesRoute: switch (defaultTargetPlatform) {
                         TargetPlatform.iOS || TargetPlatform.macOS => null,
                         _ => true,

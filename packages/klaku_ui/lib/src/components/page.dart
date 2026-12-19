@@ -62,8 +62,8 @@ class KNarrowest extends StatelessWidget {
 /// A scroll view whose [children] sit at its foot, within a thumb's reach,
 /// until there are enough of them to fill it; then it scrolls as any list
 /// does. For a phone's start screen, where what is pressed most is set low
-/// and what is read sits above it: Metro's start began at the top, out of
-/// reach.
+/// and what is read sits above it, rather than starting at the top, out
+/// of a thumb's reach.
 class KReachScroll extends StatelessWidget {
   const KReachScroll({required this.children, this.padding = EdgeInsets.zero, super.key});
 

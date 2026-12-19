@@ -125,8 +125,8 @@ class _Picture extends InheritedWidget {
 }
 
 /// A surface over a [KWallpaper]'s picture, frosted: the picture blurred
-/// behind it, and the page's colour over that so words on it read, after
-/// Fluent's acrylic; a page to read, such as every app on a home.
+/// behind it, and the page's colour over that so words on it read; a page
+/// to read, such as every app on a home.
 ///
 /// In a window that is clear ([KApp.seeThrough]) and over no picture, it
 /// lets the desktop behind the window through instead, more of the page's

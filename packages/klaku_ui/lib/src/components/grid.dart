@@ -86,8 +86,8 @@ class _Extent extends KGridRows {
   double _height({required double column, required double available, required int rows, required double gap}) => extent;
 }
 
-/// The grid: [children] set on columns of the [KLayoutGrid], packed as Metro
-/// packed its tiles. Each goes in the first place it fits, reading across
+/// The grid: [children] set on columns of the [KLayoutGrid], packed
+/// densely. Each goes in the first place it fits, reading across
 /// and then down, so four small tiles fill the gap beside a medium one.
 ///
 /// It is as many columns as the layout grid gives its width, unless

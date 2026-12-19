@@ -26,7 +26,7 @@ abstract final class KStroke {
   static const focus = 2.0;
 }
 
-/// Corners: square, as Metro's were. Flat blocks on the grid meet the
+/// Corners: square. Flat blocks on the grid meet the
 /// gutters with clean edges, and one rule holds for a key, a tile, a menu
 /// and a window. Named apart, so what floats or frames could differ.
 abstract final class KRadius {

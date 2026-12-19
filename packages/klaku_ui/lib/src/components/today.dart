@@ -7,8 +7,7 @@ import '../app/localizations.dart';
 import '../theme/theme.dart';
 
 /// The time, as large as type is set, and the day under it, kept current:
-/// the top of a home screen or a desktop, read at a glance, as Metro's lock
-/// screen and start had it. Read from `package:clock`, so a test can set it.
+/// the top of a home screen or a desktop, read at a glance. Read from `package:clock`, so a test can set it.
 class KToday extends StatefulWidget {
   const KToday({super.key});
 

@@ -104,7 +104,7 @@ class KTable<T> extends StatefulWidget {
 
   /// The box in the header, while things are being chosen: ticked when every
   /// row is, a dash when some are, and pressed it ticks them all, or, all
-  /// ticked, none, as Material's DataTable does. No box when null.
+  /// ticked, none. No box when null.
   final ValueChanged<bool>? onCheckAll;
 
   /// What it shows with no rows, under its header: a [KEmpty], saying why
@@ -461,7 +461,8 @@ class _TickAll<T> extends StatelessWidget {
     final all = states.isNotEmpty && states.every((s) => s == true);
     final some = states.any((s) => s == true);
     return KPressable(
-      // Some ticked, it ticks them all, as Material's DataTable does.
+      // Some ticked, it ticks them all: the common wish, and one press
+      // more clears them.
       onPressed: () => table.onCheckAll!(!all),
       semanticsButton: false,
       semanticsChecked: all,

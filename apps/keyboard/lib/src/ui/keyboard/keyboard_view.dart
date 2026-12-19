@@ -8,9 +8,9 @@ import 'keyboard_state.dart';
 /// The keyboard as drawn from [state] alone: the words suggested in a
 /// strip, over the keys, at the foot of whatever room it is given.
 ///
-/// After Metro's: flat keys set close, letters in lower case light type, a
-/// key pressed filling with the accent, and the suggestions a row of plain
-/// words.
+/// Flat keys set close, letters in lower case light type, a key pressed
+/// filling with the accent, and the suggestions a row of plain words: the
+/// design system's keys, with nothing between the finger and the letter.
 class KeyboardView extends StatelessWidget {
   const KeyboardView({
     required this.state,

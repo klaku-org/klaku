@@ -170,7 +170,7 @@ abstract class KLocalizations {
 
   /// A shortcut as it is shown beside what it does: `Ctrl+Shift+N`, and
   /// `Strg+Umschalt+N` in German; on a Mac `⌃ ⇧ N`, its modifiers'
-  /// symbols. After Material's menu shortcut labels.
+  /// symbols, as a menu sets a shortcut beside its command.
   String shortcut(SingleActivator activator, {TargetPlatform? platform}) {
     final mac = switch (platform ?? defaultTargetPlatform) {
       TargetPlatform.macOS || TargetPlatform.iOS => true,

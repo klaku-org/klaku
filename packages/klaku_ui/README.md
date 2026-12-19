@@ -24,7 +24,7 @@ every one.
 
 ## The look
 
-After Metro, with what has been learned since.
+Type-led, flat and square, on a grid.
 
 - **Type is the chrome.** A screen is headed by a large, light word
   (`KPageTitle`, "notes") rather than a toolbar; a note's title is set large
@@ -33,15 +33,14 @@ After Metro, with what has been learned since.
 - **Everything on the grid.** Screens are set on columns (`KLayoutGrid`: 4
   on a phone, 8 on a tablet, 12 wider) inside a margin, and every line
   height, row and control height falls on a 4px baseline, so what sits side
-  by side lines up, as Metro's did. `KGrid` places things on the columns;
+  by side lines up. `KGrid` places things on the columns;
   tiles are what it places most. Grids, tiles and type are the foundation;
   the rest is built on them.
 - **Flat, ruled, square.** Hairline rules divide; shadows are for what
   floats (a window, a dialog, a menu) and nothing else. Corners are square
-  everywhere, as Metro's were: flat blocks of muted colour on the grid,
-  their edges meeting the gutters cleanly. Where every other system now
-  rounds, square is what makes Klaku look like itself; the muted swatches
-  and warm ground keep it from Windows 8's harshness.
+  everywhere: flat blocks of muted colour on the grid, their edges meeting
+  the gutters cleanly. Square is what makes Klaku look like itself; the
+  muted swatches and warm ground keep it from looking harsh.
 - **Warm neutrals, one accent.** Off-white and near-black, not white and
   black. The accent (a blue) marks what is selected, focused or primary;
   danger is its only other colour. Seven muted swatches are for what people
@@ -58,7 +57,7 @@ After Metro, with what has been learned since.
   corners, as keys, app tiles and a coloured note's row are. Hairlines are
   for plain rows of words, and what is pressed among them is a patch inset
   from the edges, as a menu's items are. A row of one line, a name alone,
-  sets it large and light, as Metro set a list; a row of two keeps it light
+  sets it large and light; a row of two keeps it light
   a size down (`name`) over a small muted line, size and ink carrying the
   order rather than weight. `KList` sets
   rows either way: tiles
@@ -67,11 +66,7 @@ After Metro, with what has been learned since.
 - **A header is one line.** A screen, a window or a dialog is headed by one
   band: back where the screen was opened from another, the title, and then
   its actions as icon buttons, close last, all on the title's line, and no
-  count beside the title (a count goes on what it counts), as dialog and
-  page headers are in
-  [Primer](https://primer.style/product/components/dialog/guidelines),
-  [Fluent](https://fluent2.microsoft.design/components/web/react/dialog/usage)
-  and [Carbon](https://carbondesignsystem.com/components/modal/usage).
+  count beside the title (a count goes on what it counts).
   `KPageTitle(actions:)` gives as much room above as at the sides and hangs
   the buttons so the last icon ends on the margin. Nothing in a header hides
   until hovered, and no bar above the title holds only a close.
@@ -98,20 +93,18 @@ After Metro, with what has been learned since.
   "Turn on", "Add", "Change". An ellipsis only on a menu item that asks for
   more before it acts.
 - **One kind of command per place.** A header's actions are icon buttons
-  named by tooltips. `KCommandBar`, labelled commands along the foot after
-  Metro's app bar, is for a screen with more commands than a header holds;
+  named by tooltips. `KCommandBar`, labelled commands along the foot, is for a screen with more commands than a header holds;
   a screen uses one or the other, not both.
 - **Tiles: flat blocks of colour.** `KTile` is the block itself, a swatch's
   paper (or a fill from the theme) to press, with no layout of its own: a
-  key, a folder, anything tiled. `KAppTile` is Metro's tile on it, for what
+  key, a folder, anything tiled. `KAppTile` is a tile on it for what
   opens: its name at its foot on the left, an icon or something live, a
   count; given no swatch, it takes the one nearest its icon's colour
   (`KPictureSwatch`), so another app's tile is coloured as its icon is,
-  still one of the swatches. Both are set on `KGrid`, in Metro's four
-  sizes, in square cells for a start screen, in rows of a set height for a
+  still one of the swatches. Both are set on `KGrid`, in four sizes, in square cells for a start screen, in rows of a set height for a
   keypad.
   A start screen is a `KTileBoard`: tiles where they were put, holes and
-  all (`KTileLayout`, one per count of columns), arranged as Metro's was.
+  all (`KTileLayout`, one per count of columns).
   Its cells keep a phone's size (`KTileBoard.cell`): a wider board has
   more columns of them, not smaller ones, so a small tile's name fits.
   Held, a tile lifts; set down on others, it pushes them down; a row left
@@ -124,7 +117,7 @@ After Metro, with what has been learned since.
   sunken surface, functions on the canvas, what finishes in the accent. It
   is touched as one surface, as a phone's keyboard is: a finger between
   keys presses the nearest, one sliding presses the next, a key is pressed
-  as it lifts, and a pressed key fills with the accent, as Metro's did.
+  as it lifts, and a pressed key fills with the accent.
   Keys never take the focus from the field typed into.
 - **Where you are, at the top.** A screen inside others, a folder in
   folders, keeps its title large and sets the places above it small over
@@ -151,7 +144,7 @@ After Metro, with what has been learned since.
   same place.
 - **Pivots for views of one thing.** `KPivot` sets views side by side under
   large, light, lower-case headers that run off the window's edge, the
-  shown one in the ink and underlined, as Metro's pivot did; a swipe, a
+  shown one in the ink and underlined; a swipe, a
   header pressed or the arrow keys move between them, and a screen reader
   hears tabs.
 - **Pages a swipe apart.** `KPager` is what is under a pivot, and under any
@@ -164,10 +157,9 @@ After Metro, with what has been learned since.
   behind a home or a desktop, its page drawn clear over it (`KPage`'s
   `background`). Words go at the top and foot, where the page's colour lies
   over the picture; what is between draws on its own fills: tiles, stained
-  glass over it (their swatch at half over the picture blurred), as Windows
-  10's were over the start background; a
-  page to read, such as every app, on `KFrosted`: the picture blurred behind
-  it and the page's colour over that, after Fluent's acrylic. Over pages,
+  glass over it (their swatch at half over the picture blurred); a page to
+  read, such as every app, on `KFrosted`: the picture blurred behind it and
+  the page's colour over that. Over pages,
   it drifts by their `position`. Where the picture comes from is the app's,
   by platform: on Android, the system's wallpaper.
 - **A window can be see-through.** `KApp`'s `seeThrough` says the window
@@ -189,8 +181,8 @@ After Metro, with what has been learned since.
 - **Window controls:** `KCaptionButton`, Windows' 46×32 caption buttons, is
   for a title bar that draws window controls in the Windows way; a window
   headed by a `KPageTitle` closes from its header instead.
-- **Learned since Metro:** tooltips naming every icon, a keyboard focus ring on everything
-  focusable (shown for the keyboard, not after a click), contrast checked by
+- **For everyone:** tooltips naming every icon, a keyboard focus ring on
+  everything focusable (shown for the keyboard, not after a click), contrast checked by
   test, hover states for a pointer, reduced motion respected.
 
 The typeface is Hanken Grotesk, 300 to 700 (the site uses it too), and
@@ -225,8 +217,7 @@ desktop), `KWallpaper` (a picture behind a whole screen) and `KFrosted`
 (a surface over it, frosted, or solid where `KTransparency` is off);
 feedback: `KToast` (with `showKToast`, one at a time in `KToasts`, the
 layer over the navigator that `KApp` sets, so a toast is over a dialog),
-`KMessage`, `KProgress` (Metro's running dots where how far is not
-known, shown only once `KMotion.waitDelay` has passed), `KEmpty`, `KBadge`, each of a `KIntent` (neutral, accent, danger)
+`KMessage`, `KProgress` (running dots where how far is not known, shown only once `KMotion.waitDelay` has passed), `KEmpty`, `KBadge`, each of a `KIntent` (neutral, accent, danger)
 where it has one. Inputs: `KRadioGroup` (its mark round, the
 one thing that is not square: a square one reads as a checkbox),
 `KSlider`, `KSelect`, `KSearchField`, `KLink`. Containers: `KToolbar` (one Tab stop),
@@ -405,10 +396,27 @@ marked `@staticIconProvider`, so a release build keeps only the icons an app
 uses (3KB of the font, for Notes). Lucide draws a 2px stroke; it cannot be
 made finer in a font.
 
+## Decisions
+
+- **Dart is the source of truth** for colour, type and space: typed,
+  tested and computed. `tool/tokens.dart` writes them out as DTCG JSON and
+  as the site's CSS, and `tokens_test` fails when those are behind.
+- **Components choose meaning, not looks.** Their styles are private; an
+  app says what a control is for (emphasis, intent, tone) and never
+  restyles one.
+- **The accent follows the system's**, falling back to Klaku blue, and is
+  held to the same contrast as Klaku's own.
+- **The behaviour layer is our own.** A headless library was tried and
+  declined: its controls own their semantics node and take no identifier,
+  so an agent naming `key.7` would press nothing.
+- **Styles stay inside each component**, reading roles, until a second
+  preset (the desktop) needs a style layer of its own.
+
 ## Not yet
 
-- Components not yet built: a date picker, a tree, a menubar. They are in
-  `plan.md`, phase 5.
+- Components not yet built, as no app needs them: a date picker, a tree,
+  a menubar, a number field, data colours for charts. A design-tool
+  library from the tokens is still to come.
 - The files components are used by Klaku Files; still to come are
   reordering a sidebar's section and resizing a table's column from the
   keyboard. A tile let go into another (`KTileBoard.onDropInto`) is not

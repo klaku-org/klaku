@@ -255,7 +255,7 @@ void main() {
         expect(
           tester.getRect(find.byType(KIconButton).first).top,
           moreOrLessEquals(density == KDensity.compact ? 8 : 4, epsilon: 1),
-          reason: 'a header band padded as tightly as Primer\'s dialog header',
+          reason: 'a header band, its buttons a small inset from the top',
         );
         for (final icon
             in find.byType(Icon).evaluate().map((e) => tester.getRect(find.byElementPredicate((x) => x == e)))) {

@@ -5,8 +5,7 @@ import 'metrics.dart';
 /// The layout grid every screen is set on: [columns] across, [gutter]
 /// between them, [margin] from the window's edge to the first; and under
 /// everything a [baseline] of 4px that line heights, row heights and space
-/// all fall on, so words in neighbouring columns share their lines, as in
-/// Metro.
+/// all fall on, so words in neighbouring columns share their lines.
 ///
 /// The columns follow the width: 4 on a phone or a narrow window, 8 on a
 /// tablet or a half screen, 12 wider. The gutter is 8px on a phone or a

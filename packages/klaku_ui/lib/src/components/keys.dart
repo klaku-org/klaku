@@ -9,8 +9,8 @@ import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 import 'surface.dart';
 
-/// What a [KKey] is, which sets its colours: Metro's keyboard, and a
-/// calculator's keypad, after it.
+/// What a [KKey] is, which sets its colours: a keyboard's, or a
+/// calculator's keypad's.
 enum KKeyKind {
   /// What is typed: a letter, a digit. The sunken surface.
   character,
@@ -96,7 +96,7 @@ class KKey {
 /// lands between keys, or in a [KKey.gap], presses the nearest one, and one
 /// that slides from a key to the next presses that one instead, and the
 /// key is pressed when the finger lifts. A pressed key is filled with the
-/// accent, as Metro's were; several fingers press several keys at once.
+/// accent, so the finger over it still sees it went in; several fingers press several keys at once.
 /// A key never takes the focus: the field being typed into keeps it.
 ///
 /// A screen reader hears each key as a button, which a double tap presses.

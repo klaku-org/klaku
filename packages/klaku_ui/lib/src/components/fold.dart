@@ -9,8 +9,7 @@ import 'menu.dart';
 
 /// [children] of a row of commands, as many as fit in [width] and the rest
 /// in a "more" menu at the end, which they keep their icon, label,
-/// shortcut and reason in: a row of commands never clips, as Metro's app
-/// bar never did. Flutter's `OverflowBar` stacks what does not fit; a bar
+/// shortcut and reason in: a row of commands never clips. Flutter's `OverflowBar` stacks what does not fit; a bar
 /// of commands folds it away instead.
 ///
 /// Only [KCommandButton]s fold, from the last: list the most important

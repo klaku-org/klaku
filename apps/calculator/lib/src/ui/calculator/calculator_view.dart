@@ -322,7 +322,8 @@ class _Keypad extends StatelessWidget {
     }
 
     // Backspace while a sum is being written, and held, clears it; clear
-    // once it is empty, for the answer left up. As iOS 18's calculator has it.
+    // once it is empty, for the answer left up: one key, where two would
+    // crowd the keypad.
     final clearKey = view.state.sum.isEmpty
         ? key('C', view.onClear, name: 'Clear')
         : key('C', view.onBackspace, name: 'Backspace', icon: KIcons.delete, onHeld: view.onClear);

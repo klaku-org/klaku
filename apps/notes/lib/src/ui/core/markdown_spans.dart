@@ -8,7 +8,7 @@ import '../../domain/markdown/markdown.dart' as md;
 /// Markers are drawn at no size rather than taken out, so the spans can stand
 /// in for the text of an editable field: where the caret is in the spans is
 /// where it is in the source. Those of whatever [reveal] touches show, faded,
-/// as in Obsidian's live preview, so the markdown being edited can be seen;
+/// so the markdown being edited can be seen and the rest reads as written;
 /// with no [reveal] the note reads as rendered.
 ///
 /// A bullet's `-` is drawn as a dot and a task's `[ ]` as a checkbox, each a

@@ -93,15 +93,15 @@ class KMessage extends StatelessWidget {
 }
 
 /// How far along something is: a bar filled with the accent to [value],
-/// from 0 to 1; or, where it is not known, dots running along it, as
-/// Metro's did. A screen reader hears [label] and how far.
+/// from 0 to 1; or, where it is not known, dots running along it
+/// ([KRunningDots]). A screen reader hears [label] and how far.
 ///
 /// With reduced motion the dots stand still and pulse in place.
 ///
 /// Not known, it shows only once [KMotion.waitDelay] has passed, holding its
 /// place till then, so what loads at once never flashes a loading state;
-/// [delay] off shows it at once, for what plainly takes a while. Material's
-/// indicators leave the wait to the app; this one waits by default.
+/// [delay] off shows it at once, for what plainly takes a while. It waits
+/// by default, so no app has to remember to.
 class KProgress extends StatefulWidget {
   const KProgress({required this.label, this.value, this.delay = true, super.key});
 
