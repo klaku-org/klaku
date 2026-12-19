@@ -1,5 +1,5 @@
-/// A Klaku app's root: [KlakuApp], the design system's [KApp] open to
-/// agents and in the system's accent and contrast.
+/// A Klaku app's root widget, [KlakuApp]: the design system's [KApp], opened to
+/// agents and following the system's accent and contrast.
 library;
 
 export 'src/app.dart';

@@ -7,8 +7,8 @@ import 'package:flutter/services.dart';
 import 'json_file.dart';
 import 'settings.dart';
 
-/// The file on Linux and Android; memory elsewhere, and under `flutter
-/// test`, which must not reach the settings of the desktop it runs on.
+/// A settings file on Linux and Android; memory elsewhere, and under `flutter
+/// test`, which must not touch the settings of the desktop it runs on.
 SettingsSource platformSettings() {
   if (Platform.environment.containsKey('FLUTTER_TEST')) return MemorySettings();
   if (Platform.isLinux) {
@@ -19,8 +19,8 @@ SettingsSource platformSettings() {
   return MemorySettings();
 }
 
-/// The app's own config folder on Android, from its plugin: the other apps'
-/// are theirs, so there each keeps its own.
+/// The app's private config folder on Android, from the plugin. Apps can't read
+/// each other's folders there, so each app keeps its own copy.
 Future<String?> _androidConfig() async {
   try {
     return await const MethodChannel('org.klaku.app/appearance').invokeMethod<String>('configDir');
@@ -30,16 +30,16 @@ Future<String?> _androidConfig() async {
   }
 }
 
-/// [KlakuSettings] in `klaku/settings.json` under the folder [config] gives,
-/// followed as any app changes them.
+/// [KlakuSettings] stored in `klaku/settings.json` under the folder [config]
+/// returns, and updated as any app changes them.
 ///
-/// Read leniently: a missing or broken file is the defaults, and keys this
-/// version does not know are kept for the version that does.
+/// Reads are lenient: a missing or malformed file gives the defaults, and keys
+/// this version doesn't know are preserved for versions that do.
 class FileSettings implements SettingsSource {
   FileSettings(this.config);
 
-  /// The config folder; null where there is none, and the settings are the
-  /// defaults.
+  /// Returns the config folder, or null if there is none, in which case the
+  /// defaults apply.
   final Future<String?> Function() config;
 
   final _written = StreamController<KlakuSettings>.broadcast();

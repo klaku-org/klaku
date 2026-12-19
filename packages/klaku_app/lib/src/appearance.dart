@@ -2,17 +2,17 @@ import 'package:flutter/widgets.dart';
 
 import 'appearance_none.dart' if (dart.library.io) 'appearance_io.dart' as platform;
 
-/// What the system says about how apps should look, beyond what Flutter
-/// already tells (brightness, and high contrast where the platform says).
+/// System appearance preferences beyond what Flutter already provides
+/// (brightness, and high contrast where the platform reports it).
 @immutable
 class SystemAppearance {
   const SystemAppearance({this.accent, this.highContrast = false});
 
-  /// The accent the person chose for their system, if they chose one: the
-  /// XDG portal's `accent-color` on Linux, the system palette on Android.
+  /// The accent color the user chose for their system, if any: the XDG portal's
+  /// `accent-color` on Linux, the system palette on Android.
   final Color? accent;
 
-  /// Whether the system asks for more contrast, where Flutter does not say:
+  /// Whether the system asks for more contrast where Flutter doesn't report it:
   /// the XDG portal's `contrast` on Linux.
   final bool highContrast;
 
@@ -29,10 +29,10 @@ class SystemAppearance {
   String toString() => 'SystemAppearance(accent: $accent, highContrast: $highContrast)';
 }
 
-/// Where a [SystemAppearance] comes from: the platform's, or a test's.
+/// A source of [SystemAppearance]: the platform's, or a test's.
 abstract interface class AppearanceSource {
-  /// The appearance now, and each time it changes. Empty where the platform
-  /// says nothing, as on the web and under `flutter test`.
+  /// The current appearance, then each change. Empty where the platform reports
+  /// nothing, as on the web and under `flutter test`.
   Stream<SystemAppearance> watch();
 
   static AppearanceSource platform() => platformSource();

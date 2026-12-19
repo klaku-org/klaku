@@ -1,12 +1,12 @@
 import 'package:flutter/widgets.dart';
 
-/// A screen asking the system for an access the app cannot work without,
-/// drawn by [builder] with the way to ask, until [hasAccess] says it is
-/// given; then [onGranted].
+/// A screen that asks the system for an access the app needs to work (such as
+/// all-files access). Shows [builder]'s screen until [hasAccess] reports the
+/// access granted, then calls [onGranted].
 ///
-/// Before Android 11 the answer comes in a dialog, and is in when [ask]
-/// returns; after, it comes on resuming from Android's settings, so the
-/// access is checked again each time the app resumes.
+/// Before Android 11, the answer comes from a dialog and is known when [ask]
+/// returns. From Android 11 on, the user answers in system settings, so access
+/// is checked again every time the app resumes.
 class AskForAccess extends StatefulWidget {
   const AskForAccess({
     required this.hasAccess,
@@ -20,7 +20,7 @@ class AskForAccess extends StatefulWidget {
   final Future<void> Function() ask;
   final VoidCallback onGranted;
 
-  /// The screen, given what asks.
+  /// Builds the screen. [onAsk] requests the access.
   final Widget Function(BuildContext context, VoidCallback onAsk) builder;
 
   @override

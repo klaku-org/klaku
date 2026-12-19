@@ -8,13 +8,14 @@ import 'package:klaku_window/klaku_window.dart';
 import 'appearance.dart';
 import 'settings.dart';
 
-/// A Klaku app's root: the design system's [KApp], open to agents under
-/// [id], in the accent the person chose for their system and with the
-/// contrast it asks for, and as Klaku's own settings say ([KlakuSettings]),
-/// followed as they change.
+/// A Klaku app's root widget: the design system's [KApp], opened to agents
+/// under [id], using the accent and contrast the user set for their system, and
+/// applying Klaku's own settings ([KlakuSettings]), updating as any of them
+/// change.
 ///
-/// Everything else is [KApp]'s: the theme follows the system's brightness
-/// unless [themeMode] says otherwise, and density the platform.
+/// Everything else is handled by [KApp]: the theme follows the system
+/// brightness unless [themeMode] overrides it, and the density follows the
+/// platform.
 class KlakuApp extends StatefulWidget {
   const KlakuApp({
     required this.id,
@@ -35,32 +36,35 @@ class KlakuApp extends StatefulWidget {
     super.key,
   });
 
-  /// The app's name among Klaku's, `calculator`: what an agent finds it by.
-  /// Every app built on this is open to agents, when the user opens it
-  /// ([KlakuAgent.listen]).
+  /// The app's Klaku name, e.g. `calculator`, which agents use to find it.
+  /// Every app built on this widget can be opened to agents when the user
+  /// enables it ([KlakuAgent.listen]).
   final String id;
 
   final Widget? home;
 
-  /// The app's name, for the task switcher.
+  /// The app's name, shown in the task switcher.
   final String title;
 
   final KThemeMode themeMode;
 
-  /// Null for the platform's: compact on the desktop, comfortable on a phone.
+  /// The density. If null, uses the platform default: compact on the desktop,
+  /// comfortable on a phone.
   final KDensity? density;
 
-  /// An accent of the app's own, over the system's: one the person chose in
-  /// the app. Null follows the system, or Klaku blue.
+  /// An app-specific accent the user chose in the app, overriding the system
+  /// accent. If null, the system accent is used, or Klaku blue if there is
+  /// none.
   final Color? accent;
 
-  /// Whether the app's window is to be clear where nothing is drawn, for
-  /// its frosted surfaces, a [KSidebar], to let the desktop through: where
-  /// the compositor blurs what is behind ([AppWindow.makeSeeThrough]); an
-  /// opaque window elsewhere. See [KApp.seeThrough].
+  /// Whether the window should be transparent where nothing is drawn, so
+  /// frosted surfaces such as a [KSidebar] show the desktop behind. Only takes
+  /// effect where the compositor blurs behind windows
+  /// ([AppWindow.makeSeeThrough]); the window stays opaque elsewhere. See
+  /// [KApp.seeThrough].
   final bool seeThrough;
 
-  /// Wraps what the app shows, under the theme: for what every page needs,
+  /// Wraps the app's content inside the theme, for things every page needs,
   /// such as a text scale.
   final TransitionBuilder? builder;
 
@@ -70,12 +74,12 @@ class KlakuApp extends StatefulWidget {
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
   final Iterable<Locale> supportedLocales;
 
-  /// Where the system's appearance comes from: the platform's, unless a
-  /// test gives its own.
+  /// Where the system appearance comes from. Defaults to the platform; tests
+  /// can provide their own.
   final AppearanceSource? appearance;
 
-  /// Where Klaku's own settings come from ([KlakuSettings]): the
-  /// platform's, unless a test gives its own.
+  /// Where Klaku's own settings ([KlakuSettings]) come from. Defaults to the
+  /// platform; tests can provide their own.
   final SettingsSource? settings;
 
   @override
@@ -88,7 +92,8 @@ class _KlakuAppState extends State<KlakuApp> {
   var _system = SystemAppearance.none;
   var _settings = KlakuSettings.defaults;
 
-  /// Whether the window was made see-through: asked once, as it is made so.
+  /// Whether the window was made transparent. Evaluated once, when it's made
+  /// so.
   late final _seeThrough = widget.seeThrough && AppWindow.current.makeSeeThrough();
 
   @override

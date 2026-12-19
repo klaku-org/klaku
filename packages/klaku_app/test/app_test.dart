@@ -10,7 +10,7 @@ import 'package:klaku_app/src/appearance_io.dart';
 import 'package:klaku_app/src/settings_io.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-/// A system whose appearance a test sets.
+/// An appearance source whose values a test sets.
 class FakeAppearance implements AppearanceSource {
   final _out = StreamController<SystemAppearance>.broadcast();
 
@@ -20,8 +20,8 @@ class FakeAppearance implements AppearanceSource {
   Stream<SystemAppearance> watch() => _out.stream;
 }
 
-/// The XDG portal's Settings, as GNOME's answers: an accent and a contrast,
-/// and word when they change.
+/// A fake XDG portal Settings service that answers as GNOME's does: an accent
+/// and a contrast, with change signals.
 class FakePortal extends DBusObject {
   FakePortal() : super(DBusObjectPath('/org/freedesktop/portal/desktop'));
 

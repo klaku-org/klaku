@@ -1,6 +1,6 @@
 import 'appearance.dart';
 
-/// On the web, the system says nothing beyond what Flutter tells.
+/// On the web, nothing is known beyond what Flutter reports.
 AppearanceSource platformSource() => const _None();
 
 class _None implements AppearanceSource {

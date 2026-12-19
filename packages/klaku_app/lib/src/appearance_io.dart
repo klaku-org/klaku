@@ -7,8 +7,9 @@ import 'package:flutter/widgets.dart';
 
 import 'appearance.dart';
 
-/// Linux's (the XDG desktop portal) or Android's; nothing elsewhere, or
-/// under `flutter test`, which must not reach the desktop it runs on.
+/// The XDG desktop portal on Linux, or the system palette on Android. Nothing
+/// on other platforms, or under `flutter test`, which must not read the
+/// appearance of the desktop it runs on.
 AppearanceSource platformSource() {
   if (Platform.environment.containsKey('FLUTTER_TEST')) return const _None();
   if (Platform.isLinux) return PortalAppearance();
@@ -24,8 +25,8 @@ class _None implements AppearanceSource {
 }
 
 /// The XDG desktop portal's `org.freedesktop.appearance` settings, read over
-/// the session bus and followed as they change: GNOME's, KDE's, any
-/// desktop's that has a portal. Without one, nothing.
+/// the session bus and updated as they change. Works on any desktop with a
+/// portal (GNOME, KDE, …); without one, reports nothing.
 class PortalAppearance implements AppearanceSource {
   PortalAppearance({DBusClient Function()? connect}) : _connect = connect ?? DBusClient.session;
 
@@ -102,8 +103,9 @@ class PortalAppearance implements AppearanceSource {
     return out.stream;
   }
 
-  /// The portal's accent, `(ddd)` sRGB from 0 to 1; null where unset, which
-  /// it says by a value out of that range.
+  /// Parses the portal's accent, an `(ddd)` struct of sRGB channels from 0 to
+  /// 1. Returns null if unset, which the portal signals with values out of that
+  /// range.
   static Color? accentOf(DBusValue? value) {
     if (value is! DBusStruct || value.children.length != 3) return null;
     final channels = [for (final c in value.children) c is DBusDouble ? c.value : -1.0];
@@ -111,13 +113,13 @@ class PortalAppearance implements AppearanceSource {
     return Color.from(alpha: 1, red: channels[0], green: channels[1], blue: channels[2]);
   }
 
-  /// The portal's contrast: 1 is high.
+  /// Parses the portal's contrast setting, where 1 means high contrast.
   static bool highContrastOf(DBusValue? value) => value is DBusUint32 && value.value == 1;
 }
 
-/// Android's accent: the system palette's (Android 12 on), from the
-/// app's plugin; read again whenever the app comes back to the front, as
-/// the person may have changed it meanwhile.
+/// The Android system palette's accent (Android 12 and later), read through the
+/// app's plugin. Read again each time the app returns to the foreground, since
+/// the user may have changed it in the meantime.
 class AndroidAppearance implements AppearanceSource {
   const AndroidAppearance();
 

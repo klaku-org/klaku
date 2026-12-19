@@ -3,13 +3,14 @@ import 'dart:io' show FileSystemMoveEvent;
 
 import 'package:file/file.dart';
 
-/// Writes [contents] to [file] by way of a hidden file beside it, renamed
-/// over it, so a write cut short leaves the last one whole and nothing that
-/// lists the folder takes the half-written one for a file of its own.
+/// Writes [contents] to [file] atomically: it writes a hidden temporary file
+/// next to it and renames it over the target, so an interrupted write leaves
+/// the previous version intact, and nothing listing the folder mistakes the
+/// partial file for a real one.
 ///
-/// The folder is made where it is missing, unless [makesFolder] is false:
-/// for a file kept inside a folder of the person's, which a write must not
-/// bring back once they have deleted it.
+/// Creates the folder if it's missing, unless [makesFolder] is false. Use false
+/// for files inside the user's own folders, which a write must not recreate
+/// after the user deleted them.
 Future<void> writeAtomically(File file, String contents, {bool makesFolder = true}) async {
   if (makesFolder) await file.parent.create(recursive: true);
   final temp = file.parent.childFile('.${file.basename}.tmp');
@@ -17,17 +18,18 @@ Future<void> writeAtomically(File file, String contents, {bool makesFolder = tru
   await temp.rename(file.path);
 }
 
-/// A JSON file an app keeps: its settings, a layout, words it has learned.
+/// A JSON file an app keeps, such as its settings, a layout, or learned words.
 ///
-/// Read leniently, since the file is the app's own and only ever a cache of
-/// choices: missing or broken, it is null, and [readMap] an empty map, so a
-/// reader falls back to its defaults. Written whole and atomically.
+/// Reads are lenient, since the file is the app's own and only stores
+/// preferences: a missing or malformed file reads as null (or an empty map from
+/// [readMap]), so callers fall back to their defaults. Writes replace the whole
+/// file atomically.
 class JsonFile {
   JsonFile(this.file, {this.makesFolder = true});
 
   final File file;
 
-  /// Whether a write makes the file's folder where it is missing; see
+  /// Whether a write creates the file's folder when it's missing. See
   /// [writeAtomically].
   final bool makesFolder;
 
@@ -41,8 +43,8 @@ class JsonFile {
     }
   }
 
-  /// The file's object, or an empty one where it holds none: the form
-  /// every settings file takes, its keys read one by one.
+  /// The file's top-level object, or an empty map if it doesn't contain one.
+  /// Settings files take this form and are read key by key.
   Future<Map<String, Object?>> readMap() async => switch (await read()) {
     final Map<String, Object?> json => json,
     _ => {},
@@ -51,12 +53,14 @@ class JsonFile {
   Future<void> write(Object json) =>
       writeAtomically(file, const JsonEncoder.withIndent('  ').convert(json), makesFolder: makesFolder);
 
-  /// Writes [changes] over what the file holds, keeping the keys it does not
-  /// name, so a newer version's settings survive an older one's write.
+  /// Writes [changes] over the file's contents, keeping keys it doesn't
+  /// mention, so settings written by a newer version survive a write by an
+  /// older one.
   Future<void> merge(Map<String, Object?> changes) async => write({...await readMap(), ...changes});
 
-  /// An event whenever the file may have changed, by this process or
-  /// another. Watched through its folder, as a write renames a file over it.
+  /// Emits whenever the file may have changed, by this process or another.
+  /// Watches the parent folder, because writes replace the file by renaming
+  /// over it.
   Stream<void> get changes async* {
     await file.parent.create(recursive: true);
     yield* file.parent
@@ -66,7 +70,7 @@ class JsonFile {
   }
 }
 
-/// The folder settings go in on Linux, by the XDG base directory spec:
-/// `$XDG_CONFIG_HOME`, or `~/.config` where that is unset.
+/// The folder for settings on Linux, per the XDG base directory spec:
+/// `$XDG_CONFIG_HOME`, or `~/.config` if unset.
 String configHome(Map<String, String> environment) =>
     environment['XDG_CONFIG_HOME'] ?? '${environment['HOME'] ?? '.'}/.config';
