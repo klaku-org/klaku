@@ -3,30 +3,30 @@ import 'package:file/memory.dart';
 
 import 'keyboard_setup.dart';
 
-/// Everything the keyboard runs over that differs by platform: where it
-/// keeps the words it learns and its settings, and how it is set up with
-/// the system. Each platform makes its own in one place: Android's and the
-/// desktop's in `native_environment.dart`, the web demo's
-/// [KeyboardEnvironment.memory]. A service added here is one every
-/// platform has to say how it gives.
+/// Everything the keyboard depends on that differs by platform: where it stores
+/// learned words and settings, and how it's set up with the system. Each
+/// platform builds its environment in one place: Android's and the desktop's in
+/// `native_environment.dart`, the web demo's with [KeyboardEnvironment.memory].
+/// Adding a service here means every platform must provide it.
 ///
-/// What it types into is not here: that is which window it is drawn in,
-/// Android's keyboard window or a field above it, not where it runs.
+/// The text field it types into isn't part of the environment: that depends on
+/// which window the keyboard is drawn in (Android's keyboard window, or a demo
+/// field above it), not on the platform.
 class KeyboardEnvironment {
   const KeyboardEnvironment({required this.folder, this.setup});
 
-  /// Kept in memory, gone with the page: the web demo.
+  /// Stored in memory and lost when the page closes, for the web demo.
   KeyboardEnvironment.memory() : this(folder: MemoryFileSystem().directory('/keyboard'));
 
-  /// The folder the keyboard keeps its files in.
+  /// The folder where the keyboard stores its files.
   final Directory folder;
 
-  /// Where the words learned from the person typing are kept.
+  /// The file of words learned from the user's typing.
   File get personalWords => folder.childFile('words.json');
 
   File get settings => folder.childFile('settings.json');
 
-  /// Setting the keyboard up with the system, where there is that to do:
-  /// on Android. Without it the app is the keyboard to try.
+  /// Setup with the system, where it's needed (Android). Without it, the app
+  /// runs as a demo.
   final KeyboardSetup? setup;
 }

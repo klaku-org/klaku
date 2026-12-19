@@ -8,8 +8,8 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import 'support.dart';
 
-/// The keyboard as an agent, or a screen reader, has it: every page of
-/// keys, and the words suggested, each a button named for what it types.
+/// The keyboard as an agent or screen reader sees it: every page of keys, and
+/// the suggestions, each a button labelled with what it types.
 void main() {
   testWidgets('letters, suggestions, digits and symbols', (tester) async {
     final f = Fixture();

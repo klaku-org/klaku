@@ -15,23 +15,24 @@ import 'src/ui/demo/demo_page.dart';
 import 'src/ui/keyboard/keyboard_page.dart';
 import 'src/ui/keyboard/keyboard_view_model.dart';
 
-/// Where the keyboard runs: the phone, the desktop, or the web demo.
+/// The environment for where the keyboard runs: the phone, the desktop, or the
+/// web demo.
 Future<KeyboardEnvironment> _environment() async {
   if (kIsWeb) return KeyboardEnvironment.memory();
   if (defaultTargetPlatform == TargetPlatform.android) return androidEnvironment();
   return desktopEnvironment();
 }
 
-/// The words learned from the person typing, as [environment] keeps them.
+/// The store of words learned from the user's typing, in [environment]'s file.
 PersonalWordsStore _personalWords(KeyboardEnvironment environment) =>
     PersonalWordsStore(JsonFile(environment.personalWords))..load();
 
-/// The settings, as [environment] keeps them.
+/// The settings store, in [environment]'s file.
 SettingsStore _settings(KeyboardEnvironment environment) => SettingsStore(JsonFile(environment.settings))..load();
 
-/// The app as opened: where the system has the keyboard set up, as on the
-/// phone, setting it up, then its settings and the words it has learned;
-/// anywhere else, the keyboard to try, typing into a field above it.
+/// The app's entry point. Where the keyboard must be set up with the system (on
+/// a phone), it shows setup, then the settings and the learned words. Elsewhere
+/// it shows a demo: a field with the keyboard below it.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final environment = await _environment();
@@ -68,8 +69,8 @@ Future<void> main() async {
   );
 }
 
-/// The keyboard itself, run by Android's `KeyboardService` in an engine of
-/// its own and drawn in the keyboard's window.
+/// The keyboard itself, run by Android's `KeyboardService` in its own engine
+/// and drawn in the system's keyboard window.
 @pragma('vm:entry-point')
 Future<void> keyboardMain() async {
   WidgetsFlutterBinding.ensureInitialized();

@@ -3,20 +3,21 @@ import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
-/// The words the keyboard has learned, drawn from values alone: a field to
-/// add one, and each, A to Z, to delete; or, with none, how one is learned.
-/// The keyboard reads them again at the next field.
+/// The words the keyboard has learned, drawn from plain values: a field to add
+/// a word, and each word alphabetically with a delete action; or, if there are
+/// none, an explanation of how words are learned. The keyboard reloads them for
+/// the next field.
 class WordsView extends StatefulWidget {
   const WordsView({required this.words, required this.onAdd, required this.onForget, this.onBack, super.key});
 
-  /// The words learned, A to Z.
+  /// The learned words, alphabetically.
   final List<String> words;
 
-  /// A word typed to add: whether it was one, and was added.
+  /// Adds a typed word. Returns whether it was learnable and was added.
   final bool Function(String word) onAdd;
   final ValueChanged<String> onForget;
 
-  /// Back to the keyboard's settings, from the trail; none leaves it out.
+  /// Goes back to the keyboard settings from the trail. Omitted when null.
   final VoidCallback? onBack;
 
   @override

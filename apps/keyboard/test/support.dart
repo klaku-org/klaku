@@ -16,14 +16,14 @@ import 'package:klaku_keyboard/src/ui/demo/demo_page.dart';
 import 'package:klaku_keyboard/src/ui/keyboard/keyboard_view_model.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-/// A few words to suggest from.
+/// A small word list to suggest from.
 final testWords = Words({'hello': 120, 'help': 130, 'the': 222, 'they': 180, 'world': 110}, shortcuts: {'im': "I'm"});
 
-/// Unicode's emoji, all of them.
+/// All of Unicode's emoji.
 final testEmoji = KEmojiGroup.parse(File('../../packages/klaku_ui/assets/emoji/emoji.txt').readAsStringSync());
 
-/// The keyboard typing into a field in the page, as on the desktop, on a
-/// phone's screen.
+/// The keyboard typing into a field in the page, as on the desktop, at a
+/// phone's screen size.
 class Fixture {
   Fixture({Field field = Field.prose}) : input = ControllerTextInput(TextEditingController(), field: field) {
     viewModel = KeyboardViewModel(
@@ -35,11 +35,11 @@ class Fixture {
     );
   }
 
-  /// The words learned, in a file kept in memory.
+  /// The learned words file, in memory.
   late final wordsFile = JsonFile(_files.file('/keyboard/words.json'));
   late final personal = PersonalWordsStore(wordsFile);
 
-  /// The settings, in a file kept in memory.
+  /// The settings file, in memory.
   late final settings = SettingsStore(JsonFile(_files.file('/keyboard/settings.json')));
   final _files = MemoryFileSystem();
 
@@ -64,7 +64,7 @@ class Fixture {
   }
 }
 
-/// Presses the key named [id] (`key.q`, `key.space`) as a finger would.
+/// Taps the key with identifier [id] (`key.q`, `key.space`) as a finger would.
 Future<void> press(WidgetTester tester, String id) async {
   await tester.tap(find.byWidgetPredicate((w) => w is Semantics && w.properties.identifier == id));
   await tester.pump();
@@ -83,7 +83,7 @@ Future<void> typeOut(WidgetTester tester, String letters) async {
   }
 }
 
-/// The words in [file], as the store would read them.
+/// The words stored in [file], as the store would read them.
 Future<PersonalWords> wordsIn(JsonFile file) async => PersonalWords.fromJson(await file.read());
 
 /// The app over [setup], with two words learned.

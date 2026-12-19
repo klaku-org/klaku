@@ -6,22 +6,23 @@ import '../../domain/setup_step.dart';
 
 export '../../domain/setup_step.dart';
 
-/// Setting the keyboard up, which only the system's own screens can do.
+/// Enabling and selecting the keyboard, which only the system's own settings
+/// screens can do.
 abstract interface class KeyboardSetup {
   Future<SetupStep> step();
 
-  /// An event whenever the step may have changed: the app back in front,
-  /// the system's list of keyboards closed.
+  /// Emits whenever the setup step may have changed: when the app returns to
+  /// the foreground, or the system's keyboard picker closes.
   Stream<void> get changes;
 
-  /// Opens the system's list of keyboards, to turn this one on.
+  /// Opens the system's list of keyboards so the user can enable this one.
   Future<void> turnOn();
 
-  /// Asks which keyboard to type with.
+  /// Opens the system picker for which keyboard to type with.
   Future<void> choose();
 }
 
-/// Android's input method settings, over a channel to `MainActivity`.
+/// Android's input method settings, reached over a channel to `MainActivity`.
 class AndroidKeyboardSetup implements KeyboardSetup {
   AndroidKeyboardSetup({MethodChannel? channel})
     : _channel = channel ?? const MethodChannel('org.klaku.keyboard/setup') {

@@ -3,9 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
-/// The app as opened once the keyboard is set up, drawn from values alone:
-/// a field to try it in, the words it has learned, whether it corrects
-/// typos, and the keyboard typed with.
+/// The app's main screen once the keyboard is set up, drawn from plain values:
+/// a field to try the keyboard, the learned words, the autocorrect setting, and
+/// the active keyboard.
 class SettingsView extends StatelessWidget {
   const SettingsView({
     required this.words,
@@ -16,17 +16,17 @@ class SettingsView extends StatelessWidget {
     super.key,
   });
 
-  /// How many words it has learned.
+  /// How many words the keyboard has learned.
   final int words;
 
-  /// Whether a word is corrected as it is ended.
+  /// Whether autocorrect is on.
   final bool autocorrect;
 
-  /// The words learned, opened.
+  /// Opens the list of learned words.
   final VoidCallback onWords;
   final ValueChanged<bool> onAutocorrect;
 
-  /// The system's list of keyboards, to type with another.
+  /// Opens the system's keyboard picker to switch to another keyboard.
   final VoidCallback onChoose;
 
   @override

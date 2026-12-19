@@ -3,9 +3,9 @@ import 'package:flutter/services.dart';
 
 import '../../domain/words.dart';
 
-/// The English words the keyboard suggests from, in the app's assets; see
-/// `tool/words.dart`. Read off the main isolate where there is one: there
-/// are sixty thousand.
+/// Loads the English word list the keyboard suggests from, from the app's
+/// assets (see `tool/words.dart`). Parsed off the main isolate where possible,
+/// since it has about sixty thousand words.
 Future<Words> loadWords([AssetBundle? bundle]) async {
   final list = await (bundle ?? rootBundle).loadString('assets/words/en.txt');
   return compute(Words.parse, list);

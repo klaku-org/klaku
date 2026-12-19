@@ -7,9 +7,9 @@ import '../setup/setup_view.dart';
 import '../words/words_page.dart';
 import 'app_view_model.dart';
 
-/// The app at work: until the keyboard is set up, [SetupView]; then
-/// [SettingsView], the words opening over it. Asks the system where it
-/// stands once opened, and nothing is drawn until it has said.
+/// The running app: [SetupView] until the keyboard is set up, then
+/// [SettingsView], with the word list opening over it. Checks the setup status
+/// when opened, and draws nothing until the system answers.
 class AppPage extends StatefulWidget {
   const AppPage({required this.viewModel, super.key});
 

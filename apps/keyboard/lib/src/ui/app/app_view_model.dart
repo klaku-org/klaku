@@ -7,9 +7,9 @@ import '../../data/repositories/settings_store.dart';
 import '../../data/services/keyboard_setup.dart';
 import '../../domain/personal_words.dart';
 
-/// The app as opened: how far the keyboard is set up, its settings, and
-/// the words it has learned, read again whenever the app comes back from
-/// the system's screens, or from typing elsewhere.
+/// The app's state: setup progress, settings and learned words. Reloaded
+/// whenever the app returns from the system's screens or from typing in another
+/// app.
 class AppViewModel extends ChangeNotifier {
   AppViewModel(this._setup, this.words, this.settings) {
     _changes = _setup.changes.listen((_) => refresh());
@@ -36,7 +36,8 @@ class AppViewModel extends ChangeNotifier {
 
   Future<void> choose() => _setup.choose();
 
-  /// Adds [word], typed by hand, if it is one: whether it was.
+  /// Adds [word], typed by the user, if it's learnable. Returns whether it was
+  /// added.
   bool add(String word) {
     final trimmed = word.trim();
     if (!isLearnable(trimmed)) return false;

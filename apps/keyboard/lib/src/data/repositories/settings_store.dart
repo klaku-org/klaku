@@ -4,16 +4,16 @@ import 'package:flutter/foundation.dart';
 
 import 'package:klaku_app/klaku_app.dart' show JsonFile;
 
-/// The keyboard's settings, kept in their file at each change: whether it
-/// corrects a word as it is ended. The app sets them; the keyboard reads
-/// them again at each field.
+/// The keyboard's settings, saved to their file on every change: currently just
+/// whether autocorrect is on. The app changes them; the keyboard reloads them
+/// for each new field.
 class SettingsStore extends ChangeNotifier {
   SettingsStore(this._file);
 
   final JsonFile _file;
 
-  /// Whether a word not known is corrected to the one surely meant, as it
-  /// is ended: on unless turned off.
+  /// Whether an unknown word is corrected to the word clearly intended when
+  /// it's finished. On by default.
   bool get autocorrect => _autocorrect;
   bool _autocorrect = true;
 
@@ -32,6 +32,6 @@ class SettingsStore extends ChangeNotifier {
     _saving = _saving.then((_) => _file.write({'autocorrect': on}));
   }
 
-  /// Done once every change is written.
+  /// Completes once every pending change has been written.
   Future<void> get saved => _saving;
 }

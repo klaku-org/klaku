@@ -10,8 +10,7 @@ import 'package:klaku_ui/testing.dart';
 import 'agent_test.dart' show FakeSetup;
 import 'support.dart';
 
-/// Every screen of the keyboard, light and dark, as goldens in
-/// `test/screens/`.
+/// Goldens of every keyboard screen, light and dark, in `test/screens/`.
 void main() {
   testScreens('letters, suggestions, digits and symbols', (tester, scheme) async {
     await Fixture().pump(tester);

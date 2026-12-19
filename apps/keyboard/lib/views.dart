@@ -1,5 +1,5 @@
-/// The keyboard, its setup, settings and words drawn from values alone,
-/// with what to make them from: what the Widgetbook shows them by.
+/// The keyboard, setup, settings and word list views, which draw from plain
+/// values, plus the types needed to build those values. Used by the Widgetbook.
 library;
 
 export 'src/domain/field.dart';

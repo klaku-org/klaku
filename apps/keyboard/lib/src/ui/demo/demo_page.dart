@@ -4,8 +4,8 @@ import 'package:klaku_ui/klaku_ui.dart';
 import '../keyboard/keyboard_page.dart';
 import '../keyboard/keyboard_view_model.dart';
 
-/// The keyboard to try where it cannot be the system's, on the desktop and
-/// the web: a field, and the keyboard under it typing into it.
+/// A demo of the keyboard where it can't be the system keyboard (desktop and
+/// web): a field with the keyboard below it, typing into it.
 class DemoPage extends StatelessWidget {
   const DemoPage({required this.viewModel, required this.controller, super.key});
 

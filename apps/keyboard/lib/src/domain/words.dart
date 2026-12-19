@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'layout.dart';
 
-/// The words the keyboard knows, and how common each is: what it suggests
-/// from as a word is typed.
+/// The words the keyboard knows and how common each is, for suggesting words as
+/// they're typed.
 class Words {
   Words(Map<String, int> frequencies, {Map<String, String> shortcuts = const {}})
     : _shortcuts = {for (final MapEntry(:key, :value) in shortcuts.entries) key.toLowerCase(): value} {
@@ -19,8 +19,8 @@ class Words {
     _sorted = _frequency.keys.toList()..sort();
   }
 
-  /// A list as `tool/words.dart` writes it: `word frequency` a line, then
-  /// `typed =Written` for each shortcut.
+  /// Parses a word list in the format `tool/words.dart` writes: one `word
+  /// frequency` per line, then one `typed =Written` line per shortcut.
   factory Words.parse(String list) {
     final frequencies = <String, int>{};
     final shortcuts = <String, String>{};
@@ -46,16 +46,15 @@ class Words {
 
   bool contains(String word) => _frequency.containsKey(word.toLowerCase());
 
-  /// Up to [count] words for [typed], the likeliest first: a shortcut
-  /// (`im`, I'm), the word itself if known, words it begins, and words
-  /// one slip away (a letter missed, one too many, one wrong, two swapped),
-  /// which rank below a word as common that it begins. Each in [typed]'s
-  /// case: `Th` suggests `The`, `THE` stays in capitals.
+  /// Up to [count] suggestions for [typed], most likely first: a shortcut (`im`
+  /// → I'm), the word itself if known, words it's the start of, and words one
+  /// slip away (a letter missed, one extra, one wrong, two swapped), which rank
+  /// below an equally common completion. Each is returned in [typed]'s case:
+  /// `Th` suggests `The`, and `THE` stays uppercase.
   ///
-  /// [own] are words of one's own, with how common each is: they come
-  /// before any of the list's, a word begun or one slip away, but for the
-  /// word typed itself, as what one types oneself is likelier than what
-  /// most people do.
+  /// [own] are the user's own words with their frequencies. They rank above any
+  /// list word, completion or slip, except the typed word itself, since what
+  /// you type yourself is more likely than what most people type.
   List<String> suggest(String typed, {int count = 3, Map<String, int> own = const {}}) {
     if (typed.isEmpty) return const [];
     final lower = typed.toLowerCase();
@@ -90,14 +89,14 @@ class Words {
     return [for (final word in ranked.take(count)) _inCaseOf(typed, word)];
   }
 
-  /// How much less likely a word one slip away is than one begun.
+  /// How much less likely a word one slip away is than a completion.
   static const _slipCost = 30;
 
-  /// What puts one's own words above the list's, whose frequencies run to
-  /// 255, and below the word typed, at 500 and over.
+  /// The bonus that ranks the user's own words above list words (whose
+  /// frequencies go up to 255) and below the typed word itself (500 and above).
   static const _ownFirst = 256;
 
-  /// Every word longer than [prefix] that begins with it.
+  /// Every word longer than [prefix] that starts with it.
   Iterable<String> _beginning(String prefix) sync* {
     var low = 0, high = _sorted.length;
     while (low < high) {
@@ -113,14 +112,16 @@ class Words {
     }
   }
 
-  /// What [typed], ended, is corrected to, if anything: the word it was
-  /// surely meant to be. Nothing for a word known, the list's or [own], or
-  /// one too short to tell; a shortcut for one that is no word (`im`,
-  /// I'm); else the likeliest word a finger's slip away (a key beside the
-  /// one meant, two swapped, or, in a longer word, a letter missed or one
-  /// too many), if it is a common word and clearly likelier than the next.
-  /// A word [typed] begins is no correction: it may be cut short on
-  /// purpose.
+  /// What [typed] should be corrected to when finished, if anything: the word
+  /// it was clearly meant to be.
+  ///
+  /// Returns null for a known word (from the list or [own]) or one too short to
+  /// judge. Returns a shortcut's expansion for a non-word shortcut (`im` →
+  /// I'm). Otherwise returns the most likely word one finger slip away (an
+  /// adjacent key, two letters swapped, or in a longer word a letter missed or
+  /// one extra), if it's a common word and clearly more likely than the
+  /// runner-up. Never corrects to a word that [typed] is the start of, since
+  /// the user may have shortened it on purpose.
   String? correction(String typed, {Map<String, int> own = const {}}) {
     final lower = typed.toLowerCase();
     final ownByTyping = {
@@ -156,29 +157,31 @@ class Words {
     return _inCaseOf(typed, ranked.first.key);
   }
 
-  /// A word shorter is corrected only by a shortcut: two letters are one
-  /// slip from too many words to tell which was meant.
+  /// Shorter words are only corrected through shortcuts: two letters are one
+  /// slip away from too many words to tell which was meant.
   static const _shortestCorrected = 3;
 
-  /// How much less likely a letter missed or one too many is than a key
-  /// beside the one meant or two swapped, which leave a word as long.
+  /// How much less likely a missing or extra letter is than an adjacent key or
+  /// a swap, which keep the word's length.
   static const _resizeCost = 40;
 
-  /// A word shorter is corrected only to one as long.
+  /// Shorter words are only corrected to words of the same length.
   static const _shortestResized = 4;
 
-  /// How common a word is to be corrected to, on the list's scale of 0 to
-  /// 255: the commonest twelve thousand or so, and one's own.
+  /// The minimum frequency of a correction target, on the list's 0–255 scale:
+  /// roughly the 12,000 most common words, plus the user's own.
   static const _commonEnough = 100;
 
-  /// How much likelier than the next a word is to be corrected to.
+  /// How much more likely than the runner-up a word must be to be used as a
+  /// correction.
   static const _clearlyLikelier = 20;
 
-  /// Every string one slip from [word].
+  /// Every string one slip away from [word].
   static Iterable<String> _slips(String word) => _slipsBeside(word).map((slip) => slip.$1);
 
-  /// Every string one slip from [word], and whether a finger makes the
-  /// slip: all but a key pressed for one across the keyboard from it.
+  /// Every string one slip away from [word], and whether it's a plausible
+  /// finger slip: everything except a key replaced by one far away on the
+  /// keyboard.
   static Iterable<(String, bool)> _slipsBeside(String word) sync* {
     for (var i = 0; i <= word.length; i++) {
       final (head, tail) = (word.substring(0, i), word.substring(i));
@@ -200,10 +203,9 @@ class Words {
   }
 }
 
-/// The word [before] the cursor ends in, being typed: its letters and
-/// apostrophes back to the last space or stop, and hyphens joined to them
-/// ("e-bi", "e-"); a hyphen with a space before it is a dash. Empty after
-/// a space.
+/// The word being typed at the end of [before]: its letters and apostrophes
+/// back to the last space or punctuation, including attached hyphens ("e-bi",
+/// "e-"). A hyphen preceded by a space is a dash. Empty after a space.
 String wordBefore(String before) => _word.firstMatch(before)?.group(0) ?? '';
 
 final _word = RegExp(r"[\p{L}']+(?:-[\p{L}']*)*$", unicode: true);

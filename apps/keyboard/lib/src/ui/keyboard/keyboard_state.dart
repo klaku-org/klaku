@@ -7,9 +7,10 @@ import '../../domain/layout.dart';
 /// Shift: off, on for the next letter, or locked on.
 enum ShiftState { off, once, locked }
 
-/// What the keyboard shows, as values: the field typed into, the page of
-/// keys and shift, the words suggested, and the emoji.
-/// `KeyboardViewModel.state` is it now; a story makes one.
+/// Everything the keyboard shows, as plain values: the target field, the
+/// current page and shift state, the suggestions, and the emoji.
+/// `KeyboardViewModel.state` builds the current one; Widgetbook stories build
+/// their own.
 @immutable
 class KeyboardState {
   const KeyboardState({
@@ -30,35 +31,37 @@ class KeyboardState {
   final KeyPage page;
   final ShiftState shift;
 
-  /// Words for the one being typed, likeliest first.
+  /// Suggestions for the word being typed, most likely first.
   final List<String> suggestions;
 
-  /// The word being typed, not one known: offered as typed, to keep it so
-  /// and learn it.
+  /// The word being typed, if it isn't a known word: offered as typed so the
+  /// user can keep it and have it learned.
   final String? typed;
 
-  /// What the word being typed becomes when ended, first of [suggestions]:
-  /// what a space or a stop writes.
+  /// What the word being typed becomes when it's finished (the first of
+  /// [suggestions]): what a space or punctuation will write.
   final String? correction;
 
-  /// Those of [suggestions] learned from the person typing, which they may
-  /// ask the keyboard to forget.
+  /// The [suggestions] learned from the user's typing, which they can ask the
+  /// keyboard to forget.
   final Set<String> own;
 
-  /// A word of one's own, held in the suggestions, asked whether to forget.
+  /// A learned word long-pressed in the suggestions, pending confirmation to
+  /// forget it.
   final String? forgetting;
 
-  /// Unicode's groups of emoji, those the system draws.
+  /// Unicode's emoji groups, limited to emoji the system can draw.
   final List<KEmojiGroup> emoji;
 
-  /// The emoji typed last, the latest first.
+  /// Recently typed emoji, most recent first.
   final List<KEmoji> recent;
 
-  /// The skin tone last chosen for each emoji that has them, by its text.
+  /// The last skin tone chosen for each emoji that has tones, keyed by the base
+  /// emoji's text.
   final Map<String, KEmoji> tones;
 
   List<List<Keycap>> get rows => rowsOf(page, field);
 
-  /// [emoji] as the picker shows it: in the skin tone last chosen for it.
+  /// [emoji] as the picker shows it: in its last chosen skin tone.
   KEmoji shown(KEmoji emoji) => tones[emoji.text] ?? emoji;
 }

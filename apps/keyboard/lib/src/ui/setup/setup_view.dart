@@ -3,13 +3,13 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/setup_step.dart';
 
-/// The app as opened before the keyboard can be typed with, drawn from
-/// values alone: the two steps the system asks for, the one to do now the
-/// primary.
+/// The app's screen before the keyboard can be used, drawn from plain values:
+/// the two steps the system requires, with the current one as the primary
+/// action.
 class SetupView extends StatelessWidget {
   const SetupView({required this.step, required this.onTurnOn, required this.onChoose, super.key});
 
-  /// How far setting up is: off, or on and not chosen.
+  /// Setup progress: disabled, or enabled but not selected.
   final SetupStep step;
 
   final VoidCallback onTurnOn;

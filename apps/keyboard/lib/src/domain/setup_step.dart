@@ -1,3 +1,3 @@
-/// Where the keyboard stands with the system: turned on in its settings,
-/// and chosen as the one to type with.
+/// How far the keyboard is set up with the system: enabled in settings, and
+/// selected as the active keyboard.
 enum SetupStep { off, on, chosen }

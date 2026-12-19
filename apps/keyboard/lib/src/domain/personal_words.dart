@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-/// A word of one's own, not in the keyboard's list: how it is spelled, and
-/// how many times it has been written.
+/// A word of the user's own that isn't in the keyboard's list: its spelling and
+/// how many times it's been typed.
 class PersonalWord {
   const PersonalWord(this.spelling, this.uses);
 
@@ -9,15 +9,15 @@ class PersonalWord {
   final int uses;
 }
 
-/// The words the keyboard has learned from the person typing, each when
-/// they said so: kept as typed over a correction or a suggestion, or added
-/// by hand. Kept by how it is typed, in lower case.
+/// The words the keyboard has learned from the user, each only when they chose
+/// it: kept as typed over a correction or a suggestion, or added manually.
+/// Keyed by their lowercase form.
 class PersonalWords {
   const PersonalWords([this._words = const {}]);
 
-  /// Read from [toJson]'s, or from a file of before, which counted every
-  /// word not in the list and learned one at two: those under two were
-  /// never learned, and are left behind.
+  /// Parses the format [toJson] writes, or the older format, which counted
+  /// every unknown word and learned it at two uses; words with fewer than two
+  /// uses were never learned and are dropped.
   factory PersonalWords.fromJson(Object? json) {
     if (json is! Map) return const PersonalWords();
     final (words, least) = json['learned'] is Map ? (json['learned'] as Map, 1) : (json['words'], 2);
@@ -35,21 +35,21 @@ class PersonalWords {
 
   final Map<String, PersonalWord> _words;
 
-  /// The words learned, A to Z.
+  /// The learned words, alphabetically.
   List<String> get learned =>
       [for (final word in _words.values) word.spelling]..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
 
   bool knows(String word) => _words.containsKey(word.toLowerCase());
 
-  /// The words learned, and how common each is to suggest it by: as common
-  /// as a fairly common word, more so the more it is used.
+  /// The learned words with the frequency to suggest them by: as common as a
+  /// fairly common word, rising with use.
   Map<String, int> get frequencies => {
     for (final word in _words.values) word.spelling: math.min(255, 130 + 10 * word.uses),
   };
 
-  /// [word], one learned, written again: suggested sooner. [atStart] where
-  /// it started a sentence, so its capital may not be its own, and the
-  /// spelling learned is kept.
+  /// Records that the learned [word] was typed again, so it's suggested sooner.
+  /// Set [atStart] when it started a sentence: its capital may not be part of
+  /// its spelling, so the learned spelling is kept.
   PersonalWords used(String word, {bool atStart = false}) {
     final key = word.toLowerCase();
     final had = _words[key];
@@ -57,7 +57,7 @@ class PersonalWords {
     return PersonalWords({..._words, key: PersonalWord(atStart ? had.spelling : word, had.uses + 1)});
   }
 
-  /// [word] learned, as spelled here; one learned already keeps its uses.
+  /// Learns [word] as spelled here. A word already learned keeps its use count.
   PersonalWords add(String word) {
     final key = word.toLowerCase();
     return PersonalWords({..._words, key: PersonalWord(word, _words[key]?.uses ?? 1)});
@@ -72,8 +72,8 @@ class PersonalWords {
   };
 }
 
-/// Whether [word] is one a keyboard could learn: letters, with an
-/// apostrophe or hyphen within, at least two of them.
+/// Whether [word] can be learned: at least two letters, with apostrophes or
+/// hyphens allowed inside.
 bool isLearnable(String word) => _learnable.hasMatch(word);
 
 final _learnable = RegExp(r"^\p{L}[\p{L}'-]*\p{L}$", unicode: true);

@@ -5,11 +5,11 @@ import '../../domain/field.dart';
 import '../../domain/layout.dart';
 import 'keyboard_state.dart';
 
-/// The keyboard as drawn from [state] alone: the words suggested in a
-/// strip, over the keys, at the foot of whatever room it is given.
+/// The keyboard, drawn from [state] alone: a strip of suggestions above the
+/// keys, at the bottom of the space it's given.
 ///
-/// Flat keys set close, letters in lower case light type, a key pressed
-/// filling with the accent, and the suggestions a row of plain words: the
+/// Flat keys set close together, lowercase letters in a light weight, pressed
+/// keys filled with the accent, and suggestions as a row of plain words: the
 /// design system's keys, with nothing between the finger and the letter.
 class KeyboardView extends StatelessWidget {
   const KeyboardView({
@@ -31,7 +31,8 @@ class KeyboardView extends StatelessWidget {
 
   final KeyboardState state;
 
-  /// A character key, as the key has it: shift is the view model's to apply.
+  /// A character key pressed, with the character as labelled; the view model
+  /// applies shift.
   final ValueChanged<String> onType;
   final VoidCallback onSpace;
   final VoidCallback onBackspace;
@@ -39,31 +40,32 @@ class KeyboardView extends StatelessWidget {
   final VoidCallback onShift;
   final ValueChanged<KeyPage> onTurnTo;
 
-  /// An emoji pressed, or one of [of]'s tones chosen.
+  /// An emoji pressed, or a skin tone of [of] chosen.
   final void Function(KEmoji emoji, KEmoji? of) onEmoji;
 
   /// A suggestion chosen.
   final ValueChanged<String> onChoose;
 
-  /// A word of one's own held in the suggestions.
+  /// A learned word long-pressed in the suggestions.
   final ValueChanged<String> onAskToForget;
 
-  /// The word asked about forgotten, or kept.
+  /// The answer to whether to forget the word asked about.
   final ValueChanged<bool> onAnswerForget;
 
-  /// The space bar held: the system's list of keyboards.
+  /// The space bar long-pressed: opens the system's keyboard picker.
   final VoidCallback onChooseKeyboard;
 
-  /// The keyboard was drawn this tall, which the platform makes room for.
+  /// Reports the height the keyboard was drawn at, so the platform reserves
+  /// room for it.
   final ValueChanged<double>? onDrawn;
 
-  /// A row of keys: the least a finger needs, and some over.
+  /// Height of a key row: a comfortable touch target plus a little extra.
   static const rowHeight = KSpace.s48 + KSpace.s4;
 
   static const stripHeight = KSpace.s48;
 
-  /// How tall the keyboard is with [rows] of keys, over [inset], the
-  /// system's bars below it.
+  /// The keyboard's height with [rows] rows of keys, plus [inset] for the
+  /// system bars below it.
   static double heightOf(int rows, {double inset = 0}) =>
       stripHeight + rows * rowHeight + (rows - 1) * KLayoutGrid.tight + KLayoutGrid.tight + inset;
 
@@ -196,12 +198,12 @@ class KeyboardView extends StatelessWidget {
   }
 }
 
-/// The words suggested, in a row from the keys' left edge; pressed, one
-/// takes the place of the word typed. A word not known comes first as
-/// typed, in quotes, to keep it so and learn it; a correction, what a
-/// space will write, in the accent, so a word is never changed unseen. One
-/// learned from the person typing, held, asks whether to forget it.
-/// Nothing in it takes the focus from the field typed into.
+/// The suggestions, in a row aligned with the keys' left edge. Pressing one
+/// replaces the word being typed. An unknown word is offered first, as typed
+/// and in quotes, so the user can keep it and have it learned. The correction,
+/// which a space will write, is shown in the accent, so a word is never changed
+/// without the user seeing it. Long-pressing a learned word asks whether to
+/// forget it. Nothing here takes focus from the target field.
 class _Suggestions extends StatelessWidget {
   const _Suggestions({required this.view});
 

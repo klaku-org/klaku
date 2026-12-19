@@ -1,28 +1,30 @@
-/// What is typed into a field, which sets the keys the keyboard opens on.
+/// The kind of input a field expects, which decides which keys the keyboard
+/// opens on.
 enum FieldKind { text, number, phone, email, url, password }
 
-/// Where a field starts its letters in capitals: Android's caps modes.
+/// Where a field starts letters in capitals; mirrors Android's caps modes.
 enum Caps { none, characters, words, sentences }
 
-/// What enter does in a field, which sets what its key shows.
+/// What Enter does in a field, which decides what the Enter key shows.
 enum Enter { newline, enter, go, search, send, next, previous, done }
 
-/// The field being typed into, as the platform describes it.
+/// The field being typed into, as described by the platform.
 class Field {
   const Field({this.kind = FieldKind.text, this.caps = Caps.none, this.enter = Enter.enter, this.suggests = true});
 
-  /// A field to write in, as a note's is: sentences, and enter starts a line.
+  /// A free-text field, like a note: sentence capitalization, and Enter starts
+  /// a new line.
   static const prose = Field(caps: Caps.sentences, enter: Enter.newline);
 
   final FieldKind kind;
   final Caps caps;
   final Enter enter;
 
-  /// Whether words are suggested as they are typed: not in a password, or
-  /// a field that asks for none.
+  /// Whether words are suggested while typing. False for passwords and fields
+  /// that opt out.
   final bool suggests;
 
-  /// Whether the field opens on the digits rather than the letters.
+  /// Whether the field opens on the digits page instead of the letters.
   bool get numeric => kind == FieldKind.number || kind == FieldKind.phone;
 
   @override
@@ -36,9 +38,9 @@ class Field {
   String toString() => 'Field($kind, $caps, $enter, suggests: $suggests)';
 }
 
-/// Whether the next letter typed after [before] starts in a capital, in a
-/// field whose caps are [caps]: a new sentence after `. `, `! ` or `? `, or
-/// a new line, or at the start.
+/// Whether the next letter typed after [before] should be a capital, in a field
+/// with caps mode [caps]: at the start, after a new line, or at a new sentence
+/// after `. `, `! ` or `? `.
 bool startsCapital(String before, Caps caps) {
   switch (caps) {
     case Caps.none:

@@ -4,8 +4,8 @@ import 'package:klaku_ui/klaku_ui.dart';
 import '../app/app_view_model.dart';
 import 'words_view.dart';
 
-/// The words learned at work: [WordsView] over the app's view model, as
-/// the words change.
+/// The running word list: draws [WordsView] from the app's view model as the
+/// words change.
 class WordsPage extends StatelessWidget {
   const WordsPage({required this.viewModel, super.key});
 

@@ -4,14 +4,14 @@ import 'environment.dart';
 import 'keyboard_dir.dart';
 import 'keyboard_setup.dart';
 
-/// The phone's: what it keeps in the app's private files, set up in
-/// Android's settings.
+/// The phone's environment: files in the app's private folder, and setup
+/// through Android's settings.
 Future<KeyboardEnvironment> androidEnvironment() async => KeyboardEnvironment(
   folder: const LocalFileSystem().directory(await keyboardDir(android: true)),
   setup: AndroidKeyboardSetup(),
 );
 
-/// The desktop's: what it keeps in `~/.config/klaku/keyboard`, and nothing
-/// to set up.
+/// The desktop's environment: files in `~/.config/klaku/keyboard`, and no
+/// setup.
 Future<KeyboardEnvironment> desktopEnvironment() async =>
     KeyboardEnvironment(folder: const LocalFileSystem().directory(await keyboardDir(android: false)));

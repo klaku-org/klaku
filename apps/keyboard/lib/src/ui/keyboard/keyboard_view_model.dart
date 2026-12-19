@@ -14,12 +14,12 @@ import '../../domain/personal_words.dart';
 import '../../domain/words.dart';
 import 'keyboard_state.dart';
 
-/// The keyboard: which keys it shows, shifted or not, the words it
-/// suggests, and what each key writes to the field.
+/// The keyboard's logic: which keys it shows and whether they're shifted, the
+/// words it suggests, and what each key writes to the field.
 ///
-/// It keeps the text before the cursor as it writes, to suggest from and
-/// to know where a sentence starts, and takes the platform's word for it
-/// whenever the cursor moves.
+/// It tracks the text before the cursor as it writes, to suggest words and
+/// detect sentence starts, and takes the platform's version whenever the cursor
+/// moves.
 class KeyboardViewModel extends ChangeNotifier {
   KeyboardViewModel({
     required this.input,
@@ -48,16 +48,18 @@ class KeyboardViewModel extends ChangeNotifier {
   late final StreamSubscription<InputEvent> _events;
   Words _words = Words.empty;
 
-  /// Whether the list is read: till then every word would look new.
+  /// Whether the word list has loaded. Until then every word would look
+  /// unknown.
   bool _wordsRead = false;
 
-  /// The words learned from the person typing, if the keyboard keeps them.
+  /// The words learned from the user's typing, if this keyboard keeps them.
   final PersonalWordsStore? personal;
 
-  /// Whether it corrects a word as it is ended; it does without them.
+  /// The settings, which control autocorrect. Without them autocorrect is on.
   final SettingsStore? settings;
 
-  /// A word of one's own, held in the suggestions, asked whether to forget.
+  /// A learned word long-pressed in the suggestions, pending confirmation to
+  /// forget it.
   String? get forgetting => _forgetting;
   String? _forgetting;
 
@@ -70,39 +72,39 @@ class KeyboardViewModel extends ChangeNotifier {
   ShiftState get shift => _shift;
   ShiftState _shift = ShiftState.off;
 
-  /// Words for the one being typed, likeliest first.
+  /// Suggestions for the word being typed, most likely first.
   List<String> get suggestions => _suggestions;
   List<String> _suggestions = const [];
 
-  /// The word being typed, not one known: offered as typed, to keep and
-  /// learn.
+  /// The word being typed, if it isn't a known word: offered as typed so it can
+  /// be kept and learned.
   String? get typed => _typed;
   String? _typed;
 
-  /// What the word being typed becomes when ended, if it is corrected:
-  /// first of [suggestions].
+  /// What the word being typed becomes when finished, if it'll be corrected:
+  /// the first of [suggestions].
   String? get correction => _correction;
   String? _correction;
 
-  /// The last word corrected, while the correction and the stop after it
-  /// are the last thing written: backspace puts back what was typed.
+  /// The last autocorrection, while it and the punctuation after it are the
+  /// last thing written, so backspace can restore what was typed.
   ({String typed, String written})? _corrected;
 
   List<List<Keycap>> get rows => rowsOf(_page, _field);
 
-  /// Unicode's groups of emoji, those the system draws.
+  /// Unicode's emoji groups, limited to emoji the system can draw.
   List<KEmojiGroup> get emoji => _emoji;
   List<KEmojiGroup> _emoji = const [];
 
-  /// The emoji typed last, the latest first, as many as two rows of the
-  /// picker hold. Kept while the keyboard runs, and no longer.
+  /// Recently typed emoji, most recent first, up to two rows of the picker.
+  /// Kept only while the keyboard is running.
   List<KEmoji> get recent => _chosen.recent;
   static const recentCount = 20;
 
-  /// The emoji typed last, and the skin tone last chosen for each.
+  /// Recently typed emoji, and the last skin tone chosen for each.
   final _chosen = KEmojiMemory(count: recentCount);
 
-  /// What the keyboard shows now, for the view to draw.
+  /// The current state, for the view to draw.
   KeyboardState get state => KeyboardState(
     field: _field,
     page: _page,
@@ -123,20 +125,21 @@ class KeyboardViewModel extends ChangeNotifier {
   /// The text before the cursor, as last known.
   String _before = '';
 
-  /// Shift pressed since the last thing was written: it holds, whatever a
-  /// new sentence would have it.
+  /// Whether the user pressed shift since the last write. If so, it overrides
+  /// automatic sentence capitalization.
   bool _shiftChosen = false;
 
-  /// When shift and the space bar were last pressed, for a double press.
+  /// When shift and the space bar were last pressed, to detect double presses.
   DateTime? _lastShift;
   DateTime? _lastSpace;
 
-  /// Whether the last thing written is the space put after a word chosen,
-  /// which a stop typed next takes the place of: "word. ", not "word .".
+  /// Whether the last thing written is the space added after a chosen word,
+  /// which punctuation typed next replaces, giving "word. " rather than "word
+  /// .".
   bool _spaced = false;
 
-  /// Two presses of shift or of the space bar as close as this are a
-  /// double press: shift locked, a sentence ended.
+  /// Two presses of shift or space within this interval count as a double
+  /// press: shift locks, or a sentence ends.
   static const doublePress = KMotion.doublePress;
 
   void _heard(InputEvent event) {
@@ -167,8 +170,8 @@ class KeyboardViewModel extends ChangeNotifier {
     _corrected = null;
   }
 
-  /// The text before the cursor is now [before]: shift set for a sentence
-  /// or word starting there, and words suggested for the one being typed.
+  /// Updates for new text before the cursor: sets shift for a sentence or word
+  /// starting there, and suggests words for the one being typed.
   void _moved(String before) {
     _before = before;
     if (!_shiftChosen && _shift != ShiftState.locked) {
@@ -178,8 +181,8 @@ class KeyboardViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Words for the one being typed; one not known offered as typed; and
-  /// what it is corrected to, if it is, put first.
+  /// Computes suggestions for the word being typed: an unknown word is offered
+  /// as typed, and the correction, if any, goes first.
   void _suggest() {
     _typed = null;
     _correction = null;
@@ -202,9 +205,9 @@ class KeyboardViewModel extends ChangeNotifier {
     ].take(_typed == null ? 3 : 2).toList();
   }
 
-  /// Whether [word], ended, may be corrected: with the setting on, in a
-  /// field of words, and not a name, which a capital in mid-sentence or
-  /// capitals throughout say it may be.
+  /// Whether [word] may be autocorrected when finished: autocorrect must be on
+  /// and the field must be a text field, and the word must not look like a name
+  /// (a capital mid-sentence, or all capitals).
   bool _corrects(String word) {
     if (!_wordsRead || !(settings?.autocorrect ?? true) || _field.kind != FieldKind.text || word.isEmpty) return false;
     if (word == word.toLowerCase()) return true;
@@ -234,9 +237,8 @@ class KeyboardViewModel extends ChangeNotifier {
 
   static final _wordCharacter = RegExp(r"[\p{L}'-]", unicode: true);
 
-  /// [word], before the cursor, ended: one learned is counted, to suggest
-  /// it sooner, but never in a password or a field that asks for no
-  /// suggestions.
+  /// Records that [word] was finished, so a learned word is suggested sooner.
+  /// Never in a password or a field that opts out of suggestions.
   void _used(String word) {
     final personal = this.personal;
     if (personal == null || !_field.suggests || !personal.words.knows(word)) return;
@@ -244,8 +246,8 @@ class KeyboardViewModel extends ChangeNotifier {
     personal.used(word, atStart: startsCapital(start, Caps.sentences));
   }
 
-  /// [word] kept as typed, over a correction or a suggestion: learned, but
-  /// never in a password or a field that asks for no suggestions.
+  /// Learns [word] because the user kept it as typed over a correction or
+  /// suggestion. Never in a password or a field that opts out of suggestions.
   void _learn(String word) {
     if (_field.suggests && isLearnable(word)) personal?.add(word);
   }
@@ -255,8 +257,7 @@ class KeyboardViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// A character key: a letter, in a capital while shifted, or a digit or
-  /// symbol.
+  /// A character key: a letter (uppercase while shifted), a digit or a symbol.
   void type(String character) {
     input.tap();
     final text = _shift != ShiftState.off && _page == KeyPage.letters ? character.toUpperCase() : character;
@@ -293,8 +294,8 @@ class KeyboardViewModel extends ChangeNotifier {
 
   static final _wordThenSpace = RegExp(r'[\p{L}\p{N}] $', unicode: true);
 
-  /// Backspace: the last character taken back, or, straight after a word
-  /// corrected, the word as typed put back, and learned.
+  /// Backspace: deletes the last character, or right after an autocorrection,
+  /// restores the word as typed and learns it.
   void backspace() {
     input.tap();
     if (_corrected case (:final typed, :final written) when _before.endsWith(written)) {
@@ -307,12 +308,11 @@ class KeyboardViewModel extends ChangeNotifier {
     _moved(_before.characters.skipLast(1).string);
   }
 
-  /// What follows the word at the start of [written]: the stop it was
-  /// ended by.
+  /// The punctuation that ended the word at the start of [written].
   static String _stopAfter(String written) => written.substring(written.indexOf(RegExp(r"[^\p{L}'-]", unicode: true)));
 
-  /// Enter: a new line, or the field's own action, the word before it
-  /// corrected first.
+  /// Enter: a new line, or the field's own action, after autocorrecting the
+  /// word before it.
   void enter() {
     input.tap();
     if (_field.enter == Enter.newline) return _write('\n');
@@ -325,8 +325,8 @@ class KeyboardViewModel extends ChangeNotifier {
     unawaited(input.enter());
   }
 
-  /// Shift pressed: on for a letter, off again, or, pressed twice quickly,
-  /// locked on.
+  /// Shift pressed: turns on for one letter, turns off, or locks on with a
+  /// quick double press.
   void pressShift() {
     input.tap();
     final now = clock.now();
@@ -349,19 +349,19 @@ class KeyboardViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// [emoji] as the picker shows it: in the skin tone last chosen for it.
+  /// [emoji] as the picker shows it: in its last chosen skin tone.
   KEmoji shown(KEmoji emoji) => _chosen.shown(emoji);
 
-  /// An emoji pressed, or one of [of]'s tones chosen, which [of] is shown
-  /// in from then on.
+  /// Types an emoji, or a skin tone of [of], which [of] is then shown in from
+  /// now on.
   void typeEmoji(KEmoji emoji, {KEmoji? of}) {
     input.tap();
     _chosen.chose(emoji, of: of);
     _write(emoji.text);
   }
 
-  /// A suggestion chosen: the word being typed becomes it, and a space
-  /// follows. The word as typed, chosen, is kept so, and learned.
+  /// A suggestion chosen: replaces the word being typed and adds a space.
+  /// Choosing the word as typed keeps it and learns it.
   void choose(String word) {
     input.tap();
     if (word == _typed) _learn(word);
@@ -369,17 +369,17 @@ class KeyboardViewModel extends ChangeNotifier {
     _spaced = true;
   }
 
-  /// Whether [word] is one learned from the person typing, which they may
-  /// ask the keyboard to forget.
+  /// Whether [word] was learned from the user's typing, so they can ask the
+  /// keyboard to forget it.
   bool isOwn(String word) => personal?.words.knows(word) ?? false;
 
-  /// A word of one's own held in the suggestions: asks whether to forget it.
+  /// A learned word long-pressed in the suggestions: asks whether to forget it.
   void askToForget(String word) {
     _forgetting = word;
     notifyListeners();
   }
 
-  /// The word asked about forgotten, or kept.
+  /// Forgets or keeps the word asked about.
   void answerForget({required bool forget}) {
     if (_forgetting case final word? when forget) personal?.forget(word);
     _forgetting = null;
@@ -390,8 +390,8 @@ class KeyboardViewModel extends ChangeNotifier {
 
   double? _height;
 
-  /// The keyboard was drawn [height] tall: the platform is told when that
-  /// changes, to give it the room.
+  /// Records that the keyboard was drawn [height] tall, and tells the platform
+  /// when that changes so it reserves the room.
   void drawnAt(double height) {
     if (height == _height) return;
     _height = height;

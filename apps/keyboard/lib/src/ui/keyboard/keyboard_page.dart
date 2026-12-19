@@ -3,9 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'keyboard_view.dart';
 import 'keyboard_view_model.dart';
 
-/// The keyboard at work: [KeyboardView], drawn from the view model as it
-/// changes, each key going to it. Android's keyboard window holds this
-/// alone; the demo, under a field.
+/// The running keyboard: draws [KeyboardView] from the view model as it
+/// changes, and sends key presses to it. Android's keyboard window shows only
+/// this; the demo shows it below a field.
 class KeyboardPage extends StatelessWidget {
   const KeyboardPage({required this.viewModel, super.key});
 

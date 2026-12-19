@@ -5,9 +5,9 @@ import 'package:klaku_app/klaku_app.dart' show JsonFile;
 
 import '../../domain/personal_words.dart';
 
-/// The words learned from the person typing, kept in their file at each
-/// change. The keyboard and the app each have one over the same file, and
-/// read it again when the other may have changed it.
+/// The words learned from the user's typing, saved to their file on every
+/// change. The keyboard and the app each have a store over the same file, and
+/// reload it when the other may have changed it.
 class PersonalWordsStore extends ChangeNotifier {
   PersonalWordsStore(this._file);
 
@@ -16,12 +16,12 @@ class PersonalWordsStore extends ChangeNotifier {
   PersonalWords get words => _words;
   PersonalWords _words = const PersonalWords();
 
-  /// Writes one after another, so the last change is the one kept.
+  /// Serializes writes, so the last change is the one that's kept.
   Future<void> _saving = Future.value();
 
   StreamSubscription<void>? _watching;
 
-  /// Reads the file again whenever it changes, for a list on screen while
+  /// Reloads the file whenever it changes, so a list on screen updates while
   /// the keyboard learns.
   void watch() => _watching ??= _file.changes.listen((_) => load());
 
@@ -37,7 +37,7 @@ class PersonalWordsStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// [word] written again: see [PersonalWords.used].
+  /// Records that [word] was typed again. See [PersonalWords.used].
   void used(String word, {bool atStart = false}) => _change(_words.used(word, atStart: atStart));
 
   void add(String word) => _change(_words.add(word));
@@ -50,6 +50,6 @@ class PersonalWordsStore extends ChangeNotifier {
     _saving = _saving.then((_) => _file.write(words.toJson()));
   }
 
-  /// Done once every change is written.
+  /// Completes once every pending change has been written.
   Future<void> get saved => _saving;
 }
