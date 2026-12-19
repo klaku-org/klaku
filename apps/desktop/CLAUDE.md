@@ -10,9 +10,13 @@ windows and the time. `lib/src/domain` has what the compositor reports
 compositor's channels (`CompositorSource`) when `KLAKU_COMPOSITOR=1`, or
 invented windows (`InventedSource`), chosen in `native_environment.dart`;
 or, in a web page, Klaku's apps hosted as widgets in the shell's own tree
-(`HostedSource`, opened in `main_web.dart`), each app's root
-(`KlakuCalculatorApp`, `KlakuFilesApp`) given an `AppWindow` that hands
-its moves, resizes and closing to the desk; `lib/src/ui/desktop` the
+(`HostedSource`, opened in `main_web.dart` through `runWebDesktop`), each
+app's root (`KlakuCalculatorApp`, `KlakuFilesApp`) given an `AppWindow`
+that hands its moves, resizes and closing to the desk, or, for an app that
+opens windows of its own (Notes, a window a note), a `WindowPlatform`
+(`HostedSource.platform`), its root built out of sight (`run`, `host`)
+and each of its windows one of the desk's; `main_web_notes.dart` is the
+desktop with Notes alone, Notes' demo on klaku.org; `lib/src/ui/desktop` the
 page, the view and the view model, which holds a window being moved or
 resized. The view shows where each content was painted (`onContent`),
 which the compositor routes input by.

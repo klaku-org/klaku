@@ -56,12 +56,11 @@ Dart heap is the JIT's.
 
 ## On the web
 
-The desktop in a page (`main_web.dart`) hosts Files and Calculator.
+The desktop in a page (`main_web.dart`) hosts Files, Calculator and Notes.
 
-- **Notes**, which opens a window per note through its own
-  `WindowPlatform`: move that interface into `klaku_window`, serve it from
-  `HostedSource`, and delete Notes' `DeskPlatform` and `Desk`, the second
-  window manager its web demo carries.
+- **An app's own windows** (`HostedSource.platform`) are placed by the desk
+  alone: `WindowRole` and a saved position are not used, and the app cannot
+  raise one (`PlatformWindow.activate`).
 - **A way to open an app** once its window is closed; the launcher above,
   on the web too.
 - **The page's title** is the last hosted app's: each app's `WidgetsApp`

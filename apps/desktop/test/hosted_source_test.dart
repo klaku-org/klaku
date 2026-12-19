@@ -154,4 +154,100 @@ void main() {
       await tearDownDesktop(tester);
     });
   });
+
+  group('an app that opens its own windows', () {
+    testWidgets('has each window on the desk, showing what it presents there, and is asked to close one', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final source = HostedSource(ratio: () => 1);
+      final vm = DesktopViewModel(
+        DesktopEnvironment(windows: source),
+        ratio: () => 1,
+        clock: () => DateTime(2026, 12, 19, 9, 30),
+      );
+      final app = _Pair(source.platform('org.klaku.Pair'));
+      source.run(_PairApp(app));
+      await tester.pumpWidget(
+        KlakuApp(
+          id: 'test',
+          home: source.host(DesktopPage(viewModel: vm, content: source.content)),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(source.clients.value.windows.map((w) => (w.title, w.appId)), [
+        ('first', 'org.klaku.Pair'),
+        ('second', 'org.klaku.Pair'),
+      ]);
+      expect(find.text('in first'), findsOneWidget);
+      expect(find.text('in second'), findsOneWidget);
+
+      // Closed from the desktop, the app is asked, and closes it.
+      final first = source.clients.value.windows.first.id;
+      source.close(first);
+      expect(app.asked, ['first']);
+      await tester.pump();
+      await tester.pump();
+      expect(source.clients.value.windows.map((w) => w.title), ['second']);
+      expect(find.text('in first'), findsNothing);
+      expect(find.text('in second'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      vm.dispose();
+    });
+  });
+}
+
+/// An app with two windows of its own, which closes one when asked.
+class _Pair extends ChangeNotifier {
+  _Pair(WindowPlatform platform) : _platform = platform;
+
+  final WindowPlatform _platform;
+  final windows = <String, PlatformWindow>{};
+  final asked = <String>[];
+
+  void start() {
+    for (final name in ['first', 'second']) {
+      windows[name] = _platform.createWindow(
+        role: WindowRole.document,
+        size: const Size(200, 150),
+        title: name,
+        onCloseRequested: () {
+          asked.add(name);
+          windows.remove(name)?.destroy();
+          notifyListeners();
+        },
+      );
+    }
+    notifyListeners();
+  }
+}
+
+class _PairApp extends StatefulWidget {
+  const _PairApp(this.app);
+
+  final _Pair app;
+
+  @override
+  State<_PairApp> createState() => _PairAppState();
+}
+
+class _PairAppState extends State<_PairApp> {
+  @override
+  void initState() {
+    super.initState();
+    widget.app.start();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.app,
+    builder: (context, _) => widget.app._platform.present([
+      for (final MapEntry(key: name, value: window) in widget.app.windows.entries)
+        (key: ValueKey(name), window: window, child: Text('in $name', textDirection: TextDirection.ltr)),
+    ]),
+  );
 }

@@ -7,8 +7,9 @@ import 'settings_file.dart';
 /// Everything the desktop app depends on that differs by platform: where
 /// settings and notes are stored, where windows come from, and the login entry.
 /// Each platform builds its environment in one place: the desktop's in
-/// `native_environment.dart`, the web demo's in `main_web.dart`. Adding a
-/// service here means every platform must provide it.
+/// `native_environment.dart`, the web demo's in `sample_notes.dart`, its
+/// windows a hosting shell's. Adding a service here means every platform
+/// must provide it.
 ///
 /// On a phone the app uses pages rather than windows, and stores notes in
 /// shared storage it requests access to; `main.dart` builds what it needs

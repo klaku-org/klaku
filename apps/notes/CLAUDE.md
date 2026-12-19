@@ -22,7 +22,7 @@ branch, from before the workspace. Paths below are in `apps/notes`.
   `LocalFiles.fs` on the desktop and the phone and a `MemoryFileSystem` in
   the web demo and tests. Other platform services are interfaces:
   `WindowPlatform`, from `klaku_window` (`nativeWindowPlatform`, over its
-  `Gtk`; the desk on the web), and
+  `Gtk`; on the web, Klaku Desktop's, from `HostedSource`), and
   `Autostart` (`DesktopEntryAutostart`, the login entry). Only these and
   `main.dart` may import `dart:io`, `dart:ffi`, `package:file/local.dart` or
   Flutter's internal windowing API; `test/layering_test.dart` holds the line,
@@ -30,8 +30,6 @@ branch, from before the workspace. Paths below are in `apps/notes`.
   `SingleInstance` is one app per notes folder, over a socket in
   `$XDG_RUNTIME_DIR/klaku`. `AppDirs` has the paths: everything kept outside
   the notes is under a `klaku/notes` folder, `klaku` being the suite.
-- `lib/src/desk`: a window manager drawn in the page, `DeskPlatform`, the
-  `WindowPlatform` of the web demo. Nothing in it knows about notes.
 - `lib/src/data/repositories`: `NoteStore`, a `NoteBook`, holds the rules
   about notes (settling writes, empty notes not kept, file names);
   `SettingsStore` holds the settings every window draws by.
@@ -45,9 +43,10 @@ branch, from before the workspace. Paths below are in `apps/notes`.
 ## Running
 
 - Desktop: `klaku-notes-run` (`GDK_BACKEND=x11 klaku-notes-run` to keep window positions).
-- Web demo: `flutter run -d chrome -t lib/main_web.dart` from `apps/notes`,
-  or `flutter build web -t lib/main_web.dart` into `build/web`: the desktop
-  app on a desk in the page, over sample notes kept in memory.
+- Web demo: `flutter run -d chrome -t lib/main_web_notes.dart` from
+  `apps/desktop`: the desktop app in Klaku Desktop in the page, over
+  sample notes kept in memory (`sampleNotesApp`); the whole desktop's demo,
+  `klaku-desktop-web`, has it too.
 - Android: `flutter run` from `apps/notes` with a phone on USB (debugging
   on). The flake brings the SDK, NDK and JDK, and `scrcpy`, the phone in
   a window. Notes are files in `Documents/Notes` in shared storage, which

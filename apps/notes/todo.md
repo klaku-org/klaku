@@ -1,10 +1,8 @@
 # Todo
 
-Notes is becoming a projection over Klaku Files: a note is opened and
-edited from Files, and on Android Notes no longer has a list. The steps
-are in `apps/files/todo.md`, "Notes as a projection over Files"; the
-desktop list's own items below ("Notes list at scale") wait on whether it
-goes too.
+Notes is a projection over Klaku Files: a note is opened and edited in
+Files, and on Android Notes has no list. The desktop list's own items
+below ("Notes list at scale") wait on whether it goes too.
 
 ## Onto the design system
 
@@ -179,7 +177,8 @@ legacy storage).
 
 ## Web demo
 
-The desktop app on a desk in the page (`lib/main_web.dart`, `lib/src/desk`),
+The desktop app over sample notes (`lib/src/sample_notes.dart`), its
+windows Klaku Desktop's in the page (`apps/desktop/lib/main_web_notes.dart`),
 on the Notes page of klaku.org, built by Netlify with Flutter from
 `site/plugins/flutter`.
 
@@ -189,20 +188,11 @@ on the Notes page of klaku.org, built by Netlify with Flutter from
   the build fetches come to 2.4 GB. If it is not kept, builds download
   Flutter each time (about a minute more); trim what is cached (the SDK's
   `.git`, artifacts for other platforms) before anything else.
-- **Icons**: the demo's tab icon and manifest icons are Flutter's defaults
-  (`web/`), and the site has no favicon at all.
 - **The poster** (`site/src/notes/demo-poster.png`, shown on phones) is a
   screenshot of the demo; take it again when the look changes.
-- **The desk** is a sketch of a window manager: no switching windows from the
-  keyboard, no close from the desk itself, menus and dialogs kept inside
-  their window, and one `MaterialApp` per window.
-- **For the suite**, when a second app wants a demo: a `DeskApp` hook per app
-  (name, icon, launch), an `apps/demo` with one desk and a dock of them, and
-  the desk with `WindowPlatform`, `WindowRole` and `NoteEdge` (renamed for
-  windows) moved to `packages/`.
 - **A real web app, if ever**: notes in the browser's private file storage
   (an OPFS `FileSystem` for `package:file`, under the same `NoteFiles`), the
-  Android layout rather than the desk, the notes kept in step across tabs
+  Android layout rather than windows, the notes kept in step across tabs
   over `BroadcastChannel`, settings in `localStorage`.
 
 ## Browser extension

@@ -17,6 +17,7 @@ dependencies:
   klaku_app: any
   klaku_calculator: any
   klaku_files: any
+  klaku_notes: any
 
   klaku_ui: any
   klaku_window: any

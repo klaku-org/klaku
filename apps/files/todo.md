@@ -1,31 +1,13 @@
 # Todo
 
-## Notes as a projection over Files
+## Notes in Files
 
-Files is the main app, and the others are projections over its folders: a
-note is a file Files shows, opens and lets you edit where it sits. Notes'
-own list duplicates the notes folder seen in Files, so it goes. For now
-Files builds the projections in, from shared packages; how an app built on
-its own would put its tile in Files (a description, its own surface) is
-decided later, behind the same small interface.
-
-1. **One store for what a folder keeps about its files**: the colour, size
-   and place of each tile, in the folder's `.layout.json`, shared through
-   `klaku_app` (`FolderLayout`, `FolderLayoutFile`). Notes keeps a note's
-   colour there, so Files and Notes show the same one.
-2. **`package:klaku_notes/notes.dart`**: what Files needs of Notes, as the
-   desktop takes Files and the Calculator from `files.dart` and
-   `calculator.dart`. A store any app can open over any folder and a
-   note's tile summary (`markdownSummary`) are there; the note view, which
-   already fills whatever bounds it is given, and a host for it come with
-   step 3.
-3. **Files hosts notes** through `NoteFolder` and `OpenNote`: done. Left:
-   a new note, like a new folder, goes last rather than in the cell held
-   for it (`AddHere`'s cell is not used yet).
-4. **Notes' Android list deleted**: done; Notes opens on a new note.
-5. **One hosting interface in `klaku_window`**, served by the desktop's
-   windows and by Files' grid; Notes' own desk goes (`apps/desktop/todo.md`,
-   "On the web").
+- **A new note goes last**, as a new folder does, rather than in the cell
+  held for it: `AddHere`'s cell is not used yet.
+- **Another app's tile.** Files builds Notes in, from
+  `package:klaku_notes/notes.dart`; how an app built on its own would put
+  its tile in Files (a description it gives, or a surface it draws) is
+  still to be decided, behind an interface as small as `NoteFolder`.
 
 ## First version
 
