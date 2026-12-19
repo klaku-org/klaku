@@ -24,7 +24,6 @@ class KSelection<T> extends ChangeNotifier {
   /// Whether things are being chosen.
   bool get active => _active;
 
-  /// What is chosen.
   Set<T> get chosen => Set.unmodifiable(_chosen);
 
   int get length => _chosen.length;

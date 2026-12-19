@@ -29,7 +29,6 @@ class SettingsView extends StatelessWidget {
   /// The folder the notes are in, as it reads: `~/Notes`.
   final String notesFolder;
 
-  /// Whether the app starts at login.
   final bool startsAtLogin;
 
   final ValueChanged<NoteColor> onDefaultColorChanged;

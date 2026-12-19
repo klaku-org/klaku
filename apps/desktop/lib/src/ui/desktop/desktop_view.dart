@@ -73,7 +73,6 @@ class DesktopView extends StatefulWidget {
   /// put away.
   final ValueChanged<AxisDirection>? onSnap;
 
-  /// The panel's height.
   static const panelHeight = 40.0;
 
   /// How wide the band round a window is that resizes it.

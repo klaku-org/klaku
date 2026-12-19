@@ -24,7 +24,6 @@ class KeyboardEnvironment {
   /// Where the words learned from the person typing are kept.
   File get personalWords => folder.childFile('words.json');
 
-  /// Where its settings are kept.
   File get settings => folder.childFile('settings.json');
 
   /// Setting the keyboard up with the system, where there is that to do:

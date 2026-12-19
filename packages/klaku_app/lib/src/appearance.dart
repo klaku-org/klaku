@@ -35,7 +35,6 @@ abstract interface class AppearanceSource {
   /// says nothing, as on the web and under `flutter test`.
   Stream<SystemAppearance> watch();
 
-  /// This platform's.
   static AppearanceSource platform() => platformSource();
 }
 

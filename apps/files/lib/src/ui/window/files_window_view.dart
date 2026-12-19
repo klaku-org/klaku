@@ -49,7 +49,6 @@ class FilesWindowView extends StatefulWidget {
     super.key,
   });
 
-  /// The folder open.
   final FolderState folder;
 
   /// Every place down the side: a home's own folders, those kept there, and

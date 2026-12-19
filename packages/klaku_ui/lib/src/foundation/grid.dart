@@ -48,8 +48,9 @@ class KLayoutGrid {
   /// width and scrolls, rather than squeeze its words.
   static const narrowest = 240.0;
 
-  /// The grid for content [width] wide, set inside the margins: the
-  /// breakpoints are the window's, margins and all.
+  /// The grid for content [width] wide, inside the margins. Breakpoints are
+  /// compared with the width the margins included, so content gets the grid
+  /// its window would.
   factory KLayoutGrid.forContent(double width) {
     final narrow = KLayoutGrid.forWidth(0);
     return width + 2 * narrow.margin < medium

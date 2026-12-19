@@ -60,7 +60,6 @@ class KeyboardView extends StatelessWidget {
   /// A row of keys: the least a finger needs, and some over.
   static const rowHeight = KSpace.s48 + KSpace.s4;
 
-  /// The strip of suggestions.
   static const stripHeight = KSpace.s48;
 
   /// How tall the keyboard is with [rows] of keys, over [inset], the

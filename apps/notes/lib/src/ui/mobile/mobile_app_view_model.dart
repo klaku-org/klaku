@@ -38,7 +38,6 @@ class MobileAppViewModel extends ChangeNotifier {
   /// The settings, while they are open.
   SettingsViewModel? get settingsPage => _settingsPage;
 
-  /// The folder the notes are in.
   String get notesFolder => _store.folder;
 
   /// A new note, in the colour the settings give new notes.

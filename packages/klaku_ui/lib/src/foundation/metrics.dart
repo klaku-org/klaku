@@ -139,7 +139,6 @@ class KDensity {
   /// A button's height, a single-line field's.
   final double controlHeight;
 
-  /// An icon button's side.
   final double iconButtonSize;
 
   /// An icon's size in a control.

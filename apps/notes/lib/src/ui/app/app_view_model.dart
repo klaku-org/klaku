@@ -156,7 +156,6 @@ class NotesAppViewModel extends ChangeNotifier {
     _quitIfDone();
   }
 
-  /// The folder the notes are in.
   String get notesFolder => _store.folder;
 
   /// Keeps the notes in the folder at [path] from now on. The app writes

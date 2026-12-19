@@ -42,7 +42,8 @@ typedef PresentedWindow = ({Key key, PlatformWindow window, Widget child});
 abstract interface class PlatformWindow implements Listenable {
   Size get contentSize;
 
-  /// Where the window is, where the platform says so: not under Wayland.
+  /// The window's position, or null where the platform does not report
+  /// it, as under Wayland.
   Offset? get position;
 
   /// Whether this is the window being worked in.

@@ -79,8 +79,8 @@ class FolderView extends StatefulWidget {
   /// Things chosen, by name, to go to the trash.
   final ValueChanged<Set<String>>? onTrash;
 
-  /// What is chosen, where something outside it chooses too: a story that
-  /// starts with things chosen. One of its own when null.
+  /// The selection, when something outside the view sets it, such as a
+  /// story that starts with items chosen; when null, the view keeps its own.
   final KSelection<String>? selection;
 
   @override

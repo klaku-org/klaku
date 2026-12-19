@@ -60,7 +60,6 @@ class NoteStore extends NoteBook {
     return store;
   }
 
-  /// The folder the notes are in.
   String get folder => _files.folder;
 
   /// Makes the folder at [path] ready for notes, and gives its absolute path.

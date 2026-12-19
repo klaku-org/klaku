@@ -14,7 +14,6 @@ import 'window_platform.dart';
 class NotesEnvironment {
   const NotesEnvironment({required this.settings, required this.notesIn, required this.windows, this.autostart});
 
-  /// Where the settings are kept.
   final SettingsFile settings;
 
   /// The notes in the folder the settings name, or, with none, where the
