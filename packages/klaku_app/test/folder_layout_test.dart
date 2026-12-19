@@ -87,6 +87,13 @@ void main() {
     expect((await file.read()).swatches, saved.swatches);
   });
 
+  test('an update that changes nothing writes nothing', () async {
+    final fs = MemoryFileSystem();
+    await fs.directory('/Notes').create();
+    await FolderLayoutFile(fs, '/Notes').update((layout) => layout.renamed('a.md', 'b.md'));
+    expect(await fs.file('/Notes/.layout.json').exists(), isFalse);
+  });
+
   test('updates made at once each keep their change', () async {
     final fs = MemoryFileSystem();
     await fs.directory('/Notes').create();
@@ -99,7 +106,10 @@ void main() {
 
   test('an update does not make a folder that is gone', () async {
     final fs = MemoryFileSystem();
-    await expectLater(FolderLayoutFile(fs, '/Gone').update((layout) => layout), throwsA(isA<FileSystemException>()));
+    await expectLater(
+      FolderLayoutFile(fs, '/Gone').update((layout) => layout.recoloured('a.md', KSwatchName.rose)),
+      throwsA(isA<FileSystemException>()),
+    );
     expect(await fs.directory('/Gone').exists(), isFalse);
   });
 

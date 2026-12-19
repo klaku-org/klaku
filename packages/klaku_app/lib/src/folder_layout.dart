@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:file/file.dart';
 import 'package:flutter/foundation.dart';
 import 'package:klaku_ui/klaku_ui.dart';
@@ -215,7 +217,11 @@ class FolderLayoutFile {
     final path = _file.file.path;
     final done = (_updating[path] ?? Future<void>.value()).then((_) async {
       final json = await _file.readMap();
-      final layout = change(FolderLayout.fromJson(json));
+      final before = FolderLayout.fromJson(json);
+      final layout = change(before);
+      // Nothing changed, as when a file with no tile of its own is renamed:
+      // nothing is written, so no folder gains a layout it doesn't need.
+      if (jsonEncode(layout.toJson()) == jsonEncode(before.toJson())) return layout;
       await _file.write({...json, ...layout.toJson()});
       return layout;
     });
