@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
+import 'package:klaku_window/klaku_window.dart';
 
 import '../../data/repositories/note_store.dart';
 import '../../data/repositories/settings_store.dart';
 import '../../data/services/autostart.dart';
-import '../../data/services/window_platform.dart';
 import '../../domain/note.dart';
 import '../note/note_view_model.dart';
 import '../notes_list/notes_list_view_model.dart';

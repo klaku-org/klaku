@@ -3,10 +3,7 @@ import 'dart:math';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_window/klaku_window.dart';
 
-import '../data/services/window_platform.dart';
 import 'desk.dart';
-
-export '../data/services/window_platform.dart';
 
 /// Windows drawn on a simulated desktop in the page, for the web demo. This
 /// class is the window manager, and [Desk] draws what it says.

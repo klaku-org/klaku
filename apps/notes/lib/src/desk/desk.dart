@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
+import 'package:klaku_window/klaku_window.dart' show PresentedWindow;
+
 import 'desk_platform.dart';
 
 /// A simulated desktop in the page: [platform]'s windows with their content,

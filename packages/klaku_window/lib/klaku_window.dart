@@ -10,3 +10,4 @@ export 'src/app_window.dart';
 export 'src/resize_frame.dart';
 export 'src/window_bar.dart';
 export 'src/window_edge.dart';
+export 'src/window_platform.dart';

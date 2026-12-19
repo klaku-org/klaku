@@ -1,7 +1,8 @@
+import 'package:klaku_window/klaku_window.dart' show WindowPlatform;
+
 import 'autostart.dart';
 import 'note_files.dart';
 import 'settings_file.dart';
-import 'window_platform.dart';
 
 /// Everything the desktop app depends on that differs by platform: where
 /// settings and notes are stored, where windows come from, and the login entry.

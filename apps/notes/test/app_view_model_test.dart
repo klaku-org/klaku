@@ -8,7 +8,6 @@ import 'package:klaku_notes/src/data/repositories/note_store.dart';
 import 'package:klaku_notes/src/data/repositories/settings_store.dart';
 import 'package:klaku_notes/src/data/services/note_files.dart';
 import 'package:klaku_notes/src/data/services/settings_file.dart';
-import 'package:klaku_notes/src/data/services/window_platform.dart';
 import 'package:klaku_notes/src/domain/note_color.dart';
 import 'package:klaku_notes/src/domain/settings.dart';
 import 'package:klaku_notes/src/ui/app/app_view_model.dart';

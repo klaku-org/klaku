@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
 
-import 'package:klaku_window/klaku_window.dart';
+import 'window_edge.dart';
 
-/// The source of the app's windows: real desktop windows
-/// ([nativeWindowPlatform]), or windows drawn on a simulated desktop in a web
-/// page.
+/// Where an app that opens many windows, as Klaku Notes opens one per note,
+/// gets them: the system's own windows on a desktop, or windows a shell
+/// hosts in its own tree, as Klaku Desktop does in a web page.
 abstract interface class WindowPlatform {
   /// Whether windows have no system frame, so their content must provide its
   /// own ways to move, resize and close them.
@@ -25,13 +25,13 @@ abstract interface class WindowPlatform {
 
 /// A window's role in the app, which window managers use to place it.
 enum WindowRole {
-  /// The app's main window: in Klaku Notes, the list.
+  /// The app's main window, such as a list of what it holds.
   main,
 
-  /// A tool window next to the work: the settings.
+  /// A tool window next to the work, such as the settings.
   utility,
 
-  /// A window showing one piece of work: a note.
+  /// A window showing one piece of work, such as a note.
   document,
 }
 

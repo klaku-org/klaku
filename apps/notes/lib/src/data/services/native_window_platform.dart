@@ -11,10 +11,6 @@ import 'package:flutter/widgets.dart';
 import 'package:klaku_window/gtk.dart';
 import 'package:klaku_window/klaku_window.dart';
 
-import 'window_platform.dart';
-
-export 'window_platform.dart';
-
 /// Real windows, through Flutter's windowing API.
 ///
 /// Window placement is what differs per desktop. This handles X11 (including

@@ -21,8 +21,8 @@ branch, from before the workspace. Paths below are in `apps/notes`.
   against it, on
   `LocalFiles.fs` on the desktop and the phone and a `MemoryFileSystem` in
   the web demo and tests. Other platform services are interfaces:
-  `WindowPlatform` (`nativeWindowPlatform`, over `klaku_window`'s `Gtk`; the
-  desk on the web) and
+  `WindowPlatform`, from `klaku_window` (`nativeWindowPlatform`, over its
+  `Gtk`; the desk on the web), and
   `Autostart` (`DesktopEntryAutostart`, the login entry). Only these and
   `main.dart` may import `dart:io`, `dart:ffi`, `package:file/local.dart` or
   Flutter's internal windowing API; `test/layering_test.dart` holds the line,
