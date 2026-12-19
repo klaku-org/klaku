@@ -121,9 +121,10 @@
             # build with).
             KLAKU_FLUTTER_ENGINE = "${flutterEngine}";
           } // {
-            # The checks before a commit, in .githooks.
+            # The checks before a commit, in .githooks; blame past the formatting.
             shellHook = ''
               git config core.hooksPath .githooks 2>/dev/null || true
+              git config blame.ignoreRevsFile .git-blame-ignore-revs 2>/dev/null || true
             '';
           } // lib.optionalAttrs withAndroid {
             ANDROID_HOME = androidSdk;
