@@ -4,15 +4,13 @@ import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
+import 'files.dart';
 import 'src/data/services/android_storage.dart';
-import 'src/data/services/environment.dart';
 import 'src/data/services/native_environment.dart';
 import 'src/ui/access/storage_access_view.dart';
 import 'src/ui/folder/folder_page.dart';
-import 'src/ui/folder/folder_view_model.dart';
 import 'src/ui/home/home_page.dart';
 import 'src/ui/home/home_view_model.dart';
-import 'src/ui/window/files_window_page.dart';
 
 /// The file manager. On Linux, a window opened at the home folder. On Android,
 /// one page per folder of shared storage, once Android grants access, launched
@@ -41,14 +39,7 @@ Future<void> main() async {
     });
   }
   final viewModel = FolderViewModel(desktopEnvironment());
-  runApp(
-    KlakuApp(
-      id: 'files',
-      title: 'Klaku Files',
-      seeThrough: true,
-      home: FilesWindowPage(viewModel: viewModel, window: AppWindow.current),
-    ),
-  );
+  runApp(KlakuFilesApp(viewModel: viewModel, window: AppWindow.current, seeThrough: true));
   await viewModel.start();
 }
 
