@@ -4,27 +4,26 @@ import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-/// The strip across the top of a window onto one piece of work, such as a
-/// note: its commands, and the handle the window moves by, in the work's
+/// The bar across the top of a window that shows one piece of work, such as a
+/// note: its commands, and the handle used to move the window, in the work's
 /// colour.
 ///
-/// Measured as the list's header is, so every window has the same top: a
-/// band padded 8px about its buttons, the first and last icons on the
-/// gutter the words below start and end on, and no rule under it: the bar
-/// and what is under it are one surface, set apart by space.
+/// It has the same measurements as a list header, so every window's top looks
+/// the same: a band with 8px of padding around the buttons, the first and last
+/// icons aligned with the content's margin, and no divider below. The bar and
+/// the content below it are one surface, separated by space only.
 ///
-/// Over a page beside a sidebar (`KSidebarPage`), it is the window's one
-/// line of chrome, its end icons [iconInset] from the
-/// window's edges, on the page's ground:
-/// back and forward, then the trail ending in the place itself
-/// (`KTrail(here:)`) taking the room, then search, the page's commands and
-/// close last; over the sidebar, a bar of its own as the sidebar's header,
-/// holding its `KSidebarToggle`. The page's large title is under it, and
-/// scrolls.
+/// Above a page next to a sidebar (`KSidebarPage`), it is the window's only
+/// line of chrome, with its outer icons [iconInset] from the window edges, on
+/// the page's background. It holds back and forward, then the trail ending in
+/// the current place (`KTrail(here:)`) filling the remaining room, then search,
+/// the page's commands, and close last. Above the sidebar there's a separate
+/// bar serving as the sidebar's header, holding its `KSidebarToggle`. The
+/// page's large title sits below the bar and scrolls.
 class WindowBar extends StatelessWidget {
   const WindowBar({required this.children, this.visible = true, this.onDragStart, this.iconInset, super.key});
 
-  /// How tall the bar is at the density of [context].
+  /// The bar's height at the density of [context].
   static double heightOf(BuildContext context) => KIconButton.heightOf(context) + 2 * _band(context);
 
   static double _band(BuildContext context) =>
@@ -35,14 +34,15 @@ class WindowBar extends StatelessWidget {
 
   final List<Widget> children;
 
-  /// Faded, the bar keeps its space, so what is under it never moves.
+  /// When false the bar fades out but keeps its space, so the content below
+  /// never moves.
   final bool visible;
   final VoidCallback? onDragStart;
 
-  /// How far in from the bar's ends its first and last icons sit: the
-  /// gutter, where the words below start, when null. Beside a sidebar,
-  /// `KSidebar.iconInset`, as the sidebar's own icons sit: there the bar
-  /// follows the window's edges, and the page under it its measure.
+  /// How far from the bar's ends the first and last icons sit. Defaults to the
+  /// content margin. Next to a sidebar, use `KSidebar.iconInset` to match the
+  /// sidebar's icons: the bar then aligns with the window edges, while the page
+  /// below aligns with its own margins.
   final double? iconInset;
 
   @override
@@ -102,13 +102,13 @@ class WindowBar extends StatelessWidget {
   }
 }
 
-/// The top of a window headed by its title, as the list and the settings
-/// are: a [KPageTitle] with the window's [actions] and, last, its close, on
-/// the title's line, as a dialog's header has them. The band is the strip
-/// the window moves by.
+/// The top of a window headed by its title, like the list and settings windows:
+/// a [KPageTitle] with the window's [actions] and finally its close button on
+/// the title's row, like a dialog header. The whole band can be dragged to move
+/// the window.
 ///
-/// [onDragStart] and [onClose] are for a frameless window; with neither, it
-/// is the header alone, for a window that has a frame or a page on a phone.
+/// [onDragStart] and [onClose] are for frameless windows. Without either, this
+/// is just the header, for a framed window or a page on a phone.
 class WindowTitle extends StatelessWidget {
   const WindowTitle({required this.title, this.actions = const [], this.onDragStart, this.onClose, super.key});
 

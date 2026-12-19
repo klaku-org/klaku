@@ -4,11 +4,11 @@ import 'app_window.dart';
 import 'gtk.dart';
 import 'window_edge.dart';
 
-/// Frameless on Linux; macOS and Windows keep the system's frame, and a
-/// phone has none.
+/// Frameless on Linux. macOS and Windows keep the system frame, and phones have
+/// no window frame at all.
 AppWindow appWindow() => Platform.isLinux ? const _GtkAppWindow() : const FramedWindow();
 
-/// The window the runner's GtkApplication opened, through GTK.
+/// The window opened by the runner's GtkApplication, controlled through GTK.
 class _GtkAppWindow implements AppWindow {
   const _GtkAppWindow();
 

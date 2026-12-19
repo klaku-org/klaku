@@ -1,8 +1,8 @@
-/// The frame a frameless Klaku window draws for itself: its header, the
-/// handle it moves by, and the grips it is resized from.
+/// The frame that a frameless Klaku window draws for itself: its header, the
+/// handle used to move it, and the grips used to resize it.
 ///
-/// Widgets alone, which run anywhere; what hands a window to the window
-/// manager is in `gtk.dart`, for the desktop.
+/// These are plain widgets that run on any platform. The code that hands a
+/// window to the window manager lives in `gtk.dart` and is desktop only.
 library;
 
 export 'src/app_screen.dart';

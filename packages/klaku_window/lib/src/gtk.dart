@@ -6,12 +6,12 @@ import 'package:ffi/ffi.dart';
 
 import 'window_edge.dart';
 
-/// The GTK calls Flutter does not make for us, on a `GtkWindow*`: from
-/// `WindowControllerLinux.windowHandle`, or the runner's, from
+/// GTK calls that Flutter doesn't make for us, on a `GtkWindow*` taken from
+/// `WindowControllerLinux.windowHandle` or from the runner via
 /// [applicationWindow].
 ///
-/// GTK is already loaded into the process by the runner, so the symbols are
-/// looked up there rather than in a library of our own.
+/// The runner has already loaded GTK into the process, so symbols are looked up
+/// in the process rather than in a library of our own.
 abstract final class Gtk {
   static final _lib = ffi.DynamicLibrary.process();
 
@@ -59,21 +59,21 @@ abstract final class Gtk {
   static const _primaryButton = 1;
 
   /// Hands the window to the compositor to be dragged. Call on pointer down:
-  /// the compositor takes the pointer from there, and Flutter sees no more of
-  /// the gesture.
+  /// the compositor takes over the pointer, and Flutter receives no more of the
+  /// gesture.
   static void beginMove(ffi.Pointer<ffi.Void> window) => _beginMoveDrag(window, _primaryButton, 0, 0, 0);
 
-  /// The same, from one of the window's edges or corners.
+  /// Like [beginMove], but resizes from one of the window's edges or corners.
   static void beginResize(ffi.Pointer<ffi.Void> window, WindowEdge edge) =>
       _beginResizeDrag(window, edge.index, _primaryButton, 0, 0, 0);
 
-  /// Closes the window as the window manager's close does, through its
+  /// Closes the window the way the window manager's close does, by emitting its
   /// `delete-event`.
   static void close(ffi.Pointer<ffi.Void> window) => _close(window);
 
-  /// The window the runner's `GtkApplication` opened, for an app that has
-  /// one window: the first in the application's list, a `GList` whose first
-  /// field is the window. Null if it has none.
+  /// The window opened by the runner's `GtkApplication`, for single-window
+  /// apps: the first entry in the application's window list (a `GList` whose
+  /// first field is the window). Null if there is none.
   static ffi.Pointer<ffi.Void>? applicationWindow() {
     final application = _defaultApplication();
     if (application == ffi.nullptr) return null;
@@ -97,7 +97,7 @@ abstract final class Gtk {
     }
   }
 
-  /// klaku_window's own native code (`linux/see_through.cc`), bundled with
+  /// klaku_window's own native library (`linux/see_through.cc`), bundled with
   /// the app.
   static final _own = ffi.DynamicLibrary.open('libklaku_window.so');
 
@@ -106,19 +106,21 @@ abstract final class Gtk {
         'klaku_window_see_through',
       );
 
-  /// Makes [window] see-through where the app draws nothing, if the
-  /// compositor blurs what is behind it (Wayland's
-  /// ext-background-effect-v1: KDE's, not GNOME's); says whether it is.
-  /// Asked again, the same answer. Not the window's visual: on Wayland
-  /// every window has an alpha channel, and is filled black under the app
-  /// all the same.
+  /// Makes [window] transparent where the app draws nothing, if the compositor
+  /// blurs what is behind it (Wayland's ext-background-effect-v1, supported by
+  /// KDE but not GNOME). Returns whether it did. Calling it again returns the
+  /// same result.
+  ///
+  /// This doesn't change the window's visual: on Wayland every window already
+  /// has an alpha channel, but it's filled black under the app unless the
+  /// effect is applied.
   static bool seeThrough(ffi.Pointer<ffi.Void> window) => _seeThrough(window) != 0;
 
-  /// Whether GTK is talking X11 (including XWayland) rather than Wayland.
+  /// Whether GTK is using X11 (including XWayland) rather than Wayland.
   ///
-  /// Read from the environment GTK chose its backend from. Under Wayland
-  /// `gtk_window_move` is ignored and `gtk_window_get_position` answers 0,0,
-  /// so the difference decides whether positions mean anything.
+  /// Read from the environment GTK picks its backend from. Under Wayland
+  /// `gtk_window_move` is ignored and `gtk_window_get_position` returns 0,0, so
+  /// this decides whether window positions mean anything.
   static bool get isX11 {
     final env = Platform.environment;
     final backend = env['GDK_BACKEND'];

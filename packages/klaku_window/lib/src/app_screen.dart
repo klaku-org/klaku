@@ -4,46 +4,48 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import 'window_bar.dart';
 
-/// What an [AppScreen] searches with: told what is typed as it is typed.
+/// Search for an [AppScreen]. [onChanged] is called on every keystroke.
 @immutable
 class AppSearch {
   const AppSearch({required this.onChanged, this.placeholder, this.semanticIdentifier = 'search'});
 
   final ValueChanged<String> onChanged;
 
-  /// `Search Trips`; the app's word for search when null.
+  /// Placeholder text, e.g. `Search Trips`. Defaults to the app's localized
+  /// word for search.
   final String? placeholder;
 
   /// See [KPressable.semanticIdentifier].
   final String semanticIdentifier;
 }
 
-/// A screen of an app, given its parts once and laid out by what it is
-/// used with and how wide it is: the same screen on a phone and in a
+/// One app screen, given its parts once and laid out according to the input
+/// device and the available width, so the same screen works on a phone and in a
 /// window of any size.
 ///
-/// Input decides where the parts go and how big they are. Under a finger
-/// (the comfortable density): one top line of [onBack], the [title] and
-/// [actions], and at the foot [search] beside [primary], where the thumb
-/// is. Under a pointer (compact): the window's one bar across the top in
-/// a fixed order, the sidebar's toggle, back and forward, where the screen
-/// is, search, [primary], [actions] and close, with nothing at the foot.
+/// The input device decides where the parts go and how big they are. With touch
+/// (comfortable density) there is one top row with [onBack], the [title] and
+/// the [actions], and a bottom row with [search] next to [primary], within
+/// reach of the thumb. With a pointer (compact density) there is a single
+/// window bar across the top, in a fixed order: sidebar toggle, back and
+/// forward, location, search, [primary], [actions], close. Nothing is placed at
+/// the bottom.
 ///
-/// Width decides how much fits beside what, under a pointer:
+/// With a pointer, the width decides how much fits side by side:
 ///
-/// * under [KLayoutGrid.medium], the [trail] folds into a menu on the
-///   screen's name, the title stays in the bar rather than heading the
-///   content, search is a button that opens a field across the bar, and
-///   the [sidebar] opens over the content;
-/// * from [KLayoutGrid.medium], the trail is shown whole, search is a field,
-///   and the title heads the content, scrolling away with it ([body]'s
-///   `heading`); the sidebar is shut until asked for, and pushes the
-///   content over;
-/// * from [KLayoutGrid.expanded], the sidebar is open beside the content
-///   and search is wider.
+/// * Below [KLayoutGrid.medium], the [trail] collapses into a menu on the
+///   screen's name, the title stays in the bar instead of heading the content,
+///   search is a button that opens a field across the bar, and the [sidebar]
+///   opens over the content.
+/// * From [KLayoutGrid.medium], the trail is shown in full, search is a field,
+///   and the title heads the content and scrolls away with it ([body]'s
+///   `heading`). The sidebar is closed until opened, and pushes the content
+///   aside.
+/// * From [KLayoutGrid.expanded], the sidebar is open next to the content and
+///   the search field is wider.
 ///
-/// A small window is not a phone: it keeps back and forward, close, hover
-/// and the pointer's sizes, and loses only room.
+/// A small window is not treated as a phone: it keeps back and forward, close,
+/// hover states and pointer-sized controls. It only has less room.
 class AppScreen extends StatefulWidget {
   const AppScreen({
     required this.title,
@@ -62,52 +64,55 @@ class AppScreen extends StatefulWidget {
     super.key,
   });
 
-  /// The screen's name, as the app gives it: `notes`, a folder's name.
+  /// The screen's name as the app provides it, e.g. `notes` or a folder's name.
   final String title;
 
-  /// What the screen shows, given the heading to set at its top where the
-  /// title heads the content (a [KPageTitle]); null where the title is in
-  /// the bar or the top line.
+  /// Builds the screen's content. [heading] is the title widget (a
+  /// [KPageTitle]) to place at the top of the content when the title heads the
+  /// content, and null when the title is shown in the bar or the top row
+  /// instead.
   final Widget Function(BuildContext context, Widget? heading) body;
 
-  /// Back to where the screen was opened from. Under a finger, a chevron
-  /// before the title, there only when it can be gone back from.
+  /// Goes back to the screen this one was opened from. With touch, shown as a
+  /// chevron before the title, and only when there is somewhere to go back to.
   final VoidCallback? onBack;
 
-  /// On again, after going back; under a pointer only.
+  /// Goes forward again after going back. Pointer layouts only.
   final VoidCallback? onForward;
 
-  /// Whether the screen goes back and on through places, as a file manager
-  /// does: under a pointer back and forward are then always in the bar,
-  /// disabled where there is nowhere to go, so the bar does not shift.
+  /// Whether the screen has back/forward history through places, like a file
+  /// manager. If true, the back and forward buttons are always shown in the
+  /// pointer layout, disabled when there is nowhere to go, so the bar doesn't
+  /// shift.
   final bool history;
 
-  /// The places above this one, the farthest first.
+  /// The places above this one, outermost first.
   final List<KCrumb> trail;
 
   final AppSearch? search;
 
-  /// The one thing the screen makes, New or Add: a
+  /// The screen's main create action (New, Add), usually a
   /// `KIconButton(primary: true)`.
   final Widget? primary;
 
-  /// Icon buttons for what changes how the screen shows (View) and the rest
-  /// (More), in that order.
+  /// Icon buttons for view options (View) and everything else (More), in that
+  /// order.
   final List<Widget> actions;
 
-  /// The places the screen goes between, beside it under a pointer, given
-  /// the header to set across its top, level with the bar. Under a finger
-  /// the app's first screen is its places.
+  /// Builds the sidebar of places the screen navigates between, shown beside
+  /// the screen in pointer layouts. [header] is the header to place at the
+  /// sidebar's top, level with the window bar. With touch, the app's first
+  /// screen shows the places instead.
   final Widget Function(Widget header)? sidebar;
 
-  /// Whether the sidebar is open as the screen opens; until it is toggled,
-  /// open where the window is [KLayoutGrid.expanded] wide, when null.
+  /// Whether the sidebar starts open. If null, it starts open when the window
+  /// is at least [KLayoutGrid.expanded] wide. Ignored once the user toggles it.
   final bool? sidebarOpen;
 
-  /// Closes the window; under a pointer only.
+  /// Closes the window. Pointer layouts only.
   final VoidCallback? onClose;
 
-  /// Begins moving a frameless window by its bar.
+  /// Starts moving a frameless window from its bar.
   final VoidCallback? onDragStart;
 
   @override
@@ -118,11 +123,11 @@ class _AppScreenState extends State<AppScreen> {
   final _query = TextEditingController();
   final _searchFocus = FocusNode();
 
-  /// Whether a small window's search field is open across its bar.
+  /// Whether a narrow window's search field is open across the bar.
   bool _searching = false;
 
-  /// Whether the sidebar is open, once asked; until then, as the screen was
-  /// told, or as wide as the window is.
+  /// Whether the sidebar is open. Null until the user toggles it; until then
+  /// the widget's [AppScreen.sidebarOpen] or the window width decides.
   late bool? _sidebarOpen = widget.sidebarOpen;
 
   @override
@@ -171,7 +176,7 @@ class _AppScreenState extends State<AppScreen> {
     );
   }
 
-  /// Under a finger: the top line, what the screen shows, and the foot.
+  /// Touch layout: the top row, the content and the bottom row.
   Widget _touch(BuildContext context) {
     final view = widget;
     final foot = view.search != null;
@@ -191,8 +196,8 @@ class _AppScreenState extends State<AppScreen> {
     );
   }
 
-  /// Under a pointer: the window's one bar, and what the screen shows under
-  /// it, beside the sidebar where there is one.
+  /// Pointer layout: the window bar, and the content under it, next to the
+  /// sidebar if there is one.
   Widget _pointer(BuildContext context, double width) {
     final view = widget;
     final small = width < KLayoutGrid.medium;
@@ -310,9 +315,10 @@ class _AppScreenState extends State<AppScreen> {
     );
   }
 
-  /// Where the screen is, in the bar: the trail whole, or in a small window
-  /// folded into a menu on the screen's name; a small window with no trail
-  /// has its title here, the heading it has no room for under the bar.
+  /// The location shown in the bar: the full trail, or in a narrow window the
+  /// trail collapsed into a menu on the screen's name. A narrow window without
+  /// a trail shows its title here instead, since there is no room for a heading
+  /// under the bar.
   Widget _where(BuildContext context, bool small) {
     final view = widget;
     final theme = KlakuTheme.of(context);

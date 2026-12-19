@@ -4,13 +4,14 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import 'window_edge.dart';
 
-/// Thin margins along every edge and corner that start a resize, standing in
-/// for the frame the window does not have, and a hairline around it, so that
-/// windows stacked over one another do not run together.
+/// Thin resize grips along every edge and corner, standing in for the frame the
+/// window doesn't have, plus a hairline border so that overlapping windows
+/// don't blend together.
 ///
-/// The grips lie over the window's own edges, or, with [outside], in a band
-/// that wide around it: for a frame drawn round another program's window,
-/// whose edges are its own, so a press on a grip is the frame's alone.
+/// The grips sit over the window's own edges, or, with [outside], in a band of
+/// that width around it. The latter is for a frame drawn around another
+/// program's window, whose edges belong to that program, so a press on a grip
+/// only reaches the frame.
 class ResizeFrame extends StatelessWidget {
   const ResizeFrame({required this.enabled, required this.onResize, required this.child, this.outside = 0, super.key});
 
@@ -18,8 +19,9 @@ class ResizeFrame extends StatelessWidget {
   final ValueChanged<WindowEdge> onResize;
   final Widget child;
 
-  /// The band around [child] the grips lie in; none lays them over its
-  /// edges. The frame is this much larger than [child] on every side.
+  /// Width of the band around [child] that holds the grips. Zero places them
+  /// over [child]'s edges. The frame is this much larger than [child] on every
+  /// side.
   final double outside;
 
   static const _edge = 5.0;

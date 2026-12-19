@@ -4,7 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
-/// One screen, given its parts once, laid out by input and by width.
+/// One screen, given its parts once, laid out according to input device and
+/// width.
 void main() {
   final searched = <String>[];
   var closed = 0;
