@@ -3,10 +3,10 @@ import 'dart:convert';
 
 import 'agent_client.dart';
 
-/// The Klaku apps open to agents as an MCP server: JSON-RPC a line each way,
-/// over [input] and [output] (stdin and stdout), with four tools, `apps`,
-/// `tree`, `screenshot` and `act`, over [AgentClient]. Ends when [input]
-/// does.
+/// Serves the Klaku apps open to agents as an MCP server: line-delimited
+/// JSON-RPC over [input] and [output] (stdin and stdout), with four tools,
+/// `apps`, `tree`, `screenshot` and `act`, backed by [AgentClient]. Returns
+/// when [input] closes.
 Future<void> serveMcp(Stream<List<int>> input, StringSink output) async {
   void send(Map<String, Object?> message) => output.writeln(jsonEncode({'jsonrpc': '2.0', ...message}));
 
@@ -108,15 +108,15 @@ Future<List<Map<String, Object?>>> _call(String? tool, Map<String, Object?> argu
 
 Map<String, Object?> _content(String text) => {'type': 'text', 'text': text};
 
-/// The pictures a tool asks for: `longest`, and `every` and `for` for a
-/// series.
+/// The screenshot options in a tool call's [arguments]: `longest`, plus `every`
+/// and `for` for a series.
 Map<String, Object?> _shots(Map<String, Object?> arguments) => {
   for (final name in ['longest', 'every', 'for'])
     if (arguments[name] case final int value) name: value,
 };
 
-/// Each picture in [answer], said which window, how big and, in a series,
-/// when, then shown.
+/// The screenshots in [answer] as MCP content: a text item describing each one
+/// (window, size and, in a series, time), followed by the image.
 List<Map<String, Object?>> _images(Map<String, Object?> answer) => [
   for (final shot in (answer['shots'] as List? ?? const []).cast<Map<String, Object?>>()) ...[
     _content(
@@ -139,7 +139,7 @@ const _app = {
   'description': 'The app: its name, "calculator", or name.pid from klaku_apps where two are running (name.pid@serial on a phone).',
 };
 
-/// A series of pictures, for what moves.
+/// Schema for the screenshot-series arguments, for animations.
 const _series = {
   'every': {'type': 'integer', 'description': 'With "for": a picture each this many milliseconds, for what moves.'},
   'for': {'type': 'integer', 'description': 'With "every": for this many milliseconds; at most 40 pictures.'},

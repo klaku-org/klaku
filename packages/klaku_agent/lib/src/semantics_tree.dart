@@ -3,15 +3,15 @@ import 'dart:ui' show CheckedState, Tristate;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
-/// The app as a screen reader has it, for an agent: each window's semantics
-/// tree, as JSON, and the actions done on it by name.
+/// The app as a screen reader sees it, for agents: each window's semantics tree
+/// as JSON, and a way to perform actions on nodes by name.
 ///
-/// A node is what a screen reader stops on: its `role`, the `label` it says,
-/// a `value` and a `hint`, its `state` (enabled, focused, checked…), the
-/// `actions` it takes, and its `rect` in the window, in logical pixels.
-/// `id` is Flutter's, which can change when the app rebuilds; `identifier`
-/// is the app's own name for it, which does not. Nodes that say and do
-/// nothing are left out, their children taking their place.
+/// A node is anything a screen reader stops on: its `role`, its spoken `label`,
+/// a `value` and `hint`, its `state` (enabled, focused, checked, …), the
+/// `actions` it supports, and its `rect` in the window in logical pixels. `id`
+/// is Flutter's node id, which can change when the app rebuilds; `identifier`
+/// is the app's own stable name for the node. Nodes with no content and no
+/// actions are omitted, and their children take their place.
 abstract final class SemanticsTree {
   /// Every window's tree, as JSON.
   static List<Map<String, Object?>> windows() => [
@@ -23,14 +23,15 @@ abstract final class SemanticsTree {
         },
   ];
 
-  /// Does [action] on the node [target] names: a Flutter id, an
-  /// [SemanticsData.identifier], or a label, tried in that order. [action] is
-  /// a [SemanticsAction]'s name (`tap`, `longPress`, `setText`, `increase`…)
-  /// or the label of a custom action, such as a tile's `Move up`. [argument]
-  /// is the text for `setText`. Returns once the frame it causes is drawn.
+  /// Performs [action] on the node named by [target], which is matched as a
+  /// Flutter node id, then as an [SemanticsData.identifier], then as a label.
+  /// [action] is a [SemanticsAction] name (`tap`, `longPress`, `setText`,
+  /// `increase`, …) or the label of a custom action, such as a tile's `Move
+  /// up`. [argument] is the text for `setText`. Returns once the resulting
+  /// frame has been drawn.
   ///
-  /// Throws an [AgentError] when no node, or more than one, answers to
-  /// [target], or it does not take [action].
+  /// Throws an [AgentError] if no node or more than one matches [target], or
+  /// the node doesn't support [action].
   static Future<void> act(String target, String action, {Object? argument}) async {
     final (owner, node) = _find(target);
     var data = node.getSemanticsData();
@@ -57,7 +58,8 @@ abstract final class SemanticsTree {
     await settled();
   }
 
-  /// Once whatever is waiting to be drawn has been, and the trees with it.
+  /// Completes once any pending frame, and the semantics trees with it, has
+  /// been drawn.
   static Future<void> settled() async {
     SchedulerBinding.instance.scheduleFrame();
     await SchedulerBinding.instance.endOfFrame;
@@ -108,8 +110,8 @@ abstract final class SemanticsTree {
     return nodes;
   }
 
-  /// [node] as JSON, or its children in its place when it says and does
-  /// nothing; none when it is hidden.
+  /// [node] as JSON. A node with no content and no actions is replaced by its
+  /// children; a hidden node yields nothing.
   static List<Map<String, Object?>> _nodes(SemanticsNode node, double pixelRatio, Matrix4 parent) {
     final data = node.getSemanticsData();
     if (data.flagsCollection.isHidden || node.isInvisible) return const [];
@@ -172,8 +174,8 @@ abstract final class SemanticsTree {
     ];
   }
 
-  /// What an agent can do to it: the actions a screen reader would offer,
-  /// not those that only move a screen reader's own focus around.
+  /// The actions an agent can perform on a node: those a screen reader would
+  /// offer, excluding actions that only move the screen reader's own focus.
   static List<String> _actions(SemanticsData data) => [
     for (final action in SemanticsAction.values)
       if (data.hasAction(action) && !_screenReaderOnly.contains(action) && action != SemanticsAction.customAction)
@@ -204,7 +206,8 @@ abstract final class SemanticsTree {
   }
 }
 
-/// What an agent asked for that cannot be done, said so it can ask better.
+/// A request an agent made that can't be carried out, with a message that helps
+/// it ask correctly.
 class AgentError implements Exception {
   AgentError(this.message);
 

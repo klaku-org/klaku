@@ -4,11 +4,13 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 
-/// The app as it is drawn, for an agent: each window a PNG. The tree says
-/// what is there; a picture is the only way to see how it looks.
+/// Screenshots of the app as drawn, for agents: one PNG per window. The
+/// semantics tree says what's on screen; a screenshot is the only way to see
+/// how it looks.
 abstract final class Screenshots {
-  /// Every window as last drawn, its longest side no more than [longest]
-  /// pixels (a phone's window is twice that, and an agent reads no finer).
+  /// Every window as last drawn, scaled down so the longest side is at most
+  /// [longest] pixels (a phone's window is about twice that, and an agent gains
+  /// nothing from more detail).
   static Future<List<Map<String, Object?>>> windows({int longest = 1600}) async => [
     for (final view in RendererBinding.instance.renderViews)
       // The window's root layer, which a paint never replaces; protected
@@ -17,11 +19,11 @@ abstract final class Screenshots {
       if (view.layer case final OffsetLayer layer) await _shot(view, layer, longest),
   ];
 
-  /// Every window again and again, for what moves (a page opening, a list
-  /// scrolling): a picture each [every] for [during], the first at once,
-  /// each with `t`, the milliseconds since the first. Smaller than one
-  /// picture, at [longest], and no more than [most] times, since an agent
-  /// reads every one.
+  /// Repeated screenshots for animations (a page opening, a list scrolling):
+  /// one every [every] for [during], the first immediately, each tagged with
+  /// `t`, the milliseconds since the first. Smaller than a single screenshot by
+  /// default ([longest]), and capped at [most] frames, since an agent reads
+  /// every one.
   static Future<List<Map<String, Object?>>> series({
     required Duration every,
     required Duration during,

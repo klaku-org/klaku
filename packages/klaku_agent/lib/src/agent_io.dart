@@ -7,7 +7,7 @@ import 'agent_dir.dart';
 import 'screenshots.dart';
 import 'semantics_tree.dart';
 
-/// Once an engine, however many windows ask: the one socket serves them all.
+/// One socket per engine, shared by all of its windows.
 Future<void>? _listening;
 
 Future<void> listen(String app) => _listening ??= _listen(app);
@@ -25,10 +25,10 @@ Future<void> _listen(String app) async {
   }
 }
 
-/// Whether the user asked for the app to be open to agents: `KLAKU_AGENT=1`
-/// on the desktop; on a phone, which starts apps with no environment of
-/// theirs, `adb shell setprop debug.klaku.agent 1`, which only the computer
-/// it trusts over USB can set, and which a restart clears.
+/// Whether the user enabled agent access: `KLAKU_AGENT=1` on the desktop. On a
+/// phone, which starts apps without a user environment, it's `adb shell setprop
+/// debug.klaku.agent 1`, which only a computer trusted over USB can set, and
+/// which a reboot clears.
 Future<bool> _asked() async {
   if (!Platform.isAndroid) return Platform.environment['KLAKU_AGENT'] == '1';
   try {
@@ -39,7 +39,7 @@ Future<bool> _asked() async {
   }
 }
 
-/// A socket file in [agentDir], `calculator.4242.sock`.
+/// Binds a socket file in [agentDir], named like `calculator.4242.sock`.
 Future<(ServerSocket, String)> _bindFile(String app) async {
   final dir = agentDir();
   await dir.create(recursive: true);
@@ -48,10 +48,11 @@ Future<(ServerSocket, String)> _bindFile(String app) async {
   return (await ServerSocket.bind(InternetAddress(socket.path, type: InternetAddressType.unix), 0), socket.path);
 }
 
-/// On a phone, a socket with a name and no file, `klaku-agent.keyboard.4242`:
-/// an app's files are its own, and `adb forward` reaches only a name. Two
-/// engines of an app share its process (the keyboard and the app that sets
-/// it up), so the second takes the next name, `….4242.2`.
+/// On a phone, binds an abstract socket (a name with no file), like
+/// `klaku-agent.keyboard.4242`: the app's files are private, and `adb forward`
+/// can only reach a socket by name. Two engines of one app can share a process
+/// (the keyboard and its setup app), so the second takes the next name,
+/// `….4242.2`.
 Future<(ServerSocket, String)> _bindAbstract(String app) async {
   final name = 'klaku-agent.$app.$pid';
   for (var n = 1; ; n++) {
@@ -64,8 +65,9 @@ Future<(ServerSocket, String)> _bindAbstract(String app) async {
   }
 }
 
-/// Answers [client] a request a line, in turn, with the semantics tree on
-/// while it is connected: Flutter builds it only for someone reading.
+/// Answers [client]'s requests one line at a time, in order, keeping the
+/// semantics tree enabled while connected, since Flutter only builds it when
+/// something is reading it.
 void _serve(String app, Socket client) {
   final handle = SemanticsBinding.instance.ensureSemantics();
   client
@@ -84,12 +86,18 @@ void _serve(String app, Socket client) {
       );
 }
 
-/// `{"op": "tree"}`, or `{"op": "act", "node": "key.7", "action": "tap"}`
-/// with an `"argument"` for an action that takes one: the tree, after.
-/// `{"op": "screenshot"}`: each window as drawn, a PNG in base64, with a
-/// `"longest"` side in pixels where it should be smaller than 1600.
-/// `"every"` and `"for"`, in milliseconds, make it a series, for what moves;
-/// on an `act`, a series from the moment the action is done, beside the tree.
+/// Handles one request line and returns the reply:
+///
+/// - `{"op": "tree"}` returns the semantics tree.
+/// - `{"op": "act", "node": "key.7", "action": "tap"}` performs the action,
+///   with an `"argument"` for actions that take one, and returns the tree
+///   afterwards.
+/// - `{"op": "screenshot"}` returns each window as a base64 PNG; `"longest"`
+///   caps the longest side in pixels (default 1600).
+///
+/// `"every"` and `"for"` (milliseconds) turn a screenshot into a series, for
+/// animations. On an `act`, the series starts when the action is performed and
+/// is returned alongside the tree.
 Future<Map<String, Object?>> _answer(String app, String line) async {
   try {
     final request = jsonDecode(line);
@@ -125,7 +133,8 @@ int? _longest(Map<Object?, Object?> request) => switch (request['longest']) {
   _ => null,
 };
 
-/// The series [request] asks for, with `"every"` and `"for"`, or null.
+/// The screenshot series [request] asks for with `"every"` and `"for"`, or null
+/// if it doesn't.
 Future<List<Map<String, Object?>>?> _series(Map<Object?, Object?> request) async =>
     switch ((request['every'], request['for'])) {
       (final int every, final int during) when every > 0 && during >= 0 => await Screenshots.series(

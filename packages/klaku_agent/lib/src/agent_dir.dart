@@ -1,9 +1,10 @@
 import 'dart:io';
 
-/// Where apps open to agents listen, a socket each named for the app and
-/// its process, `calculator.4242.sock`: in the user's runtime directory,
-/// which only they can reach, or a folder of their own in the temporary
-/// one where there is none. Plain Dart, for the `klaku` command too.
+/// The directory where apps open to agents put their sockets, one per app
+/// process, named like `calculator.4242.sock`. It's in the user's runtime
+/// directory, which only they can access, or in a per-user folder under the
+/// temp directory if there is none. Plain Dart, so the `klaku` command can use
+/// it too.
 Directory agentDir() {
   final env = Platform.environment;
   final runtime = switch (env['XDG_RUNTIME_DIR']) {

@@ -1,5 +1,6 @@
-/// For each app's tests: whether what is on screen can be used by an agent,
-/// which is whether a screen reader can, the two reading the same tree.
+/// Test helpers for every app: checks that what's on screen is usable by an
+/// agent, which is the same as being usable by a screen reader, since both read
+/// the same tree.
 library;
 
 import 'package:flutter/rendering.dart';
@@ -7,12 +8,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'src/semantics_tree.dart';
 
-/// Fails where an agent could not use what is on screen: something to
-/// press that says nothing, a field that cannot be focused or says nothing,
-/// or a name two nodes share. Flutter's [labeledTapTargetGuideline] too.
+/// Fails if an agent couldn't use what's on screen: something pressable with no
+/// label, a text field that can't be focused or has no label or hint, or an
+/// identifier shared by two nodes. Also checks Flutter's
+/// [labeledTapTargetGuideline].
 ///
-/// Every app's `test/agent_test.dart` runs it over each of its screens;
-/// `klaku_agent`'s `apps_test.dart` holds that.
+/// Every app's `test/agent_test.dart` runs this on each of its screens, and
+/// `klaku_agent`'s `apps_test.dart` checks that they do.
 Future<void> expectAgentReady(WidgetTester tester) async {
   final semantics = tester.ensureSemantics();
   await tester.pump();
@@ -21,7 +23,8 @@ Future<void> expectAgentReady(WidgetTester tester) async {
   semantics.dispose();
 }
 
-/// What [expectAgentReady] fails on, a line each, in every window's tree.
+/// The problems [expectAgentReady] fails on, one per line, across every
+/// window's tree.
 List<String> agentProblems() {
   final problems = <String>[];
   final named = <String, int>{};
@@ -66,8 +69,8 @@ List<String> agentProblems() {
   return problems;
 }
 
-/// Every node an agent is given, in every window, depth first, as
-/// [SemanticsTree.windows] gives them.
+/// Every node an agent sees, in every window, depth first, as returned by
+/// [SemanticsTree.windows].
 Iterable<Map<String, Object?>> agentNodes() sync* {
   Iterable<Map<String, Object?>> visit(List<Object?> list) sync* {
     for (final node in list.cast<Map<String, Object?>>()) {

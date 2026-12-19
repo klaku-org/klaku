@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_agent/klaku_agent.dart';
 
 void main() {
-  /// The PNG's size, from its header.
+  /// The PNG's width and height, read from its header.
   (int, int) sizeOf(Uint8List png) {
     final header = ByteData.sublistView(png, 16, 24);
     return (header.getUint32(0), header.getUint32(4));

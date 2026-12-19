@@ -1,2 +1,2 @@
-/// No sockets where there is no `dart:io`: on the web.
+/// No sockets without `dart:io`, i.e. on the web.
 Future<void> listen(String app) async {}

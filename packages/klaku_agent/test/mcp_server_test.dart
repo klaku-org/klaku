@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_agent/src/mcp_server.dart';
 
 void main() {
-  /// What the server answers to [messages], one a message that has an id.
+  /// The server's replies to [messages], one for each message that has an id.
   Future<List<Map<String, Object?>>> exchange(List<Map<String, Object?>> messages) async {
     final out = StringBuffer();
     final input = Stream.value(utf8.encode(messages.map((m) => '${jsonEncode({'jsonrpc': '2.0', ...m})}\n').join()));

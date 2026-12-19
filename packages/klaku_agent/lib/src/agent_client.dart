@@ -3,19 +3,20 @@ import 'dart:io';
 
 import 'agent_dir.dart';
 
-/// The agent's side: the apps open to agents, and asking one of them.
-/// Plain Dart, for the `klaku` command and its MCP server.
+/// The agent side: lists the apps open to agents and sends them requests. Plain
+/// Dart, used by the `klaku` command and its MCP server.
 abstract final class AgentClient {
-  /// The apps listening, by name: `calculator.4242` on this desktop,
-  /// `notes.4242@<serial>` on a phone on USB (as `adb devices` lists it). A
-  /// socket that takes no connection was left by an app that has gone, and
-  /// is taken away.
+  /// The names of the listening apps: `calculator.4242` on this desktop, or
+  /// `notes.4242@<serial>` on a phone connected over USB (serial as `adb
+  /// devices` lists it). Sockets that refuse connections were left behind by
+  /// apps that have exited, and are deleted.
   static Future<List<String>> apps() async => [for (final app in await _apps()) app.name];
 
-  /// Sends [request] to the app [name] answers to, `calculator`,
-  /// `calculator.4242`, `notes@<serial>` or `notes.4242@<serial>`, and
-  /// returns its answer: the app and its windows' trees, or their pictures.
-  /// Throws an [AgentFailure] for what the app could not do.
+  /// Sends [request] to the app matching [name] (`calculator`,
+  /// `calculator.4242`, `notes@<serial>` or `notes.4242@<serial>`) and returns
+  /// its reply: the app and its windows' trees, or screenshots of them.
+  ///
+  /// Throws an [AgentFailure] if the app couldn't fulfil the request.
   static Future<Map<String, Object?>> ask(String name, Map<String, Object?> request) async {
     final apps = await _apps();
     final matches = apps.where((a) {
@@ -53,15 +54,16 @@ abstract final class AgentClient {
     }
   }
 
-  /// Each window of the app [name] answers to, as drawn: a PNG in [folder]
-  /// a window, `calculator.4242.0.png`, its longest side no more than
-  /// [longest] pixels. With [every] and [during], in milliseconds, a series
-  /// of them, `calculator.4242.0.t0350.png`.
+  /// Saves a PNG of each window of the app matching [name] into [folder], named
+  /// like `calculator.4242.0.png`, with the longest side at most [longest]
+  /// pixels. With [every] and [during] (milliseconds), saves a series instead,
+  /// named like `calculator.4242.0.t0350.png`.
   static Future<List<File>> screenshot(String name, Directory folder, {int? longest, int? every, int? during}) async =>
       save(await ask(name, {'op': 'screenshot', 'longest': ?longest, 'every': ?every, 'for': ?during}), folder);
 
-  /// The pictures in [answer], a `screenshot`'s or an `act`'s with a
-  /// series, written into [folder]: the files, in the order taken.
+  /// Writes the screenshots in [answer] (from a `screenshot` request, or an
+  /// `act` request with a series) into [folder], and returns the files in the
+  /// order they were taken.
   static Future<List<File>> save(Map<String, Object?> answer, Directory folder) async {
     await folder.create(recursive: true);
     return [
@@ -76,8 +78,8 @@ abstract final class AgentClient {
     ];
   }
 
-  /// [ask]'s answer as text, a node a line as it would be said, nested:
-  /// `button 12 #key.7 "7" [tap]`.
+  /// Formats [ask]'s reply as indented text, one node per line, e.g. `button 12
+  /// #key.7 "7" [tap]`.
   static String describe(Map<String, Object?> answer) {
     final out = StringBuffer();
     void nodes(List<Map<String, Object?>> list, String indent) {
@@ -135,9 +137,9 @@ abstract final class AgentClient {
     return apps;
   }
 
-  /// The apps open to agents on each phone `adb` reaches: the names of
-  /// their sockets, which the kernel lists, each reached through a port
-  /// `adb forward` opens for the one request.
+  /// The apps open to agents on each phone `adb` can reach. Their socket names
+  /// are read from the kernel's list, and each request goes through a port that
+  /// `adb forward` opens just for it.
   static Future<List<_App>> _phoneApps() async {
     final String devices;
     try {
@@ -177,11 +179,11 @@ abstract final class AgentClient {
   }
 }
 
-/// An app open to agents, and how to reach it: a socket, and what to undo
-/// once the request is answered.
+/// An app open to agents and how to reach it: a function that connects to its
+/// socket and returns a cleanup to run once the request is answered.
 typedef _App = ({String name, Future<(Socket, Future<void> Function())> Function() connect});
 
-/// What an app could not do, or no app to do it.
+/// A request an app couldn't fulfil, or no matching app.
 class AgentFailure implements Exception {
   AgentFailure(this.message);
 
