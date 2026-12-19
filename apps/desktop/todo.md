@@ -44,6 +44,10 @@ Dart heap is the JIT's.
   Tab, with nothing drawn; holding Alt could show where it is going.
 - **Snapping by dragging** to an edge, as Super and the arrows do now.
 - **A maximized or held window dragged** out of it, rather than held still.
+- **A window's own size limits.** `xdg_toplevel.set_min_size` and
+  `set_max_size` land in Smithay's `SurfaceCachedState` and never reach a
+  handler, so the shell lets a window be resized past them. Read them at
+  commit and send them with the window list, for the grips to respect.
 - **The cursor on a session of its own** is the compositor's to draw; nested,
   the host draws it.
 - **The panel's design** is a first pass: windows by title and the time,
