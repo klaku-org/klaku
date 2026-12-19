@@ -200,7 +200,8 @@ class NoteStore extends NoteBook {
   void _moved(String from, String to) {
     final id = _idOf(from);
     if (id != null && NoteFiles.isNote(to)) {
-      // Renamed outside the app: the same note, under its new name.
+      // Renamed outside the app: the same note, under its new name. Or this
+      // app's own rename, whose echo arrived before the rename finished.
       _names[id] = to;
       final note = _notes[id];
       if (note != null && followsTitle(to, note.text)) {
@@ -402,9 +403,11 @@ class NoteStore extends NoteBook {
       final target = uniqueName(nameFor(note.text)!, extensionOf(name), (n) => _isTaken(n, except: id));
       try {
         await _files.renameNote(name, target);
+        // The folder's echo of it may have told of the new name already.
+        final known = _names[id] == target;
         _names[id] = target;
         _scheduleLayout();
-        notifyListeners();
+        if (!known) notifyListeners();
       } on NoteFilesException {
         // Taken in the meantime, or the old file gone: it keeps its name.
         return;
