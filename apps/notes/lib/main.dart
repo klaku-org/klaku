@@ -21,8 +21,9 @@ import 'src/ui/mobile/mobile_app.dart';
 import 'src/ui/mobile/mobile_app_view_model.dart';
 import 'src/ui/mobile/storage_access_view.dart';
 
-/// Desktop entry point. `klaku-notes` shows the notes list, `klaku-notes --new`
-/// starts a new note, and `klaku-notes ~/Notes/Groceries.md` opens that note.
+/// Desktop entry point. `klaku-notes`, or `klaku-notes --new`, starts a new
+/// note, and `klaku-notes ~/Desktop/Groceries.md` opens that note, in any
+/// folder.
 /// If an instance is already running over the same notes folder, the request is
 /// forwarded to it.
 Future<void> main(List<String> args) async {
@@ -44,7 +45,7 @@ Future<void> main(List<String> args) async {
     for (final arg in args)
       if (!arg.startsWith('--')) 'open ${File(arg).absolute.path}',
   ];
-  if (requests.isEmpty && !restoring) requests.add('show');
+  if (requests.isEmpty && !restoring) requests.add('new');
   final instance = await SingleInstance.claim(Directory(files.folder), requests: requests);
   if (instance == null) exit(0);
 

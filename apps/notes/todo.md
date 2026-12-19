@@ -1,8 +1,7 @@
 # Todo
 
-Notes is a projection over Klaku Files: a note is opened and edited in
-Files, and on Android Notes has no list. The desktop list's own items
-below ("Notes list at scale") wait on whether it goes too.
+Notes is a projection over Klaku Files: notes are found, opened and edited
+in Files, and Notes has no list of its own.
 
 ## Onto the design system
 
@@ -74,24 +73,11 @@ What is still drawn here rather than by `klaku_ui`:
     as plain text.
 - **Undo after delete** rather than (or as well as) the confirm dialog.
 
-## Notes list at scale
-
-Finding matters more than layout past a hundred notes; one column stays.
-
-- **Search that ranks**: titles first, the match highlighted. Now a plain
-  substring filter in date order.
-- **Keyboard first**: type to search, arrows to move, Enter to open.
-- **Some structure**: notes open on the desktop first or marked, a filter by
-  colour, pinning a few to the top. Not folders or tags.
-- **Build only visible cards** once someone nears a few hundred notes; the
-  fixed step between cards makes a `ListView.builder` easy.
-- **Columns when widened**: let a wide list window flow into columns.
-
 ## Using it daily
 
 - **Try it by hand for a few days.** Markdown editing has only been checked
   in tests and headless renders: caret, ticking checkboxes, IME, undo.
-- **Keyboard basics**: Ctrl+N new note, Ctrl+W close, Ctrl+Shift+L list.
+- **Keyboard basics**: Ctrl+N new note, Ctrl+W close.
   Check which exist.
 - **A global new-note shortcut.** For v0.1, instructions for a GNOME custom
   shortcut running `klaku-notes --new`.

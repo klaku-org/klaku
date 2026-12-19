@@ -2,12 +2,11 @@ import 'package:flutter/widgets.dart';
 
 import '../core/notes_theme.dart';
 import '../note/note_page.dart';
-import '../notes_list/notes_list_page.dart';
 import '../settings/settings_page.dart';
 import 'app_view_model.dart';
 
-/// The desktop app: one process, a list of all notes, and a window per open
-/// note, as managed by [NotesAppViewModel].
+/// The desktop app: one process, a window per open note, and the settings,
+/// as managed by [NotesAppViewModel].
 class KlakuNotesApp extends StatefulWidget {
   const KlakuNotesApp({required this.viewModel, this.requests = const ['show'], super.key});
 
@@ -37,24 +36,6 @@ class _KlakuNotesAppState extends State<KlakuNotesApp> {
         final textScale = app.settings.settings.textSize.scale;
         final frameless = app.panelsAreFrameless;
         return app.present([
-          if (app.list case final list?)
-            (
-              key: const ValueKey('list'),
-              window: list.window,
-              child: notesApp(
-                textScale: textScale,
-                NotesListPage(
-                  viewModel: list.viewModel,
-                  onNew: app.newNote,
-                  onOpen: app.openNote,
-                  onDelete: app.deleteNote,
-                  onShowSettings: app.showSettings,
-                  onClose: frameless ? app.closeList : null,
-                  onBeginMove: frameless ? list.window.beginMove : null,
-                  onBeginResize: frameless ? list.window.beginResize : null,
-                ),
-              ),
-            ),
           for (final note in app.notes)
             (
               key: ValueKey(note.viewModel.id),
@@ -66,7 +47,6 @@ class _KlakuNotesAppState extends State<KlakuNotesApp> {
                   onNew: app.newNote,
                   onClose: () => app.closeNote(note.viewModel.id),
                   onDelete: () => app.deleteNote(note.viewModel.id),
-                  onShowList: app.showList,
                   onShowSettings: app.showSettings,
                 ),
               ),

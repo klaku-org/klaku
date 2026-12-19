@@ -68,9 +68,6 @@ void main() {
     'apps/keyboard/setupview/each-step',
     'apps/notes/noteview/a-note',
     'apps/notes/noteview/a-note-just-made',
-    'apps/notes/noteslistview/every-note',
-    'apps/notes/noteslistview/no-notes-yet',
-    'apps/notes/noteslistview/a-search-that-finds-none',
     'apps/notes/settingsview/every-setting',
     'apps/notes/storageaccessview/asking-leave',
   ];

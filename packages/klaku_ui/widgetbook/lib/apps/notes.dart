@@ -17,17 +17,6 @@ final notes = WidgetbookFolder(
       ],
     ),
     WidgetbookComponent(
-      name: 'NotesListView',
-      useCases: [
-        WidgetbookUseCase(name: 'every note', builder: (context) => _list(context, _notes)),
-        WidgetbookUseCase(name: 'no notes yet', builder: (context) => _list(context, const [])),
-        WidgetbookUseCase(
-          name: 'a search that finds none',
-          builder: (context) => _list(context, const [], searching: true),
-        ),
-      ],
-    ),
-    WidgetbookComponent(
       name: 'SettingsView',
       useCases: [
         WidgetbookUseCase(
@@ -92,27 +81,7 @@ Widget _note(BuildContext context, String text) {
       onDelete: ignore,
       onNew: ignore,
       onClose: ignore,
-      onShowList: ignore,
       onShowSettings: ignore,
-      onBeginMove: frameless ? ignore : null,
-      onBeginResize: frameless ? ignore : null,
-    ),
-  );
-}
-
-Widget _list(BuildContext context, List<Note> notes, {bool searching = false}) {
-  final frameless = context.knobs.boolean(label: 'frameless window', initialValue: true);
-  return framed(
-    window,
-    NotesListView(
-      notes: notes,
-      searching: searching,
-      onSearch: ignore,
-      onNew: ignore,
-      onOpen: ignore,
-      onDelete: ignore,
-      onShowSettings: ignore,
-      onClose: frameless ? ignore : null,
       onBeginMove: frameless ? ignore : null,
       onBeginResize: frameless ? ignore : null,
     ),
@@ -127,26 +96,3 @@ final _groceries = Note(
   color: NoteColor.green,
   modified: _now.subtract(const Duration(minutes: 5)),
 );
-
-/// The list's notes, oldest first, as the view model provides them.
-final _notes = [
-  Note(
-    id: 'Book club.md',
-    text: '# Book club\nChapters 4–6 by Thursday',
-    color: NoteColor.purple,
-    modified: _now.subtract(const Duration(days: 9)),
-  ),
-  Note(
-    id: 'Untitled.md',
-    text: 'Jane 07700 900123, call back Tuesday',
-    color: NoteColor.blue,
-    modified: _now.subtract(const Duration(days: 2)),
-  ),
-  Note(
-    id: 'Markdown.md',
-    text: '# Markdown\nWrite *italics*, **bold**, lists, and\n- [ ] boxes to tick',
-    color: NoteColor.pink,
-    modified: _now.subtract(const Duration(hours: 3)),
-  ),
-  _groceries,
-];

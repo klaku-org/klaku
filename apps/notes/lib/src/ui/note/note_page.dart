@@ -11,7 +11,6 @@ class NotePage extends StatelessWidget {
     required this.onDelete,
     this.onNew,
     this.onClose,
-    this.onShowList,
     this.onShowSettings,
     super.key,
   });
@@ -22,7 +21,6 @@ class NotePage extends StatelessWidget {
   /// Commands a host may not support; each is omitted when null.
   final VoidCallback? onNew;
   final VoidCallback? onClose;
-  final VoidCallback? onShowList;
   final VoidCallback? onShowSettings;
 
   @override
@@ -43,7 +41,6 @@ class NotePage extends StatelessWidget {
           onDelete: onDelete,
           onNew: onNew,
           onClose: onClose,
-          onShowList: onShowList,
           onShowSettings: onShowSettings,
           onBeginMove: host.canDrag ? () => host.beginMove(context) : null,
           onBeginResize: host.canDrag ? (edge) => host.beginResize(context, edge) : null,

@@ -33,7 +33,6 @@ class NoteView extends StatefulWidget {
     this.autofocus = false,
     this.onNew,
     this.onClose,
-    this.onShowList,
     this.onShowSettings,
     this.onBeginMove,
     this.onBeginResize,
@@ -58,7 +57,6 @@ class NoteView extends StatefulWidget {
   /// Commands a host may not support; each is omitted when null.
   final VoidCallback? onNew;
   final VoidCallback? onClose;
-  final VoidCallback? onShowList;
   final VoidCallback? onShowSettings;
 
   /// What a frameless window needs from the note instead of a frame: its bar to
@@ -173,8 +171,6 @@ class _NoteViewState extends State<NoteView> {
                         child: NoteColorPicker(selected: color, onSelected: widget.onColorChanged),
                       ),
                       const KMenuDivider(),
-                      if (widget.onShowList case final onShowList?)
-                        KMenuItem(icon: KIcons.list, label: 'Notes list', onPressed: onShowList),
                       if (widget.onShowSettings case final onShowSettings?)
                         KMenuItem(icon: KIcons.settings2, label: 'Settings', onPressed: onShowSettings),
                       KMenuItem(icon: KIcons.trash2, label: 'Delete note', danger: true, onPressed: _delete),

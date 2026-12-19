@@ -52,7 +52,6 @@ class _Window extends ChangeNotifier implements PlatformWindow {
 }
 
 class _Platform implements WindowPlatform {
-  final lists = <_Window>[];
   final notes = <_Window>[];
   final settings = <_Window>[];
 
@@ -68,9 +67,7 @@ class _Platform implements WindowPlatform {
   }) {
     final window = _Window(onCloseRequested, title, size);
     switch (role) {
-      case WindowRole.main:
-        lists.add(window);
-      case WindowRole.utility:
+      case WindowRole.main || WindowRole.utility:
         settings.add(window);
       case WindowRole.document:
         notes.add(window);
@@ -100,9 +97,20 @@ void main() {
   });
   tearDown(() => root.delete(recursive: true));
 
-  Future<(NotesAppViewModel, NoteStore)> start() async {
+  /// An app's quit, for this test's [quit] alone, however late an earlier
+  /// test's app ends. It may come more than once: started with nothing to
+  /// show, the app ends before a test opens anything.
+  Future<void> Function() ending() {
+    final done = quit;
+    return () async {
+      if (!done.isCompleted) done.complete();
+    };
+  }
+
+  /// Starts the app with [requests]: none, as at login, unless a test asks.
+  Future<(NotesAppViewModel, NoteStore)> start([List<String> requests = const []]) async {
     final store = await NoteStore.open(files);
-    final app = NotesAppViewModel(store: store, platform: platform, quit: () async => quit.complete())..start();
+    final app = NotesAppViewModel(store: store, platform: platform, quit: ending())..start(requests);
     return (app, store);
   }
 
@@ -119,10 +127,9 @@ void main() {
     await store.flush();
   }
 
-  test('starting reopens the notes left open, and the list', () async {
+  test('starting reopens the notes left open, and only those', () async {
     await seed(open: ['left open'], closed: ['put away']);
     final (app, _) = await start();
-    expect(app.list, isNotNull);
     expect([for (final w in app.notes) w.viewModel.note!.text], ['left open']);
     expect(platform.notes.single.title, 'left open');
   });
@@ -143,10 +150,8 @@ void main() {
   });
 
   test('closing an empty note forgets it; a written one is only put away', () async {
-    final (app, store) = await start();
-    app
-      ..newNote()
-      ..newNote();
+    final (app, store) = await start(const ['new']);
+    app.newNote();
     final [blank, written] = [for (final w in app.notes) w.viewModel.id];
     store.setText(written, 'keep me');
 
@@ -160,12 +165,10 @@ void main() {
   });
 
   test('the app writes everything and quits once its last window closes', () async {
-    final (app, store) = await start();
-    app.newNote();
+    final (app, store) = await start(const ['new']);
     final id = app.notes.single.viewModel.id;
     store.setText(id, '# last words');
 
-    app.closeList();
     await pumpEventQueue();
     expect(quit.isCompleted, isFalse, reason: 'a note is still open');
     app.closeNote(id);
@@ -176,8 +179,7 @@ void main() {
   });
 
   test('a note remembers where its window was moved and resized to', () async {
-    final (app, store) = await start();
-    app.newNote();
+    final (app, store) = await start(const ['new']);
     final id = app.notes.single.viewModel.id;
     platform.notes.single.frameChanged(const Size(400, 300), const Offset(50, 60));
     expect(store[id]!.size, const Size(400, 300));
@@ -185,8 +187,7 @@ void main() {
   });
 
   test('deleting an open note closes its window', () async {
-    final (app, store) = await start();
-    app.newNote();
+    final (app, store) = await start(const ['new']);
     final id = app.notes.single.viewModel.id;
     store.setText(id, 'doomed');
     await app.deleteNote(id);
@@ -195,25 +196,18 @@ void main() {
     expect(platform.notes.single.destroyed, isTrue);
   });
 
-  test('a later launch asking for a new note gets one; any other raises the list', () async {
-    final (app, _) = await start();
-    await app.handle('new');
+  test('launched, or launched again, asking for a new note or for nothing, the app starts one', () async {
+    final store = await NoteStore.open(files);
+    final app = NotesAppViewModel(store: store, platform: platform, quit: ending())..start();
     expect(app.notes, hasLength(1));
     expect(app.notes.single.viewModel.autofocus, isTrue);
+    await app.handle('new');
     await app.handle('show');
-    expect(platform.lists, hasLength(1));
-    expect(platform.lists.single.activations, 1);
+    expect(app.notes, hasLength(3));
+    expect(platform.notes.where((w) => w.destroyed), isEmpty);
   });
 
-  test('launched for a new note, the app opens one without the list', () async {
-    final store = await NoteStore.open(files);
-    final app = NotesAppViewModel(store: store, platform: platform, quit: () async => quit.complete())
-      ..start(const ['new']);
-    expect(app.notes, hasLength(1));
-    expect(app.list, isNull);
-  });
-
-  test('a note deleted outside the app closes its window', () async {
+  test('a note deleted outside the app closes its window, and with none left the app ends', () async {
     await seed(open: ['doomed']);
     final (app, store) = await start();
     store.watchFolder();
@@ -227,6 +221,7 @@ void main() {
     }
     expect(app.notes, isEmpty);
     expect(platform.notes.single.destroyed, isTrue);
+    await quit.future.timeout(const Duration(seconds: 5));
   });
 
   test('changing the notes folder keeps the choice, writes everything and starts again', () async {
@@ -237,11 +232,10 @@ void main() {
     final app = NotesAppViewModel(
       store: store,
       platform: platform,
-      quit: () async => quit.complete(),
+      quit: ending(),
       settings: settings,
       relaunch: () async => relaunched.complete(),
     )..start();
-    app.newNote();
     store.setText(app.notes.single.viewModel.id, 'unsaved');
 
     final elsewhere = Directory('${root.path}/Elsewhere');
@@ -285,14 +279,14 @@ void main() {
       expect([for (final w in app.notes) w.viewModel.note!.text], ['Just now']);
     });
 
-    test('a file that is not a note brings up the list instead', () async {
+    test('a file that is not a note opens nothing, and with nothing open the app ends', () async {
       final (app, _) = await start();
       final picture = File('${root.path}/Desktop/photo.jpg')
         ..createSync(recursive: true)
         ..writeAsStringSync('not a note');
       await app.handle('open ${picture.path}');
       expect(app.notes, isEmpty);
-      expect(platform.lists.single.activations, 1);
+      await quit.future.timeout(const Duration(seconds: 5));
     });
 
     test('a note in another folder opens there, and its folder is let go with its window', () async {
@@ -300,9 +294,9 @@ void main() {
       final app = NotesAppViewModel(
         store: store,
         platform: platform,
-        quit: () async => quit.complete(),
+        quit: ending(),
         folderOf: (path) => NoteFiles(fs: const LocalFileSystem(), folder: File(path).parent.path),
-      )..start();
+      )..start(const []);
       final groceries = File('${root.path}/Desktop/Groceries.md')
         ..createSync(recursive: true)
         ..writeAsStringSync('# Groceries\nmilk');
@@ -320,14 +314,13 @@ void main() {
       );
     });
 
-    test('launched with files, the app opens them without the list', () async {
+    test('launched with files, the app opens them and nothing more', () async {
       await seed(open: [], closed: ['# One', '# Two']);
       final store = await NoteStore.open(files);
-      final app = NotesAppViewModel(store: store, platform: platform, quit: () async => quit.complete())
+      final app = NotesAppViewModel(store: store, platform: platform, quit: ending())
         ..start(['open ${files.folder}/One.md', 'open ${files.folder}/Two.md']);
       await pumpEventQueue();
       expect([for (final w in app.notes) w.viewModel.note!.text], ['# One', '# Two']);
-      expect(app.list, isNull);
     });
   });
 
@@ -343,14 +336,14 @@ void main() {
   });
 
   test('the settings window opens once, and keeps the app open', () async {
-    final (app, _) = await start();
+    final (app, _) = await start(const ['new']);
     app
       ..showSettings()
       ..showSettings();
     expect(platform.settings, hasLength(1));
     expect(platform.settings.single.activations, 1);
 
-    app.closeList();
+    app.closeNote(app.notes.single.viewModel.id);
     await pumpEventQueue();
     expect(quit.isCompleted, isFalse, reason: 'the settings are still open');
     app.closeSettings();
@@ -360,15 +353,13 @@ void main() {
   test('launched at login, the app reopens what was open and nothing more', () async {
     await seed(open: ['left open']);
     final store = await NoteStore.open(files);
-    final app = NotesAppViewModel(store: store, platform: platform, quit: () async => quit.complete())..start(const []);
+    final app = NotesAppViewModel(store: store, platform: platform, quit: ending())..start(const []);
     expect(app.notes, hasLength(1));
-    expect(app.list, isNull);
   });
 
   test('launched at login with nothing left open, the app quietly ends', () async {
     final store = await NoteStore.open(files);
-    NotesAppViewModel(store: store, platform: platform, quit: () async => quit.complete()).start(const []);
+    NotesAppViewModel(store: store, platform: platform, quit: ending()).start(const []);
     await quit.future.timeout(const Duration(seconds: 5));
-    expect(platform.lists, isEmpty);
   });
 }

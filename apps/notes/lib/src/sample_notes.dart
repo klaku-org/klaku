@@ -25,15 +25,14 @@ Future<Widget> sampleNotesApp(WindowPlatform windows) async {
     windows: windows,
   );
   final store = await NoteStore.open(environment.notesIn(null));
-  late final NotesAppViewModel app;
-  app = NotesAppViewModel(
+  final app = NotesAppViewModel(
     store: store,
     platform: environment.windows,
     settings: await SettingsStore.open(environment.settings),
     autostart: environment.autostart,
     folderOf: environment.folderOf,
-    // The page goes on when the last window closes: the list comes back.
-    quit: () async => app.showList(),
+    // The page goes on when the last window closes, and the app with it.
+    quit: () async {},
   );
   return KlakuNotesApp(viewModel: app);
 }
@@ -59,7 +58,7 @@ const _notes = {
   'Welcome.md':
       '# Welcome\n'
       'Each note is a window of its own. Drag one by its bar, resize it from an edge, '
-      'and close it when you are done; the list keeps every note.\n\n'
+      'and close it when you are done; Files keeps every note.\n\n'
       'Start a note with # and a space to give it a title. On your computer, each note '
       'is a plain text file in ~/Notes.',
   'Groceries.md': '# Groceries\n- [ ] oat milk\n- [x] lemons\n- [ ] **bread**',

@@ -7,19 +7,17 @@ import '../../data/services/autostart.dart';
 import '../../data/services/note_files.dart';
 import '../../domain/note.dart';
 import '../note/note_view_model.dart';
-import '../notes_list/notes_list_view_model.dart';
 import '../settings/settings_view_model.dart';
 import 'window_note_host.dart';
 
-/// The desktop app's windows: the notes list, the settings, and one window per
-/// open note.
+/// The desktop app's windows: one per open note, and the settings. Notes are
+/// found in Klaku Files, which opens them here.
 ///
 /// A note is in the notes folder, or in any other folder a file is opened
 /// from, as Files opens one: that folder's notes are read when it is, and
 /// let go with its last window. An already open note is raised rather than
 /// opened twice, because two windows on one note is how edits get lost.
-/// Closing the list leaves notes open; the app exits when its last window
-/// closes.
+/// The app exits when its last window closes.
 class NotesAppViewModel extends ChangeNotifier {
   NotesAppViewModel({
     required this._store,
@@ -62,12 +60,8 @@ class NotesAppViewModel extends ChangeNotifier {
   /// The store of each open note, the notes folder's or another's.
   final Map<String, NoteStore> _storeOf = {};
 
-  AppWindow<NotesListViewModel>? _list;
   AppWindow<SettingsViewModel>? _settingsWindow;
   final Map<String, AppWindow<NoteViewModel>> _notes = {};
-
-  /// The notes list window, while it's open.
-  AppWindow<NotesListViewModel>? get list => _list;
 
   /// The settings window, while it's open.
   AppWindow<SettingsViewModel>? get settingsWindow => _settingsWindow;
@@ -78,7 +72,7 @@ class NotesAppViewModel extends ChangeNotifier {
   /// Reopens the notes that were open when the app last ran, then handles the
   /// launch's requests. With no requests, as at login, the app shows only the
   /// notes left open; if there are none, it exits.
-  void start([List<String> requests = const ['show']]) {
+  void start([List<String> requests = const ['new']]) {
     for (final note in _store.notes) {
       if (note.open) _openWindow(_store, note);
     }
@@ -87,22 +81,22 @@ class NotesAppViewModel extends ChangeNotifier {
   }
 
   /// Handles a launch request, from this launch or forwarded from a later one:
-  /// `new` creates a note, `open <path>` opens the note in that file, and
-  /// anything else shows the list, which is how the user finds the app again.
+  /// `open <path>` opens the note in that file, and anything else, `new` or
+  /// the app started again, starts a note.
   Future<void> handle(String request) async {
-    if (request == 'new') return newNote();
     if (request.startsWith('open ')) return openPath(request.substring('open '.length));
-    showList();
+    newNote();
   }
 
   /// Opens the note in the file at [path], in the notes folder or any other. A
-  /// file that isn't a note can't be opened, and shows the list instead.
+  /// file that isn't a note can't be opened; with nothing else open, the app
+  /// then exits.
   Future<void> openPath(String path) async {
     if (await _store.noteAt(path) case final id?) return openNote(id);
     final store = await _storeAt(path);
     if (await store?.noteAt(path) case final id?) return _openWindow(store!, store[id]!);
     _warn('klaku-notes: $path is not a note');
-    showList();
+    await _quitIfDone();
   }
 
   /// The notes of the folder [path] is in, read the first time one of them is
@@ -132,40 +126,13 @@ class NotesAppViewModel extends ChangeNotifier {
     store.dispose();
   }
 
-  void showList() {
-    final list = _list;
-    if (list != null) {
-      list.window.activate();
-      return;
-    }
-    _list = AppWindow(
-      _platform.createWindow(
-        role: WindowRole.main,
-        size: const Size(360, 520),
-        title: 'Klaku Notes',
-        onCloseRequested: closeList,
-      ),
-      NotesListViewModel(store: _store),
-    );
-    notifyListeners();
-  }
-
-  /// Whether the list and settings windows are frameless, so they must provide
-  /// their own ways to move, resize and close.
+  /// Whether the settings window is frameless, so it must provide its own ways
+  /// to move, resize and close.
   bool get panelsAreFrameless => _platform.frameless;
 
   /// Shows [windows] the platform's way: separate desktop windows, or windows
   /// on a simulated desktop in the web demo.
   Widget present(List<PresentedWindow> windows) => _platform.present(windows);
-
-  void closeList() {
-    final list = _list;
-    if (list == null) return;
-    _list = null;
-    notifyListeners();
-    list.dispose();
-    _quitIfDone();
-  }
 
   /// Shows the settings, raising the window if it's already open.
   void showSettings() {
@@ -306,7 +273,7 @@ class NotesAppViewModel extends ChangeNotifier {
   }
 
   Future<void> _quitIfDone() async {
-    if (_list != null || _settingsWindow != null || _notes.isNotEmpty) return;
+    if (_settingsWindow != null || _notes.isNotEmpty) return;
     await Future.wait([_store.flush(), for (final store in _folders.values) store.flush()]);
     await _quit();
   }
