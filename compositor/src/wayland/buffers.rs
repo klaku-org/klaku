@@ -79,56 +79,22 @@ pub fn take_committed(surface: &WlSurface) -> Option<Committed> {
 
 fn copy_shm(buffer: &WlBuffer, crop: Option<Rectangle<i32, Logical>>) -> Option<Committed> {
     with_buffer_contents(buffer, |pool, pool_len, data| {
-        // Every size here is the client's to choose, so each sum is checked:
-        // one that overflows is a buffer refused, not a read out of bounds.
-        let (Ok(width), Ok(height), Ok(stride), Ok(offset)) = (
-            usize::try_from(data.width),
-            usize::try_from(data.height),
-            usize::try_from(data.stride),
-            usize::try_from(data.offset),
-        ) else {
-            return None;
-        };
-        // The pointer is to the start of the client's whole pool, which may
-        // hold several buffers: this one starts at its offset. A client that
-        // keeps more than one buffer in a pool would otherwise be read from
-        // another buffer, or from memory nothing has drawn in.
-        let end = stride
-            .checked_mul(height)
-            .and_then(|n| n.checked_add(offset));
-        let len = width.checked_mul(height).and_then(|n| n.checked_mul(4));
-        let (Some(end), Some(len)) = (end, len) else {
-            return None;
-        };
-        if width == 0 || height == 0 || end > pool_len || stride < width * 4 {
-            return None;
-        }
-        // SAFETY: `offset` is inside the pool, checked above.
-        let ptr = unsafe { pool.add(offset) };
-        let mut rgba = vec![0u8; len];
+        // SAFETY: Smithay maps the client's pool and hands over its start and
+        // length, valid for this call. The client may write to it while it is
+        // read, as shared memory always allows; a torn frame is the most that
+        // costs.
+        let pool = unsafe { std::slice::from_raw_parts(pool, pool_len) };
         // XRGB's fourth byte is padding, whatever it holds (often 0): an
         // opaque window read as alpha would be drawn see-through.
         let opaque = data.format == wl_shm::Format::Xrgb8888;
-
-        // shm gives ARGB8888/XRGB8888, which on a little-endian machine is
-        // B,G,R,A in memory. Swizzle on the CPU rather than relying on
-        // GL_BGRA_EXT being present.
-        for y in 0..height {
-            // SAFETY: row `y` ends at offset + (y + 1) * stride, at most
-            // `end`, inside the pool. The client may write to the pool while
-            // it is read, as shared memory always allows; a torn frame is
-            // the most that costs.
-            let row = unsafe { std::slice::from_raw_parts(ptr.add(y * stride), stride) };
-            for x in 0..width {
-                let src = x * 4;
-                let dst = (y * width + x) * 4;
-                rgba[dst] = row[src + 2];
-                rgba[dst + 1] = row[src + 1];
-                rgba[dst + 2] = row[src];
-                rgba[dst + 3] = if opaque { 0xff } else { row[src + 3] };
-            }
-        }
-
+        let rgba = shm_to_rgba(
+            pool,
+            data.width,
+            data.height,
+            data.stride,
+            data.offset,
+            opaque,
+        )?;
         Some(Committed {
             buffer: buffer.clone(),
             width: data.width,
@@ -139,4 +105,109 @@ fn copy_shm(buffer: &WlBuffer, crop: Option<Rectangle<i32, Logical>>) -> Option<
     })
     .ok()
     .flatten()
+}
+
+/// A buffer of `width` by `height` ARGB8888 pixels, `stride` bytes a row,
+/// starting `offset` bytes into `pool`, as RGBA. None when the buffer does
+/// not fit in the pool or its sizes make no sense: every one of them is the
+/// client's to choose, so each sum is checked, and an overflow is a buffer
+/// refused, not a read out of bounds.
+///
+/// The pool may hold several buffers, so this one is read from its offset;
+/// read from the start, a client keeping two buffers in a pool would show
+/// the other one, or memory nothing has drawn in.
+fn shm_to_rgba(
+    pool: &[u8],
+    width: i32,
+    height: i32,
+    stride: i32,
+    offset: i32,
+    opaque: bool,
+) -> Option<Vec<u8>> {
+    let width = usize::try_from(width).ok().filter(|&w| w > 0)?;
+    let height = usize::try_from(height).ok().filter(|&h| h > 0)?;
+    let stride = usize::try_from(stride).ok()?;
+    let offset = usize::try_from(offset).ok()?;
+    let row_bytes = width.checked_mul(4)?;
+    if stride < row_bytes {
+        return None;
+    }
+    let end = stride.checked_mul(height)?.checked_add(offset)?;
+    let pixels = pool.get(offset..end)?;
+
+    // shm gives ARGB8888/XRGB8888, which on a little-endian machine is
+    // B,G,R,A in memory. Swizzled on the CPU rather than relying on
+    // GL_BGRA_EXT being present.
+    let mut rgba = Vec::with_capacity(row_bytes.checked_mul(height)?);
+    for row in pixels.chunks_exact(stride) {
+        let (pixels, _) = row[..row_bytes].as_chunks::<4>();
+        for &[b, g, r, a] in pixels {
+            rgba.extend_from_slice(&[r, g, b, if opaque { 0xff } else { a }]);
+        }
+    }
+    Some(rgba)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::shm_to_rgba;
+
+    /// One pixel, B,G,R,A in memory.
+    const PIXEL: [u8; 4] = [1, 2, 3, 4];
+
+    #[test]
+    fn swizzles_to_rgba() {
+        assert_eq!(
+            shm_to_rgba(&PIXEL, 1, 1, 4, 0, false),
+            Some(vec![3, 2, 1, 4])
+        );
+    }
+
+    #[test]
+    fn xrgb_is_opaque_whatever_its_padding() {
+        assert_eq!(
+            shm_to_rgba(&PIXEL, 1, 1, 4, 0, true),
+            Some(vec![3, 2, 1, 0xff])
+        );
+    }
+
+    #[test]
+    fn reads_from_its_offset_and_skips_row_padding() {
+        // Two rows of one pixel, each padded to 8 bytes, after 4 bytes of
+        // another buffer.
+        let pool = [9, 9, 9, 9, 1, 2, 3, 4, 0, 0, 0, 0, 5, 6, 7, 8, 0, 0, 0, 0];
+        assert_eq!(
+            shm_to_rgba(&pool, 1, 2, 8, 4, false),
+            Some(vec![3, 2, 1, 4, 7, 6, 5, 8])
+        );
+    }
+
+    #[test]
+    fn refuses_a_buffer_past_the_pool() {
+        assert_eq!(shm_to_rgba(&PIXEL, 1, 2, 4, 0, false), None);
+        assert_eq!(shm_to_rgba(&PIXEL, 1, 1, 4, 1, false), None);
+    }
+
+    #[test]
+    fn refuses_sizes_that_make_no_sense() {
+        assert_eq!(shm_to_rgba(&PIXEL, 0, 1, 4, 0, false), None);
+        assert_eq!(shm_to_rgba(&PIXEL, -1, 1, 4, 0, false), None);
+        // A stride narrower than a row.
+        assert_eq!(shm_to_rgba(&PIXEL, 2, 1, 4, 0, false), None);
+    }
+
+    #[test]
+    fn refuses_a_negative_stride_or_offset() {
+        // Cast with `as`, -4 is a usize near its top, and stride * height
+        // wraps round to a small number that passes a bounds check.
+        assert_eq!(shm_to_rgba(&PIXEL, 1, 1, -4, 0, false), None);
+        assert_eq!(shm_to_rgba(&PIXEL, 1, 4, -4, 0, false), None);
+        assert_eq!(shm_to_rgba(&PIXEL, 1, 1, 4, -1, false), None);
+    }
+
+    #[test]
+    fn refuses_the_largest_sizes() {
+        let huge = i32::MAX;
+        assert_eq!(shm_to_rgba(&PIXEL, 1, huge, huge, huge, false), None);
+    }
 }
