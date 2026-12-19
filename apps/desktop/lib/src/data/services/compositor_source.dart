@@ -8,10 +8,11 @@ import 'package:klaku_window/klaku_window.dart';
 import '../../domain/client.dart';
 import 'window_source.dart';
 
-/// The windows the compositor (`compositor/`) serves, over its platform
-/// channels: JSON both ways, as `compositor/src/channels.rs` writes and
-/// reads it. The traffic is a window list and rectangles, never pixels,
-/// which reach the shell as textures.
+/// The windows served by the compositor (`compositor/`), over its platform
+/// channels, as JSON in both directions in the format
+/// `compositor/src/channels.rs` reads and writes. Only window lists and
+/// rectangles go over the channels, never pixels; those reach the shell as
+/// textures.
 class CompositorSource implements WindowSource {
   CompositorSource() {
     _windows.setMessageHandler((message) async {
@@ -39,8 +40,8 @@ class CompositorSource implements WindowSource {
   final _resizes = StreamController<(int, WindowEdge)>.broadcast();
   String? _lastLayout;
 
-  /// The compositor's pixels are the output's, physical; the shell's are
-  /// logical.
+  /// Device pixel ratio. The compositor works in physical (output) pixels, the
+  /// shell in logical pixels.
   double get _ratio => PlatformDispatcher.instance.implicitView?.devicePixelRatio ?? 1;
 
   @override
@@ -102,7 +103,7 @@ class CompositorSource implements WindowSource {
   }
 }
 
-/// The compositor's report of its windows, popups and subsurfaces.
+/// Parses the compositor's report of its windows, popups and subsurfaces.
 @visibleForTesting
 Clients parseClients(Map<Object?, Object?> message) {
   double number(Map<Object?, Object?> entry, String key, [double fallback = 0]) =>

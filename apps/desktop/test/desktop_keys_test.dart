@@ -6,7 +6,7 @@ import 'package:klaku_desktop/src/data/services/environment.dart';
 import 'package:klaku_desktop/src/ui/desktop/desktop_page.dart';
 import 'package:klaku_desktop/src/ui/desktop/desktop_view_model.dart';
 
-/// The desktop's own keys, as the compositor sends them.
+/// The desktop's own shortcuts, as the compositor sends them.
 void main() {
   testWidgets('Alt+Tab and Super+arrows reach the desktop', (tester) async {
     tester.view.physicalSize = const Size(1280, 800);

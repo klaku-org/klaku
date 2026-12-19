@@ -7,15 +7,14 @@ import 'package:klaku_window/klaku_window.dart';
 
 import 'desktop_state.dart';
 
-/// The desktop: the desk with its windows, the popups over them, and the
-/// panel along the foot, listing the windows and the time.
+/// The desktop: the desk with its windows, the popups above them, and the panel
+/// along the bottom listing the windows and the time.
 ///
-/// Each window's content is its program's texture, framed by a title bar
-/// where the program draws none. The view shows, after each frame, where
-/// every window's content and popup landed ([onContent]), which is how the
-/// compositor knows what is under the pointer; and it passes every pointer
-/// move on ([onPointerMove]), which a window being moved or resized
-/// follows.
+/// Each window's content is its program's texture, framed by a title bar if the
+/// program doesn't draw one. After each frame the view reports where every
+/// window's content and popup was drawn ([onContent]), which is how the
+/// compositor knows what's under the pointer. It also forwards every pointer
+/// move ([onPointerMove]), which a window being moved or resized follows.
 class DesktopView extends StatefulWidget {
   const DesktopView({
     required this.state,
@@ -42,40 +41,42 @@ class DesktopView extends StatefulWidget {
   final ValueChanged<int>? onClose;
   final ValueChanged<int>? onMinimize;
 
-  /// Fills the desk with the window, or puts it back.
+  /// Maximizes the window, or restores it.
   final ValueChanged<int>? onMaximize;
   final ValueChanged<int>? onMoveStart;
   final void Function(int id, WindowEdge edge)? onResizeStart;
 
-  /// A window's entry in the panel pressed.
+  /// Called when a window's panel entry is pressed.
   final ValueChanged<int>? onPanelPressed;
 
-  /// Every press, wherever it lands, after what it landed on had it: a
-  /// window taken hold of is moved from there.
+  /// Called for every press, wherever it lands, after the widget under it has
+  /// handled it. A window grabbed by its title bar or a grip is moved from this
+  /// point.
   final ValueChanged<Offset>? onPointerDown;
   final ValueChanged<Offset>? onPointerMove;
   final VoidCallback? onPointerUp;
 
-  /// The desk's size, the room windows have, as it is laid out.
+  /// Reports the desk's size, the room available to windows, whenever it's laid
+  /// out.
   final ValueChanged<Size>? onDeskSize;
 
-  /// Each window's content and each popup, bottom to top, where they were
-  /// drawn on the screen.
+  /// Reports where each window's content and each popup was drawn on screen,
+  /// bottom to top.
   final ValueChanged<List<(int, Rect)>>? onContent;
 
-  /// Alt+Tab: the next window in use.
+  /// Alt+Tab: focus the next window.
   final VoidCallback? onCycle;
 
-  /// Alt let go, ending an Alt+Tab.
+  /// Alt released, ending an Alt+Tab.
   final VoidCallback? onCycleDone;
 
-  /// Super and an arrow: the window in use filled, held to a half, freed or
-  /// put away.
+  /// Super+arrow on the focused window: maximize, tile to a half, untile, or
+  /// minimize.
   final ValueChanged<AxisDirection>? onSnap;
 
   static const panelHeight = 40.0;
 
-  /// How wide the band round a window is that resizes it.
+  /// Width of the band around a window that resizes it.
   static const grips = 6.0;
 
   @override
@@ -83,13 +84,14 @@ class DesktopView extends StatefulWidget {
 }
 
 class _DesktopViewState extends State<DesktopView> {
-  /// Where each content was last painted, by id.
+  /// Where each content area was last painted, by id.
   final _painted = <int, Rect>{};
   List<(int, Rect)> _shown = const [];
   Size? _deskSize;
   bool _scheduled = false;
 
-  /// Called as a content paints: shown after the frame, once.
+  /// Records where a content area painted, and schedules a single report after
+  /// the frame.
   void _paintedAt(int id, Rect rect) {
     _painted[id] = rect;
     if (_scheduled) return;
@@ -143,8 +145,8 @@ class _DesktopViewState extends State<DesktopView> {
     return Focus(autofocus: true, onKeyEvent: _key, child: _desktop(state, colors));
   }
 
-  /// The desktop's own keys, which the compositor sends it with Super held,
-  /// Alt+Tab, and every modifier.
+  /// Handles the desktop's own shortcuts, which the compositor sends while
+  /// Super is held, plus Alt+Tab and all modifier keys.
   KeyEventResult _key(FocusNode node, KeyEvent event) {
     final keyboard = HardwareKeyboard.instance;
     final key = event.logicalKey;
@@ -230,7 +232,7 @@ class _DesktopViewState extends State<DesktopView> {
 }
 
 extension on _DesktopViewState {
-  /// A popup or a part of a window, where it was placed.
+  /// A popup or window part, at its placed position.
   Widget _surface(DesktopSurface surface) => Positioned.fromRect(
     key: ValueKey('surface ${surface.id}'),
     rect: surface.rect,
@@ -242,8 +244,8 @@ extension on _DesktopViewState {
   );
 }
 
-/// One window: a title bar where the program draws none, its content, and
-/// grips along its edges to resize it by.
+/// One window: a title bar if the program doesn't draw one, its content, and
+/// resize grips along its edges.
 class _Window extends StatelessWidget {
   const _Window({
     required this.window,
@@ -311,8 +313,8 @@ class _Window extends StatelessWidget {
   }
 }
 
-/// The strip across a window's top the desktop draws: its title, which the
-/// window moves by, and its minimize, maximize and close.
+/// The title bar the desktop draws across a window's top: its title, which
+/// drags the window, and minimize, maximize and close buttons.
 class _TitleBar extends StatelessWidget {
   const _TitleBar({required this.window, this.onClose, this.onMinimize, this.onMaximize, this.onMoveStart});
 
@@ -377,8 +379,8 @@ class _TitleBar extends StatelessWidget {
   }
 }
 
-/// What a program drew: its texture, cut to the window within it. An
-/// invented window, which has none, shows its title.
+/// What the program drew: its texture, cropped to the window area. An invented
+/// window, which has no texture, shows its title instead.
 class _Content extends StatelessWidget {
   const _Content({required this.id, required this.live, required this.buffer, required this.crop, required this.title});
 
@@ -415,7 +417,7 @@ class _Content extends StatelessWidget {
   }
 }
 
-/// The panel: each window, the one in use marked, and the time.
+/// The panel: every window, the focused one marked, and the time.
 class _Panel extends StatelessWidget {
   const _Panel({required this.windows, required this.now, this.onPressed});
 
@@ -459,7 +461,7 @@ class _Panel extends StatelessWidget {
   }
 }
 
-/// A window in the panel: its title, underlined in the accent while in use,
+/// A window's panel entry: its title, underlined in the accent while focused,
 /// faint while minimized.
 class _PanelEntry extends StatelessWidget {
   const _PanelEntry({required this.window, this.onPressed});
@@ -502,8 +504,8 @@ class _PanelEntry extends StatelessWidget {
   }
 }
 
-/// Tells [onPainted] where its child was drawn on the screen, each time it
-/// is.
+/// Reports to [onPainted] where its child was drawn on screen, every time it
+/// paints.
 class _Painted extends SingleChildRenderObjectWidget {
   const _Painted({required this.id, required this.onPainted, super.child});
 

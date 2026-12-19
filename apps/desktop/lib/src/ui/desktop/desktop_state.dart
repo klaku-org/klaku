@@ -22,39 +22,40 @@ class DesktopWindow {
   }) : buffer = buffer ?? Size.zero,
        crop = crop ?? Rect.zero;
 
-  /// The height of the title bar the desktop draws over a window that does
-  /// not draw its own.
+  /// Height of the title bar the desktop draws over windows that don't draw
+  /// their own.
   static const titleHeight = KCaptionButton.titleBarHeight;
 
   final int id;
   final String title;
   final String appId;
 
-  /// The whole window on the desk: its title bar, if the desktop draws one,
-  /// and its content.
+  /// The whole window on the desk: its title bar (if the desktop draws one)
+  /// plus its content.
   final Rect frame;
 
-  /// Whether the desktop draws its title bar.
+  /// Whether the desktop draws the window's title bar.
   final bool decorated;
   final bool focused;
   final bool maximized;
 
-  /// Held filling the desk or a half of it: not moved or resized by hand.
+  /// Whether the window is tiled (filling the desk or half of it), so it can't
+  /// be moved or resized by hand.
   final bool tiled;
 
-  /// In the panel alone.
+  /// Hidden, and listed only in the panel.
   final bool minimized;
 
-  /// Whether its content is the program's texture, under its [id]; an
-  /// invented window has none.
+  /// Whether the content is the program's texture, under [id]. Invented windows
+  /// have none.
   final bool live;
 
-  /// What the program drew, and the window within it.
+  /// The program's buffer size, and the window area within it.
   final Size buffer;
   final Rect crop;
 
-  /// Parts of the window the program draws on surfaces of their own (a
-  /// popover, a video), drawn just above it, bottom to top.
+  /// Parts of the window that the program draws on separate surfaces (a
+  /// popover, a video), drawn directly above it, bottom to top.
   final List<DesktopSurface> parts;
 
   DesktopWindow withParts(List<DesktopSurface> parts) => DesktopWindow(
@@ -73,7 +74,8 @@ class DesktopWindow {
     parts: parts,
   );
 
-  /// Where the program's window is, under the title bar if there is one.
+  /// Where the program's window content is: below the title bar, if there is
+  /// one.
   Rect get content => decorated ? Rect.fromLTRB(frame.left, frame.top + titleHeight, frame.right, frame.bottom) : frame;
 
   @override
@@ -111,8 +113,8 @@ class DesktopWindow {
   );
 }
 
-/// A surface placed on the desk, in logical pixels: a menu or a tooltip, or
-/// a part of a window on a surface of its own.
+/// A surface placed on the desk, in logical pixels: a menu or tooltip, or part
+/// of a window on its own surface.
 @immutable
 class DesktopSurface {
   const DesktopSurface({
@@ -142,13 +144,13 @@ class DesktopSurface {
   int get hashCode => Object.hash(id, rect, buffer, crop, live);
 }
 
-/// The desktop: its windows bottom to top, the popups over them (and their
-/// parts), and the time in the panel.
+/// The desktop: its windows bottom to top, the popups above them (with their
+/// parts), and the time shown in the panel.
 @immutable
 class DesktopState {
   const DesktopState({this.windows = const [], this.popups = const [], required this.now});
 
-  /// Bottom to top, minimized ones too, which the panel lists.
+  /// Bottom to top, including minimized windows, which the panel lists.
   final List<DesktopWindow> windows;
   final List<DesktopSurface> popups;
   final DateTime now;

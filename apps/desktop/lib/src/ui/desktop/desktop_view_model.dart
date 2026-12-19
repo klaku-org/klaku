@@ -12,9 +12,9 @@ import '../../domain/client.dart';
 import '../../domain/desk.dart';
 import 'desktop_state.dart';
 
-/// The desktop's windows: the compositor's report made a [Desk], what the
-/// person does to them made requests, and a window followed as it is
-/// moved or resized.
+/// The desktop's window management: turns the compositor's reports into a
+/// [Desk], turns user actions into requests to programs, and tracks a window
+/// while it's being moved or resized.
 class DesktopViewModel extends ChangeNotifier {
   DesktopViewModel(DesktopEnvironment environment, {double Function()? ratio, DateTime Function()? clock})
     : _source = environment.windows,
@@ -44,7 +44,7 @@ class DesktopViewModel extends ChangeNotifier {
   Offset? _pointer;
   late DateTime _now;
 
-  /// The smallest a window is made by its grips.
+  /// The minimum window size when resizing with the grips.
   static const minimum = Size(200, 120);
 
   DesktopState get state {
@@ -107,8 +107,9 @@ class DesktopViewModel extends ChangeNotifier {
     );
   }
 
-  /// Each popup against where its parent's window was drawn, parents
-  /// first; each one's own top-left kept in [origins] for its parts.
+  /// Positions each popup relative to where its parent was drawn, parents
+  /// first, recording each popup's own top-left in [origins] for placing its
+  /// parts.
   List<DesktopSurface> _popups(
     List<DesktopWindow> windows,
     List<Popup> all,
@@ -137,14 +138,15 @@ class DesktopViewModel extends ChangeNotifier {
   static Rect _scale(Rect rect, double by) =>
       Rect.fromLTWH(rect.left * by, rect.top * by, rect.width * by, rect.height * by);
 
-  /// The whole window for what the program drew: its window, and the title
+  /// The frame size for the program's buffer: its window area, plus the title
   /// bar if the desktop draws one.
   static Size _frameSize(Client client, double ratio) {
     final content = client.crop.size / ratio;
     return client.serverDecorated ? Size(content.width, content.height + DesktopWindow.titleHeight) : content;
   }
 
-  /// The program's size, in its own pixels, for a window of [frame].
+  /// The size to ask the program for, in its own pixels, for a window frame of
+  /// [frame].
   Size _contentSize(Client client, Size frame) {
     final content = client.serverDecorated ? Size(frame.width, frame.height - DesktopWindow.titleHeight) : frame;
     return content * _ratio();
@@ -185,23 +187,22 @@ class DesktopViewModel extends ChangeNotifier {
 
   void onMinimize(int id) => _set(_desk.minimize(id));
 
-  /// A window in the panel: the one in use is put away, any other brought
-  /// up.
+  /// A panel entry was pressed: minimizes the window if it's focused, otherwise
+  /// raises and focuses it.
   void onPanelPressed(int id) {
     final window = _desk[id];
     if (window == null) return;
     _set(window.client.id == _desk.focused && !window.minimized ? _desk.minimize(id) : _desk.focus(id));
   }
 
-  /// The window filling the desk, or, filling it already, back where it
-  /// was.
+  /// Maximizes the window, or restores it if it's already maximized.
   void onMaximize(int id) {
     final window = _desk[id];
     if (window == null) return;
     window.maximized ? _untile(id) : _tile(id, Tile.full);
   }
 
-  /// Holds [id] as [tile], asking its program for the size that is.
+  /// Tiles [id] as [tile], asking its program to redraw at the matching size.
   void _tile(int id, Tile tile) {
     final window = _desk[id];
     if (window == null) return;
@@ -223,7 +224,7 @@ class DesktopViewModel extends ChangeNotifier {
     }
   }
 
-  /// [id] free again, where and at the size it was before it was tiled.
+  /// Untiles [id], restoring its previous position and size.
   void _untile(int id) {
     final window = _desk[id];
     final restore = window?.restore;
@@ -237,9 +238,9 @@ class DesktopViewModel extends ChangeNotifier {
     }
   }
 
-  /// Super and an arrow, on the window in use: up fills the desk; left and
-  /// right hold it to that half, or free it if it is held there; down frees
-  /// a held window and puts a free one away.
+  /// Super+arrow on the focused window: up maximizes; left and right tile to
+  /// that half, or untile if already tiled there; down untiles a tiled window
+  /// and minimizes a free one.
   void onSnap(AxisDirection direction) {
     final id = _desk.focused;
     final window = id == null ? null : _desk[id];
@@ -256,14 +257,14 @@ class DesktopViewModel extends ChangeNotifier {
     }
   }
 
-  /// The windows as they were stacked when Alt+Tab began, top first, and
-  /// how far through them it has come.
+  /// The window stack as it was when Alt+Tab started, top first, and how far
+  /// through it the cycle has gone.
   List<int>? _cycle;
   int _cycled = 0;
 
-  /// Alt+Tab: the next window down the stack as it was when Alt+Tab began,
-  /// in use, each Tab one further; so one Tab goes back to the window used
-  /// before.
+  /// Alt+Tab: focuses the next window down the stack as it was when Alt+Tab
+  /// started, one further for each Tab, so a single Tab returns to the
+  /// previously used window.
   void onCycle() {
     final cycle = _cycle ??= [for (final w in _desk.windows.reversed) w.client.id];
     if (cycle.length < 2) return;
@@ -271,7 +272,7 @@ class DesktopViewModel extends ChangeNotifier {
     onFocus(cycle[_cycled]);
   }
 
-  /// Alt let go: the next Alt+Tab starts again from the top.
+  /// Alt released: the next Alt+Tab starts again from the top.
   void onCycleDone() {
     _cycle = null;
     _cycled = 0;
@@ -281,7 +282,7 @@ class DesktopViewModel extends ChangeNotifier {
 
   void onContent(List<(int, Rect)> content) => _source.showContent(content, focused: _desk.focused);
 
-  /// A move begun on the window's title bar, or asked for by its program,
+  /// Starts moving a window, from its title bar or at its program's request,
   /// from where the pointer was pressed.
   void onMoveStart(int id) => _hold(id, null);
 
@@ -294,8 +295,8 @@ class DesktopViewModel extends ChangeNotifier {
     _grab = _Grab(id: id, edge: edge, from: window.position & _frameSize(window.client, _ratio()));
   }
 
-  /// A press: a title bar or a grip has the press before the desktop does,
-  /// so a hold it began takes the press as where it took hold.
+  /// A pointer press. Title bars and grips receive the press before the desktop
+  /// does, so a grab they started uses this press as its anchor point.
   void onPointerDown(Offset position) {
     _pointer = position;
     _grab?.pointer ??= position;
@@ -355,18 +356,18 @@ class DesktopViewModel extends ChangeNotifier {
   }
 }
 
-/// A window held by the pointer, to move it or, by [edge], to resize it.
+/// A window grabbed by the pointer, to move it or, with [edge], to resize it.
 class _Grab {
   _Grab({required this.id, required this.edge, required this.from});
 
   final int id;
   final WindowEdge? edge;
 
-  /// The window when it was taken hold of.
+  /// The window's frame when it was grabbed.
   final Rect from;
 
-  /// Where the pointer took hold: the press, or where it last was when a
-  /// program asked to be moved.
+  /// Where the pointer grabbed the window: the press, or the last pointer
+  /// position when a program asked to be moved.
   Offset? pointer;
 }
 

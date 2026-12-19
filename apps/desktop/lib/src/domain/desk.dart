@@ -4,10 +4,11 @@ import 'package:flutter/foundation.dart';
 
 import 'client.dart';
 
-/// Where a window is held: free, or filling the desk or a half of it.
+/// How a window is tiled: free, filling the desk, or filling its left or right
+/// half.
 enum Tile { none, full, left, right }
 
-/// A window on the desk: the client, and what the shell decides about it.
+/// A window on the desk: the client, plus what the shell decided about it.
 @immutable
 class Placed {
   const Placed({
@@ -20,17 +21,17 @@ class Placed {
 
   final Client client;
 
-  /// Its frame's top left on the desk, in logical pixels.
+  /// The top-left of the window frame on the desk, in logical pixels.
   final Offset position;
 
-  /// Out of sight, in the panel alone. A program is never told: what is
-  /// shown is the shell's business.
+  /// Hidden, and listed only in the panel. The program is never told;
+  /// visibility is the shell's business.
   final bool minimized;
 
-  /// Where it was before it was tiled, while it is.
+  /// The window's frame before it was tiled, while it's tiled.
   final Rect? restore;
 
-  /// Filling the desk, or a half of it.
+  /// Whether the window fills the desk or half of it.
   final Tile tile;
 
   bool get maximized => tile == Tile.full;
@@ -57,8 +58,8 @@ class Placed {
   int get hashCode => Object.hash(client, position, minimized, restore, tile);
 }
 
-/// The windows on the desktop, bottom to top, and the one being used: the
-/// window manager as plain state, each change a new desk.
+/// The windows on the desk, bottom to top, and the focused one: the window
+/// manager as plain immutable state, where every change returns a new desk.
 @immutable
 class Desk {
   const Desk({this.windows = const [], this.focused, this.opened = 0});
@@ -66,14 +67,14 @@ class Desk {
   /// Bottom to top.
   final List<Placed> windows;
 
-  /// The client's id of the window being used, which has the keyboard.
+  /// The client id of the focused window, which has the keyboard.
   final int? focused;
 
-  /// How many windows have opened, which steps each new one down and across
-  /// from the last so none opens exactly over another.
+  /// How many windows have been opened, used to offset each new window down and
+  /// right from the previous one, so none opens exactly on top of another.
   final int opened;
 
-  /// Where the first window opens, and how far each next one steps.
+  /// Where the first window opens, and how far each subsequent one is offset.
   static const origin = Offset(96, 64);
   static const step = Offset(32, 32);
 
@@ -84,9 +85,9 @@ class Desk {
     return null;
   }
 
-  /// The desk after the compositor's report: windows gone are taken off,
-  /// windows known keep their place with what they now drew, and a new one
-  /// opens on top, in use.
+  /// Applies the compositor's report: removes windows that are gone, updates
+  /// known windows with their latest buffer while keeping their position, and
+  /// opens new ones on top, focused.
   Desk withClients(List<Client> clients) {
     final byId = {for (final client in clients) client.id: client};
     var opened = this.opened;
@@ -106,7 +107,7 @@ class Desk {
     return desk[focused ?? -1] == null || desk[focused!]!.minimized ? desk._focusTopmost() : desk;
   }
 
-  /// [id] raised to the top, shown if it was minimized, and in use.
+  /// Raises [id] to the top, unminimizes it, and focuses it.
   Desk focus(int id) {
     final window = this[id];
     if (window == null) return this;
@@ -117,20 +118,20 @@ class Desk {
     );
   }
 
-  /// [id] out of sight, and the window under it in use.
+  /// Minimizes [id] and focuses the window below it.
   Desk minimize(int id) => _update(id, (w) => w.copyWith(minimized: true))._focusTopmost();
 
   Desk moveTo(int id, Offset position) => _update(id, (w) => w.copyWith(position: position));
 
-  /// [id] filling the desk from [at], remembering [from] to go back to.
+  /// Maximizes [id] at [at], remembering [from] to restore to.
   Desk maximize(int id, {required Rect from, required Offset at}) => tileAs(id, Tile.full, from: from, at: at);
 
-  /// [id] held as [tile] from [at]; where it was before it was first
-  /// tiled, [from] unless it already was, is kept to go back to.
+  /// Tiles [id] as [tile] at [at]. Remembers [from] to restore to, unless the
+  /// window is already tiled, in which case its original frame is kept.
   Desk tileAs(int id, Tile tile, {required Rect from, required Offset at}) =>
       _update(id, (w) => w.copyWith(position: at, tile: tile, restore: () => w.restore ?? from));
 
-  /// [id] back where it was before it was tiled.
+  /// Restores [id] to where it was before it was tiled.
   Desk restore(int id) =>
       _update(id, (w) => w.copyWith(position: w.restore?.topLeft, restore: () => null, tile: Tile.none));
 

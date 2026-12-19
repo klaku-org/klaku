@@ -7,13 +7,13 @@ import 'package:klaku_window/klaku_window.dart';
 import '../../domain/client.dart';
 import 'window_source.dart';
 
-/// Windows made up, for the shell run on its own (`flutter run -d linux`
-/// in apps/desktop): no compositor, no programs, and every request agreed
-/// to at once, as a program that draws at the size it is asked would.
+/// Fake windows for running the shell standalone (`flutter run -d linux` in
+/// apps/desktop): no compositor and no programs. Every request is granted
+/// immediately, as if a program redrew at exactly the requested size.
 class InventedSource implements WindowSource {
   InventedSource([List<Client>? windows]) : _clients = ValueNotifier(Clients(windows: windows ?? invented));
 
-  /// A note, a folder and a terminal, the terminal drawing its own frame.
+  /// A note, a folder and a terminal; the terminal draws its own frame.
   static final invented = [
     Client(
       id: 1,

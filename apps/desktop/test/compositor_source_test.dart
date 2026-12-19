@@ -3,7 +3,8 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_desktop/src/data/services/compositor_source.dart';
 
-/// The compositor's report, as `compositor/src/channels.rs` writes it.
+/// Parsing the compositor's report, in the format `compositor/src/channels.rs`
+/// writes.
 void main() {
   test('windows and popups are read as the compositor writes them', () {
     final clients = parseClients({

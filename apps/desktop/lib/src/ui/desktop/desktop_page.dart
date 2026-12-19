@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'desktop_view.dart';
 import 'desktop_view_model.dart';
 
-/// The desktop, run: the view, given the view model's state and commands.
+/// The running desktop: the view, given the view model's state and callbacks.
 class DesktopPage extends StatelessWidget {
   const DesktopPage({required this.viewModel, super.key});
 

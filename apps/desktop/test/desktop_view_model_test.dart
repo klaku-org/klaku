@@ -11,8 +11,8 @@ import 'package:klaku_desktop/src/ui/desktop/desktop_state.dart';
 import 'package:klaku_desktop/src/ui/desktop/desktop_view_model.dart';
 import 'package:klaku_window/klaku_window.dart';
 
-/// A compositor that records what it is asked, and reports what a test
-/// gives it.
+/// A fake compositor that records requests and reports whatever the test gives
+/// it.
 class _Recorder implements WindowSource {
   final _clients = ValueNotifier(const Clients());
   final moves = StreamController<int>.broadcast();

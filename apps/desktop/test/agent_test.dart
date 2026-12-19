@@ -7,11 +7,11 @@ import 'package:klaku_desktop/src/data/services/environment.dart';
 import 'package:klaku_desktop/src/ui/desktop/desktop_page.dart';
 import 'package:klaku_desktop/src/ui/desktop/desktop_view_model.dart';
 
-/// The desktop as an agent has it: each window's commands and its place in
-/// the panel, named by the window, and worked by those names alone.
+/// The desktop as an agent sees it: each window's controls and panel entry,
+/// identified by window, and operated through those identifiers alone.
 void main() {
-  /// The desktop over invented windows; [body] runs on it, and the desktop
-  /// is taken down before the test ends, its clock with it.
+  /// Runs [body] on a desktop with invented windows, and tears the desktop and
+  /// its clock down before the test ends.
   Future<void> onDesktop(WidgetTester tester, Future<void> Function() body) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;

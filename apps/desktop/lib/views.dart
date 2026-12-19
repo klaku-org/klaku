@@ -1,4 +1,4 @@
-/// The desktop drawn from values alone: what the Widgetbook shows it by.
+/// The desktop's views, which draw from plain values. Used by the Widgetbook.
 library;
 
 export 'src/ui/desktop/desktop_state.dart';
