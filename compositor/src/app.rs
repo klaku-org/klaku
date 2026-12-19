@@ -453,6 +453,66 @@ impl App {
             _ => None,
         }
     }
+
+    /// Opens the window, makes GL over it, and starts the engine drawing the
+    /// shell into it.
+    fn start(&mut self, event_loop: &ActiveEventLoop) -> Result<(), String> {
+        let attrs = Window::default_attributes()
+            .with_title("Klaku Desktop")
+            .with_inner_size(winit::dpi::LogicalSize::new(1280.0, 800.0));
+        let window = event_loop
+            .create_window(attrs)
+            .map_err(|e| format!("could not create window: {e}"))?;
+
+        let size = window.inner_size();
+        let display = window
+            .display_handle()
+            .map_err(|e| format!("the window has no display: {e}"))?;
+        let handle = window
+            .window_handle()
+            .map_err(|e| format!("the window has no handle: {e}"))?;
+        let gl = Gl::new(
+            display.as_raw(),
+            handle.as_raw(),
+            size.width as i32,
+            size.height as i32,
+        )
+        .map_err(|e| format!("EGL setup failed: {e}"))?;
+        let gl = Arc::new(gl);
+
+        let ctx = RenderContext::new(Arc::clone(&gl), Arc::clone(&self.registry))
+            .map_err(|e| format!("render context failed: {e}"))?;
+        let messages = ShellMessages {
+            layout: self.layout.clone(),
+            proxy: self.proxy.clone(),
+            to_requests: self.to_requests.clone(),
+        };
+        let engine = Engine::run(
+            Arc::new(ctx),
+            &self.paths.assets,
+            &self.paths.icu,
+            Arc::clone(&self.tasks),
+            move |channel, payload| messages.handle(channel, payload),
+        )
+        .map_err(|e| format!("engine failed to start: {e}"))?;
+
+        engine.send_window_metrics(
+            size.width as usize,
+            size.height as usize,
+            window.scale_factor(),
+        );
+        info!(
+            "engine running, {}x{} @ {}x",
+            size.width,
+            size.height,
+            window.scale_factor()
+        );
+
+        self.engine = Some(engine);
+        self.gl = Some(gl);
+        self.window = Some(window);
+        Ok(())
+    }
 }
 
 impl ApplicationHandler<KlakuEvent> for App {
@@ -491,119 +551,10 @@ impl ApplicationHandler<KlakuEvent> for App {
         if self.window.is_some() {
             return;
         }
-
-        let attrs = Window::default_attributes()
-            .with_title("Klaku Desktop")
-            .with_inner_size(winit::dpi::LogicalSize::new(1280.0, 800.0));
-        let window = match event_loop.create_window(attrs) {
-            Ok(w) => w,
-            Err(e) => {
-                error!("could not create window: {e}");
-                event_loop.exit();
-                return;
-            }
-        };
-
-        let size = window.inner_size();
-        let gl = match Gl::new(
-            window.display_handle().unwrap().as_raw(),
-            window.window_handle().unwrap().as_raw(),
-            size.width as i32,
-            size.height as i32,
-        ) {
-            Ok(gl) => Arc::new(gl),
-            Err(e) => {
-                error!("EGL setup failed: {e}");
-                event_loop.exit();
-                return;
-            }
-        };
-
-        let ctx = match RenderContext::new(Arc::clone(&gl), Arc::clone(&self.registry)) {
-            Ok(ctx) => Arc::new(ctx),
-            Err(e) => {
-                error!("render context failed: {e}");
-                event_loop.exit();
-                return;
-            }
-        };
-
-        let layout = self.layout.clone();
-        let layout_proxy = self.proxy.clone();
-        let to_requests = self.to_requests.clone();
-        let engine = match Engine::run(
-            ctx,
-            &self.paths.assets,
-            &self.paths.icu,
-            Arc::clone(&self.tasks),
-            move |channel, payload| match channel {
-                // The shell publishing where it painted each client's content.
-                LAYOUT_CHANNEL => {
-                    match serde_json::from_slice::<LayoutMessage>(payload) {
-                        Ok(message) => {
-                            layout.apply(message);
-                            // Focus must follow the shell immediately, not wait
-                            // for the next input event -- a window can be focused
-                            // with the pointer perfectly still.
-                            let _ = layout_proxy.send_event(KlakuEvent::LayoutChanged);
-                        }
-                        Err(e) => warn!("bad layout message: {e}"),
-                    }
-                    None
-                }
-
-                // The shell asking for something to happen to a window.
-                REQUESTS_CHANNEL => {
-                    match serde_json::from_slice::<ShellRequest>(payload) {
-                        Ok(request) => {
-                            if to_requests.send(request).is_err() {
-                                warn!("wayland thread is gone; request dropped");
-                            }
-                        }
-                        Err(e) => warn!("bad shell request: {e}"),
-                    }
-                    None
-                }
-
-                // The shell's own cursor: a grip's arrows, a button's hand.
-                cursor::MOUSE_CURSOR_CHANNEL => {
-                    let icon = cursor::shell_cursor(payload)?;
-                    let _ = layout_proxy.send_event(KlakuEvent::ShellCursor(icon));
-                    Some(cursor::SUCCESS_NULL.to_vec())
-                }
-
-                // Flutter's other channels (platform, textinput) arrive here
-                // too; they are answered "not implemented" in engine.rs.
-                other if !other.starts_with("flutter/") => {
-                    warn!("message on unknown channel {other}");
-                    None
-                }
-                _ => None,
-            },
-        ) {
-            Ok(engine) => engine,
-            Err(e) => {
-                error!("engine failed to start: {e}");
-                event_loop.exit();
-                return;
-            }
-        };
-
-        engine.send_window_metrics(
-            size.width as usize,
-            size.height as usize,
-            window.scale_factor(),
-        );
-        info!(
-            "engine running, {}x{} @ {}x",
-            size.width,
-            size.height,
-            window.scale_factor()
-        );
-
-        self.engine = Some(engine);
-        self.window = Some(window);
-        self.gl = Some(gl);
+        if let Err(e) = self.start(event_loop) {
+            error!("{e}");
+            event_loop.exit();
+        }
     }
 
     fn window_event(&mut self, event_loop: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
@@ -669,6 +620,61 @@ impl ApplicationHandler<KlakuEvent> for App {
             }
 
             _ => {}
+        }
+    }
+}
+
+/// What the shell sends on its channels, answered on the engine's platform
+/// thread: what it painted where, what it asks of a window, and its cursor.
+struct ShellMessages {
+    layout: SharedLayout,
+    proxy: EventLoopProxy<KlakuEvent>,
+    to_requests: Sender<ShellRequest>,
+}
+
+impl ShellMessages {
+    /// The reply to a message on `channel`; none for "not implemented".
+    fn handle(&self, channel: &str, payload: &[u8]) -> Option<Vec<u8>> {
+        match channel {
+            // Where the shell painted each client's content.
+            LAYOUT_CHANNEL => {
+                match serde_json::from_slice::<LayoutMessage>(payload) {
+                    Ok(message) => {
+                        self.layout.apply(message);
+                        // Focus follows the shell at once, not at the next
+                        // input event: a window can be focused with the
+                        // pointer perfectly still.
+                        let _ = self.proxy.send_event(KlakuEvent::LayoutChanged);
+                    }
+                    Err(e) => warn!("bad layout message: {e}"),
+                }
+                None
+            }
+            // Something to happen to a window.
+            REQUESTS_CHANNEL => {
+                match serde_json::from_slice::<ShellRequest>(payload) {
+                    Ok(request) => {
+                        if self.to_requests.send(request).is_err() {
+                            warn!("wayland thread is gone; request dropped");
+                        }
+                    }
+                    Err(e) => warn!("bad shell request: {e}"),
+                }
+                None
+            }
+            // The shell's own cursor: a grip's arrows, a button's hand.
+            cursor::MOUSE_CURSOR_CHANNEL => {
+                let icon = cursor::shell_cursor(payload)?;
+                let _ = self.proxy.send_event(KlakuEvent::ShellCursor(icon));
+                Some(cursor::SUCCESS_NULL.to_vec())
+            }
+            // Flutter's other channels (platform, textinput) arrive here too,
+            // and are answered "not implemented" in engine.rs.
+            other if !other.starts_with("flutter/") => {
+                warn!("message on unknown channel {other}");
+                None
+            }
+            _ => None,
         }
     }
 }
