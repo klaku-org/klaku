@@ -45,8 +45,9 @@ branch, from before the workspace. Paths below are in `apps/notes`.
 - Desktop: `klaku-notes-run` (`GDK_BACKEND=x11 klaku-notes-run` to keep window positions).
 - Web demo: `flutter run -d chrome -t lib/main_web_notes.dart` from
   `apps/desktop`: the desktop app in Klaku Desktop in the page, over
-  sample notes kept in memory (`sampleNotesApp`); the whole desktop's demo,
-  `klaku-desktop-web`, has it too.
+  sample notes kept in memory (`SampleNotes`) in a home Files shows and
+  opens notes from; the whole desktop's demo, `klaku-desktop-web`, has it
+  too.
 - Android: `flutter run` from `apps/notes` with a phone on USB (debugging
   on). The flake brings the SDK, NDK and JDK, and `scrcpy`, the phone in
   a window. Notes are files in `Documents/Notes` in shared storage, which

@@ -33,9 +33,10 @@ class FilesEnvironment {
     this.klaku,
   });
 
-  /// An in-memory home folder with some sample files, where opening does
-  /// nothing. For the web demo and tests.
-  static Future<FilesEnvironment> sample() async {
+  /// An in-memory home folder with some sample files, opened with [opener]:
+  /// nothing opens, unless a shell hosting Files has an app for it, as the
+  /// desktop's demo has Notes. For the web demo and tests.
+  static Future<FilesEnvironment> sample({Opener opener = const NoOpener()}) async {
     final fs = MemoryFileSystem();
     const home = '/home/you';
     await writeSampleHome(fs, home);
@@ -46,6 +47,7 @@ class FilesEnvironment {
       trash: trash,
       places: XdgPlaces(fs: fs, home: home, trash: trash.files),
       settings: SettingsFile(fs.file('$home/.config/klaku/files/settings.json')),
+      opener: opener,
     );
   }
 

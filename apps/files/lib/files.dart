@@ -11,6 +11,7 @@ import 'src/ui/folder/folder_view_model.dart';
 import 'src/ui/window/files_window_page.dart';
 
 export 'src/data/services/environment.dart' show FilesEnvironment;
+export 'src/data/services/opener.dart' show OpenFailure, Opener;
 export 'src/ui/folder/folder_view_model.dart' show FolderViewModel;
 
 /// Files' root in a window: the app, the window's page, and the window it

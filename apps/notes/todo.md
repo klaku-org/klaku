@@ -163,8 +163,9 @@ legacy storage).
 
 ## Web demo
 
-The desktop app over sample notes (`lib/src/sample_notes.dart`), its
-windows Klaku Desktop's in the page (`apps/desktop/lib/main_web_notes.dart`),
+The desktop app over sample notes (`lib/src/sample_notes.dart`) with Files
+beside it, its windows Klaku Desktop's in the page
+(`apps/desktop/lib/main_web_notes.dart`),
 on the Notes page of klaku.org, built by Netlify with Flutter from
 `site/plugins/flutter`.
 

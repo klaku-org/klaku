@@ -1,3 +1,4 @@
+import 'package:file/file.dart';
 import 'package:file/memory.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart' show KSwatchName;
@@ -12,35 +13,56 @@ import 'ui/app/app.dart';
 import 'ui/app/app_view_model.dart';
 
 /// The desktop app unchanged, over sample notes kept in memory, its windows
-/// those of [windows]: the web demo, which a shell hosting it runs, as Klaku
-/// Desktop does in a page. Nothing typed here leaves the page, and nothing
-/// persists.
-Future<Widget> sampleNotesApp(WindowPlatform windows) async {
-  final fs = MemoryFileSystem();
-  final notes = await _sampleNotes(fs);
-  final environment = NotesEnvironment(
-    settings: SettingsFile(fs.file('/config/settings.json')),
-    notesIn: (_) => notes,
-    folderOf: (path) => NoteFiles(fs: fs, folder: fs.file(path).parent.path),
-    windows: windows,
-  );
-  final store = await NoteStore.open(environment.notesIn(null));
-  final app = NotesAppViewModel(
-    store: store,
-    platform: environment.windows,
-    settings: await SettingsStore.open(environment.settings),
-    autostart: environment.autostart,
-    folderOf: environment.folderOf,
-    // The page goes on when the last window closes, and the app with it.
-    quit: () async {},
-  );
-  return KlakuNotesApp(viewModel: app);
+/// those of a shell hosting it, as Klaku Desktop does in a page: the web demo.
+/// Nothing typed here leaves the page, and nothing persists.
+class SampleNotes {
+  SampleNotes._(this._app);
+
+  /// Writes the sample notes to [folder] on [fs], a home another app shares,
+  /// as Files shares its own in the desktop's demo, or a file system of the
+  /// app's own when null; then starts the app, its windows those of
+  /// [windows].
+  static Future<SampleNotes> start(WindowPlatform windows, {FileSystem? fs, String folder = '/Notes'}) async {
+    final files = fs ?? MemoryFileSystem();
+    final notes = await _sampleNotes(files, folder);
+    final environment = NotesEnvironment(
+      settings: SettingsFile(files.file('/.config/klaku/notes/settings.json')),
+      notesIn: (_) => notes,
+      folderOf: (path) => NoteFiles(fs: files, folder: files.file(path).parent.path),
+      windows: windows,
+    );
+    final store = await NoteStore.open(environment.notesIn(null));
+    return SampleNotes._(
+      NotesAppViewModel(
+        store: store,
+        platform: environment.windows,
+        settings: await SettingsStore.open(environment.settings),
+        autostart: environment.autostart,
+        folderOf: environment.folderOf,
+        // The page goes on when the last window closes, and the app with it.
+        quit: () async {},
+      ),
+    );
+  }
+
+  final NotesAppViewModel _app;
+
+  /// The app's root, which presents its windows to the shell.
+  Widget get app => KlakuNotesApp(viewModel: _app, requests: const []);
+
+  /// Opens the note in the file at [path], in any folder of the shared home,
+  /// as Files asks of Notes.
+  Future<void> open(String path) => _app.openPath(path);
+
+  /// Starts a new note, as starting Notes does.
+  void newNote() => _app.newNote();
 }
 
-/// A folder of sample notes in memory, with a layout as if the user had
-/// arranged them.
-Future<NoteFiles> _sampleNotes(MemoryFileSystem fs) async {
-  final files = NoteFiles(fs: fs, folder: '/Notes', layoutPath: '/state/notes.json');
+/// A folder of sample notes at [folder] on [fs], with a layout as if the user
+/// had arranged them.
+Future<NoteFiles> _sampleNotes(FileSystem fs, String folder) async {
+  final files = NoteFiles(fs: fs, folder: folder, layoutPath: '/.local/state/klaku/notes/notes.json');
+  await fs.directory(folder).create(recursive: true);
   for (final MapEntry(key: name, value: text) in _notes.entries) {
     await files.writeNote(name, text);
   }

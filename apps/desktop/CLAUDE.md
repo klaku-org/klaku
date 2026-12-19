@@ -15,11 +15,13 @@ app's root (`KlakuCalculatorApp`, `KlakuFilesApp`) given an `AppWindow`
 that hands its moves, resizes and closing to the desk, or, for an app that
 opens windows of its own (Notes, a window a note), a `WindowPlatform`
 (`HostedSource.platform`), its root built out of sight (`run`, `host`)
-and each of its windows one of the desk's; `main_web_notes.dart` is the
-desktop with Notes alone, Notes' demo on klaku.org; `lib/src/ui/desktop` the
-page, the view and the view model, which holds a window being moved or
-resized. The view shows where each content was painted (`onContent`),
-which the compositor routes input by.
+and each of its windows one of the desk's. Both web entries open Files and
+Notes over one in-memory home (`openFilesAndNotes`, `src/web_apps.dart`),
+Files opening notes in Notes: `main_web.dart` with the Calculator too,
+`main_web_notes.dart` on `~/Notes`, Notes' demo on klaku.org;
+`lib/src/ui/desktop` the page, the view and the view model, which holds a
+window being moved or resized. The view shows where each content was
+painted (`onContent`), which the compositor routes input by.
 
 Run in the compositor with `klaku-desktop-run` (hot reload attached), on
 its own over invented windows with `flutter run -d linux` here, or in a
