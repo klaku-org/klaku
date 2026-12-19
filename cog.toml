@@ -1,9 +1,16 @@
 # Cocogitto: commit messages are checked against this by .githooks/commit-msg
-# (`cog verify`). The scopes are the parts of the repository; a change
-# across several takes none. `version` is the scope of cog's own bump
-# commits.
+# (`cog verify`), and `cog bump --auto` versions each package below from
+# the commits that touched its folder since its last tag (`notes-0.2.0`):
+# it writes the package's CHANGELOG.md and its version
+# (tool/set-version.sh), commits them and tags. There is no version for
+# the repository as a whole. The scopes are the parts of the repository;
+# a change across several takes none. `version` is the scope of cog's own
+# bump commits.
 ignore_merge_commits = true
 ignore_fixup_commits = true
+generate_mono_repository_global_tag = false
+monorepo_version_separator = "-"
+pre_package_bump_hooks = ["../../tool/set-version.sh {{version}}"]
 scopes = [
   "calculator",
   "desktop",
@@ -19,3 +26,35 @@ scopes = [
   "site",
   "version",
 ]
+
+[monorepo.packages.calculator]
+path = "apps/calculator"
+
+[monorepo.packages.desktop]
+path = "apps/desktop"
+
+[monorepo.packages.files]
+path = "apps/files"
+
+[monorepo.packages.keyboard]
+path = "apps/keyboard"
+
+[monorepo.packages.notes]
+path = "apps/notes"
+
+[monorepo.packages.compositor]
+path = "compositor"
+pre_bump_hooks = ["../tool/set-version.sh {{version}}"]
+
+[monorepo.packages.klaku_agent]
+path = "packages/klaku_agent"
+
+[monorepo.packages.klaku_app]
+path = "packages/klaku_app"
+
+# The Widgetbook, in packages/klaku_ui/widgetbook, is versioned with it.
+[monorepo.packages.klaku_ui]
+path = "packages/klaku_ui"
+
+[monorepo.packages.klaku_window]
+path = "packages/klaku_window"

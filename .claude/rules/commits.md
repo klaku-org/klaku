@@ -24,5 +24,10 @@ Messages are conventional commits: `type(scope): subject`, and
   `site`. A change across several parts takes no scope. The list is
   `scopes` in `cog.toml`; a new app or package is added there.
 - A change that breaks what depends on it has a `!` after the scope.
+  Before 1.0 that bumps the minor version, so breaking changes are
+  expected and cheap.
+- A message is also the changelog entry: `cog bump` builds each
+  package's `CHANGELOG.md` from the subjects of the commits that touched
+  it, so write the subject for someone reading that.
 - Git's own revert message does not pass; write it as
   `revert(scope): subject`.

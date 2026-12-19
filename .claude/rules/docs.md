@@ -7,8 +7,9 @@ commit.
 - A plan is deleted once it is done. Decisions from it that still hold
   move into the package's README; what is left to do moves into its
   `todo.md`.
-- No changelog for a package that is not published (`publish_to: none`).
-  The git log is the history.
+- Each app's and package's `CHANGELOG.md` is written by `cog bump` from
+  the commit messages (`cog.toml`), never by hand. A change that belongs
+  in it is described in its commit message.
 - A reference must resolve. A path in backticks exists, and a pointer
   like "tracked in X" points at a file that actually tracks it.
 - The root README is for people, not agents: what the repo is, what each

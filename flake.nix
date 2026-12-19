@@ -123,7 +123,7 @@
         {
           default = pkgs.mkShell ({
             # Node is for the website in site/ (11ty); cocogitto checks commit
-            # messages against cog.toml.
+            # messages and versions each app and package (cog.toml).
             nativeBuildInputs = [ flutter pkgs.nodejs pkgs.cocogitto agentCli desktopWeb ]
               ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux ([ nixGLIntel (appRun "notes") (appRun "calculator") (appRun "keyboard") (appRun "files") ] ++ compositorInputs)
               # scrcpy shows the phone in a window, to watch and tap it from here.

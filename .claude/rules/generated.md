@@ -1,8 +1,9 @@
 # Generated files
 
 Never edit or reformat a generated file by hand (`*.g.dart`, bindings,
-tables). Change its source or its generator, and generate it again.
-Exclude generated files when running `dart format` over a folder.
+tables, a `CHANGELOG.md`). Change its source or its generator, and
+generate it again. Exclude generated files when running `dart format`
+over a folder.
 
 Data derived from an external source (Flutter's key tables, Unicode's
 emoji, an icon font) is generated from that source, preferably at build

@@ -11,6 +11,11 @@ anywhere in the repository resolves the whole workspace. A tool the shell
 lacks (python, jq) is used through `nix shell nixpkgs#<tool>` rather than
 worked around.
 
+Each app and package has its own version, from 0.1.0, which `cog bump
+--auto` raises from the commits that touched it since its last tag, writing
+its `CHANGELOG.md` and the version in its `pubspec.yaml` (or the
+compositor's `Cargo.toml`) and tagging it (`notes-0.2.0`); see `cog.toml`.
+
 How every app looks is in `packages/klaku_ui/README.md`, under "The
 look"; read it before changing a screen.
 
