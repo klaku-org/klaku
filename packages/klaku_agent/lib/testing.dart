@@ -5,6 +5,8 @@ library;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'src/semantics_tree.dart';
+
 /// Fails where an agent could not use what is on screen: something to
 /// press that says nothing, a field that cannot be focused or says nothing,
 /// or a name two nodes share. Flutter's [labeledTapTargetGuideline] too.
@@ -62,4 +64,19 @@ List<String> agentProblems() {
     if (count > 1) problems.add('#$name names $count nodes; an agent finds one by it');
   }
   return problems;
+}
+
+/// Every node an agent is given, in every window, depth first, as
+/// [SemanticsTree.windows] gives them.
+Iterable<Map<String, Object?>> agentNodes() sync* {
+  Iterable<Map<String, Object?>> visit(List<Object?> list) sync* {
+    for (final node in list.cast<Map<String, Object?>>()) {
+      yield node;
+      if (node['children'] case final List<Object?> children) yield* visit(children);
+    }
+  }
+
+  for (final window in SemanticsTree.windows()) {
+    yield* visit(window['nodes']! as List<Object?>);
+  }
 }

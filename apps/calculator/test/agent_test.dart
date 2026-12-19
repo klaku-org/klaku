@@ -23,23 +23,7 @@ void main() {
     );
   }
 
-  /// Every node in the tree, depth first.
-  List<Map<String, Object?>> nodes() {
-    final all = <Map<String, Object?>>[];
-    void visit(List<Object?> list) {
-      for (final node in list.cast<Map<String, Object?>>()) {
-        all.add(node);
-        if (node['children'] case final List<Object?> children) visit(children);
-      }
-    }
-
-    for (final window in SemanticsTree.windows()) {
-      visit(window['nodes']! as List);
-    }
-    return all;
-  }
-
-  Map<String, Object?> named(String identifier) => nodes().singleWhere((n) => n['identifier'] == identifier);
+  Map<String, Object?> named(String identifier) => agentNodes().singleWhere((n) => n['identifier'] == identifier);
 
   Future<void> act(WidgetTester tester, String target, String action, [Object? argument]) async {
     // It waits on the frames it causes, which here are pumped.
@@ -66,7 +50,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     await pumpPage(tester);
 
-    final keys = nodes().where((n) => (n['identifier'] as String?)?.startsWith('key.') ?? false).toList();
+    final keys = agentNodes().where((n) => (n['identifier'] as String?)?.startsWith('key.') ?? false).toList();
     expect(keys, hasLength(20));
     expect(named('key.7'), containsPair('role', 'button'));
     expect(named('key.7')['actions'], contains('tap'));

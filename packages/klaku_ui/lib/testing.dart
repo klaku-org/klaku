@@ -1,5 +1,5 @@
-/// For tests, here and in every app: the real fonts, and a whole screen as
-/// a golden in each scheme.
+/// For tests, here and in every app: the real fonts, a whole screen as
+/// a golden in each scheme, and the rules every app keeps.
 library;
 
 import 'package:clock/clock.dart';
@@ -7,6 +7,8 @@ import 'package:clock/clock.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+export 'src/testing/app_rules.dart' show lookOffenders, testAppRules;
 
 /// Loads the fonts a [KTypography] style or a [KIcons] icon names, so
 /// goldens show Hanken Grotesk and the icons rather than the test font's

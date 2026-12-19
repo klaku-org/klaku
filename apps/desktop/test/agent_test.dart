@@ -32,20 +32,7 @@ void main() {
     vm.dispose();
   }
 
-  Iterable<Map<String, Object?>> nodes() sync* {
-    Iterable<Map<String, Object?>> visit(List<Object?> list) sync* {
-      for (final node in list.cast<Map<String, Object?>>()) {
-        yield node;
-        if (node['children'] case final List<Object?> children) yield* visit(children);
-      }
-    }
-
-    for (final window in SemanticsTree.windows()) {
-      yield* visit(window['nodes']! as List);
-    }
-  }
-
-  Iterable<String> identifiers() => nodes().map((n) => n['identifier']).whereType<String>();
+  Iterable<String> identifiers() => agentNodes().map((n) => n['identifier']).whereType<String>();
 
   Future<void> act(WidgetTester tester, String target, String action) async {
     var done = false;

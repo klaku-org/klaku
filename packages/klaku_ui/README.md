@@ -388,12 +388,14 @@ Flutter's unstyled widgets do the hard parts: `RawMenuAnchor` (menus),
 colour pair in every scheme, tone and a sweep of accents
 (`colour_test.dart`); the tokens written out up to date (`tokens_test`);
 every interactive component named for agents on the node acted on
-(`contract_test`); the apps writing no colour, size or duration of their
-own (`apps_rules_test`); behaviour, by family; the words in both
+(`contract_test`); behaviour, by family; the words in both
 languages (`words_test`); and goldens of every component in light, dark,
 touch and right to left. Goldens are drawn on Linux; tests load the real
-fonts (`package:klaku_ui/testing.dart`). The test renderer draws shadows
-without blur, so they show as hard bands there.
+fonts (`package:klaku_ui/testing.dart`), where `testAppRules` is too: the
+rules each app's `test/layering_test.dart` holds it to, among them no
+colour, size or duration of its own (`apps_rules_test` holds klaku_window
+to that). The test renderer draws shadows without blur, so they show as
+hard bands there.
 
 ## Icons
 
