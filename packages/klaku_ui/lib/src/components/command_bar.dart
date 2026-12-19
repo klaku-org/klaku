@@ -11,13 +11,13 @@ import 'running_dots.dart';
 import 'surface.dart';
 import 'tooltip.dart';
 
-/// A strip of commands along the foot of a window or screen, within reach
-/// of a thumb: each an icon with its label under it, set to the end, with a
-/// hairline above. Labels always show, since an icon alone is a guess.
+/// A bar of commands along the bottom of a window or screen, within thumb
+/// reach: each an icon with its label below it, aligned to the end, with a
+/// hairline above. Labels are always shown, since an icon alone is a guess.
 ///
-/// [children] are usually [KCommandButton]s, one of them perhaps a menu's
-/// anchor. Where they do not all fit, the last fold into a "more" menu,
-/// rather than being clipped: list the most important first.
+/// [children] are usually [KCommandButton]s, possibly including a menu anchor.
+/// When they don't all fit, the last ones fold into a More menu instead of
+/// being clipped, so list the most important first.
 class KCommandBar extends StatelessWidget {
   const KCommandBar({required this.children, this.alignment = MainAxisAlignment.end, super.key});
 
@@ -43,8 +43,8 @@ class KCommandBar extends StatelessWidget {
   }
 }
 
-/// A command in a [KCommandBar]: an icon over its [label]. Labels are
-/// lower case, as the chrome's words are.
+/// A command in a [KCommandBar]: an icon above its [label]. Labels are
+/// lowercase, like other chrome text.
 class KCommandButton extends StatelessWidget {
   const KCommandButton({
     required this.icon,
@@ -65,17 +65,19 @@ class KCommandButton extends StatelessWidget {
   final IconData icon;
   final String label;
 
-  /// Says more than the label, on hover and to a screen reader: `New note`.
+  /// More detail than the label, shown on hover and to screen readers, e.g.
+  /// `New note`.
   final String? tooltip;
 
-  /// Shown in the tooltip, in the app's language: `Ctrl+N`, `Strg+N`.
+  /// A keyboard shortcut shown in the tooltip, localized, e.g. `Ctrl+N` or
+  /// `Strg+N`.
   final SingleActivator? shortcut;
 
-  /// Null disables it. See [KButton.onPressed] for one that takes a while:
-  /// dots run in place of its icon.
+  /// Called on press; null disables the button. See [KButton.onPressed] for
+  /// long-running actions; running dots replace the icon.
   final KPressCallback? onPressed;
 
-  /// Why it is disabled, while [onPressed] is null. See
+  /// Why the button is disabled, while [onPressed] is null. See
   /// [KButton.disabledReason].
   final String? disabledReason;
 
@@ -119,8 +121,8 @@ class KCommandButton extends StatelessWidget {
   }
 }
 
-/// A command button's sizes, at a density: its icon over its label, and the
-/// least width that keeps a row of them even.
+/// Command button sizes at a density: the icon-over-label height, and the
+/// minimum width that keeps a row of them even.
 abstract final class KCommandSizes {
   static double height(KDensity density) => density == KDensity.compact ? 44 : 52;
   static double minWidth(KDensity density) => density == KDensity.compact ? 56 : 64;

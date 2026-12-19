@@ -6,17 +6,17 @@ import 'package:flutter/widgets.dart';
 import '../tokens/picture.dart';
 import '../tokens/scheme.dart';
 
-/// The swatch nearest a picture's colour: an app's tile coloured as its
-/// icon is ([KAppTile] with no swatch). Worked out once a picture, from its
-/// pixels, and kept.
+/// The swatch closest to an image's color, used to color an app's tile after
+/// its icon ([KAppTile] without a swatch). Computed once per image from its
+/// pixels, and cached.
 abstract final class KPictureSwatch {
   static final _known = <ImageProvider, KSwatchName>{};
   static final _asked = <ImageProvider, Future<KSwatchName?>>{};
 
-  /// [picture]'s swatch, where it has been worked out.
+  /// [picture]'s swatch, if already computed.
   static KSwatchName? known(ImageProvider picture) => _known[picture];
 
-  /// [picture]'s swatch; null where it cannot be drawn.
+  /// Computes [picture]'s swatch. Returns null if the image can't be decoded.
   static Future<KSwatchName?> of(ImageProvider picture) {
     // Pictures come and go (a phone's apps read again); a home's worth is
     // kept.
@@ -55,8 +55,8 @@ abstract final class KPictureSwatch {
   }
 }
 
-/// [builder] given the swatch nearest [picture]'s colour, and [fallback]
-/// until it is known, or where there is no picture.
+/// Calls [builder] with the swatch closest to [picture]'s color, using
+/// [fallback] until it's known, or if there's no picture.
 class KPictureSwatchBuilder extends StatefulWidget {
   const KPictureSwatchBuilder({
     required this.picture,

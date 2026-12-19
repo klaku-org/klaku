@@ -15,8 +15,7 @@ import 'feedback.dart';
 import 'surface.dart';
 import 'tick.dart';
 
-/// A column of a [KTable]: its header's [label], and how each row's [cell]
-/// is drawn.
+/// A [KTable] column: its header [label], and how each row's [cell] is built.
 @immutable
 class KColumn<T> {
   const KColumn({
@@ -32,34 +31,35 @@ class KColumn<T> {
   final String label;
   final Widget Function(BuildContext context, T row) cell;
 
-  /// Its width at first; a share of what is left, by [flex], when null.
+  /// The initial width. When null, takes a share of the remaining width by
+  /// [flex].
   final double? width;
   final int flex;
 
-  /// Whether its words are the muted ink, as what describes a row is: a
-  /// kind, a date, a size. The first column, a row's name, never is.
+  /// Whether its text uses the muted ink, as for descriptive columns: kind,
+  /// date, size. Never the first column, which holds a row's name.
   final bool muted;
 
-  /// Whether it lines up at its end, as figures do.
+  /// Whether its content is end-aligned, as for numbers.
   final bool alignEnd;
 
   /// Whether pressing its header sorts by it.
   final bool sortable;
 }
 
-/// Rows of things described in columns, under a header that sorts them: a
-/// folder's files by name, kind and date, on a desktop with room for them.
-/// On a phone a list ([KList]) says the same in a row of two lines.
+/// Rows of items described in columns, under a sortable header: a folder's
+/// files by name, kind and date, where there's room for it on a desktop. On a
+/// phone, a [KList] shows the same as two-line rows.
 ///
-/// Pressing a header sorts by it, again the other way ([onSort]); the sorted
-/// one shows which way by an arrow. A header's end is dragged to make its
-/// column wider or narrower. Rows are plain, ruled the full width, pressed
-/// as a list's are; [selectedOf] marks rows the accent's tint, and
-/// [checkedOf] gives each a box while things are chosen ([KSelection]).
+/// Pressing a header sorts by that column, and again reverses it ([onSort]);
+/// the sorted column shows its direction with an arrow. Dragging a header's
+/// edge resizes its column. Rows are plain, with full-width dividers, and
+/// pressed like list rows; [selectedOf] highlights rows with the accent tint,
+/// and [checkedOf] gives each a checkbox during multi-selection ([KSelection]).
 ///
-/// The rows are one Tab stop, the arrows moving through them and Enter
-/// pressing one ([KRovingGroup]); each header is a button. A screen reader
-/// hears a row as its cells, and a header as what pressing it does.
+/// The rows are a single Tab stop, with arrow keys moving between them and
+/// Enter pressing one ([KRovingGroup]); each header is a button. Screen readers
+/// announce a row as its cells, and a header as what pressing it does.
 class KTable<T> extends StatefulWidget {
   const KTable({
     required this.columns,
@@ -85,16 +85,18 @@ class KTable<T> extends StatefulWidget {
   final List<KColumn<T>> columns;
   final List<T> rows;
 
-  /// The column the rows are sorted by, if any.
+  /// The index of the column rows are sorted by, if any.
   final int? sortColumn;
   final bool ascending;
 
-  /// A header pressed: the column to sort by, and which way.
+  /// Called when a header is pressed, with the column to sort by and the
+  /// direction.
   final void Function(int column, bool ascending)? onSort;
 
   final ValueChanged<T>? onPressed;
 
-  /// A right click or long press on a row; where, in global coordinates.
+  /// Called on right-click or long-press on a row, with the position in global
+  /// coordinates.
   final void Function(T row, Offset position)? onContextMenu;
 
   final bool Function(T row)? selectedOf;
@@ -102,41 +104,40 @@ class KTable<T> extends StatefulWidget {
   /// See [KSelection.checkedOf].
   final bool? Function(T row)? checkedOf;
 
-  /// The box in the header, while things are being chosen: ticked when every
-  /// row is, a dash when some are, and pressed it ticks them all, or, all
-  /// ticked, none. No box when null.
+  /// The header checkbox during multi-selection: checked when all rows are,
+  /// indeterminate when some are. Pressing it selects all rows, or clears them
+  /// if all are selected. No checkbox when null.
   final ValueChanged<bool>? onCheckAll;
 
-  /// What it shows with no rows, under its header: a [KEmpty], saying why
+  /// Shown under the header when there are no rows: a [KEmpty] explaining why
   /// and what to do.
   final Widget? empty;
 
-  /// Whether its rows are still to come: dots run under its header, once a
-  /// moment has passed ([KProgress.delay]), in place of rows or the empty
-  /// state.
+  /// Whether rows are still loading: running dots appear under the header after
+  /// a short delay ([KProgress.delay]), instead of rows or the empty state.
   final bool loading;
 
-  /// Each row's name for an agent: see [KPressable.semanticIdentifier].
+  /// Each row's identifier for agents. See [KPressable.semanticIdentifier].
   final String Function(T row)? identifierOf;
 
-  /// What a row is picked up as, to drop on a [KDropTarget] or on another
-  /// row ([KDraggable]): a file onto a folder, a place in a sidebar, a step
-  /// of a trail. Rows are not picked up when null.
+  /// The drag data for a row, for dropping on a [KDropTarget] or another row
+  /// ([KDraggable]): a file onto a folder, a sidebar place, a trail step. Rows
+  /// aren't draggable when null.
   final Object Function(T row)? dragDataOf;
 
-  /// Something dropped on a row that takes it ([canDropOn]): files on a
-  /// folder's row. No row takes anything when null.
+  /// Called when something is dropped on a row that accepts it ([canDropOn]),
+  /// e.g. files on a folder row. No row accepts drops when null.
   final void Function(T row, Object data)? onDropOn;
 
-  /// Whether a row takes what is over it; every row, when null.
+  /// Whether a row accepts the data dragged over it. When null, every row does.
   final bool Function(T row, Object data)? canDropOn;
 
-  /// Above the header, scrolling away with the rows while the header stays:
-  /// the page's title, under a window's bar ([KSidebarPage]), as a note's
-  /// title scrolls with the note.
+  /// Content above the header that scrolls away with the rows while the header
+  /// stays pinned: the page title, under a window bar ([KSidebarPage]), the way
+  /// a note's title scrolls with the note.
   final Widget? lead;
 
-  /// The least a column is dragged down to.
+  /// The minimum width a column can be resized to.
   static const minColumnWidth = KSpace.s48;
 
   @override
@@ -144,11 +145,11 @@ class KTable<T> extends StatefulWidget {
 }
 
 class _KTableState<T> extends State<KTable<T>> {
-  /// Widths a column has been dragged to.
+  /// Column widths set by dragging.
   final _dragged = <int, double>{};
 
-  /// Each column's width, in [room], the margin and the box at the start
-  /// taken out.
+  /// Each column's width within [room], excluding the margin and the leading
+  /// checkbox.
   List<double> _widths(double room) {
     final columns = widget.columns;
     final fixed = [for (final (i, c) in columns.indexed) _dragged[i] ?? c.width];
@@ -318,7 +319,7 @@ class _HeaderCell extends StatelessWidget {
   }
 }
 
-/// The edge of a header, dragged to make its column wider or narrower.
+/// A header's edge, dragged to resize its column.
 class _ResizeHandle extends StatefulWidget {
   const _ResizeHandle({required this.label, required this.width, required this.onResize});
 
@@ -449,7 +450,7 @@ class _Row<T> extends StatelessWidget {
   }
 }
 
-/// The header's box, which ticks every row, or none.
+/// The header checkbox, which selects all rows or none.
 class _TickAll<T> extends StatelessWidget {
   const _TickAll({required this.table});
 

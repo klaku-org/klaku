@@ -5,13 +5,13 @@ import '../tokens/type.dart';
 
 export '../tokens/type.dart' show KFaces;
 
-/// The type scale ([kTypeScale]), as styles: Hanken Grotesk, and Geist Mono
+/// The type scale ([kTypeScale]) as text styles: Hanken Grotesk, and Geist Mono
 /// for [mono].
 ///
-/// Styles carry no colour; [DefaultTextStyle] and the components give it.
-/// Sizes are before the text scale, which [KTextScaler] applies, the
-/// largest growing least. Every line height is a whole number of the 4px
-/// baseline, so lines set side by side share their baselines.
+/// Styles carry no color; [DefaultTextStyle] and the components set it. Sizes
+/// are before text scaling, which [KTextScaler] applies, with the largest sizes
+/// growing least. Every line height is a multiple of the 4px baseline, so lines
+/// side by side share baselines.
 @immutable
 class KTypography {
   const KTypography._(this._styles);
@@ -35,54 +35,54 @@ class KTypography {
 
   final Map<String, TextStyle> _styles;
 
-  /// The largest, one word or figure that is the whole of a screen's top:
-  /// the time on a start screen. Light and set solid.
+  /// The largest style, for a single word or number that fills the top of a
+  /// screen, such as the time on a home screen. Light weight and tight leading.
   TextStyle get hero => _styles['hero']!;
 
-  /// A page's title: the large, light word at the top of a list or a screen.
+  /// A page title: the large, light word at the top of a list or screen.
   TextStyle get display => _styles['display']!;
 
-  /// A sheet's or a panel's title: large and light, a size under a page's.
+  /// A sheet or panel title: large and light, one step below a page title.
   TextStyle get heading => _styles['heading']!;
 
-  /// A piece of content's title, a note's, a document's; and a header's
-  /// title beside its actions.
+  /// The title of a piece of content (a note, a document), and a header's title
+  /// next to its actions.
   TextStyle get title => _styles['title']!;
 
-  /// A dialog's title, a section's heading.
+  /// A dialog title or a section heading.
   TextStyle get headline => _styles['headline']!;
 
-  /// A thing's name in a row over a line about it, large and light, so it
-  /// leads the row: a file's, a note's, an app's.
+  /// An item's name in a row above a detail line, large and light so it leads
+  /// the row: a file, a note, an app.
   TextStyle get name => _styles['name']!;
 
   /// Emphasis in a short line: a tile's title, a word that must stand out.
   TextStyle get strong => _styles['strong']!;
 
-  /// Reading text.
+  /// Body text.
   TextStyle get body => _styles['body']!;
 
   /// Secondary text: a subtitle, a description.
   TextStyle get bodySmall => _styles['bodySmall']!;
 
-  /// A control's own words: a button, a tab, a command.
+  /// A control's own text: a button, a tab, a command.
   TextStyle get label => _styles['label']!;
 
-  /// Words chosen or typed in a control: a menu item, a checkbox's label, a
+  /// Text selected or typed in a control: a menu item, a checkbox label, a
   /// field's text.
   TextStyle get item => _styles['item']!;
 
-  /// Small print: a date, a count. Figures are tabular, so a column of them
-  /// lines up.
+  /// Small print: a date, a count. Uses tabular figures, so columns of numbers
+  /// line up.
   TextStyle get caption => _styles['caption']!;
 
-  /// The smallest: a command's label under its icon, a section label.
+  /// The smallest style: a command's label under its icon, a section label.
   TextStyle get micro => _styles['micro']!;
 
-  /// Code, a path, a key to press: what is typed exactly.
+  /// Monospace, for text that must be typed exactly: code, a path, a key.
   TextStyle get mono => _styles['mono']!;
 
-  /// Prose set at [size]: what a person wrote, at the size they chose.
+  /// Prose styles at [size], for text the user wrote, at the size they chose.
   KProse prose(double size) => KProse._(size);
 
   static KTypography lerp(KTypography a, KTypography b, double t) => identical(a, b)
@@ -98,15 +98,15 @@ class KTypography {
 }
 
 /// Prose at one size ([kProseScale]): headings, body, strong and code in
-/// proportion to it, so a note at any text size keeps its shape. Colours
-/// are the theme's roles: quotes and done tasks [KColors.inkMuted], markup
-/// [KColors.inkFaint], links underlined in [KColors.ruleStrong], code on
-/// [KColors.surfaceSunken].
+/// proportion to it, so a note keeps its shape at any text size. Colors come
+/// from the theme's roles: quotes and completed tasks use [KColors.inkMuted],
+/// markup [KColors.inkFaint], links are underlined in [KColors.ruleStrong], and
+/// code sits on [KColors.surfaceSunken].
 @immutable
 class KProse {
   const KProse._(this.size);
 
-  /// The body's size.
+  /// The body text size.
   final double size;
 
   TextStyle _at(String name, {bool mono = false}) {
@@ -126,7 +126,7 @@ class KProse {
   TextStyle get body => _at('body').copyWith(height: 1.6);
   TextStyle get strong => _at('strong');
 
-  /// Code in a line or a block, in Geist Mono.
+  /// Inline or block code, in Geist Mono.
   TextStyle get code => _at('code', mono: true);
 
   @override
@@ -136,14 +136,15 @@ class KProse {
   int get hashCode => size.hashCode;
 }
 
-/// The system's text scale, with large type growing less than small
-/// ([dampedTextScale]): at 200%, body text doubles, a heading grows by half
-/// as much, and a clock stays on the screen. Below 100% it is the system's.
+/// The system text scale, with large text growing less than small text
+/// ([dampedTextScale]): at 200%, body text doubles, a heading grows half as
+/// much, and a clock still fits on screen. Below 100% the system scale applies
+/// unchanged.
 @immutable
 class KTextScaler extends TextScaler {
   const KTextScaler(this.system);
 
-  /// The scale the system asks for.
+  /// The scale the system requests.
   final TextScaler system;
 
   @override

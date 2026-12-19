@@ -3,16 +3,15 @@ import 'dart:typed_data';
 import 'oklch.dart';
 import 'scheme.dart';
 
-/// The swatch nearest a picture's colour, from its pixels, four bytes each
-/// (red, green, blue, alpha, not premultiplied): an app's tile coloured as
-/// its icon is, in one of the swatches, so a start screen of them stays one
-/// family.
+/// The swatch closest to an image's color, from its pixels (4 bytes each: red,
+/// green, blue, alpha, not premultiplied). Used to color an app's tile after
+/// its icon while keeping it one of the swatches, so a home screen of tiles
+/// stays one family.
 ///
-/// What is coloured decides, where there is enough of it to be the icon's
-/// colour (15% of what shows): its commonest hue, taken to the
-/// nearest swatch's. Otherwise the icon is black, white or grey, and its
-/// tile [KSwatchName.graphite] where it is mostly dark, else
-/// [KSwatchName.stone]. Nothing showing is stone.
+/// If enough of the visible pixels are colored (15%), their most common hue
+/// picks the nearest swatch. Otherwise the icon is black, white or grey, and
+/// gets [KSwatchName.graphite] if mostly dark, or [KSwatchName.stone] if not. A
+/// fully transparent image gets stone.
 KSwatchName swatchOfPixels(Uint8List rgba) {
   final pixels = rgba.length ~/ 4;
   // A few thousand pixels are as telling as all of them.
@@ -38,14 +37,14 @@ KSwatchName swatchOfPixels(Uint8List rgba) {
   return dark * 2 > shown && shown > 0 ? KSwatchName.graphite : KSwatchName.stone;
 }
 
-/// How much of what shows must be coloured for the colour to decide: a
-/// glyph in colour on a white ground is still the icon's colour.
+/// The fraction of visible pixels that must be colored for color to decide: a
+/// colored glyph on a white background still counts as the icon's color.
 const _coloured = 0.15;
 
-/// Chroma under which a pixel counts as grey.
+/// The chroma below which a pixel counts as grey.
 const _grey = 0.05;
 
-/// The swatches with a hue of their own, and not grey.
+/// The swatches with a distinct hue (not grey).
 final _hued = [
   for (final MapEntry(key: name, value: hue) in KHues.swatches.entries)
     if (hue.solid.$1 >= _grey) (name, hue.hue),

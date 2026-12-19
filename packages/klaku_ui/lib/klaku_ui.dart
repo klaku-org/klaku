@@ -1,5 +1,5 @@
-/// The Klaku design system: tokens, a theme and components on Flutter's
-/// widgets layer. See README.md for how it is meant to be used.
+/// The Klaku design system: tokens, a theme and components built on Flutter's
+/// widgets layer. See README.md for usage.
 library;
 
 export 'src/app/app.dart';

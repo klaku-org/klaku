@@ -3,20 +3,20 @@ import 'package:flutter/widgets.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 
-/// Something that can be picked up and dropped on a [KDropTarget]: a file
-/// onto a folder, a sidebar's place, a step of a trail.
+/// Something that can be picked up and dropped on a [KDropTarget]: a file onto
+/// a folder, a sidebar place or a trail step.
 ///
-/// Under a mouse it is dragged at once; under a finger it is held first,
-/// for as long as a tile is ([KMotion.hold]), so a swipe still scrolls.
-/// What is dragged is a copy of it, raised over the page; where it was is
-/// left faint until it is dropped.
+/// With a mouse it drags immediately; with touch it must be held first, for as
+/// long as a tile ([KMotion.hold]), so a swipe still scrolls. A raised copy
+/// follows the pointer, and the original stays faded until dropped.
 ///
-/// Dragging is for a pointer. A screen reader and a keyboard move things by
-/// a command, a menu's "Move to…", which every app that drags also offers.
+/// Dragging is pointer-only. Screen reader and keyboard users move things with
+/// a command instead, such as a menu's Move to…, which every app that supports
+/// dragging also provides.
 class KDraggable<T extends Object> extends StatefulWidget {
   const KDraggable({required this.data, required this.child, this.onDragStarted, this.onDragEnd, super.key});
 
-  /// What a target is given when it is dropped there.
+  /// The data a target receives when this is dropped on it.
   final T data;
   final Widget child;
   final VoidCallback? onDragStarted;
@@ -29,7 +29,7 @@ class KDraggable<T extends Object> extends StatefulWidget {
 class _KDraggableState<T extends Object> extends State<KDraggable<T>> {
   final _key = GlobalKey();
 
-  /// Its size when last pressed: the copy is drawn as big.
+  /// The size when last pressed, so the dragged copy matches it.
   Size? _size;
 
   @override
@@ -72,7 +72,7 @@ class _KDraggableState<T extends Object> extends State<KDraggable<T>> {
   }
 }
 
-/// The copy under the pointer: the size it was, raised.
+/// The raised copy under the pointer, at the original size.
 class _Lifted extends StatelessWidget {
   const _Lifted({required this.size, required this.child});
 
@@ -91,10 +91,10 @@ class _Lifted extends StatelessWidget {
   }
 }
 
-/// Where a [KDraggable] can be dropped: [child], ringed in the accent and
-/// washed with it while something it takes is over it. [onAccept] is given
-/// what is dropped; [canAccept], where given, says what it takes, as a
-/// folder does not take itself.
+/// A drop target for [KDraggable]s: [child], outlined and tinted with the
+/// accent while an acceptable item is over it. [onAccept] receives the dropped
+/// data; [canAccept], if given, filters what it accepts, e.g. a folder can't
+/// accept itself.
 class KDropTarget<T extends Object> extends StatelessWidget {
   const KDropTarget({required this.child, required this.onAccept, this.canAccept, super.key});
 

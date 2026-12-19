@@ -9,27 +9,28 @@ import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 import 'surface.dart';
 
-/// What a [KKey] is, which sets its colours: a keyboard's, or a
-/// calculator's keypad's.
+/// A [KKey]'s kind, which decides its colors: a keyboard's or a calculator
+/// keypad's keys.
 enum KKeyKind {
-  /// What is typed: a letter, a digit. The sunken surface.
+  /// A key that types: a letter, a digit. On the sunken surface.
   character,
 
-  /// What does something to what is typed: shift, backspace, a page of
-  /// symbols. The canvas.
+  /// A key that modifies input: shift, backspace, a symbols page. On the
+  /// canvas.
   function,
 
-  /// A function that is on, such as shift for one letter, or an operation
-  /// on a keypad. Tinted with the accent.
+  /// A function that's active, such as shift for one letter, or an operator on
+  /// a keypad. Tinted with the accent.
   tinted,
 
-  /// What finishes: enter, equals, shift locked on. Filled with the accent.
+  /// A key that completes input: enter, equals, or shift locked on. Filled with
+  /// the accent.
   primary,
 }
 
-/// A key of a [KKeys]: what it shows and does, and how many of the
-/// columns it spans. [KKey.gap] is room the size of a key, with nothing in
-/// it, as the half key at each end of a keyboard's second row.
+/// A key in a [KKeys]: what it shows and does, and how many columns it spans.
+/// [KKey.gap] is empty space the size of a key, like the half key at each end
+/// of a keyboard's second row.
 @immutable
 class KKey {
   const KKey({
@@ -54,52 +55,51 @@ class KKey {
       repeats = false,
       toggled = null;
 
-  /// What is drawn on it, in the ink its [kind] gives: a letter, an icon.
+  /// What's drawn on the key, in its [kind]'s ink: a letter, an icon.
   final Widget? child;
 
-  /// What a screen reader says: "q", "Shift", "Backspace".
+  /// The screen reader label, e.g. "q", "Shift", "Backspace".
   final String? label;
 
-  /// See [KSurface.semanticIdentifier]: `key.q`.
+  /// See [KSurface.semanticIdentifier], e.g. `key.q`.
   final String? semanticIdentifier;
 
   final int span;
   final KKeyKind kind;
 
-  /// Called as the key is let go, or, for a key that [repeats], as it is
-  /// pressed and then again while it is held.
+  /// Called when the key is released, or for a key that [repeats], when pressed
+  /// and then repeatedly while held.
   final VoidCallback? onPressed;
 
-  /// Called once the key has been held for [KKeys.hold], in place of
-  /// [onPressed]: the space bar held to choose another keyboard.
+  /// Called once the key has been held for [KKeys.hold], instead of
+  /// [onPressed]: e.g. the space bar held to switch keyboards.
   final VoidCallback? onHeld;
 
-  /// Whether holding it presses it again and again, every [KKeys.every]
-  /// after [KKeys.hold], as backspace does.
+  /// Whether holding the key repeats it every [KKeys.every] after [KKeys.hold],
+  /// like backspace.
   final bool repeats;
 
-  /// For a key that is on or off, such as shift, which it is, for a screen
-  /// reader.
+  /// For an on/off key such as shift, its state, for screen readers.
   final bool? toggled;
 
   bool get isGap => child == null;
 }
 
-/// Keys set close on the grid, to be typed on: an on-screen keyboard, a
+/// Keys set close together on the grid for typing: an on-screen keyboard or a
 /// keypad.
 ///
-/// Each of [rows] is a list of keys whose spans add up to [columns]; the
-/// columns are set [gap] apart, [KLayoutGrid.tight] by default, as the
-/// parts of one instrument are, and each row is [rowHeight] tall.
+/// Each of [rows] is a list of keys whose spans add up to [columns]. Columns
+/// are [gap] apart ([KLayoutGrid.tight] by default, as for parts of one
+/// control), and each row is [rowHeight] tall.
 ///
-/// The keys are touched as one surface, as a keyboard's are: a finger that
-/// lands between keys, or in a [KKey.gap], presses the nearest one, and one
-/// that slides from a key to the next presses that one instead, and the
-/// key is pressed when the finger lifts. A pressed key is filled with the
-/// accent, so the finger over it still sees it went in; several fingers press several keys at once.
-/// A key never takes the focus: the field being typed into keeps it.
+/// The keys act as one touch surface, like a phone keyboard: a finger landing
+/// between keys, or in a [KKey.gap], presses the nearest key; a finger sliding
+/// from one key to the next presses the new one instead; and a key fires when
+/// the finger lifts. A pressed key fills with the accent, so it's visible under
+/// the finger, and several fingers can press several keys at once. Keys never
+/// take focus: the field being typed into keeps it.
 ///
-/// A screen reader hears each key as a button, which a double tap presses.
+/// Screen readers announce each key as a button, activated with a double tap.
 class KKeys extends StatefulWidget {
   const KKeys({
     required this.rows,
@@ -114,11 +114,11 @@ class KKeys extends StatefulWidget {
   final double rowHeight;
   final double gap;
 
-  /// How long a key is held before it does what it does when held, or
-  /// starts to repeat.
+  /// How long a key must be held before its hold action fires, or it starts
+  /// repeating.
   static const hold = KMotion.hold;
 
-  /// How often a key that repeats does so, once held.
+  /// The repeat interval of a repeating key, once held.
   static const every = KMotion.repeat;
 
   @override
@@ -126,14 +126,14 @@ class KKeys extends StatefulWidget {
 }
 
 class _KKeysState extends State<KKeys> {
-  /// Where each key is, in the order of [KKeys.rows], gaps left out; set
-  /// each layout.
+  /// The rectangle of each key, in [KKeys.rows] order, excluding gaps. Updated
+  /// on each layout.
   List<(KKey, Rect)> _rects = const [];
 
   /// The key each finger is pressing.
   final _presses = <int, _Press>{};
 
-  /// The key under a mouse, washed as any control is when hovered.
+  /// The key under the mouse, which gets the standard hover overlay.
   int? _hovered;
 
   void _hover(PointerHoverEvent event) {
@@ -177,8 +177,8 @@ class _KKeysState extends State<KKeys> {
     return rects;
   }
 
-  /// The key under [position], or else the nearest: the gaps between keys
-  /// belong to the keys either side.
+  /// The key under [position], or else the nearest one: gaps between keys
+  /// belong to the keys on either side.
   int? _keyAt(Offset position) {
     int? nearest;
     var best = double.infinity;
@@ -300,15 +300,16 @@ class _KKeysState extends State<KKeys> {
   };
 }
 
-/// A finger on a key: which, as an index into the keys laid out, so a key
-/// drawn again (shift changing every letter) is still the one pressed.
+/// A finger on a key, identified by index into the laid-out keys, so a key
+/// that's redrawn (e.g. shift changing every letter) is still the one being
+/// pressed.
 class _Press {
   _Press(this.index);
 
   int index;
 
-  /// Whether the key stays pressed whatever the finger does, and is not
-  /// pressed again as it lifts: one held, or one that repeats.
+  /// Whether the key stays pressed regardless of finger movement and won't fire
+  /// again on lift: a held key, or one that repeats.
   bool pinned = false;
 
   Timer? timer;

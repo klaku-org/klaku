@@ -3,18 +3,18 @@ import 'package:flutter/widgets.dart';
 import '../foundation/grid.dart';
 import 'list_row.dart';
 
-/// A list of [KListRow]s under a screen's header, spaced as the grid says:
-/// the one place a list's rows are set apart, so no screen adds its own
-/// rules or padding.
+/// A list of [KListRow]s under a screen's header, spaced according to the grid.
+/// This is the only place list rows get their spacing, so no screen adds its
+/// own dividers or padding.
 ///
-/// Rows filled with colour are tiles: a gutter apart, and a margin from the
-/// window's edges, from the header above the first and below the last, so
-/// the block of them is framed alike on every side. Plain rows are ruled:
-/// a hairline under the header, and each row's own across its foot.
+/// Color-filled rows are tiles: a gutter apart, with a margin from the window
+/// edges and from the header above the first and below the last, so the block
+/// is framed evenly on every side. Plain rows are divided: a hairline under the
+/// header, and each row's own at its bottom.
 ///
-/// It builds its rows as they scroll into view, as a [ListView.builder]
-/// does; [shrinkWrap] sets them in a column of their own height instead,
-/// for a short list inside another layout.
+/// Builds rows lazily as they scroll into view, like [ListView.builder].
+/// [shrinkWrap] lays them out in a column of their natural height instead, for
+/// a short list inside another layout.
 class KList extends StatelessWidget {
   const KList({
     required this.itemCount,
@@ -25,7 +25,7 @@ class KList extends StatelessWidget {
     super.key,
   });
 
-  /// [rows] at once, for a short list.
+  /// A list of [rows] built eagerly, for short lists.
   KList.of(List<KListRow> rows, {Widget? lead, bool shrinkWrap = false, ScrollController? controller, Key? key})
     : this(
         itemCount: rows.length,
@@ -41,8 +41,8 @@ class KList extends StatelessWidget {
   final bool shrinkWrap;
   final ScrollController? controller;
 
-  /// Above the first row, scrolling away with the rows: the heading of a
-  /// window's content, under its bar.
+  /// Content above the first row that scrolls with the rows, such as the
+  /// heading of a window's content under its bar.
   final Widget? lead;
 
   @override

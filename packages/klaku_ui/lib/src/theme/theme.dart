@@ -4,12 +4,12 @@ import '../foundation/colors.dart';
 import '../foundation/metrics.dart';
 import '../foundation/typography.dart';
 
-/// Everything a component draws by: the [scheme] and the colours and
-/// swatches worked out from it, type, density and shadows. An app chooses
-/// the scheme (or lets the system choose it) and the density, not the look.
+/// Everything components draw with: the [scheme], the colors and swatches
+/// computed from it, typography, density and shadows. An app chooses the scheme
+/// (or lets the system choose) and the density, not the look.
 ///
-/// Two themes with the same values are equal, so a theme built again with
-/// nothing changed rebuilds nothing under it.
+/// Themes with equal values compare equal, so rebuilding an unchanged theme
+/// rebuilds nothing below it.
 @immutable
 class KlakuThemeData {
   const KlakuThemeData({
@@ -21,7 +21,7 @@ class KlakuThemeData {
     required this.shadows,
   });
 
-  /// The theme of [scheme], at [density].
+  /// The theme for [scheme] at [density].
   factory KlakuThemeData.from(KScheme scheme, {KDensity density = KDensity.compact}) => KlakuThemeData(
     scheme: scheme,
     colors: scheme.colors,
@@ -37,18 +37,18 @@ class KlakuThemeData {
   factory KlakuThemeData.dark({KDensity density = KDensity.compact}) =>
       KlakuThemeData.from(KScheme.dark, density: density);
 
-  /// What [colors] and [swatches] were worked out from, and what a tone
-  /// set on part of the page is worked out from.
+  /// The scheme that [colors] and [swatches] were computed from, and that any
+  /// tone set on part of the page is computed from.
   final KScheme scheme;
 
-  /// The colours of the ground this theme is for: the page, or a tone.
+  /// The colors for this theme's background: the page, or a tone.
   final KColors colors;
   final KSwatches swatches;
   final KTypography typography;
   final KDensity density;
   final KShadows shadows;
 
-  /// Whether the ground is light or dark.
+  /// Whether the background is light or dark.
   Brightness get brightness => colors.brightness;
 
   KlakuThemeData copyWith({
@@ -67,10 +67,9 @@ class KlakuThemeData {
     shadows: shadows ?? this.shadows,
   );
 
-  /// Between two themes, as a change of brightness animates. The scheme is
-  /// the one being eased to from the first frame, so a tone set on part of
-  /// the page eases with the page; density does not animate, and is the
-  /// nearer theme's.
+  /// Interpolates between two themes, as when brightness changes. The scheme is
+  /// the target's from the first frame, so a tone on part of the page animates
+  /// with the page. Density doesn't animate; the nearer theme's is used.
   static KlakuThemeData lerp(KlakuThemeData a, KlakuThemeData b, double t) {
     if (a == b) return a;
     return KlakuThemeData(
@@ -97,15 +96,15 @@ class KlakuThemeData {
   int get hashCode => Object.hash(scheme, colors, swatches, typography, density, shadows);
 }
 
-/// Hands [data] to everything under it. It is an [InheritedTheme], so a
-/// menu or a dialog in the overlay draws by the theme of what opened it.
+/// Provides [data] to everything below it. As an [InheritedTheme], it lets a
+/// menu or dialog in the overlay use the theme of whatever opened it.
 class KlakuTheme extends InheritedTheme {
   const KlakuTheme({required this.data, required super.child, super.key});
 
   final KlakuThemeData data;
 
-  /// The nearest theme; light and compact where there is none, so a widget
-  /// in a test draws without one.
+  /// The nearest theme, or light and compact if there is none, so widgets draw
+  /// in tests without one.
   static KlakuThemeData of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<KlakuTheme>()?.data ?? _fallback;
 
@@ -118,8 +117,8 @@ class KlakuTheme extends InheritedTheme {
   Widget wrap(BuildContext context, Widget child) => KlakuTheme(data: data, child: child);
 }
 
-/// A [KlakuTheme] that eases from one theme to the next, as when the system
-/// turns dark.
+/// A [KlakuTheme] that animates between themes, as when the system switches to
+/// dark mode.
 class AnimatedKlakuTheme extends ImplicitlyAnimatedWidget {
   const AnimatedKlakuTheme({
     required this.data,
@@ -159,8 +158,8 @@ class _AnimatedKlakuThemeState extends AnimatedWidgetBaseState<AnimatedKlakuThem
   Widget build(BuildContext context) => KlakuTheme(data: _data!.evaluate(animation), child: widget.child);
 }
 
-/// Sets [child] at another [density]: a compact toolbar on a phone's page,
-/// a keypad as comfortable as a finger needs on the desktop.
+/// Lays out [child] at another [density]: a compact toolbar on a phone page, or
+/// a comfortable keypad on the desktop.
 class KDensityScope extends StatelessWidget {
   const KDensityScope({required this.density, required this.child, super.key});
 

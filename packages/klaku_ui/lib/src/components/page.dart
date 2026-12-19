@@ -3,15 +3,15 @@ import 'package:flutter/widgets.dart';
 import '../foundation/grid.dart';
 import '../theme/theme.dart';
 
-/// A whole screen, in place of `Scaffold`: filled with [background], kept
-/// clear of the system's bars and notches, and shrunk above the on-screen
-/// keyboard so what is being typed stays in view.
+/// A full screen, replacing Material's `Scaffold`: filled with [background],
+/// kept clear of system bars and notches, and shrunk above the on-screen
+/// keyboard so the text being typed stays visible.
 class KPage extends StatelessWidget {
   const KPage({required this.child, this.background, this.avoidKeyboard = true, super.key});
 
   final Widget child;
 
-  /// The theme's background, by default.
+  /// Defaults to the theme's background.
   final Color? background;
 
   final bool avoidKeyboard;
@@ -33,11 +33,11 @@ class KPage extends StatelessWidget {
   }
 }
 
-/// Lays [child] out at least [KLayoutGrid.narrowest] wide, cut off where
-/// the room is less, rather than squeezed until its words overflow.
+/// Lays out [child] at least [KLayoutGrid.narrowest] wide, clipping it when
+/// there's less room instead of squeezing it until its text overflows.
 ///
-/// A window manager maps a window at a sliver before giving it its size;
-/// until then the window is cut off, not squeezed.
+/// A window manager maps a window at a tiny size before giving it its real
+/// size; until then the content is clipped, not squeezed.
 class KNarrowest extends StatelessWidget {
   const KNarrowest({required this.child, super.key});
 
@@ -59,11 +59,10 @@ class KNarrowest extends StatelessWidget {
   );
 }
 
-/// A scroll view whose [children] sit at its foot, within a thumb's reach,
-/// until there are enough of them to fill it; then it scrolls as any list
-/// does. For a phone's start screen, where what is pressed most is set low
-/// and what is read sits above it, rather than starting at the top, out
-/// of a thumb's reach.
+/// A scroll view whose [children] sit at the bottom, within thumb reach, until
+/// there are enough to fill it; then it scrolls like any list. For a phone's
+/// home screen, where the most-pressed items sit low and what's read sits
+/// above, instead of starting at the top, out of thumb reach.
 class KReachScroll extends StatelessWidget {
   const KReachScroll({required this.children, this.padding = EdgeInsets.zero, super.key});
 

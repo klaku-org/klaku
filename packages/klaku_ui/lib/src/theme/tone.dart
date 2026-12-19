@@ -4,25 +4,25 @@ import '../foundation/colors.dart';
 import '../foundation/metrics.dart';
 import 'theme.dart';
 
-/// Sets [child] on another ground: a sunken well, a raised panel, the
-/// opposite brightness, or a swatch's paper. Inside, every colour role is
-/// worked out again on that ground, so nothing in it needs telling what it
-/// sits on: an icon button on a yellow note is an icon button, its ink the
-/// note's ink, its hover washed in it, its focus ring readable on it.
+/// Sets [child] on another background: a sunken well, a raised panel, the
+/// opposite brightness, or a swatch's paper. Inside, every color role is
+/// recomputed for that background, so nothing inside needs to know what it's
+/// on: an icon button on a yellow note is just an icon button, with the note's
+/// ink, hover overlay and a focus ring that reads on it.
 ///
-/// It fills [child] with the tone's background unless [fill] is off, and
-/// sets text and icons in its ink.
+/// Fills [child] with the tone's background unless [fill] is false, and sets
+/// the default text and icon color to its ink.
 class KTone extends StatelessWidget {
-  /// Set into the page: a well, a keypad.
+  /// Recessed into the page: a well, a keypad.
   const KTone.sunken({required this.child, this.fill = true, super.key}) : _tone = _Tone.sunken, swatch = null;
 
-  /// Over the page: a panel, a menu.
+  /// Raised above the page: a panel, a menu.
   const KTone.raised({required this.child, this.fill = true, super.key}) : _tone = _Tone.raised, swatch = null;
 
   /// In the opposite brightness: a tooltip, a toast.
   const KTone.inverse({required this.child, this.fill = true, super.key}) : _tone = _Tone.inverse, swatch = null;
 
-  /// On a swatch's paper: a coloured note, a tile.
+  /// On a swatch's paper: a colored note, a tile.
   const KTone.swatch(KSwatchName this.swatch, {required this.child, this.fill = true, super.key})
     : _tone = _Tone.swatch;
 
@@ -31,7 +31,7 @@ class KTone extends StatelessWidget {
   final KSwatchName? swatch;
   final _Tone _tone;
 
-  /// The colours of this tone, in [scheme].
+  /// This tone's colors in [scheme].
   KColors colorsIn(KScheme scheme) => scheme.colorsFor(switch (_tone) {
     _Tone.sunken => scheme.sunken,
     _Tone.raised => scheme.raised,

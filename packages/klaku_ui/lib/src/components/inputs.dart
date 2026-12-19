@@ -14,7 +14,7 @@ import 'menu.dart';
 import 'surface.dart';
 import 'text_field.dart';
 
-/// One choice of a [KRadioGroup].
+/// One option in a [KRadioGroup].
 @immutable
 class KRadio<T> {
   const KRadio({required this.value, required this.label, this.semanticIdentifier});
@@ -26,12 +26,13 @@ class KRadio<T> {
   final String? semanticIdentifier;
 }
 
-/// One of a few choices, each on its own line with its words, for when the
-/// choices need words to say what they are; [KSegmented] where a word each
-/// will do. The keyboard reaches it as one ([KRovingGroup]): Tab to the
-/// chosen one, the arrows to choose another.
+/// A choice between a few options, each on its own line with a label, for when
+/// options need words to describe them. Use [KSegmented] when one word each is
+/// enough. Keyboard users reach it as a single control ([KRovingGroup]): Tab
+/// focuses the selected option, and arrow keys select another.
 ///
-/// Its mark is round, where everything else is square: a square one would read as a checkbox, which allows any number.
+/// Its mark is round, unlike everything else in the design system, because a
+/// square one would read as a checkbox, which allows multiple selections.
 class KRadioGroup<T> extends StatelessWidget {
   const KRadioGroup({
     required this.choices,
@@ -44,11 +45,11 @@ class KRadioGroup<T> extends StatelessWidget {
   final List<KRadio<T>> choices;
   final T? selected;
 
-  /// Null disables it.
+  /// Called with the newly selected value; null disables the group.
   final ValueChanged<T>? onChanged;
 
-  /// See [KPressable.semanticIdentifier]: the group's; each choice has its
-  /// own.
+  /// See [KPressable.semanticIdentifier]. Applies to the group; each option has
+  /// its own.
   final String? semanticIdentifier;
 
   @override
@@ -124,12 +125,12 @@ class KRadioGroup<T> extends StatelessWidget {
   }
 }
 
-/// A value along a range, [min] to [max], moved by a finger or a pointer
-/// along its track, or by the keys: the arrows a [step], Page Up and Down a
-/// tenth, Home and End to its ends. Its track is the rule, filled with the
-/// accent to a thumb that is a short bar, square as everything is. A
-/// screen reader hears [label] and [valueLabel], and moves
-/// it a step at a time. Right to left, it runs the other way.
+/// A slider for a value between [min] and [max], adjusted by touch or pointer
+/// along its track, or with the keyboard: arrows by [step], Page Up/Down by a
+/// tenth, Home/End to the ends. The track is a hairline filled with the accent
+/// up to the thumb, a short square bar. Screen readers announce [label] and
+/// [valueLabel], and adjust it one step at a time. In right-to-left layouts it
+/// runs the other way.
 class KSlider extends StatefulWidget {
   const KSlider({
     required this.value,
@@ -145,20 +146,22 @@ class KSlider extends StatefulWidget {
 
   final double value;
 
-  /// Null disables it.
+  /// Called with the new value; null disables the slider.
   final ValueChanged<double>? onChanged;
 
   final double min;
   final double max;
 
-  /// What a key or a screen reader moves it by, and what it settles on;
-  /// a hundredth of the range when null, and anywhere between.
+  /// The increment for keyboard and screen reader adjustment, and the values it
+  /// snaps to. When null, keyboard steps are a hundredth of the range and the
+  /// value is continuous.
   final double? step;
 
-  /// What it is: `Text size`.
+  /// What the slider controls, e.g. `Text size`.
   final String label;
 
-  /// How the value is said: `120%`. The value itself when null.
+  /// Formats the value for screen readers, e.g. `120%`. Uses the raw value when
+  /// null.
   final String Function(double value)? valueLabel;
 
   /// See [KPressable.semanticIdentifier].
@@ -325,10 +328,10 @@ class _KSliderState extends State<KSlider> {
   }
 }
 
-/// One of a few values, chosen from a menu: a control the height of a
-/// field showing the [selected] one's [labelOf], with a chevron; pressed,
-/// the menu of [values], the chosen one ticked. For more choices than
-/// [KSegmented] has room for, and fewer than a search needs.
+/// A choice of one value from a menu: a field-height control showing the
+/// [selected] value's [labelOf] and a chevron, which opens a menu of [values]
+/// with the selected one checked. For more options than [KSegmented] fits, and
+/// fewer than need a search.
 class KSelect<T> extends StatelessWidget {
   const KSelect({
     required this.values,
@@ -343,16 +346,16 @@ class KSelect<T> extends StatelessWidget {
   final List<T> values;
   final T selected;
 
-  /// Null disables it.
+  /// Called with the newly selected value; null disables the control.
   final ValueChanged<T>? onChanged;
 
   final String Function(T value) labelOf;
 
-  /// What it chooses, for a screen reader: `Colour of new notes`.
+  /// What it selects, for screen readers, e.g. `Colour of new notes`.
   final String label;
 
-  /// See [KPressable.semanticIdentifier]; each value in its menu is this
-  /// and its place, `colour.2`.
+  /// See [KPressable.semanticIdentifier]. Each menu item gets this plus its
+  /// index, e.g. `colour.2`.
   final String? semanticIdentifier;
 
   @override
@@ -400,9 +403,9 @@ class KSelect<T> extends StatelessWidget {
   }
 }
 
-/// A field to search with: a magnifier before what is typed, a button to
-/// clear it once there is something, and Escape clears it too. [onChanged]
-/// is told as each letter is typed, to filter in place.
+/// A search field: a magnifier icon before the text, a clear button once
+/// there's text, and Escape to clear. [onChanged] is called on every keystroke,
+/// for filtering in place.
 class KSearchField extends StatefulWidget {
   const KSearchField({
     this.controller,
@@ -418,14 +421,14 @@ class KSearchField extends StatefulWidget {
   final TextEditingController? controller;
   final FocusNode? focusNode;
 
-  /// `search`, in the app's language, when null.
+  /// Placeholder text. Defaults to the localized `search`.
   final String? placeholder;
 
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final bool autofocus;
 
-  /// See [KPressable.semanticIdentifier]; the clear button is this and
+  /// See [KPressable.semanticIdentifier]. The clear button gets this plus
   /// `.clear`.
   final String? semanticIdentifier;
 
@@ -494,8 +497,8 @@ class _KSearchFieldState extends State<KSearchField> {
   }
 }
 
-/// Words that go somewhere, in a line of others: in the accent's ink,
-/// underlined, heard as a link. Pressed, [onPressed] goes.
+/// An inline text link: in the accent text color, underlined, and announced as
+/// a link. Pressing it calls [onPressed].
 class KLink extends StatelessWidget {
   const KLink(this.label, {required this.onPressed, this.semanticIdentifier, super.key});
 

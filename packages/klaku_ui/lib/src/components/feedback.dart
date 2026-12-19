@@ -7,26 +7,25 @@ import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 import 'running_dots.dart';
 
-/// What something is about, which sets its colour: the shared vocabulary of
-/// what a message, a badge or a count means. Never the only sign of it:
-/// the words say it too.
+/// What something signals, which decides its color: the shared vocabulary for
+/// messages, badges and counts. Never the only cue: the text says it too.
 enum KIntent {
-  /// Plain: the interface's own ink.
+  /// Neutral: the interface's normal ink.
   neutral,
 
-  /// To be noticed: the accent.
+  /// Attention: the accent.
   accent,
 
-  /// Gone wrong, or about to: danger.
+  /// Error or warning: the danger color.
   danger,
 }
 
-/// A message set into the page, about what is here: a folder that could not
-/// be read, an update to the notes outside. Its [title] strong, its
-/// [message] under it, an [action] at its end; a band of [intent]'s tint
-/// with a strip of its colour on the leading edge, so the meaning shows
-/// where colour cannot be told apart. A screen reader hears it as it
-/// appears.
+/// An inline message on the page about what's here, e.g. a folder that couldn't
+/// be read, or notes changed outside the app. A bold [title], the [message]
+/// below it, and an optional [action] at the end, on a band tinted with
+/// [intent]'s color, with a strip of that color on the leading edge so the
+/// meaning shows even where colors can't be distinguished. Screen readers
+/// announce it when it appears.
 class KMessage extends StatelessWidget {
   const KMessage({
     required this.message,
@@ -41,7 +40,7 @@ class KMessage extends StatelessWidget {
   final String message;
   final KIntent intent;
 
-  /// A button that does something about it: `try again`.
+  /// A button to act on the message, e.g. `try again`.
   final Widget? action;
 
   /// See [KPressable.semanticIdentifier].
@@ -92,29 +91,30 @@ class KMessage extends StatelessWidget {
   }
 }
 
-/// How far along something is: a bar filled with the accent to [value],
-/// from 0 to 1; or, where it is not known, dots running along it
-/// ([KRunningDots]). A screen reader hears [label] and how far.
+/// Shows progress: a bar filled with the accent up to [value] (0 to 1), or,
+/// when progress is unknown, dots running along it ([KRunningDots]). Screen
+/// readers announce [label] and the progress.
 ///
-/// With reduced motion the dots stand still and pulse in place.
+/// With reduced motion, the dots stay in place and pulse.
 ///
-/// Not known, it shows only once [KMotion.waitDelay] has passed, holding its
-/// place till then, so what loads at once never flashes a loading state;
-/// [delay] off shows it at once, for what plainly takes a while. It waits
-/// by default, so no app has to remember to.
+/// When progress is unknown, it only appears after [KMotion.waitDelay],
+/// reserving its space until then, so quick loads never flash a loading state.
+/// Set [delay] to false to show it immediately, for operations that obviously
+/// take a while. Waiting is the default, so apps don't have to remember it.
 class KProgress extends StatefulWidget {
   const KProgress({required this.label, this.value, this.delay = true, super.key});
 
-  /// What is under way: `Copying notes`.
+  /// What's in progress, e.g. `Copying notes`.
   final String label;
 
-  /// From 0 to 1; null when not known.
+  /// Progress from 0 to 1, or null if unknown.
   final double? value;
 
-  /// Whether, not known, it waits [KMotion.waitDelay] before it shows.
+  /// Whether, when progress is unknown, it waits [KMotion.waitDelay] before
+  /// appearing.
   final bool delay;
 
-  /// The bar's height, and a dot's side.
+  /// The bar's height, and a dot's size.
   static const thickness = KSpace.s4;
 
   @override
@@ -184,10 +184,10 @@ class _Bar extends CustomPainter {
   bool shouldRepaint(_Bar old) => old.value != value || old.rtl != rtl || old.track != track || old.fill != fill;
 }
 
-/// What a screen with nothing on it says: a large, light [title] (`no notes
-/// yet`), a [message] that says how to fill it, and the [action] that
-/// does. Set on the margin, as a page's title is, not in the middle: the
-/// screen keeps its left edge empty or full.
+/// What an empty screen shows: a large, light [title] (`no notes yet`), a
+/// [message] explaining how to add content, and an [action] that does it.
+/// Aligned to the margin like a page title, not centred, so the screen's left
+/// edge is consistent whether it's empty or full.
 class KEmpty extends StatelessWidget {
   const KEmpty({required this.title, this.message, this.action, super.key});
 
@@ -218,14 +218,14 @@ class KEmpty extends StatelessWidget {
   }
 }
 
-/// A count or a word beside something: `3`, `new`. Square, small, of
-/// [intent]: neutral is the ink on a sunken patch, accent and danger their
-/// fill. A screen reader hears [semanticLabel] where the text alone would
-/// not say what it counts.
+/// A small square label next to something, showing a count or a word, e.g. `3`
+/// or `new`. Neutral is ink on a sunken background; accent and danger are
+/// filled with their color. Screen readers read [semanticLabel] when the text
+/// alone wouldn't say what it counts.
 class KBadge extends StatelessWidget {
   const KBadge(this.text, {this.intent = KIntent.neutral, this.semanticLabel, super.key});
 
-  /// A count of [count] things, nothing when none.
+  /// A badge showing [count], or nothing when it's zero.
   static Widget count(int count, {KIntent intent = KIntent.accent, String? semanticLabel}) =>
       count <= 0 ? const SizedBox.shrink() : KBadge('$count', intent: intent, semanticLabel: semanticLabel);
 

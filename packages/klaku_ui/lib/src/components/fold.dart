@@ -7,14 +7,14 @@ import '../theme/theme.dart';
 import 'command_bar.dart';
 import 'menu.dart';
 
-/// [children] of a row of commands, as many as fit in [width] and the rest
-/// in a "more" menu at the end, which they keep their icon, label,
-/// shortcut and reason in: a row of commands never clips. Flutter's `OverflowBar` stacks what does not fit; a bar
-/// of commands folds it away instead.
+/// Fits a row of commands into [width]: returns as many of [children] as fit,
+/// followed by a More menu containing the rest, each keeping its icon, label,
+/// shortcut and disabled reason. A command row never clips. (Flutter's
+/// `OverflowBar` wraps overflow onto new lines instead.)
 ///
-/// Only [KCommandButton]s fold, from the last: list the most important
-/// first. Anything else, such as a menu of the app's own, stays, and is
-/// counted a command button wide.
+/// Only [KCommandButton]s fold, starting from the last, so list the most
+/// important first. Anything else, such as an app's own menu, always stays and
+/// counts as one command button's width.
 List<Widget> foldCommands(BuildContext context, List<Widget> children, double width) {
   if (!width.isFinite) return children;
   final theme = KlakuTheme.of(context);

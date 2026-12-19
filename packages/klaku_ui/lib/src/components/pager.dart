@@ -3,8 +3,8 @@ import 'package:flutter/widgets.dart';
 import '../foundation/metrics.dart';
 import '../interaction/pressable.dart';
 
-/// A [PageController] that shows a page as the system moves: gliding to it,
-/// or at once where motion is reduced.
+/// A [PageController] that shows a page as the system expects: animating to it,
+/// or jumping when reduced motion is on.
 class KPagerController extends PageController {
   KPagerController({super.initialPage});
 
@@ -20,27 +20,27 @@ class KPagerController extends PageController {
   }
 }
 
-/// Pages side by side, a swipe from one to the next: under [KPivot], and a
-/// home's desktop and its apps.
+/// Pages side by side, one swipe apart: used under [KPivot], and for a home
+/// screen's desktop and app list.
 ///
-/// The pages beside the one shown are built before they are swiped to, and
-/// every page is kept once built, out of view or not: a swipe only moves
-/// them, so none is built while a finger is on it, and each keeps where it
-/// was scrolled to and what was typed in it. Pagers are of few pages; a long
-/// run of them, built as they come, is a list.
+/// The pages next to the visible one are built before they're swiped to, and
+/// every page is kept alive once built, visible or not. A swipe only moves
+/// them, so nothing is built mid-swipe, and each page keeps its scroll position
+/// and typed text. Pagers hold few pages; a long run of lazily built pages is a
+/// list.
 class KPager extends StatefulWidget {
   const KPager({required this.children, this.controller, this.onChanged, this.semanticIdentifier, super.key});
 
   final List<Widget> children;
 
-  /// See [KPressable.semanticIdentifier]: on a node an agent scrolls left
-  /// or right to move a page, as a swipe does.
+  /// See [KPressable.semanticIdentifier]. Set on a node that agents scroll left
+  /// or right to change pages, as a swipe does.
   final String? semanticIdentifier;
 
-  /// To show a page from outside; one is made if not given.
+  /// Controls the pager from outside. One is created if not given.
   final KPagerController? controller;
 
-  /// Which page is shown, when it changes: as a swipe passes halfway.
+  /// Called when the visible page changes, as a swipe passes halfway.
   final ValueChanged<int>? onChanged;
 
   @override
@@ -57,7 +57,7 @@ class _KPagerState extends State<KPager> {
     super.dispose();
   }
 
-  /// Shows the page [by] pages on, if there is one.
+  /// Shows the page [by] pages away, if there is one.
   void _step(int by) {
     final page = (_controller.page ?? _controller.initialPage).round() + by;
     if (page >= 0 && page < widget.children.length) _controller.show(page);

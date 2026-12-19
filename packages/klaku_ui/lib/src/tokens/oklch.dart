@@ -1,18 +1,18 @@
 import 'dart:math' as math;
 
-/// A colour in sRGB, as eight bits a channel and an alpha: what every
-/// token comes to. Plain Dart, so the tokens can be worked out and written
-/// out (`tool/tokens.dart`) without Flutter.
+/// A color in sRGB, 8 bits per channel plus alpha: the final form of every
+/// token. Plain Dart, so tokens can be computed and exported
+/// (`tool/tokens.dart`) without Flutter.
 class Rgb {
   const Rgb(this.argb);
 
-  /// From channels 0 to 1, clamped; alpha 1 unless given.
+  /// From channel values in 0–1, clamped. Alpha defaults to 1.
   factory Rgb.fromUnit(double r, double g, double b, [double a = 1]) {
     int byte(double v) => (v.clamp(0, 1) * 255).round();
     return Rgb(byte(a) << 24 | byte(r) << 16 | byte(g) << 8 | byte(b));
   }
 
-  /// `#RRGGBB` or `#AARRGGBB`.
+  /// Parses `#RRGGBB` or `#AARRGGBB`.
   factory Rgb.hex(String hex) {
     final digits = hex.replaceFirst('#', '');
     final value = int.parse(digits, radix: 16);
@@ -26,10 +26,10 @@ class Rgb {
   double get g => (argb >> 8 & 0xFF) / 255;
   double get b => (argb & 0xFF) / 255;
 
-  /// The same colour at [alpha].
+  /// This color with [alpha].
   Rgb withAlpha(double alpha) => Rgb((alpha.clamp(0, 1) * 255).round() << 24 | argb & 0xFFFFFF);
 
-  /// This colour laid over [under], as paint does: opaque if [under] is.
+  /// This color composited over [under]. Opaque if [under] is.
   Rgb over(Rgb under) {
     final alpha = a + under.a * (1 - a);
     if (alpha == 0) return const Rgb(0);
@@ -37,20 +37,21 @@ class Rgb {
     return Rgb.fromUnit(mix(r, under.r), mix(g, under.g), mix(b, under.b), alpha);
   }
 
-  /// WCAG 2's relative luminance.
+  /// WCAG 2 relative luminance.
   double get luminance {
     double linear(double v) => v <= 0.04045 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
     return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
   }
 
-  /// WCAG 2's contrast ratio of this over [under], laid on it first.
+  /// The WCAG 2 contrast ratio of this color against [under], after compositing
+  /// over it.
   double contrastOn(Rgb under) {
     final top = over(under).luminance;
     final bottom = under.luminance;
     return (math.max(top, bottom) + 0.05) / (math.min(top, bottom) + 0.05);
   }
 
-  /// `#RRGGBB`, or `#RRGGBBAA` where not opaque, as CSS writes it.
+  /// The CSS hex form: `#RRGGBB`, or `#RRGGBBAA` when not opaque.
   String get css {
     String two(int v) => v.toRadixString(16).padLeft(2, '0');
     final rgb = two(argb >> 16 & 0xFF) + two(argb >> 8 & 0xFF) + two(argb & 0xFF);
@@ -69,10 +70,10 @@ class Rgb {
   String toString() => css;
 }
 
-/// A colour in OKLCH: [l]ightness 0 to 1, [c]hroma from 0, [h]ue in
-/// degrees. Even to the eye where sRGB is not: two colours a step of
-/// lightness apart look a step apart whatever their hue, which is what lets
-/// one table of lightness make a ramp of any colour.
+/// A color in OKLCH: [l]ightness 0–1, [c]hroma from 0, [h]ue in degrees.
+/// Perceptually uniform, unlike sRGB: two colors one lightness step apart look
+/// one step apart whatever their hue, which is what lets one lightness table
+/// produce a ramp for any color.
 class Oklch {
   const Oklch(this.l, this.c, this.h);
 
@@ -95,8 +96,8 @@ class Oklch {
 
   Oklch copyWith({double? l, double? c, double? h}) => Oklch(l ?? this.l, c ?? this.c, h ?? this.h);
 
-  /// In linear sRGB, unclamped: outside 0 to 1 where the colour is out of
-  /// sRGB's gamut.
+  /// In linear sRGB, unclamped: values fall outside 0–1 when the color is out
+  /// of sRGB gamut.
   (double, double, double) get _linear {
     final rad = h * math.pi / 180;
     final labA = c * math.cos(rad), labB = c * math.sin(rad);
@@ -117,8 +118,8 @@ class Oklch {
     return r >= -e && r <= 1 + e && g >= -e && g <= 1 + e && b >= -e && b <= 1 + e;
   }
 
-  /// The nearest colour sRGB can show: the same lightness and hue, its
-  /// chroma lowered until it fits, as CSS Color 4 maps a colour into gamut.
+  /// The nearest color sRGB can display: same lightness and hue, with chroma
+  /// reduced until it fits, as CSS Color 4 gamut mapping does.
   Oklch clamped() {
     if (inGamut) return this;
     var low = 0.0, high = c;

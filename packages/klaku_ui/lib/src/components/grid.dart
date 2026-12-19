@@ -5,14 +5,14 @@ import 'package:flutter/widgets.dart';
 import '../foundation/grid.dart';
 import '../theme/theme.dart';
 
-/// Something a [KGrid] places: a widget that says how many columns and rows
-/// of cells it spans. A tile is one; [KGridCell] makes anything else one.
+/// An item a [KGrid] places: a widget that declares how many columns and rows
+/// of cells it spans. Tiles implement it; [KGridCell] wraps any other widget.
 abstract interface class KGridItem implements Widget {
   int get columnSpan;
   int get rowSpan;
 }
 
-/// [child] spanning [columns] by [rows] cells of a [KGrid].
+/// Places [child] across [columns] × [rows] cells of a [KGrid].
 class KGridCell extends StatelessWidget implements KGridItem {
   const KGridCell({required this.child, this.columns = 1, this.rows = 1, super.key});
 
@@ -35,18 +35,19 @@ class KGridCell extends StatelessWidget implements KGridItem {
 sealed class KGridRows {
   const KGridRows();
 
-  /// As tall as a column is wide: cells are square, and the grid as tall as
-  /// its items need. A start screen, which scrolls.
+  /// Rows as tall as a column is wide, so cells are square and the grid is as
+  /// tall as its items need. For a scrolling home screen.
   static const square = _Square();
 
-  /// Sharing the height the grid is given. A keypad under a display.
+  /// Rows sharing the grid's available height equally. For a keypad below a
+  /// display.
   static const fill = _Fill();
 
-  /// As tall as the tallest thing in the row: sections that size themselves,
-  /// set side by side on the columns. Each item spans one row.
+  /// Each row as tall as its tallest item: for self-sizing sections laid out
+  /// side by side on the columns. Each item spans one row.
   static const content = _Content();
 
-  /// Each [extent] tall.
+  /// Rows of fixed height [extent].
   const factory KGridRows.extent(double extent) = _Extent;
 
   double _height({required double column, required double available, required int rows, required double gap});
@@ -86,16 +87,16 @@ class _Extent extends KGridRows {
   double _height({required double column, required double available, required int rows, required double gap}) => extent;
 }
 
-/// The grid: [children] set on columns of the [KLayoutGrid], packed
-/// densely. Each goes in the first place it fits, reading across
-/// and then down, so four small tiles fill the gap beside a medium one.
+/// A grid that places [children] on the [KLayoutGrid]'s columns, packed
+/// densely: each item goes in the first position it fits, reading across then
+/// down, so four small tiles fill the gap next to a medium one.
 ///
-/// It is as many columns as the layout grid gives its width, unless
-/// [columns] says otherwise (a keypad's four), with the layout grid's gutter
-/// between them unless [gap] says otherwise ([KLayoutGrid.tight] for one
-/// instrument). A child that is a [KGridItem] spans what it says; any other
-/// takes one cell. Children keep the order they are given for the keyboard
-/// and a screen reader.
+/// The column count is the layout grid's for the available width unless
+/// [columns] overrides it (e.g. a keypad's four), with the layout grid's gutter
+/// between cells unless [gap] overrides it (e.g. [KLayoutGrid.tight] for one
+/// control). A [KGridItem] child spans what it declares; any other child takes
+/// one cell. Children keep their given order for keyboard navigation and screen
+/// readers.
 class KGrid extends StatelessWidget {
   const KGrid({
     required this.children,
@@ -108,21 +109,22 @@ class KGrid extends StatelessWidget {
 
   final List<Widget> children;
 
-  /// How many columns; the layout grid's for this width when null.
+  /// The column count. Defaults to the layout grid's for the width.
   final int? columns;
 
-  /// Between cells, across and down; the layout grid's gutter when null.
+  /// The gap between cells in both directions. Defaults to the layout grid's
+  /// gutter.
   final double? gap;
 
   final KGridRows rows;
 
-  /// The least width of a child that does not say its span: it spans as
-  /// many columns as it takes to be that wide, so a list of swatches or
-  /// icons fills a phone with few to a row and a wide window with more.
+  /// The minimum width of a child that doesn't declare a span: it spans as many
+  /// columns as needed to reach this width, so a list of swatches or icons has
+  /// few per row on a phone and more in a wide window.
   final double? itemWidth;
 
-  /// Where each of [spans] (columns, rows) goes, as the (column, row) of its
-  /// top-left cell, on a grid [columns] wide.
+  /// The position of each of [spans] (columns, rows) as the (column, row) of
+  /// its top-left cell, on a grid [columns] wide.
   static List<(int, int)> place(List<(int, int)> spans, {required int columns}) {
     final taken = <(int, int)>{};
     final places = <(int, int)>[];
@@ -203,8 +205,8 @@ class KGrid extends StatelessWidget {
     );
   }
 
-  /// Each row as tall as its tallest item, the others stretched to it, the
-  /// rows a [gap] apart.
+  /// Lays out rows by content: each row as tall as its tallest item, the others
+  /// stretched to match, with rows [gap] apart.
   Widget _byContent(
     List<(int, int)> places,
     List<(int, int)> spans, {
@@ -245,9 +247,9 @@ class KGrid extends StatelessWidget {
   }
 }
 
-/// The layout grid drawn over [child], to see what lines up: the margins
-/// and columns as faint bands, and the baseline as hairlines. For the
-/// catalog and for checking a screen; never left on in an app.
+/// Draws the layout grid over [child] to check alignment: margins and columns
+/// as faint bands, and baselines as hairlines. For the catalog and debugging
+/// only; never left on in an app.
 class KGridOverlay extends StatelessWidget {
   const KGridOverlay({required this.child, this.visible = true, super.key});
 
@@ -292,10 +294,10 @@ class _GridPainter extends CustomPainter {
   bool shouldRepaint(_GridPainter old) => old.column != column || old.line != line;
 }
 
-/// [child] as wide as [columns] of the layout grid, and the gutters between
-/// them, at the start of the room it is given: a form's fields four columns
-/// wide, a phone-width specimen on a wide page. Where the grid has fewer
-/// columns, as on a phone, all of them.
+/// Sizes [child] to the width of [columns] layout grid columns plus the gutters
+/// between them, at the start of the available space. E.g. a form's fields four
+/// columns wide, or a phone-width specimen on a wide page. Where the grid has
+/// fewer columns, as on a phone, it uses all of them.
 class KSpan extends StatelessWidget {
   const KSpan({required this.columns, required this.child, super.key});
 

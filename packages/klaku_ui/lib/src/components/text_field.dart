@@ -15,26 +15,27 @@ import 'text_selection.dart';
 
 /// How a [KTextField] is drawn.
 enum KTextFieldVariant {
-  /// A field among controls: a sunken well, raised and ringed in the focus
-  /// colour while typed in; edged at high contrast.
+  /// A field among other controls: a sunken well, raised and outlined in the
+  /// focus color while editing; bordered at high contrast.
   boxed,
 
-  /// Text alone, for a field that is the page: an editor, a title.
+  /// Text only, for a field that is the page itself: an editor, a title.
   bare,
 }
 
-/// A field to type in, on Flutter's [EditableText]: selection by mouse,
-/// touch and keyboard as the platform has it, a menu of cut, copy and paste,
-/// and handles under a finger.
+/// A text field built on Flutter's [EditableText], with platform-standard
+/// mouse, touch and keyboard selection, a cut/copy/paste menu, and selection
+/// handles for touch.
 ///
-/// [placeholder] shows while it is empty. [errorText] shows under a
-/// [KTextFieldVariant.boxed] field, and edges it in danger. [leading] and
-/// [trailing] sit inside a boxed field's edge, such as a search icon.
+/// [placeholder] shows while it's empty. [errorText] shows under a
+/// [KTextFieldVariant.boxed] field and gives it a danger-colored border.
+/// [leading] and [trailing] sit inside a boxed field's border, e.g. a search
+/// icon.
 ///
-/// Ctrl+. (or Ctrl+;), the keys a Linux desktop's own fields use, opens the
-/// emoji under the caret: a [KEmojiPicker] that leaves the focus in the
-/// field, the one pressed typed over the selection; Escape, or a press
-/// elsewhere, puts it away.
+/// Ctrl+. (or Ctrl+;), the shortcut Linux desktops use in their own fields,
+/// opens an emoji picker at the caret: a [KEmojiPicker] that keeps focus in the
+/// field and types the chosen emoji over the selection. Escape, or a press
+/// elsewhere, closes it.
 class KTextField extends StatefulWidget {
   const KTextField({
     this.controller,
@@ -70,7 +71,7 @@ class KTextField extends StatefulWidget {
     super.key,
   });
 
-  /// One is made if not given.
+  /// Created if not given.
   final TextEditingController? controller;
   final FocusNode? focusNode;
 
@@ -80,11 +81,11 @@ class KTextField extends StatefulWidget {
   final Widget? leading;
   final Widget? trailing;
 
-  /// Over the default: the label style in a boxed field, body text in a bare
-  /// one, in the ink.
+  /// Merged over the default: the label style in a boxed field, body text in a
+  /// bare one, in the ink color.
   final TextStyle? style;
 
-  /// Over the default: [style] in the muted ink.
+  /// Merged over the default: [style] in the muted ink.
   final TextStyle? placeholderStyle;
 
   final Color? cursorColor;
@@ -94,12 +95,12 @@ class KTextField extends StatefulWidget {
   final bool readOnly;
   final bool obscureText;
 
-  /// Null for as many lines as the text has.
+  /// The maximum number of lines. Null for as many lines as the text has.
   final int? maxLines;
   final int? minLines;
 
-  /// Whether to fill the height it is given; [maxLines] and [minLines] must
-  /// then be null.
+  /// Whether to fill the available height. [maxLines] and [minLines] must be
+  /// null.
   final bool expands;
 
   final TextInputType? keyboardType;
@@ -111,7 +112,7 @@ class KTextField extends StatefulWidget {
   final VoidCallback? onEditingComplete;
   final TapRegionCallback? onTapOutside;
 
-  /// What a screen reader calls the field, where nothing beside it says.
+  /// The screen reader label, when no adjacent text labels the field.
   final String? semanticLabel;
 
   /// See [KPressable.semanticIdentifier].
@@ -119,7 +120,7 @@ class KTextField extends StatefulWidget {
 
   final EdgeInsets scrollPadding;
 
-  /// Whether a right click or long press offers cut, copy and paste.
+  /// Whether right-click or long-press shows the cut/copy/paste menu.
   final bool contextMenu;
 
   @override
@@ -175,7 +176,7 @@ class _KTextFieldState extends State<KTextField> implements TextSelectionGesture
     setState(() {});
   }
 
-  /// The emoji, opened at the caret by Ctrl+. or Ctrl+;.
+  /// The emoji picker, opened at the caret with Ctrl+. or Ctrl+;.
   final _emojiPanel = OverlayPortalController(debugLabel: 'KTextField emoji');
 
   bool get _canTypeEmoji => widget.enabled && !widget.readOnly && !widget.obscureText;
@@ -189,8 +190,8 @@ class _KTextFieldState extends State<KTextField> implements TextSelectionGesture
     if (_emojiPanel.isShowing) setState(_emojiPanel.hide);
   }
 
-  /// [emoji] typed where the caret is, over what is selected; the panel
-  /// closes and the field keeps typing.
+  /// Types [emoji] at the caret, replacing the selection. The picker closes and
+  /// the field keeps focus.
   void _typeEmoji(KEmoji emoji, KEmoji? of) {
     KEmojiMemory.instance.chose(emoji, of: of);
     final value = _controller.value;
@@ -201,10 +202,10 @@ class _KTextFieldState extends State<KTextField> implements TextSelectionGesture
     _focusNode.requestFocus();
   }
 
-  /// What the emoji hang from, in [overlay]'s space: the caret across, and
-  /// down, its line in a field of many lines, or the whole of a field of
-  /// one, so they do not sit on its edge. The field itself where its text
-  /// has not been laid out.
+  /// The rectangle the emoji picker is positioned against, in [overlay]'s
+  /// coordinates: horizontally at the caret, and vertically its line in a
+  /// multi-line field or the whole field in a single-line one, so it doesn't
+  /// overlap the border. The whole field if its text hasn't been laid out.
   Rect _caretIn(RenderBox overlay) {
     final box = context.findRenderObject()! as RenderBox;
     final field = MatrixUtils.transformRect(box.getTransformTo(overlay), Offset.zero & box.size);
@@ -268,15 +269,15 @@ class _KTextFieldState extends State<KTextField> implements TextSelectionGesture
     );
   }
 
-  /// Eight emoji across, and five rows of them under the groups, inside a
-  /// hairline.
+  /// The emoji picker's size: eight emoji across and five rows below the group
+  /// bar, inside a hairline border.
   static const _emojiPanelSize = Size(
     8 * KEmojiPicker.cell + 2,
     KEmojiPicker.barHeight + KEmojiPicker.headerHeight + 5 * KEmojiPicker.cell + 2,
   );
 
-  /// Handles show where the selection was made by touch, and not for an
-  /// empty field's caret unless asked for by a long press.
+  /// Shows selection handles only for touch-made selections, and not for an
+  /// empty field's caret unless requested by a long press.
   void _handleSelectionChanged(TextSelection selection, SelectionChangedCause? cause) {
     final show =
         cause != SelectionChangedCause.keyboard &&
@@ -474,8 +475,8 @@ class _KTextFieldState extends State<KTextField> implements TextSelectionGesture
   }
 }
 
-/// A field's emoji, hung under its caret, or over it where there is no room
-/// under; kept off the window's edges.
+/// Positions a field's emoji picker below its caret, or above if there's no
+/// room below, kept off the window edges.
 class _UnderCaret extends SingleChildLayoutDelegate {
   const _UnderCaret(this.caret);
 

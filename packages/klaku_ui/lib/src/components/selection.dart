@@ -9,19 +9,20 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'fold.dart';
 
-/// Things chosen to act on together: files to move, notes to delete.
+/// A multi-selection of items to act on together: files to move, notes to
+/// delete.
 ///
-/// Choosing starts with one thing, as holding it or ticking it does
-/// ([start], [toggle]); from then on a press ticks or unticks rather than
-/// opening, until [clear]. While it is [active], [checkedOf] gives a tile
-/// or a row the box to draw ([KTile.checked], [KListRow.checked]); before,
-/// null, and no box.
+/// Selection mode starts with one item, by long-pressing or checking it
+/// ([start], [toggle]); from then on a press toggles items instead of opening
+/// them, until [clear]. While [active], [checkedOf] tells each tile or row
+/// whether to show its checkbox as checked ([KTile.checked],
+/// [KListRow.checked]); before that it returns null, and no checkbox is shown.
 class KSelection<T> extends ChangeNotifier {
   final _chosen = <T>{};
   bool _active = false;
   T? _anchor;
 
-  /// Whether things are being chosen.
+  /// Whether selection mode is on.
   bool get active => _active;
 
   Set<T> get chosen => Set.unmodifiable(_chosen);
@@ -30,11 +31,11 @@ class KSelection<T> extends ChangeNotifier {
 
   bool contains(T item) => _chosen.contains(item);
 
-  /// Whether [item] is ticked, for its tile or row to draw; null while
-  /// nothing is being chosen.
+  /// Whether [item] is checked, for its tile or row to draw. Null when not in
+  /// selection mode.
   bool? checkedOf(T item) => _active ? _chosen.contains(item) : null;
 
-  /// Starts choosing, with [first] chosen.
+  /// Enters selection mode, with [first] selected.
   void start([T? first]) {
     _active = true;
     if (first != null) _chosen.add(first);
@@ -42,7 +43,7 @@ class KSelection<T> extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Ticks [item], or unticks it; starts choosing if not yet.
+  /// Toggles [item]'s selection, entering selection mode if needed.
   void toggle(T item) {
     _active = true;
     if (!_chosen.remove(item)) _chosen.add(item);
@@ -50,17 +51,17 @@ class KSelection<T> extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Chooses all of [items] as well.
+  /// Adds all of [items] to the selection.
   void addAll(Iterable<T> items) {
     _active = true;
     _chosen.addAll(items);
     notifyListeners();
   }
 
-  /// Chooses everything in [order] from the last thing ticked to [item],
-  /// as Shift with a click does in every list that chooses; [item] alone
-  /// where nothing was ticked, or the last is no longer there. The last
-  /// ticked stays where a range is measured from.
+  /// Selects every item in [order] from the last toggled item to [item], like
+  /// Shift-click in a list. Selects only [item] if nothing was toggled yet or
+  /// the last toggled item no longer exists. The last toggled item remains the
+  /// anchor for further range selections.
   void extendTo(T item, List<T> order) {
     final from = _anchor == null ? -1 : order.indexOf(_anchor as T);
     final to = order.indexOf(item);
@@ -70,7 +71,7 @@ class KSelection<T> extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Stops choosing, with nothing chosen.
+  /// Exits selection mode, clearing the selection.
   void clear() {
     if (!_active && _chosen.isEmpty) return;
     _active = false;
@@ -80,25 +81,25 @@ class KSelection<T> extends ChangeNotifier {
   }
 }
 
-/// The bar of a [KSelection] while things are chosen: a way out, how many
-/// are chosen, and [actions], the commands for all of them at once
-/// ([KCommandButton]s), along the foot as a command bar is. Nothing while
-/// nothing is being chosen, so it can stay where it goes.
+/// The bar shown for a [KSelection] while items are selected: an exit button,
+/// the selection count, and [actions] for all selected items
+/// ([KCommandButton]s), along the bottom like a command bar. Shows nothing when
+/// not in selection mode, so it can stay in the tree.
 ///
-/// A screen reader hears the count as it changes, and hears it cleared as
-/// it goes. While it shows, F6 moves the keyboard into it, to its way out,
-/// and F6 again back to where it was: the key that moves between the parts
-/// of a window.
+/// Screen readers announce the count as it changes, and when the selection is
+/// cleared. While it's visible, F6 moves keyboard focus to its exit button and
+/// F6 again moves it back: the standard key for moving between parts of a
+/// window.
 class KSelectionBar extends StatefulWidget {
   const KSelectionBar({required this.selection, required this.actions, this.semanticIdentifier, super.key});
 
   final KSelection<Object?> selection;
   final List<Widget> actions;
 
-  /// See [KPressable.semanticIdentifier]: its way out's.
+  /// See [KPressable.semanticIdentifier]. Applies to the exit button.
   final String? semanticIdentifier;
 
-  /// The key that moves the keyboard into it and back.
+  /// The key that moves keyboard focus into the bar and back.
   static const jump = SingleActivator(LogicalKeyboardKey.f6);
 
   @override

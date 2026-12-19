@@ -8,12 +8,12 @@ import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 import 'surface.dart';
 
-/// The emoji, in Unicode's groups under a row of them, the emoji typed
-/// last first; a group pressed in the row scrolls to it. An emoji with skin
-/// tones, held, offers them in a row above it, and is shown from then on in
-/// the tone chosen.
+/// An emoji picker: emoji in Unicode's groups, under a bar of group icons, with
+/// recently used emoji first. Pressing a group in the bar scrolls to it.
+/// Long-pressing an emoji that has skin tones shows them in a row above it, and
+/// the chosen tone is used from then on.
 ///
-/// Nothing in it takes the focus from the field typed into.
+/// Nothing in it takes focus from the field being typed into.
 class KEmojiPicker extends StatefulWidget {
   const KEmojiPicker({
     required this.groups,
@@ -23,43 +23,43 @@ class KEmojiPicker extends StatefulWidget {
     super.key,
   });
 
-  /// Unicode's groups of emoji, those the system draws.
+  /// Unicode's emoji groups, limited to emoji the system can draw.
   final List<KEmojiGroup> groups;
 
-  /// The emoji typed last, the latest first, in a section of their own.
+  /// Recently used emoji, most recent first, shown in their own section.
   final List<KEmoji> recent;
 
-  /// An emoji as it is shown: in the skin tone last chosen for it.
+  /// How an emoji is displayed: in its last chosen skin tone.
   final KEmoji Function(KEmoji emoji) shown;
 
-  /// An emoji pressed, or one of [of]'s tones chosen.
+  /// Called when an emoji is pressed, or a skin tone of [of] is chosen.
   final void Function(KEmoji emoji, KEmoji? of) onEmoji;
 
-  /// The row of groups.
+  /// Height of the group bar.
   static const barHeight = KSpace.s40;
 
-  /// The room an emoji is given, at the least, across and down.
+  /// Minimum width and height of an emoji cell.
   static const cell = KSpace.s40 + KSpace.s4;
 
-  /// A group's name over its emoji.
+  /// Height of a group's name header.
   static const headerHeight = KSpace.s24;
 
   @override
   State<KEmojiPicker> createState() => _KEmojiPickerState();
 }
 
-/// A run of emoji under a name: a group, or those typed last.
+/// A run of emoji under a heading: a Unicode group, or the recent emoji.
 typedef _Section = ({String name, IconData icon, List<KEmoji> emoji, bool recent});
 
 class _KEmojiPickerState extends State<KEmojiPicker> {
   final _scroll = ScrollController();
   final _stack = GlobalKey();
 
-  /// The section scrolled to, by name: the recent ones, coming first once
-  /// an emoji is typed, move the others along.
+  /// The section currently scrolled to, by name. The recent section, which
+  /// appears first once an emoji is used, shifts the others down.
   String? _at;
 
-  /// An emoji held, its tones offered over it, and where it is.
+  /// The emoji being held with its tones shown, and its position.
   (KEmoji, Rect)? _held;
 
   @override
@@ -87,7 +87,8 @@ class _KEmojiPickerState extends State<KEmojiPicker> {
     'Flags': KIcons.flag,
   };
 
-  /// Where each section starts in the scroll, laid out [columns] across.
+  /// Where each section starts in the scroll view, with [columns] emoji per
+  /// row.
   List<double> _starts(List<_Section> sections, int columns) {
     final starts = <double>[];
     var at = 0.0;
@@ -98,11 +99,11 @@ class _KEmojiPickerState extends State<KEmojiPicker> {
     return starts;
   }
 
-  /// The section scrolled to, and where it started, when last laid out.
+  /// The section scrolled to, and its start offset, at the last layout.
   (String, double)? _atStart;
 
-  /// Keeps what is in view where it was when the sections above it grow or
-  /// shrink: the recent ones, added once an emoji is typed.
+  /// Keeps the visible content in place when sections above it grow or shrink,
+  /// e.g. when the recent section appears after the first emoji is used.
   void _keepPlace(List<_Section> sections, List<double> starts) {
     final at = sections.indexWhere((s) => s.name == _at);
     if (at < 0) return;
@@ -249,8 +250,8 @@ class _KEmojiPickerState extends State<KEmojiPicker> {
   }
 }
 
-/// [emoji] and its five tones in a row that floats over where it was held,
-/// above it where there is room, and within the picker.
+/// [emoji] and its five skin tones in a row floating over where it was held:
+/// above it if there's room, and kept within the picker.
 class _Tones extends StatelessWidget {
   const _Tones({
     required this.emoji,

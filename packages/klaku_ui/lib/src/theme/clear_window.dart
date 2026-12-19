@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 
-/// Says the window is clear where nothing is drawn, what is behind it on
-/// the desktop showing there: what a [KApp] whose `seeThrough` is on puts
-/// over its pages, for a `KFrosted` to let through.
+/// Marks that the window is transparent wherever nothing is drawn, so the
+/// desktop behind shows through. A [KApp] with `seeThrough` enabled places this
+/// above its pages, for `KFrosted` surfaces to use.
 class ClearWindow extends InheritedWidget {
   const ClearWindow({required super.child, super.key});
 

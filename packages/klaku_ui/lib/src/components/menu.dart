@@ -12,12 +12,12 @@ import 'disabled.dart';
 import 'list_row.dart' show KSectionLabel;
 import 'surface.dart';
 
-/// A [MenuController] that can also open its menu where a pointer is, for a
-/// context menu.
+/// A [MenuController] that can also open its menu at a pointer position, for
+/// context menus.
 class KMenuController extends MenuController {
   Offset? _at;
 
-  /// Opens the menu at [globalPosition], as a right click does.
+  /// Opens the menu at [globalPosition], as a right-click does.
   void openAt(Offset globalPosition) {
     _at = globalPosition;
     super.open();
@@ -30,14 +30,14 @@ class KMenuController extends MenuController {
   }
 }
 
-/// A menu of [items], anchored to what [builder] draws, which opens and
-/// closes it through the controller it is given.
+/// A menu of [items], anchored to what [builder] draws, which opens and closes
+/// it through the controller it receives.
 ///
-/// The menu drops below its anchor, from the anchor's end when [alignEnd],
-/// and goes above where there is no room below. Opened by the keyboard, it
-/// takes focus at its first item and gives it back when it closes; the
-/// arrow keys move through it and Escape closes it. A [KMenuController]'s
-/// [KMenuController.openAt] opens it at a point instead, as a context menu.
+/// The menu opens below its anchor (aligned to the anchor's end when
+/// [alignEnd]), or above it when there's no room below. When opened with the
+/// keyboard, it focuses its first item and restores focus when it closes; arrow
+/// keys move through it and Escape closes it. [KMenuController.openAt] opens it
+/// at a point instead, as a context menu.
 ///
 /// [items] are [KMenuItem]s, [KMenuDivider]s and [KMenuSection]s.
 class KMenuAnchor extends StatefulWidget {
@@ -54,17 +54,17 @@ class KMenuAnchor extends StatefulWidget {
 
   final List<Widget> items;
 
-  /// Draws the anchor, given the controller to open the menu with.
+  /// Builds the anchor, given the controller that opens the menu.
   final RawMenuAnchorChildBuilder? builder;
 
-  /// The anchor, or what [builder] is given to build it around.
+  /// The anchor, or the child passed to [builder] to build around.
   final Widget? child;
 
-  /// To open and close the menu from outside; one is made if not given.
+  /// Controls the menu from outside. One is created if not given.
   final MenuController? controller;
 
-  /// Whether the menu lines up with its anchor's end rather than its start:
-  /// for an anchor at the end of a bar.
+  /// Whether the menu aligns with its anchor's end instead of its start, for
+  /// anchors at the end of a bar.
   final bool alignEnd;
 
   final VoidCallback? onOpen;
@@ -78,13 +78,14 @@ class _KMenuAnchorState extends State<KMenuAnchor> {
   MenuController? _ownController;
   MenuController get _controller => widget.controller ?? (_ownController ??= MenuController());
 
-  /// Has focus when anything in the anchor has it.
+  /// Has focus whenever anything inside the anchor does.
   final _anchorScope = FocusNode(debugLabel: 'KMenuAnchor', canRequestFocus: false, skipTraversal: true);
 
-  /// Where focus was when the keyboard opened the menu, to go back to.
+  /// Where focus was when the keyboard opened the menu, to restore on close.
   FocusNode? _returnFocus;
 
-  /// Whether the menu is open: back closes it then, before the page.
+  /// Whether the menu is open, in which case Back closes it before leaving the
+  /// page.
   bool _open = false;
 
   @override
@@ -152,10 +153,10 @@ class _MenuPanel extends StatefulWidget {
   final Offset? at;
   final bool alignEnd;
 
-  /// Asked after the menu shows, once the anchor knows how it was opened.
+  /// Called after the menu appears, once the anchor knows how it was opened.
   final bool Function() takeFocus;
 
-  /// A press outside the menu closes it, as everywhere.
+  /// Closes the menu when a press lands outside it.
   final VoidCallback close;
   final List<Widget> items;
 
@@ -245,11 +246,11 @@ class _MenuPanelState extends State<_MenuPanel> {
   }
 }
 
-/// A menu or popover over a pane the size of the window, which holds the
-/// pointer while it is open: a press outside only closes it, and nothing
-/// under it is pressed, hovered or scrolled, whatever its anchor wraps. (A
-/// context menu's anchor is often the whole list it opens on, and presses on
-/// the anchor count as the menu's own.)
+/// A menu or popover over a window-sized barrier that captures the pointer
+/// while it's open: a press outside only closes it, and nothing underneath is
+/// pressed, hovered or scrolled, whatever its anchor wraps. (A context menu's
+/// anchor is often the whole list it opens on, and presses on the anchor count
+/// as the menu's own.)
 class _OverPage extends StatelessWidget {
   const _OverPage({required this.child});
 
@@ -264,8 +265,8 @@ class _OverPage extends StatelessWidget {
   );
 }
 
-/// Below the anchor or at a point, flipped above or to the left where it
-/// would run off, and kept off the overlay's edges.
+/// Positions a menu below its anchor or at a point, flipped above or to the
+/// left when it would overflow, and kept off the overlay's edges.
 class _MenuLayout extends SingleChildLayoutDelegate {
   _MenuLayout({required this.anchor, required this.at, required this.alignEnd});
 
@@ -303,11 +304,11 @@ class _MenuLayout extends SingleChildLayoutDelegate {
   bool shouldRelayout(_MenuLayout old) => anchor != old.anchor || at != old.at || alignEnd != old.alignEnd;
 }
 
-/// A command in a menu. It closes the menu, then calls [onPressed].
+/// A menu command. Closes the menu, then calls [onPressed].
 ///
-/// [icon] goes before the label and [shortcut] after it; [danger] colours it
-/// for a command that destroys. Under the keyboard, focus washes it as hover
-/// does, rather than ringing it.
+/// [icon] goes before the label and [shortcut] after it; [danger] colors it for
+/// destructive commands. With keyboard focus it's highlighted like hover rather
+/// than given a focus ring.
 class KMenuItem extends StatelessWidget {
   const KMenuItem({
     required this.label,
@@ -326,23 +327,25 @@ class KMenuItem extends StatelessWidget {
 
   final String label;
 
-  /// Null disables it.
+  /// Called on press; null disables the item.
   final VoidCallback? onPressed;
 
-  /// Why it is disabled, while [onPressed] is null: its tooltip, and it is
-  /// still reached by the arrows. See [KButton.disabledReason].
+  /// Why the item is disabled, while [onPressed] is null: shown as its tooltip,
+  /// and the item is still reachable with the arrow keys. See
+  /// [KButton.disabledReason].
   final String? disabledReason;
 
   final IconData? icon;
 
-  /// Whether it is the one chosen, for an item that is one of a choice (what
-  /// a list is sorted by): a tick where its icon goes when true, the room
-  /// kept when false so the words of the choice line up, and a screen reader
-  /// hears which is checked. Null for a plain command.
+  /// Whether this item is the selected one, for items forming a single choice
+  /// (e.g. sort order). When true a checkmark shows where the icon goes; when
+  /// false that space is kept so the choices' labels line up, and screen
+  /// readers announce which is checked. Null for plain commands.
   final bool? checked;
 
-  /// The keys that do it too, shown in the app's language: `Ctrl+,`. Only
-  /// shown: the app binds them, as it binds every shortcut.
+  /// A keyboard shortcut shown next to the label, localized, e.g. `Ctrl+,`.
+  /// Display only: the app binds the shortcut itself, as it does every
+  /// shortcut.
   final SingleActivator? shortcut;
 
   final bool danger;
@@ -412,7 +415,7 @@ class KMenuItem extends StatelessWidget {
   }
 }
 
-/// A hairline between groups of menu items.
+/// A hairline divider between groups of menu items.
 class KMenuDivider extends StatelessWidget {
   const KMenuDivider({super.key});
 
@@ -424,10 +427,9 @@ class KMenuDivider extends StatelessWidget {
   );
 }
 
-/// The name over a group of menu items that choose one of a kind, as
-/// `Show as` heads tiles and list, and `Sort by` what a folder is put in
-/// order by: small, spaced capitals, muted, as a [KSectionLabel]. Not an
-/// item: the arrows pass it by.
+/// A heading over a group of menu items forming a single choice, e.g. `Show as`
+/// above tiles and list, or `Sort by` above sort options. Small, letter-spaced,
+/// muted capitals, like a [KSectionLabel]. Not an item: arrow keys skip it.
 class KMenuHeading extends StatelessWidget {
   const KMenuHeading(this.text, {super.key});
 
@@ -438,8 +440,8 @@ class KMenuHeading extends StatelessWidget {
       KSectionLabel(text, padding: const EdgeInsets.fromLTRB(KSpace.s12, KSpace.s8, KSpace.s12, KSpace.s4));
 }
 
-/// Anything else in a menu, such as a row of colours to choose from, set in
-/// from the menu's edges as its items' words are.
+/// Arbitrary content in a menu, such as a row of colors to choose from, inset
+/// from the menu's edges to align with the items' text.
 class KMenuSection extends StatelessWidget {
   const KMenuSection({required this.child, super.key});
 
@@ -450,14 +452,14 @@ class KMenuSection extends StatelessWidget {
       Padding(padding: const EdgeInsets.fromLTRB(KSpace.s12, KSpace.s8, KSpace.s12, KSpace.s8), child: child);
 }
 
-/// A panel anchored to what opens it, raised over the page: a small form, a
-/// colour to choose, more than a menu's commands. [builder] draws the
-/// anchor, given the controller that opens and closes it; [content] what is
-/// in the panel, which takes the focus as it opens and gives it back as it
+/// A panel anchored to what opens it, raised over the page, for content beyond
+/// a menu's commands: a small form, a color picker. [builder] draws the anchor,
+/// given the controller that opens and closes the panel; [content] is the
+/// panel's content, which takes focus when it opens and restores it when it
 /// closes. Escape or a press outside closes it.
 ///
-/// Placed as a menu is: below its anchor, above where there is no room,
-/// kept off the window's edges.
+/// Positioned like a menu: below its anchor, above it when there's no room, and
+/// kept off the window edges.
 class KPopover extends StatefulWidget {
   const KPopover({
     required this.builder,
@@ -472,15 +474,15 @@ class KPopover extends StatefulWidget {
   final RawMenuAnchorChildBuilder builder;
   final WidgetBuilder content;
 
-  /// What a screen reader calls the panel: `Colour`.
+  /// The panel's screen reader label, e.g. `Colour`.
   final String label;
 
   final bool alignEnd;
 
-  /// The panel's width; as wide as its content when null.
+  /// The panel's width, or its content's width when null.
   final double? width;
 
-  /// See [KPressable.semanticIdentifier]: the panel's.
+  /// See [KPressable.semanticIdentifier]. Applies to the panel.
   final String? semanticIdentifier;
 
   @override
@@ -597,9 +599,9 @@ class _PopoverPanelState extends State<_PopoverPanel> {
   }
 }
 
-/// A menu's sizes, at a density: its items' height, and its least and most
-/// width, so short items still make a column to read down and a long one
-/// wraps to a measure.
+/// Menu sizes at a density: the item height, and the minimum and maximum width,
+/// so short items still form a column to scan and long ones wrap at a readable
+/// width.
 abstract final class KMenuSizes {
   static double itemHeight(KDensity density) => density == KDensity.compact ? 32 : 44;
   static double minWidth(KDensity density) => density == KDensity.compact ? 200 : 240;

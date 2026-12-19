@@ -3,18 +3,18 @@ import 'package:flutter/widgets.dart';
 import '../foundation/grid.dart';
 import '../foundation/metrics.dart';
 
-/// The foot of a screen held in one hand, within a thumb's reach: [search],
-/// and the one thing the screen makes, [primary], a filled
-/// `KIconButton(primary: true)` (New, Add). Search sits low because it is
-/// what a hand does most; it rises with the keyboard, and what it finds
-/// fills the screen above.
+/// The bottom bar of a screen used one-handed, within thumb reach: [search],
+/// and the screen's main create action, [primary], a filled
+/// `KIconButton(primary: true)` (New, Add). Search sits at the bottom because
+/// it's what a hand does most; it rises with the keyboard, and results fill the
+/// screen above.
 ///
-/// [actions] are icon buttons between the two, for a screen whose foot is
-/// its way about, as a phone's start is. A screen with commands of its own
-/// has a [KCommandBar] instead; one or the other, not both.
+/// [actions] are icon buttons between the two, for screens whose bottom bar is
+/// their navigation, like a phone's home screen. A screen with its own commands
+/// uses a [KCommandBar] instead, never both.
 ///
-/// Under a finger only: under a pointer the window's one bar has search
-/// and the button.
+/// Touch only: with a pointer, the window bar holds search and the primary
+/// button.
 class KFootBar extends StatelessWidget {
   const KFootBar({required this.search, this.primary, this.actions = const [], super.key});
 

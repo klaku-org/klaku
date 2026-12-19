@@ -15,7 +15,7 @@ import 'surface.dart';
 import 'tooltip.dart';
 import 'wallpaper.dart';
 
-/// A place in a [KSidebar]: a folder, a drive, somewhere to go.
+/// A place in a [KSidebar]: a folder, a drive, a location to navigate to.
 @immutable
 class KSidebarItem {
   const KSidebarItem({
@@ -33,76 +33,77 @@ class KSidebarItem {
   final IconData icon;
   final VoidCallback? onPressed;
 
-  /// Whether it is where the window is: one in a sidebar, or none.
+  /// Whether this is the window's current place. At most one per sidebar.
   final bool selected;
 
-  /// After the name: a count, or an icon button that acts on the place, as
-  /// a drive's eject does.
+  /// Content after the name: a count, or an icon button acting on the place,
+  /// like a drive's eject button.
   final Widget? trailing;
 
-  /// A right click or long press; where, in global coordinates.
+  /// Called on right-click or long-press, with the position in global
+  /// coordinates.
   final ValueChanged<Offset>? onContextMenu;
 
-  /// What is dropped on it from a [KDraggable], such as files moved into
-  /// the place; it takes nothing when null.
+  /// Called with data dropped on the place from a [KDraggable], such as files
+  /// moved into it. Accepts nothing when null.
   final ValueChanged<Object>? onDrop;
 
   /// See [KPressable.semanticIdentifier].
   final String? semanticIdentifier;
 }
 
-/// A group of a [KSidebar]'s places under a small heading: places, kept,
-/// devices.
+/// A group of a [KSidebar]'s places under a small heading, e.g. places, pinned
+/// folders, devices.
 @immutable
 class KSidebarSection {
   const KSidebarSection({required this.items, this.title});
 
-  /// None for the first group, which needs no heading.
+  /// The group's heading. The first group has none.
   final String? title;
   final List<KSidebarItem> items;
 }
 
-/// The places a window goes between, down its side, as a file manager's
-/// are: a line each, an icon and a name, the one the window is in marked,
-/// in groups under small headings, on the sunken ground, frosted where
-/// the window lets what is behind it through ([KFrosted]).
+/// The places a window navigates between, down its side, like a file manager's
+/// sidebar: one line each with an icon and a name, the current place
+/// highlighted, in groups under small headings, on the sunken background,
+/// frosted where the window is translucent ([KFrosted]).
 ///
-/// It is one Tab stop, on the place the window is in; the arrows move
-/// through it ([KRovingGroup]) and Enter goes. Narrower than a name needs,
-/// as when its [KSplitView] pane is dragged in, it is a column of icons,
-/// each named by its tooltip. A screen reader hears it as one group, named
-/// [label].
+/// It's a single Tab stop on the current place; arrow keys move through it
+/// ([KRovingGroup]) and Enter navigates. When narrower than the names need,
+/// e.g. when its [KSplitView] pane is dragged narrow, it becomes a column of
+/// icons, each labelled by a tooltip. Screen readers announce it as one group
+/// named [label].
 ///
-/// For a window with room beside its content; on a phone a screen's
-/// [KTrail] and its first screen do this.
+/// For windows with room beside their content; on a phone, a screen's [KTrail]
+/// and the app's first screen serve this purpose.
 ///
-/// [header] is a band across its top, level with the bar across the top
-/// of what is beside it, so the window's top is one line: in a frameless
-/// window, a `WindowBar` holding the [KSidebarToggle], which the window
-/// moves by as it does by the other. The places start under it.
+/// [header] is a band across its top, level with the bar across the content
+/// beside it, so the window's top is one continuous line. In a frameless window
+/// it's a `WindowBar` holding the [KSidebarToggle], which drags the window like
+/// the other bar. The places start below it.
 class KSidebar extends StatelessWidget {
   const KSidebar({required this.sections, required this.label, this.header, this.semanticIdentifier, super.key});
 
   final List<KSidebarSection> sections;
 
-  /// What a screen reader calls it: `Places`.
+  /// The screen reader label, e.g. `Places`.
   final String label;
 
-  /// Across its top, above the places, and not one of them.
+  /// Content across the top, above the places and not one of them.
   final Widget? header;
 
-  /// See [KPressable.semanticIdentifier]: the group's.
+  /// See [KPressable.semanticIdentifier]. Applies to the group.
   final String? semanticIdentifier;
 
-  /// How far in from its edge its places' icons sit: its own padding and a
-  /// place's. A bar beside it ([KSidebarPage]) sets its end icons as far in
-  /// from the window's edges, so the chrome follows the window's edges and
-  /// the content its measure.
+  /// How far the places' icons are inset from the sidebar's edge: its own
+  /// padding plus a place's. A bar beside it ([KSidebarPage]) insets its outer
+  /// icons the same distance from the window edges, so chrome aligns with the
+  /// window and content with its own margins.
   static const iconInset = _side + _placePadding;
   static const _side = KSpace.s4;
   static const _placePadding = KSpace.s8;
 
-  /// Under this width, names give way to icons alone.
+  /// Below this width, names collapse to icons only.
   static const iconsOnlyBelow = 120.0;
 
   @override
@@ -173,15 +174,14 @@ class KSidebar extends StatelessWidget {
   }
 }
 
-/// The button that folds a [KSidebarPage]'s sidebar away and brings it
-/// back: at the head of the sidebar
-/// while it is open ([KSidebar.header]), and first in the bar beside it
-/// while it is shut, where the sidebar's head was, so it stays under the
+/// The button that collapses a [KSidebarPage]'s sidebar and restores it: in the
+/// sidebar's header while it's open ([KSidebar.header]), and first in the
+/// adjacent bar while it's closed, where the header was, so it stays under the
 /// pointer.
 class KSidebarToggle extends StatelessWidget {
   const KSidebarToggle({required this.open, required this.onPressed, this.semanticIdentifier = 'sidebar', super.key});
 
-  /// Whether the sidebar is showing, which the button would hide.
+  /// Whether the sidebar is visible, which the button would hide.
   final bool open;
   final VoidCallback onPressed;
 
@@ -255,21 +255,21 @@ class _Place extends StatelessWidget {
   }
 }
 
-/// A window's page with a [KSidebar] down its side, [sidebar], [width]
-/// wide, and [child] beside it on the page's ground. Where the window is
-/// see-through (`KApp.seeThrough`), the page is clear behind the sidebar
-/// alone, so it is frosted and what is beside it solid.
+/// A window page with a [KSidebar] ([sidebar], [width] wide) down its side and
+/// [child] beside it on the page background. Where the window is translucent
+/// (`KApp.seeThrough`), only the area behind the sidebar is transparent, so the
+/// sidebar is frosted and the content stays solid.
 ///
-/// Shut ([open] false), the sidebar slides away under its own edge and
-/// [child] has the window; a [KSidebarToggle] brings it
-/// back. Shut, it takes no focus and a screen reader does not find it.
+/// When closed ([open] is false), the sidebar slides away under its own edge
+/// and [child] gets the whole window; a [KSidebarToggle] brings it back. While
+/// closed, it takes no focus and is hidden from screen readers.
 ///
-/// The window's top is one line across both: a [KSidebar.header] over the
-/// sidebar, and over [child] a bar of the same height, its commands on the
-/// page's ground with no rule under it, so the page reads as one surface
-/// from its bar down. The page's own title is the first thing under the
-/// bar and scrolls away with what it heads ([KPageTitle.underBar],
-/// [KTable.lead]), set in a [KMeasure].
+/// The window's top is one continuous line: a [KSidebar.header] over the
+/// sidebar, and over [child] a bar of the same height, its commands on the page
+/// background with no divider below, so the page reads as one surface from the
+/// bar down. The page's own title is the first thing under the bar and scrolls
+/// away with its content ([KPageTitle.underBar], [KTable.lead]), inside a
+/// [KMeasure].
 class KSidebarPage extends StatelessWidget {
   const KSidebarPage({
     required this.sidebar,
@@ -283,10 +283,10 @@ class KSidebarPage extends StatelessWidget {
   final Widget child;
   final double width;
 
-  /// Whether the sidebar shows.
+  /// Whether the sidebar is visible.
   final bool open;
 
-  /// How wide the sidebar is, unless [width] says otherwise.
+  /// The default sidebar width, used unless [width] is given.
   static const defaultWidth = 220.0;
 
   @override

@@ -2,78 +2,78 @@ import 'dart:math' as math;
 
 import 'oklch.dart';
 
-/// Light or dark: which way a scheme's page runs.
+/// Light or dark: the brightness of a scheme's page.
 enum KBrightness { light, dark }
 
-/// How far apart a scheme holds what is drawn from what it is drawn on.
-/// [high] is for people who need more, as the system tells (the XDG
-/// portal's `contrast`, Android's high-contrast text).
+/// How much contrast a scheme keeps between content and background. [high] is
+/// for users who need more, as the system reports (the XDG portal's `contrast`,
+/// Android's high-contrast text).
 enum KContrast { normal, high }
 
-/// The swatches: seven colours for things a person colours themselves, such
-/// as a note, a tag or a calendar. Not for the interface.
+/// The swatches: seven colors for things users color themselves, such as notes,
+/// tags or calendars. Not for interface chrome.
 enum KSwatchName { butter, sage, rose, lilac, sky, stone, graphite }
 
-/// What a colour is for: the roles every component draws by, and nothing
-/// else. Each is worked out for each tone, so a role means the same on the
-/// page, on a sunken well and on a yellow note.
+/// A color's purpose: the roles every component draws with, and no others. Each
+/// is computed per tone, so a role means the same thing on the page, in a
+/// sunken well and on a yellow note.
 enum KRole {
-  /// Behind everything here: the page, or the tone's own ground.
+  /// Behind everything: the page, or the tone's own background.
   background,
 
-  /// Set into the background: a field, a well, a key.
+  /// Recessed into the background: a field, a well, a key.
   surfaceSunken,
 
-  /// Over the background: a menu, a dialog.
+  /// Above the background: a menu, a dialog.
   surfaceRaised,
 
-  /// Deeper than the background: the ground a list of tiles lies on.
+  /// Darker than the background: what a list of tiles sits on.
   canvas,
 
   /// Text and icons.
   ink,
 
-  /// Secondary text: a subtitle, a date, a placeholder. 4.5:1 on every
-  /// ground of its tone (7:1 at high contrast).
+  /// Secondary text: a subtitle, a date, a placeholder. At least 4.5:1 on every
+  /// background of its tone (7:1 at high contrast).
   inkMuted,
 
-  /// What is not to be read: disabled, decoration. Never the only colour of
-  /// text that matters.
+  /// Content not meant to be read: disabled, decoration. Never the only color
+  /// of important text.
   inkFaint,
 
-  /// A hairline between things.
+  /// A hairline divider.
   rule,
 
-  /// The edge of a control: a field, a checkbox. 3:1 on every ground of its
-  /// tone (4.5:1 at high contrast).
+  /// A control's border: a field, a checkbox. At least 3:1 on every background
+  /// of its tone (4.5:1 at high contrast).
   ruleStrong,
 
-  /// The fill of what is primary or on.
+  /// The fill for primary or selected things.
   accent,
 
   /// Text and icons on [accent].
   onAccent,
 
-  /// The accent as text or an icon on the background: a link. Read as
-  /// [inkMuted] is.
+  /// The accent as text or an icon on the background, e.g. a link. Same
+  /// contrast as [inkMuted].
   accentInk,
 
-  /// Behind what is selected.
+  /// Behind selected content.
   accentSubtle,
 
-  /// The fill of what destroys.
+  /// The fill for destructive actions.
   danger,
 
   /// Text and icons on [danger].
   onDanger,
 
-  /// Danger as text on the background: an error.
+  /// Danger as text on the background, e.g. an error.
   dangerInk,
 
-  /// Behind a message about something gone wrong.
+  /// Behind an error message.
   dangerSubtle,
 
-  /// The ring around what has keyboard focus.
+  /// The keyboard focus ring.
   focus,
 
   /// Behind selected text.
@@ -89,9 +89,9 @@ enum KRole {
   onInverse,
 }
 
-/// How strongly a hue is coloured for each job, (light, dark): a ramp's
-/// recipe. Lightness is not here: grounds take it from the tone, and
-/// everything drawn on them from the contrast it must reach.
+/// How saturated a hue is for each use, as (light, dark) pairs: the recipe for
+/// a color ramp. Lightness isn't defined here: backgrounds get it from the
+/// tone, and everything drawn on them from the contrast it must reach.
 class KHue {
   const KHue({
     required this.hue,
@@ -105,9 +105,9 @@ class KHue {
     this.paperLift = 0,
   });
 
-  /// A hue made from one colour, as a person's accent is: its hue, its
-  /// chroma for solids, text and marks, and the rest in proportion to
-  /// Klaku's blue.
+  /// A hue derived from one color, such as the user's accent: its hue, its
+  /// chroma for solids, text and marks, and the other chromas in proportion to
+  /// Klaku blue's.
   factory KHue.fromSeed(Rgb seed) {
     final o = seed.oklch;
     final k = (o.c / KHues.accent.solid.$1).clamp(0.0, 1.5);
@@ -122,41 +122,43 @@ class KHue {
     );
   }
 
-  /// Degrees, in OKLCH.
+  /// The hue angle in OKLCH, in degrees.
   final double hue;
 
-  /// A ground coloured by this hue: the page, a swatch's paper.
+  /// Chroma for a background in this hue: the page, a swatch's paper.
   final (double, double) ground;
 
-  /// Text and lines on its ground.
+  /// Chroma for text and lines on its background.
   final (double, double) ink;
 
-  /// A fill written on: a primary button.
+  /// Chroma for a fill with text on it: a primary button.
   final (double, double) solid;
 
-  /// A fill near its ground: behind what is selected.
+  /// Chroma for a fill close to its background: behind selected content.
   final (double, double) tint;
 
-  /// The hue at its strongest where it is small: a strip, a dot.
+  /// Chroma for small accents, where the hue is strongest: a strip, a dot.
   final (double, double) mark;
 
-  /// The mark's own hue, where the colour reads truer shifted: butter's
-  /// mark is a deeper gold.
+  /// A different hue for the mark, where the color reads truer shifted
+  /// (butter's mark is a deeper gold).
   final double? markHue;
 
-  /// How light its mark is, (light, dark), unless that would not show.
+  /// The mark's lightness, as (light, dark), unless that wouldn't be visible.
   final (double, double) markLightness;
 
-  /// How much lighter its paper is than another swatch's: yellow reads as
-  /// yellow only near the top, and turns olive below.
+  /// How much lighter this swatch's paper is than other swatches': yellow only
+  /// reads as yellow near the top of the lightness range, and turns olive below
+  /// it.
   final double paperLift;
 
   static double pick((double, double) v, KBrightness b) => b == KBrightness.light ? v.$1 : v.$2;
 }
 
-/// The hues Klaku draws with.
+/// The hues Klaku uses.
 abstract final class KHues {
-  /// Warm, barely coloured: off-white and near-black, never white on black.
+  /// Warm and barely tinted: off-white and near-black, never pure white on
+  /// black.
   static const neutral = KHue(
     hue: 100,
     ground: (0.004, 0.004),
@@ -166,7 +168,7 @@ abstract final class KHues {
     mark: (0.016, 0.014),
   );
 
-  /// Klaku blue, #2F5FB3: the accent unless the person has chosen another.
+  /// Klaku blue, #2F5FB3: the accent unless the user has chosen another.
   static const accent = KHue(
     hue: 261,
     ground: (0.004, 0.006),
@@ -185,8 +187,8 @@ abstract final class KHues {
     mark: (0.15, 0.12),
   );
 
-  /// Each swatch: muted, so a page of them is calm, and in the dark deep and
-  /// tinted rather than bright.
+  /// Each swatch's hue: muted so a page of them is calm, and in dark mode deep
+  /// and tinted rather than bright.
   static const swatches = {
     KSwatchName.butter: KHue(
       hue: 97,
@@ -253,9 +255,10 @@ abstract final class KHues {
   };
 }
 
-/// What everything drawn on a ground must reach against it, by WCAG 2's
-/// ratio: the ladder a scheme is built on. A colour is worked out from its
-/// ratio, not written down, so it holds on any ground, in any hue.
+/// The minimum WCAG 2 contrast ratio each kind of content must reach against
+/// its background: the ladder a scheme is built on. Colors are computed from
+/// these ratios rather than hard-coded, so they hold on any background and in
+/// any hue.
 class KContrastTargets {
   const KContrastTargets({
     required this.rule,
@@ -291,41 +294,41 @@ class KContrastTargets {
 
   static KContrastTargets of(KContrast contrast) => contrast == KContrast.high ? high : normal;
 
-  /// A hairline, on the tone's ground.
+  /// A hairline, against the tone's background.
   final double rule;
 
-  /// Decoration and disabled ink, on every ground of the tone.
+  /// Decoration and disabled text, against every background of the tone.
   final double faint;
 
-  /// A control's edge, on every ground of the tone.
+  /// A control's border, against every background of the tone.
   final double edge;
 
-  /// Secondary text, the accent's and danger's text and the focus ring, on
-  /// every ground of the tone and on its tints.
+  /// Secondary text, accent and danger text, and the focus ring, against every
+  /// background of the tone and its tints.
   final double muted;
 
-  /// Text, on every ground of the tone: a floor. Its colour is set by
-  /// lightness ([KGrounds.ink]), the same on every tone.
+  /// A floor for body text against every background of the tone. Its color is
+  /// set by lightness ([KGrounds.ink]) and is the same on every tone.
   final double ink;
 
-  /// A swatch's mark, on the ground it marks.
+  /// A swatch's mark, against the background it's on.
   final double mark;
 
   /// Text on a solid fill.
   final double onSolid;
 
-  /// A solid fill, against the ground it sits on.
+  /// A solid fill, against the background it sits on.
   final double solid;
 }
 
-/// The lightness of grounds, and how a tone's other grounds sit around its
-/// own: raised above, sunken and the canvas below, the same steps on every
-/// tone.
+/// Background lightness values, and how a tone's other backgrounds sit relative
+/// to its own: raised above, sunken and canvas below, with the same steps on
+/// every tone.
 abstract final class KGrounds {
-  /// The page, by brightness.
+  /// The page lightness, by brightness.
   static double page(KBrightness b) => b == KBrightness.light ? 0.987 : 0.225;
 
-  /// A swatch's paper, by brightness; graphite's runs the other way.
+  /// A swatch's paper lightness, by brightness. Graphite's is inverted.
   static double paper(KSwatchName name, KBrightness b) => switch ((name, b)) {
     (KSwatchName.graphite, KBrightness.light) => 0.288,
     (KSwatchName.graphite, KBrightness.dark) => 0.927,
@@ -333,15 +336,15 @@ abstract final class KGrounds {
     (_, KBrightness.dark) => 0.31,
   };
 
-  /// From a ground to the others: (raised, sunken, canvas), on a light ground
-  /// or a dark one. On a dark one the sunken and the canvas stand apart
-  /// enough for a keypad's two kinds of key.
+  /// Lightness offsets from a background to the others, as (raised, sunken,
+  /// canvas), for light and dark backgrounds. On dark backgrounds, sunken and
+  /// canvas are far enough apart to distinguish a keypad's two kinds of key.
   static (double, double, double) offsets({required bool dark}) =>
       dark ? (0.045, -0.027, -0.06) : (0.013, -0.032, -0.066);
 
-  /// Text's lightness, on a light ground or a dark one: near-black and
-  /// off-white, a little further at high contrast. Less than white on a dark
-  /// ground, where light text on near-black glares.
+  /// Text lightness on light and dark backgrounds: near-black and off-white,
+  /// slightly further apart at high contrast. Not full white on dark
+  /// backgrounds, where light text on near-black glares.
   static double ink({required bool dark, required KContrast contrast}) => switch ((dark, contrast)) {
     (false, KContrast.normal) => 0.23,
     (false, KContrast.high) => 0.17,
@@ -349,17 +352,17 @@ abstract final class KGrounds {
     (true, KContrast.high) => 0.97,
   };
 
-  /// How far a tint sits from its ground, toward the ink: a selected row's
+  /// How far a tint is from its background toward the ink, for a selected row's
   /// fill.
   static double tint({required bool dark}) => dark ? 0.088 : -0.055;
 }
 
-/// A ground and the hue it is coloured by: what a subtree is set on. The
-/// page, a sunken well, a raised menu, a swatch's paper.
+/// A background and the hue it's tinted with: what a subtree is set on, such as
+/// the page, a sunken well, a raised menu, or a swatch's paper.
 class KToneSpec {
   const KToneSpec({required this.hue, required this.ground});
 
-  /// The page of a scheme.
+  /// A scheme's page.
   factory KToneSpec.page(KBrightness b) => KToneSpec(hue: KHues.neutral, ground: KGrounds.page(b));
 
   /// A swatch's paper.
@@ -368,10 +371,10 @@ class KToneSpec {
 
   final KHue hue;
 
-  /// The ground's lightness, OKLCH.
+  /// The background's OKLCH lightness.
   final double ground;
 
-  /// Whether what is drawn on it is lighter than it.
+  /// Whether content drawn on it is lighter than it.
   bool get isDark => ground < 0.6;
 
   @override
@@ -381,11 +384,11 @@ class KToneSpec {
   int get hashCode => Object.hash(hue, ground);
 }
 
-/// Works out every [KRole] for [tone] in a scheme of [brightness] and
-/// [contrast], with [accent] as its accent.
+/// Computes every [KRole] for [tone] in a scheme of [brightness] and
+/// [contrast], with [accent] as the accent.
 ///
-/// [brightness] sets how strongly each job is coloured; the tone sets which
-/// way text runs and what it must read on.
+/// [brightness] sets how saturated each use is; the tone sets the direction of
+/// text contrast and the backgrounds it must read on.
 Map<KRole, Rgb> resolveRoles({
   required KBrightness brightness,
   required KContrast contrast,
@@ -445,8 +448,8 @@ Map<KRole, Rgb> resolveRoles({
   };
 }
 
-/// A swatch's mark on [on]: the colour at its own lightness, or moved off
-/// [on] as far as it must be to show.
+/// A swatch's mark on [on]: the color at its own lightness, or moved away from
+/// [on] as far as needed to be visible.
 Rgb resolveMark(KSwatchName name, KBrightness b, KContrast contrast, Rgb on) {
   final hue = KHues.swatches[name]!;
   final target = KContrastTargets.of(contrast).mark;
@@ -458,9 +461,9 @@ Rgb resolveMark(KSwatchName name, KBrightness b, KContrast contrast, Rgb on) {
   return _solve(target: target, on: [on], chroma: chroma, hue: h, from: ground, lighter: ground < 0.6);
 }
 
-/// The lightness nearest [from] at which a colour of [chroma] and [hue]
-/// reaches [target] against every colour in [on]; or the end of the range,
-/// where nothing does.
+/// The lightness closest to [from] at which a color of [chroma] and [hue]
+/// reaches [target] contrast against every color in [on], or the end of the
+/// range if none does.
 Rgb _solve({
   required double target,
   required List<Rgb> on,
@@ -483,9 +486,9 @@ Rgb _solve({
   return Oklch(far, chroma, hue).rgb;
 }
 
-/// A solid fill of [hue] and what is written on it: white, or a near-black
-/// where white will not read, whichever lets the fill sit nearest its own
-/// lightness while the writing reads on it and the fill shows on [ground].
+/// A solid fill in [hue] and its text color: white, or near-black where white
+/// won't read, whichever lets the fill stay closest to its preferred lightness
+/// while the text reads on it and the fill shows against [ground].
 (Rgb, Rgb) _solid(KHue hue, KBrightness b, KContrastTargets t, Rgb ground) {
   final c = KHue.pick(hue.solid, b);
   final preferred = b == KBrightness.light ? 0.515 : 0.545;
@@ -506,8 +509,8 @@ Rgb _solve({
   return best == null ? (_nearBlack, ground) : (best.$1, best.$2);
 }
 
-/// Writing on a fill too light for white.
+/// Text color on fills too light for white.
 const _nearBlack = Rgb(0xFF1F1E1A);
 
-/// The smallest WCAG 2 ratio of [rgb] against any of [grounds].
+/// The lowest WCAG 2 contrast ratio of [rgb] against any of [grounds].
 double worstContrast(Rgb rgb, Iterable<Rgb> grounds) => grounds.map(rgb.contrastOn).reduce(math.min);

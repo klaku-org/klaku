@@ -1,18 +1,18 @@
 import 'package:flutter/widgets.dart';
 
-/// A name on one line, cut in the middle when it does not fit, so both its
-/// start and its end stay: `Letter to the c…ncil.odt`. For file names,
-/// whose extension tells one from another, and anything else whose end
-/// matters as much as its start.
+/// Single-line text truncated in the middle when it doesn't fit, so both its
+/// start and end stay visible: `Letter to the c…ncil.odt`. For file names,
+/// where the extension distinguishes files, and anything else whose end matters
+/// as much as its start.
 ///
-/// Flutter's ellipsis only cuts at the end. A screen reader hears the whole
-/// name.
+/// Flutter's ellipsis can only truncate at the end. Screen readers read the
+/// full text.
 class KMiddleText extends StatelessWidget {
   const KMiddleText(this.text, {this.style, super.key});
 
   final String text;
 
-  /// Merged into the [DefaultTextStyle], as [Text]'s is.
+  /// Merged into the [DefaultTextStyle], like [Text]'s style.
   final TextStyle? style;
 
   static const _ellipsis = '…';
@@ -34,9 +34,9 @@ class KMiddleText extends StatelessWidget {
     );
   }
 
-  /// [text] as it is shown in [width]: whole if it fits, otherwise as much
-  /// of its start and end as fit around an ellipsis, the end keeping at
-  /// least what follows its last dot.
+  /// [text] as displayed in [width]: in full if it fits, otherwise as much of
+  /// its start and end as fit around an ellipsis, with the end keeping at least
+  /// everything after the last dot.
   static String fit(
     String text,
     double width, {

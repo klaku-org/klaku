@@ -13,23 +13,22 @@ import 'surface.dart';
 import 'tick.dart';
 import 'trail.dart';
 
-/// A row in a list: [leading], then [title] over [subtitle], then [meta] (a
-/// date, a count) and [trailing] (a control), centred on the row. The title
-/// is large and light, so the name leads the row: alone, the title size; over a
-/// subtitle, the name size, the subtitle small and muted. Each on one line.
+/// A list row: [leading], then [title] above [subtitle], then [meta] (a date, a
+/// count) and [trailing] (a control), all vertically centred. The title is
+/// large and light so the name leads the row: at the title size alone, or at
+/// the name size above a small, muted subtitle. Each is a single line.
 ///
-/// Plain, a row is words on the background: they start on the layout grid's
-/// margin, on the same edge as a [KPageTitle] above, and the hairlines
-/// between rows run the full width. What is hovered, pressed or [selected]
-/// is a patch inset from the edges with a control's corners, as a menu's
-/// items are, the words still on the margin; selected, it is the accent's
-/// tint. [accent] marks the row with a colour, as a strip along the window's
-/// edge outside the words, so it takes no indent.
+/// A plain row is text on the background, starting at the layout grid's margin,
+/// aligned with a [KPageTitle] above, with full-width hairlines between rows.
+/// Hover, press and [selected] states show as an inset patch with control
+/// corners, like menu items, with the text still on the margin; selection uses
+/// the accent tint. [accent] marks the row with a color strip along the window
+/// edge outside the text, so it doesn't indent the text.
 ///
-/// Filled with a [swatch], a row is a tile, as everything filled with
-/// colour is: inset to the margin, a gutter from the row above, with a
-/// tile's corners, its words padded inside it; selected, it is tinted with
-/// its own ink. Keyboard focus rings a row inside its edge.
+/// A row filled with a [swatch] is a tile, like everything color-filled: inset
+/// to the margin, a gutter from the row above, with tile corners and its text
+/// padded inside; when selected it's tinted with its own ink. The keyboard
+/// focus ring sits inside the row's edge.
 ///
 /// With [onPressed] the whole row is the control; a [trailing] switch or
 /// checkbox should do the same thing, so either can be pressed.
@@ -63,29 +62,31 @@ class KListRow extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onPressed;
 
-  /// A right click or long press on the row; where, in global coordinates.
+  /// Called on right-click or long-press, with the position in global
+  /// coordinates.
   final ValueChanged<Offset>? onContextMenu;
 
-  /// A colour the row is marked with, such as a swatch's [KSwatch.mark].
+  /// A color to mark the row with, such as a swatch's [KSwatch.mark].
   final Color? accent;
 
-  /// A swatch the row is filled with, for an item a person has coloured, such
-  /// as a note: its paper behind, its inks for the words, its rule below.
+  /// A swatch to fill the row with, for items the user colored, such as a note:
+  /// its paper as background, its inks for the text, its rule as the divider.
   final KSwatchName? swatch;
 
   final bool selected;
 
-  /// Whether it is ticked, while things are being chosen to act on
-  /// together: a box at its start, empty or ticked. No box when null, as
-  /// when nothing is being chosen.
+  /// Whether the row is checked, while multiple items are being selected: a
+  /// checkbox at its start. No checkbox when null, i.e. when not in selection
+  /// mode.
   final bool? checked;
 
-  /// Whether a hairline closes the row.
+  /// Whether a hairline divider closes the row.
   final bool divider;
 
   final FocusNode? focusNode;
 
-  /// For a row that is a toggle, as one with a [KSwitch] is: whether it is on.
+  /// For a row that acts as a toggle (e.g. one with a [KSwitch]), whether it's
+  /// on.
   final bool? semanticsToggled;
 
   // Coloured, it is set on its swatch, and everything in it drawn so.
@@ -227,34 +228,31 @@ class KListRow extends StatelessWidget {
   }
 }
 
-/// A screen's or a window's header: [onBack] where it has one, its title,
-/// and [actions] (icon buttons, a close last) at the end, all on one line.
-/// No count beside it: a count goes where it says something, on what it
-/// counts.
+/// A screen or window header: [onBack] if it has one, the title, and [actions]
+/// (icon buttons, close last) at the end, all on one line. No count next to the
+/// title: counts go on what they count.
 ///
-/// Alone, the title is a large light word, the display style. With actions
-/// it is the title style, 24px light: near the size of the icons beside it,
-/// so neither dwarfs the other, and light, so type is still the chrome. A
-/// display title beside small icons makes them look stray.
+/// Alone, the title uses the large, light display style. With actions it uses
+/// the 24px light title style, close to the size of the icons beside it, so
+/// neither dwarfs the other, and light so type is still the chrome. A
+/// display-size title next to small icons makes them look out of place.
 ///
-/// One band, as much room above as at the sides, the actions centred on the
-/// title's line and set so the last icon ends on the gutter, as the words of
-/// the rows below do. Nothing hangs in a bar of its own above the title.
-/// See https://primer.style/product/components/dialog/guidelines.
+/// It's a single band with as much space above as at the sides, the actions
+/// vertically centred on the title's line and positioned so the last icon ends
+/// on the gutter, aligned with the text of the rows below. Nothing sits in a
+/// separate bar above the title.
 ///
-/// With a [trail], the places above this one are set small over the title,
-/// each one to go back to and its chevron opening what is in it
-/// ([KTrail]): a folder inside folders. The title is still the screen's,
-/// large, and not repeated in the trail; it heads the screen at the top, in
-/// the same place from one place to the next, as every file manager pins
-/// its path.
+/// With a [trail], the places above this one are shown small above the title,
+/// each one navigable and with a chevron menu listing its contents ([KTrail]),
+/// like a folder within folders. The title is still the screen's own, large and
+/// not repeated in the trail, and stays in the same place from screen to
+/// screen, like a file manager's path bar.
 ///
-/// The title names the screen to a screen reader, which says it as the
-/// screen opens (`namesRoute`), so going into
-/// a folder is heard as going into it.
+/// The title is announced to screen readers when the screen opens
+/// (`namesRoute`), so navigating into a folder is announced.
 ///
-/// The words let presses through, so what is behind them can be a strip
-/// that moves a window.
+/// The text lets pointer events through, so whatever is behind it can be a
+/// window drag area.
 class KPageTitle extends StatelessWidget {
   const KPageTitle({
     required this.title,
@@ -267,21 +265,21 @@ class KPageTitle extends StatelessWidget {
 
   final String title;
 
-  /// Back to the screen this one was opened from, as a chevron before the
-  /// title: a screen's top line under a finger. None on a first screen, or
-  /// where a window's bar has back and forward.
+  /// Goes back to the screen this one was opened from, shown as a chevron
+  /// before the title, in a touch screen's top row. Omitted on a first screen,
+  /// or where the window bar has back and forward.
   final VoidCallback? onBack;
 
-  /// Icon buttons for what the screen offers, with a close, if it has one,
-  /// last. Named by their tooltips; a header has no labelled buttons.
+  /// Icon buttons for the screen's actions, with close last if present.
+  /// Labelled by tooltips; headers have no text buttons.
   final List<Widget> actions;
 
-  /// The places above this one, the farthest first.
+  /// The places above this one, outermost first.
   final List<KCrumb> trail;
 
-  /// Whether it heads a page under a window's bar, as in a [KSidebarPage]:
-  /// the bar is most of its room above, so it starts half a margin down,
-  /// not a whole one.
+  /// Whether it heads a page under a window bar, as in a [KSidebarPage]. The
+  /// bar provides most of the space above, so it starts half a margin down
+  /// instead of a full margin.
   final bool underBar;
 
   @override
@@ -371,13 +369,15 @@ class KPageTitle extends StatelessWidget {
   }
 }
 
-/// A label over a group of rows or controls: small, spaced capitals, muted.
+/// A label above a group of rows or controls: small, letter-spaced capitals,
+/// muted.
 class KSectionLabel extends StatelessWidget {
   const KSectionLabel(this.text, {this.padding, super.key});
 
   final String text;
 
-  /// Around it; by default, the gutter at the sides and room above.
+  /// Padding around the label. Defaults to the gutter at the sides plus space
+  /// above.
   final EdgeInsetsGeometry? padding;
 
   @override
@@ -402,13 +402,13 @@ class KSectionLabel extends StatelessWidget {
   }
 }
 
-/// A hairline across, or down when [vertical].
+/// A hairline divider, horizontal or, with [vertical], vertical.
 class KDivider extends StatelessWidget {
   const KDivider({this.vertical = false, this.indent = 0, super.key});
 
   final bool vertical;
 
-  /// Space left at each end.
+  /// Space left empty at each end.
   final double indent;
 
   @override
@@ -428,8 +428,8 @@ class KDivider extends StatelessWidget {
   }
 }
 
-/// A row's fill, rounded to [radius], with its [accent] strip along the
-/// left edge and its [rule] across the foot.
+/// A row's background, with corners of [radius], its [accent] strip along the
+/// left edge, and its [rule] along the bottom.
 class _RowDecoration extends Decoration {
   const _RowDecoration({required this.color, required this.accent, required this.rule, this.radius = Radius.zero});
 

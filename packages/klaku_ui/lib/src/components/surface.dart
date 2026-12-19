@@ -6,37 +6,37 @@ import '../foundation/metrics.dart';
 import '../interaction/pressable.dart';
 import '../theme/theme.dart';
 
-/// Builds a pressable's decoration from the [fill] its [states] come to,
-/// for a shape a [BoxDecoration] cannot draw, such as a list row's strip and
-/// rule, or a swatch's ring when chosen. The decoration must lerp to one
-/// built again from another fill.
+/// Builds a pressable's decoration from the [fill] its [states] resolve to, for
+/// shapes a [BoxDecoration] can't draw, such as a list row's strip and divider,
+/// or a swatch's selection ring. The decoration must lerp to one built from a
+/// different fill.
 typedef KSurfaceDecoration = Decoration Function(Color fill, Set<WidgetState> states);
 
-/// A colour for the states a surface is in.
+/// A color resolved from a surface's states.
 typedef KStateColor = Color Function(Set<WidgetState> states);
 
-/// Something pressed, as it looks: the layer every Klaku control that is a
-/// patch of colour draws with. A button, a list row, a tile, a checkbox's
-/// box, a menu item are each one of these with what is their own added.
+/// The visual layer for every Klaku control that's a patch of color: a button,
+/// list row, tile, checkbox box or menu item is each one of these plus its own
+/// content.
 ///
-/// It is filled with [color], or nothing, and written on in [ink]: text and
-/// icons inside take it unless they say otherwise. Hovered or pressed it is
-/// washed with its ink ([KColors.stateLayer]); [selected], it is tinted with
-/// its ink, or filled with [selectedColor]. Where the fill or ink is more
-/// than that, [fillFor] and [inkFor] give them for each set of states, as a
-/// close button that turns red does.
+/// It's filled with [color] (or nothing) and draws content in [ink], which text
+/// and icons inside inherit unless they override it. Hover and press add an
+/// overlay in its ink ([KColors.stateLayer]); [selected] tints it with its ink,
+/// or fills it with [selectedColor]. For anything more complex, [fillFor] and
+/// [inkFor] resolve the fill and ink per state set, as for a close button that
+/// turns red.
 ///
-/// The keyboard rings it, outside its edge or, where [focusInset], inside;
-/// or, where [focusAsHighlight], lights it as hovering does, as a menu's
-/// items are lit as the arrow keys move through them. Disabled it is faded
-/// to 40%, unless [fadeWhenDisabled] is off. Where [pressScale] is given,
-/// pressing presses it in to that scale.
+/// Keyboard focus draws a ring outside its edge, or inside with [focusInset],
+/// or with [focusAsHighlight] highlights it like hover, as menu items are
+/// highlighted when arrowing through them. When disabled it fades to 40% unless
+/// [fadeWhenDisabled] is false. With [pressScale], pressing scales it down to
+/// that factor.
 ///
-/// Its behaviour is [KPressable]'s: tap, click, Enter and Space, Tab, a
-/// right click or long press for a menu, and semantics. Given [states], it
-/// takes no input and draws for those: a part of a larger control, such as
-/// a checkbox's box, which its label presses too. When [pressable] is off it
-/// draws for [selected] alone: a row that is only read.
+/// Its behavior comes from [KPressable]: tap, click, Enter and Space, Tab
+/// focus, right-click or long-press for a menu, and semantics. With [states]
+/// given, it takes no input and draws for those states: for part of a larger
+/// control, such as a checkbox's box, which its label also presses. With
+/// [pressable] false it draws only for [selected], for a read-only row.
 class KSurface extends StatelessWidget {
   const KSurface({
     required this.child,
@@ -79,8 +79,8 @@ class KSurface extends StatelessWidget {
     super.key,
   });
 
-  /// A surface that is part of a larger control: drawn for [states], which
-  /// that control's [KPressable] gives, and taking no input of its own.
+  /// A surface that's part of a larger control: drawn for [states] provided by
+  /// that control's [KPressable], taking no input of its own.
   const KSurface.part({
     required this.child,
     required Set<WidgetState> this.states,
@@ -126,29 +126,28 @@ class KSurface extends StatelessWidget {
   final VoidCallback? onLongPress;
   final ValueChanged<Offset>? onContextMenu;
 
-  /// The fill; none when null.
+  /// The fill color, or none when null.
   final Color? color;
 
-  /// What is written on it; the theme's ink when null.
+  /// The content color. Defaults to the theme's ink.
   final Color? ink;
 
-  /// The fill when [selected]; [color] tinted with [ink] when null.
+  /// The fill when [selected]. Defaults to [color] tinted with [ink].
   final Color? selectedColor;
 
-  /// The fill for each set of states, in place of [color], [selectedColor]
-  /// and the wash.
+  /// Resolves the fill per state set, replacing [color], [selectedColor] and
+  /// the overlay.
   final KStateColor? fillFor;
 
-  /// The ink for each set of states, in place of [ink].
+  /// Resolves the ink per state set, replacing [ink].
   final KStateColor? inkFor;
 
-  /// An edge, as an outlined button has.
+  /// A border, as on an outlined button.
   final BoxBorder? border;
 
   final BorderRadius borderRadius;
 
-  /// A decoration of its own in place of the fill, [border] and
-  /// [borderRadius].
+  /// A custom decoration, replacing the fill, [border] and [borderRadius].
   final KSurfaceDecoration? decoration;
 
   final double? width;
@@ -157,23 +156,24 @@ class KSurface extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final AlignmentGeometry? alignment;
 
-  /// How far pressing presses it in, as a tile is: 0.97. None when null.
+  /// The scale to shrink to when pressed, as tiles do (e.g. 0.97). No scaling
+  /// when null.
   final double? pressScale;
 
-  /// Whether the focus ring is drawn inside its edge, for a surface that
-  /// fills to an edge that would clip a ring outside, such as a list row.
+  /// Whether the focus ring is drawn inside the edge, for surfaces that fill to
+  /// an edge that would clip an outside ring, such as list rows.
   final bool focusInset;
 
-  /// Whether focus lights it as hovering does, rather than ringing it: for
-  /// items moved through with the arrow keys, as a menu's are.
+  /// Whether focus highlights it like hover instead of drawing a ring, for
+  /// items navigated with arrow keys, like menu items.
   final bool focusAsHighlight;
 
   final bool fadeWhenDisabled;
 
-  /// Whether it takes input at all. Off, it draws as it would, unpressed.
+  /// Whether it accepts input. When false, it draws in its unpressed state.
   final bool pressable;
 
-  /// The states to draw for, given by the control this is part of; see
+  /// The states to draw, provided by the enclosing control. See
   /// [KSurface.part].
   final Set<WidgetState>? states;
 
@@ -184,7 +184,7 @@ class KSurface extends StatelessWidget {
   /// See [KPressable.takesFocus].
   final bool takesFocus;
 
-  /// What a screen reader says, in place of what [child] says.
+  /// The screen reader label, replacing what [child] provides.
   final String? semanticLabel;
 
   /// See [KPressable.semanticIdentifier].
@@ -193,8 +193,8 @@ class KSurface extends StatelessWidget {
   final bool semanticsButton;
   final bool? semanticsToggled;
 
-  /// Whether it is ticked, as a screen reader hears it: a thing chosen to
-  /// act on with others.
+  /// Whether it's checked, as announced to screen readers: an item selected for
+  /// a bulk action.
   final bool? semanticsChecked;
   final SemanticsRole? semanticsRole;
 
@@ -207,7 +207,7 @@ class KSurface extends StatelessWidget {
   /// See [KPressable.semanticsHint].
   final String? semanticsHint;
 
-  /// Whether to grow to the density's least hit size; see [KPressable].
+  /// Whether to expand to the density's minimum hit size. See [KPressable].
   final bool enlargeHitArea;
 
   @override

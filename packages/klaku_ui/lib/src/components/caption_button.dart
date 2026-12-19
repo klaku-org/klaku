@@ -6,7 +6,7 @@ import '../theme/theme.dart';
 import 'surface.dart';
 import 'tooltip.dart';
 
-/// What a [KCaptionButton] does to its window.
+/// The action a [KCaptionButton] performs on its window.
 enum KCaption {
   minimize(KIcons.minus),
   maximize(KIcons.square),
@@ -16,7 +16,7 @@ enum KCaption {
 
   final IconData icon;
 
-  /// Its name, in the app's language.
+  /// The action's localized name.
   String labelIn(KLocalizations words) => switch (this) {
     minimize => words.minimize,
     maximize => words.maximize,
@@ -24,15 +24,16 @@ enum KCaption {
   };
 }
 
-/// A window's minimize, maximize or close, for a window that draws its own
-/// frame, after Windows' caption buttons: a full-bleed backplate 46px wide,
-/// set flush into the window's top corner, the close one red under the
-/// pointer. See https://learn.microsoft.com/windows/apps/design/basics/titlebar-design.
+/// A window's minimize, maximize or close button, for windows that draw their
+/// own frame, matching Windows' caption button metrics: a full-bleed backplate
+/// 46px wide, flush in the window's top corner, with the close button turning
+/// red on hover. See
+/// https://learn.microsoft.com/windows/apps/design/basics/titlebar-design.
 ///
-/// Put it in the corner itself, with no margin: the window's edge is its
-/// edge. [corner] rounds its outer corner to match a window that has rounded
-/// corners. On a coloured window, set it on the window's tone ([KTone]),
-/// and its glyph and washes follow.
+/// Place it in the corner with no margin: the window's edge is its edge.
+/// [corner] rounds its outer corner to match a window with rounded corners. On
+/// a colored window, set it on the window's tone ([KTone]) so its glyph and
+/// overlays follow.
 class KCaptionButton extends StatelessWidget {
   const KCaptionButton({
     required this.caption,
@@ -49,13 +50,13 @@ class KCaptionButton extends StatelessWidget {
   final KCaption caption;
   final VoidCallback? onPressed;
 
-  /// The strip it fills the height of: [titleBarHeight] by default.
+  /// The height of the strip it fills. Defaults to [titleBarHeight].
   final double height;
 
   final Radius corner;
 
-  /// Windows' caption button: 46px wide, in a title bar 32px tall, its glyph
-  /// 16px.
+  /// Windows' caption button metrics: 46px wide, in a 32px title bar, with a
+  /// 16px glyph.
   static const width = 46.0;
   static const titleBarHeight = 32.0;
   static const glyphSize = 16.0;

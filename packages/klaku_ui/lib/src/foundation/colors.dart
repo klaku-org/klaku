@@ -6,14 +6,14 @@ import '../tokens/scheme.dart';
 
 export '../tokens/scheme.dart' show KContrast, KRole, KSwatchName, KToneSpec;
 
-/// A scheme: light or dark, at normal or high contrast, with an accent.
-/// Everything a theme's colours come from: the page's [colors], the
-/// [swatches], and the colours of any tone a subtree is set on.
+/// A color scheme: light or dark, normal or high contrast, with an accent. The
+/// source of all theme colors: the page's [colors], the [swatches], and the
+/// colors for any tone a subtree is set on.
 ///
-/// Colours are not written down here but worked out (`tokens/scheme.dart`):
-/// grounds by lightness, and everything drawn on them by the contrast it
-/// must reach, in OKLCH. So a scheme holds its contrast whatever its accent,
-/// and on whatever ground.
+/// Colors aren't hard-coded but computed (`tokens/scheme.dart`) in OKLCH:
+/// backgrounds from a lightness, and everything drawn on them from the contrast
+/// it must reach. So a scheme keeps its contrast whatever the accent and
+/// whatever the background.
 @immutable
 class KScheme {
   const KScheme({this.brightness = Brightness.light, this.contrast = KContrast.normal, this.accent});
@@ -24,18 +24,18 @@ class KScheme {
   final Brightness brightness;
   final KContrast contrast;
 
-  /// The accent, as one colour: the person's, from the system. Klaku blue
-  /// when null.
+  /// The accent color, typically the user's system accent. Klaku blue when
+  /// null.
   final Color? accent;
 
   KBrightness get _b => brightness == Brightness.light ? KBrightness.light : KBrightness.dark;
 
   KHue get _accent => accent == null ? KHues.accent : KHue.fromSeed(Rgb(accent!.toARGB32()));
 
-  /// The page's colours.
+  /// The page's colors.
   KColors get colors => colorsFor(KToneSpec.page(_b));
 
-  /// The colours of a subtree set on [tone].
+  /// The colors for a subtree set on [tone].
   KColors colorsFor(KToneSpec tone) => _cache.putIfAbsent((this, tone), () {
     final roles = resolveRoles(brightness: _b, contrast: contrast, tone: tone, accent: _accent);
     return KColors._(tone.isDark ? Brightness.dark : Brightness.light, [
@@ -43,25 +43,25 @@ class KScheme {
     ]);
   });
 
-  /// The page's tone in this scheme.
+  /// The page tone in this scheme.
   KToneSpec get page => KToneSpec.page(_b);
 
-  /// The page's sunken ground, as a tone: a well.
+  /// The page's sunken background as a tone, for wells.
   KToneSpec get sunken {
     final (_, down, _) = KGrounds.offsets(dark: page.isDark);
     return KToneSpec(hue: page.hue, ground: page.ground + down);
   }
 
-  /// The page's raised ground, as a tone: a panel.
+  /// The page's raised background as a tone, for panels.
   KToneSpec get raised {
     final (up, _, _) = KGrounds.offsets(dark: page.isDark);
     return KToneSpec(hue: page.hue, ground: (page.ground + up).clamp(0, 1));
   }
 
-  /// A swatch's paper, as a tone.
+  /// A swatch's paper as a tone.
   KToneSpec swatchTone(KSwatchName name) => KToneSpec.swatch(name, _b);
 
-  /// The opposite brightness's page, as a tone: a tooltip's ground.
+  /// The opposite brightness's page as a tone, for tooltip backgrounds.
   KToneSpec get inverse => KToneSpec.page(_b == KBrightness.light ? KBrightness.dark : KBrightness.light);
 
   KSwatches get swatches => _swatches.putIfAbsent(this, () {
@@ -86,18 +86,19 @@ class KScheme {
   String toString() => 'KScheme(${brightness.name}, ${contrast.name}${accent == null ? '' : ', accent $accent'})';
 }
 
-/// The colours of an interface by what they are for ([KRole]), worked out
-/// for one ground: the page, or a tone set on it. Components take their
-/// colours from here and from nowhere else.
+/// Interface colors by purpose ([KRole]), computed for one background: the
+/// page, or a tone set on it. Components take their colors from here and
+/// nowhere else.
 @immutable
 class KColors {
   const KColors._(this.brightness, this._values);
 
-  /// The light page, and the dark, of the default scheme.
+  /// The default scheme's light and dark page colors.
   static final light = KScheme.light.colors;
   static final dark = KScheme.dark.colors;
 
-  /// Whether the ground is light or dark: which way text runs on it.
+  /// Whether the background is light or dark, which decides the direction text
+  /// contrast runs.
   final Brightness brightness;
 
   final List<Color> _values;
@@ -107,15 +108,14 @@ class KColors {
   /// Behind everything: a window, a page.
   Color get background => this[KRole.background];
 
-  /// Set into the background: a field, a well.
+  /// Recessed into the background: a field, a well.
   Color get surfaceSunken => this[KRole.surfaceSunken];
 
-  /// Over the background: a menu, a dialog.
+  /// Above the background: a menu, a dialog.
   Color get surfaceRaised => this[KRole.surfaceRaised];
 
-  /// Deeper than the background: the ground a list's items lie on, so the
-  /// room below the last of them reads as ground and not as a page left
-  /// blank.
+  /// Darker than the background: what list items sit on, so the space below the
+  /// last item reads as background rather than an empty page.
   Color get canvas => this[KRole.canvas];
 
   /// Text and icons.
@@ -124,30 +124,30 @@ class KColors {
   /// Secondary text: a subtitle, a date, a placeholder.
   Color get inkMuted => this[KRole.inkMuted];
 
-  /// What is not to be read: disabled controls, decoration. Fails 4.5:1 on
-  /// purpose, so it is never the only colour of text that matters.
+  /// Content not meant to be read: disabled controls, decoration. Deliberately
+  /// fails 4.5:1, so it must never be the only color of important text.
   Color get inkFaint => this[KRole.inkFaint];
 
-  /// A hairline between things.
+  /// A hairline divider.
   Color get rule => this[KRole.rule];
 
-  /// The edge of a control: a field, a checkbox, a switch.
+  /// A control's border: a field, a checkbox, a switch.
   Color get ruleStrong => this[KRole.ruleStrong];
 
-  /// The fill of what is primary or on: a primary button, a ticked box.
+  /// The fill for primary or selected things: a primary button, a checked box.
   Color get accent => this[KRole.accent];
 
   /// Text and icons on [accent].
   Color get onAccent => this[KRole.onAccent];
 
-  /// The accent as text or an icon on the background: a link, a selected
-  /// tab's label.
+  /// The accent as text or an icon on the background: a link, a selected tab's
+  /// label.
   Color get accentInk => this[KRole.accentInk];
 
-  /// Behind what is selected: a selected row.
+  /// Behind selected content: a selected row.
   Color get accentSubtle => this[KRole.accentSubtle];
 
-  /// The fill of what destroys: a delete button.
+  /// The fill for destructive actions: a delete button.
   Color get danger => this[KRole.danger];
 
   /// Text and icons on [danger].
@@ -156,10 +156,10 @@ class KColors {
   /// Danger as text on the background: an error, a delete menu item.
   Color get dangerInk => this[KRole.dangerInk];
 
-  /// Behind a message about something gone wrong.
+  /// Behind an error message.
   Color get dangerSubtle => this[KRole.dangerSubtle];
 
-  /// The ring around what has keyboard focus.
+  /// The keyboard focus ring.
   Color get focus => this[KRole.focus];
 
   /// Behind selected text.
@@ -174,8 +174,8 @@ class KColors {
   /// Text on [inverse].
   Color get onInverse => this[KRole.onInverse];
 
-  /// The wash over a control that is hovered or pressed, in the colour of
-  /// what is drawn on it, so it reads on any fill.
+  /// The overlay on a hovered or pressed control, in the color of the content
+  /// drawn on it ([on]), so it shows on any fill.
   Color stateLayer(Set<WidgetState> states, {required Color on}) {
     if (states.contains(WidgetState.disabled)) return const Color(0x00000000);
     if (states.contains(WidgetState.pressed)) return on.withValues(alpha: 0.12);
@@ -198,22 +198,21 @@ class KColors {
   int get hashCode => Object.hash(brightness, Object.hashAll(_values));
 }
 
-/// A swatch as a surface: [paper] to fill with, [ink] to write on it,
-/// [mark] where it is small; and [colors], every role worked out on its
-/// paper, for a subtree set on it.
+/// A swatch as a surface: [paper] to fill with, [ink] to write on it, [mark]
+/// for small accents, and [colors], every role computed on its paper, for a
+/// subtree set on it.
 @immutable
 class KSwatch {
   const KSwatch._(this.name, this.colors, this.mark);
 
   final KSwatchName name;
 
-  /// Every role on this swatch's paper: what a subtree set on it draws by.
+  /// Every role computed on this swatch's paper, for a subtree set on it.
   final KColors colors;
 
-  /// The colour where it marks something rather than fills it: a strip
-  /// along a row, a dot. Paper is too pale to show at that size; ink too
-  /// dark to read as the colour. Decoration only: never the one thing that
-  /// tells two items apart.
+  /// The color for marking rather than filling: a strip along a row, a dot.
+  /// Paper is too pale to show at that size, and ink too dark to read as the
+  /// color. Decoration only: never the only thing that tells two items apart.
   final Color mark;
 
   Color get paper => colors.background;
@@ -237,9 +236,9 @@ class KSwatch {
   int get hashCode => Object.hash(name, colors, mark);
 }
 
-/// Every swatch, for one scheme. Muted, so a page of them is calm; in the
-/// dark, deep and tinted with light ink, except [KSwatchName.graphite], the
-/// one dark swatch in the light, which turns light.
+/// Every swatch for one scheme. Muted, so a page of them is calm. In dark mode
+/// they're deep and tinted with light ink, except [KSwatchName.graphite], the
+/// one dark swatch in light mode, which turns light.
 @immutable
 class KSwatches {
   const KSwatches._(this._byName);
@@ -251,7 +250,7 @@ class KSwatches {
 
   KSwatch operator [](KSwatchName name) => _byName[name]!;
 
-  /// In [KSwatchName] order, as a picker shows them.
+  /// All swatches in [KSwatchName] order, as a picker shows them.
   List<KSwatch> get all => [for (final name in KSwatchName.values) this[name]];
 
   static KSwatches lerp(KSwatches a, KSwatches b, double t) => identical(a, b)

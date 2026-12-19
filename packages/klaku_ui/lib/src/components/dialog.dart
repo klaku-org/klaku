@@ -7,9 +7,9 @@ import '../theme/theme.dart';
 import '../theme/tone.dart';
 import 'button.dart';
 
-/// Shows a modal dialog built by [builder] over a scrim, and returns what
-/// it is popped with. Escape, or a click on the scrim if
-/// [barrierDismissible], closes it with null.
+/// Shows a modal dialog built by [builder] over a scrim, and returns the value
+/// it's popped with. Escape, or a click on the scrim if [barrierDismissible],
+/// closes it with null.
 Future<T?> showKDialog<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -38,8 +38,8 @@ Future<T?> showKDialog<T>({
   );
 }
 
-/// Asks to go ahead with something, and returns whether to. [danger] makes
-/// the yes a danger button, for what cannot be undone.
+/// Asks the user to confirm an action, and returns whether they did. [danger]
+/// makes the confirm button a danger button, for irreversible actions.
 Future<bool> showKConfirm(
   BuildContext context, {
   required String title,
@@ -70,13 +70,12 @@ Future<bool> showKConfirm(
   return confirmed ?? false;
 }
 
-/// A dialog's panel: [title], then [body], then [actions] at the end, the
-/// last of them the one to do. Raised, with a window's shadow, and never
-/// wider than [width].
+/// A dialog panel: [title], then [body], then [actions] at the end, with the
+/// main action last. Raised, with a window shadow, and at most [width] wide.
 ///
-/// With [onClose], a close button ends the title's line, its icon on the
-/// panel's padding, so it lines up with the body's edge; for a dialog
-/// with no Cancel.
+/// With [onClose], a close button ends the title row, its icon aligned with the
+/// panel's padding so it lines up with the body's edge. For dialogs without a
+/// Cancel button.
 class KDialog extends StatelessWidget {
   const KDialog({required this.title, this.body, this.actions = const [], this.onClose, this.width = 400, super.key});
 

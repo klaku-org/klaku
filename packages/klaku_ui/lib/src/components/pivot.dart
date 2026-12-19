@@ -10,38 +10,38 @@ import '../theme/theme.dart';
 import 'pager.dart';
 import 'surface.dart';
 
-/// One view of a [KPivot]: its [label], lower case as chrome's words are,
-/// and what it shows.
+/// One view in a [KPivot]: its [label], lowercase like other chrome text, and
+/// its content.
 @immutable
 class KPivotItem {
   const KPivotItem({required this.label, required this.builder, this.semanticIdentifier});
 
-  /// See [KPressable.semanticIdentifier]: its header's.
+  /// See [KPressable.semanticIdentifier]. Applies to the view's header.
   final String? semanticIdentifier;
 
   final String label;
   final WidgetBuilder builder;
 }
 
-/// Views side by side under headers: each header a
-/// large, light word, the one shown in the ink and underlined, the others
-/// muted; the row of them runs off the window's edge, to say there is more.
+/// Views side by side under headers: each header is a large, light word, the
+/// visible one in full ink and underlined, the others muted. The header row
+/// runs off the window's edge to show there's more.
 ///
-/// A swipe moves to the next view and its header with it; a header pressed,
-/// or the arrow keys on the headers, show its view. Nothing is left to be
-/// found: the headers are buttons, the shown one is underlined, and
-/// a screen reader hears tabs.
+/// Swiping moves to the next view and scrolls its header into place; pressing a
+/// header, or using the arrow keys on the headers, shows its view. Nothing is
+/// hidden: the headers are buttons, the visible one is underlined, and screen
+/// readers announce them as tabs.
 class KPivot extends StatefulWidget {
   const KPivot({required this.items, this.initial = 0, this.onChanged, this.semanticIdentifier, super.key});
 
-  /// See [KPressable.semanticIdentifier]: its row of headers', each of which
-  /// has its own ([KPivotItem.semanticIdentifier]).
+  /// See [KPressable.semanticIdentifier]. Applies to the header row; each
+  /// header has its own ([KPivotItem.semanticIdentifier]).
   final String? semanticIdentifier;
 
   final List<KPivotItem> items;
   final int initial;
 
-  /// Which view is shown, when it changes.
+  /// Called when the visible view changes.
   final ValueChanged<int>? onChanged;
 
   @override

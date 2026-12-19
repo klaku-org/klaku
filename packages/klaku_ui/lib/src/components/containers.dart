@@ -8,7 +8,7 @@ import '../interaction/roving.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 
-/// One button of a [KToolbar].
+/// One button in a [KToolbar].
 @immutable
 class KTool {
   const KTool({
@@ -30,17 +30,17 @@ class KTool {
   final String? semanticIdentifier;
 }
 
-/// A row of icon buttons that act on one thing, as a text's bold and italic
-/// do: one Tab stop, the arrows moving along it ([KRovingGroup]), as
-/// WAI-ARIA's toolbar is, so Tab passes a toolbar in one step rather than
-/// one a button. [label] names it for a screen reader.
+/// A row of icon buttons acting on one thing, like a text editor's bold and
+/// italic. It's a single Tab stop with arrow keys moving between buttons
+/// ([KRovingGroup]), following the WAI-ARIA toolbar pattern, so Tab skips the
+/// whole toolbar in one step. [label] names it for screen readers.
 class KToolbar extends StatelessWidget {
   const KToolbar({required this.tools, required this.label, this.semanticIdentifier, super.key});
 
   final List<KTool> tools;
   final String label;
 
-  /// See [KPressable.semanticIdentifier]: the toolbar's.
+  /// See [KPressable.semanticIdentifier]. Applies to the toolbar.
   final String? semanticIdentifier;
 
   @override
@@ -70,13 +70,15 @@ class KToolbar extends StatelessWidget {
   );
 }
 
-/// Two panes side by side, [start] and [end], and a rule between them that
-/// moves: dragged by the pointer, or, focused, by the arrows (a gutter a
-/// press, Home and End to the narrowest each pane may be). A screen reader
-/// hears it as adjustable, how much of the width the first pane has.
+/// Two panes side by side, [start] and [end], with a draggable divider between
+/// them. The divider moves with the pointer or, when focused, with the arrow
+/// keys (one gutter per press; Home and End go to each pane's minimum). Screen
+/// readers announce it as adjustable, reporting the first pane's share of the
+/// width.
 ///
-/// [fraction] is how much of the width [start] has; [onChanged] is told as
-/// it moves, to keep. Neither pane is narrower than [minStart] or [minEnd].
+/// [fraction] is [start]'s share of the width, and [onChanged] reports it as it
+/// moves, for the caller to store. Neither pane gets narrower than [minStart]
+/// or [minEnd].
 class KSplitView extends StatelessWidget {
   const KSplitView({
     required this.start,
@@ -97,14 +99,13 @@ class KSplitView extends StatelessWidget {
   final double minStart;
   final double minEnd;
 
-  /// What a screen reader calls the handle; `Divider`, in the app's
-  /// language, when null.
+  /// The divider's screen reader label. Defaults to the localized `Divider`.
   final String? label;
 
-  /// See [KPressable.semanticIdentifier]: the handle's.
+  /// See [KPressable.semanticIdentifier]. Applies to the divider.
   final String? semanticIdentifier;
 
-  /// How wide the handle answers the pointer; it draws a hairline.
+  /// The width of the divider's pointer target. It draws a hairline.
   static const handleWidth = KSpace.s8;
 
   @override

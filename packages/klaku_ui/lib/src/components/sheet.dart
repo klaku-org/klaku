@@ -8,19 +8,20 @@ import '../interaction/pressable.dart';
 import '../theme/theme.dart';
 import '../theme/tone.dart';
 
-/// Shows a sheet of what [builder] draws, headed by [title], and returns
-/// what it is popped with: what to add here, which of a few things to do.
+/// Shows a sheet with [builder]'s content, headed by [title], and returns the
+/// value it's popped with. For choices like what to add here, or which of a few
+/// actions to take.
 ///
-/// Under a finger it rises from the foot of the screen over a scrim, as
-/// tall as what is in it and at most most of the screen, then scrolling;
-/// its grab bar is dragged down to close it, and a press on the scrim or
-/// Back closes it too. Under a mouse the same sheet is a panel by
-/// [context]'s widget, as a menu is by its anchor: below it, above where
-/// there is no room, closed by Escape or a press outside.
+/// With touch, it rises from the bottom of the screen over a scrim, as tall as
+/// its content up to most of the screen, then scrolling. Dragging its grab bar
+/// down closes it, as do a press on the scrim and Back. With a mouse, the same
+/// sheet is a panel positioned at [context]'s widget, like a menu at its
+/// anchor: below it, or above if there's no room, and closed by Escape or a
+/// press outside.
 ///
-/// [title] heads it large and light (the heading style), a size under a
-/// page's title, lower case as chrome's words are. [label] names it for a
-/// screen reader where there is no [title].
+/// [title] heads it in the large, light heading style, one step below a page
+/// title, lowercase like other chrome text. [label] names it for screen readers
+/// when there's no [title].
 Future<T?> showKSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -58,7 +59,7 @@ Future<T?> showKSheet<T>({
   );
 }
 
-/// From the foot of the screen, dragged down to close.
+/// A sheet rising from the bottom of the screen, dragged down to close.
 class _RisingSheet<T> extends PopupRoute<T> {
   _RisingSheet({
     required this.content,
@@ -88,7 +89,7 @@ class _RisingSheet<T> extends PopupRoute<T> {
   @override
   Duration get transitionDuration => duration;
 
-  /// How fast a fling down closes it, in pixels a second.
+  /// The fling velocity that closes the sheet, in pixels per second.
   static const _flung = 700.0;
 
   @override
@@ -137,7 +138,7 @@ class _RisingSheet<T> extends PopupRoute<T> {
   }
 }
 
-/// By what opened it, as a menu is: under a mouse.
+/// A sheet positioned at what opened it, like a menu, for mouse use.
 class _AnchoredSheet<T> extends PopupRoute<T> {
   _AnchoredSheet({
     required this.content,
@@ -191,7 +192,8 @@ class _AnchoredSheet<T> extends PopupRoute<T> {
   ) => FadeTransition(opacity: animation, child: child);
 }
 
-/// Below the anchor, or above where there is no room, kept off the edges.
+/// Positions the sheet below its anchor, or above if there's no room, kept off
+/// the edges.
 class _ByAnchor extends SingleChildLayoutDelegate {
   _ByAnchor(this.anchor);
 
@@ -220,7 +222,7 @@ class _ByAnchor extends SingleChildLayoutDelegate {
   bool shouldRelayout(_ByAnchor old) => anchor != old.anchor;
 }
 
-/// The panel itself: raised, headed, what it holds scrolling within it.
+/// The sheet panel: raised, with a header, and scrollable content.
 class _Sheet extends StatelessWidget {
   const _Sheet({
     required this.title,
@@ -303,8 +305,8 @@ class _Sheet extends StatelessWidget {
   }
 }
 
-/// The bar a rising sheet is dragged down by, which also closes it when
-/// pressed, so a screen reader and a keyboard can close it too.
+/// The grab bar for dragging a rising sheet down. Pressing it also closes the
+/// sheet, so screen reader and keyboard users can close it too.
 class _GrabBar extends StatelessWidget {
   const _GrabBar({required this.onClose});
 

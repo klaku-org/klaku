@@ -4,7 +4,7 @@ import 'oklch.dart';
 import 'scheme.dart';
 import 'type.dart';
 
-/// The schemes written out, by the names files and CSS give them.
+/// The schemes to export, by the names used in files and CSS.
 final _schemes = {
   'light': (KBrightness.light, KContrast.normal),
   'dark': (KBrightness.dark, KContrast.normal),
@@ -12,8 +12,8 @@ final _schemes = {
   'dark-high': (KBrightness.dark, KContrast.high),
 };
 
-/// Every colour of a scheme by its token's path: the page's roles, and
-/// each swatch's paper, inks, rule and mark.
+/// Every color in a scheme, by token path: the page's roles, plus each swatch's
+/// paper, inks, rule and mark.
 Map<String, Rgb> _colours(KBrightness b, KContrast c) {
   final page = resolveRoles(brightness: b, contrast: c, tone: KToneSpec.page(b));
   return {
@@ -32,8 +32,8 @@ Map<String, Rgb> _colours(KBrightness b, KContrast c) {
   };
 }
 
-/// Each scheme as a Design Tokens (DTCG 2025.10) file, by file name: for a
-/// design tool, or anything that is not Flutter.
+/// Each scheme as a Design Tokens (DTCG 2025.10) file, by file name, for design
+/// tools and anything other than Flutter.
 Map<String, String> designTokenFiles() => {
   for (final MapEntry(key: name, value: (b, c)) in _schemes.entries) 'klaku.$name.tokens.json': _dtcg(_colours(b, c)),
 };
@@ -78,10 +78,10 @@ String _dtcg(Map<String, Rgb> colours) {
 
 String _px(double v) => '${v == v.roundToDouble() ? v.round() : v}px';
 
-/// The tokens as CSS custom properties: the faces and the type scale
-/// (`--k-type-body`, a `font` shorthand), and the colours (`--k-ink`),
-/// light, and dark where the system prefers it, each with more contrast
-/// where it asks.
+/// The tokens as CSS custom properties: font faces and the type scale
+/// (`--k-type-body`, a `font` shorthand), and the colors (`--k-ink`), for light
+/// mode, dark mode where the system prefers it, and each with higher contrast
+/// where requested.
 String cssTokens() {
   String kebab(String path) => path
       .replaceAllMapped(RegExp('[A-Z]'), (m) => '-${m[0]!.toLowerCase()}')

@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 
-/// Space, on a 4px grid. Named for its size, so a value reads as itself.
+/// Spacing on a 4px grid, named by size so each value reads as itself.
 abstract final class KSpace {
   static const s2 = 2.0;
   static const s4 = 4.0;
@@ -17,33 +17,32 @@ abstract final class KSpace {
   static const s48 = 48.0;
 }
 
-/// Line widths: a [hairline] between things, a [control]'s edge a little
-/// heavier so an empty box or track reads as a thing to press, and the
-/// [focus] ring heavier still.
+/// Line widths: a [hairline] divider, a slightly heavier [control] border so
+/// empty boxes and tracks read as pressable, and a heavier [focus] ring.
 abstract final class KStroke {
   static const hairline = 1.0;
   static const control = 1.5;
   static const focus = 2.0;
 }
 
-/// Corners: square. Flat blocks on the grid meet the
-/// gutters with clean edges, and one rule holds for a key, a tile, a menu
-/// and a window. Named apart, so what floats or frames could differ.
+/// Corner radii: all square. Flat blocks on the grid meet the gutters with
+/// clean edges, and one rule covers keys, tiles, menus and windows. Named
+/// separately so floating or framing elements could diverge later.
 abstract final class KRadius {
   static const control = Radius.circular(0);
   static const overlay = Radius.circular(0);
   static const window = Radius.circular(0);
 
-  /// The corner of a shape set [inset] inside one cornered [outer]: the
-  /// outer less the inset, so the two curves keep one distance apart, and
-  /// square where that would be less than nothing. A switch's thumb in its
-  /// track, a segment in its outline.
+  /// The corner radius for a shape inset by [inset] inside one with corner
+  /// [outer]: the outer radius minus the inset, so the two curves stay
+  /// parallel, and square if that would be negative. E.g. a switch thumb in its
+  /// track, or a segment in its outline.
   static Radius inside(Radius outer, double inset) => Radius.circular(math.max(0, outer.x - inset));
 }
 
-/// Durations and curves. Motion is quick and plain: it shows where something
-/// came from, never performs. [KMotion.of] gives none when the platform asks
-/// for reduced motion.
+/// Animation durations and curves. Motion is quick and plain: it shows where
+/// something came from, never performs. [KMotion.of] returns zero durations
+/// when the platform requests reduced motion.
 @immutable
 class KMotion {
   const KMotion({required this.fast, required this.standard, required this.slow});
@@ -56,49 +55,49 @@ class KMotion {
 
   static const none = KMotion(fast: Duration.zero, standard: Duration.zero, slow: Duration.zero);
 
-  /// A hover, a press: state that follows the pointer.
+  /// For state that follows the pointer: hover, press.
   final Duration fast;
 
-  /// A toggle, a fade: a control changing.
+  /// For a control changing: a toggle, a fade.
   final Duration standard;
 
-  /// A dialog, a page: something arriving.
+  /// For something arriving: a dialog, a page.
   final Duration slow;
 
-  /// Coming in: fast, then settling.
+  /// For entering: fast, then settling.
   static const enter = Curves.easeOutCubic;
 
-  /// Going out: gathering speed.
+  /// For exiting: accelerating.
   static const exit = Curves.easeInCubic;
 
-  /// How long something is held before it does what it does when held:
-  /// a key repeats, a tile lifts. A little less than a long press, so a
-  /// hold acts before a menu would open.
+  /// How long something must be held before its hold action fires: a key
+  /// repeats, a tile lifts. Slightly shorter than a long press, so the hold
+  /// acts before a menu would open.
   static const hold = Duration(milliseconds: 400);
 
-  /// How often what repeats while held does so: a key.
+  /// The repeat interval for actions repeated while held, such as a key.
   static const repeat = Duration(milliseconds: 50);
 
-  /// How soon a second press makes a double one: a shift locked.
+  /// The maximum interval between two presses for a double press, e.g. locking
+  /// shift.
   static const doublePress = Duration(milliseconds: 400);
 
-  /// How long the pointer rests on something before its tooltip shows.
+  /// How long the pointer must rest on something before its tooltip shows.
   static const hoverDelay = Duration(milliseconds: 500);
 
-  /// How long something a press started runs before the button shows it is
-  /// busy: under this, it never shows, so a quick save does not flicker.
+  /// How long a pressed action must run before the button shows a busy state.
+  /// Shorter actions never show it, so a quick save doesn't flicker.
   static const busyDelay = Duration(milliseconds: 75);
 
-  /// How long something loading runs before a screen shows it is: under
-  /// this, it never shows, so what loads quickly does not flash a loading
-  /// state first.
+  /// How long loading must take before a screen shows a loading state. Quicker
+  /// loads never show it, so they don't flash a loading state first.
   static const waitDelay = Duration(seconds: 1);
 
   static KMotion of(BuildContext context) => MediaQuery.maybeDisableAnimationsOf(context) ?? false ? none : normal;
 }
 
-/// How tightly controls are packed: [compact] under a mouse, [comfortable]
-/// under a finger, where nothing to touch is smaller than 48px.
+/// How tightly controls are packed: [compact] for a mouse, [comfortable] for
+/// touch, where nothing tappable is smaller than 48px.
 @immutable
 class KDensity {
   const KDensity._({
@@ -128,7 +127,7 @@ class KDensity {
     minHitSize: 48,
   );
 
-  /// Compact on the desktop and the web, comfortable on a phone or tablet.
+  /// Compact on desktop and web, comfortable on phones and tablets.
   static KDensity forPlatform(TargetPlatform platform) => switch (platform) {
     TargetPlatform.android || TargetPlatform.iOS || TargetPlatform.fuchsia => comfortable,
     TargetPlatform.linux || TargetPlatform.macOS || TargetPlatform.windows => compact,
@@ -136,26 +135,26 @@ class KDensity {
 
   final String name;
 
-  /// A button's height, a single-line field's.
+  /// The height of a button or single-line field.
   final double controlHeight;
 
   final double iconButtonSize;
 
-  /// An icon's size in a control.
+  /// The size of an icon inside a control.
   final double iconSize;
 
-  /// Above and below a list row's content.
+  /// The vertical padding around a list row's content.
   final double rowPadding;
 
-  /// The least a control answers a tap over, whatever it draws. Zero where
-  /// the pointer is precise.
+  /// The minimum tap target size, whatever the control draws. Zero where the
+  /// pointer is precise.
   final double minHitSize;
 
   @override
   String toString() => 'KDensity.$name';
 }
 
-/// Shadows, for what floats and nothing else: a window, a dialog, a menu.
+/// Shadows, used only for floating elements: windows, dialogs, menus.
 @immutable
 class KShadows {
   const KShadows({required this.overlay, required this.window});
@@ -182,10 +181,10 @@ class KShadows {
     ],
   );
 
-  /// A menu, a tooltip.
+  /// For menus and tooltips.
   final List<BoxShadow> overlay;
 
-  /// A window, a dialog.
+  /// For windows and dialogs.
   final List<BoxShadow> window;
 
   static KShadows lerp(KShadows a, KShadows b, double t) => KShadows(

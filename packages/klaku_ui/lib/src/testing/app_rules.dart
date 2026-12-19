@@ -2,26 +2,27 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// What only the services and `main.dart` may import: above them, an app
-/// runs the same on the desktop, the phone and the web, and the web build
-/// does not catch a slip, since `dart:io` compiles there and fails only
-/// when it is called.
+/// Imports only the services layer and `main.dart` may use. Code above the
+/// services runs the same on desktop, phone and web, and the web build won't
+/// catch a violation, since `dart:io` compiles there and only fails when
+/// called.
 const _platform = ['dart:io', 'dart:ffi', 'package:file/local.dart', 'package:flutter/src/widgets/_window'];
 
-/// The rules every app keeps, as tests, run from the app's folder:
+/// Defines the rules every app follows, as tests, to be run from the app's
+/// folder:
 ///
-/// - Nothing in [platformFree] (folders and files under `lib/`) imports the
-///   platform.
-/// - Nothing imports Material or Cupertino: the look is the design
-///   system's, and either would be a second one, with a second set of
-///   fonts.
-/// - What `lib/views.dart` reaches holds no view model, page, data layer or
-///   platform, so the Widgetbook can draw each view from values alone.
-/// - What draws chooses meaning, never looks: no colour, font size or
-///   duration written in, where a token is missing or a look belongs in
-///   the design system. A line that must says why with `// klaku:`, on it
-///   or the line above. `data/` and `domain/` keep time for other reasons,
-///   and are left out.
+/// - Nothing in [platformFree] (folders and files under `lib/`) imports
+///   platform libraries.
+/// - Nothing imports Material or Cupertino: the look comes from the design
+///   system, and either would add a second look with a second set of fonts.
+/// - Nothing reachable from `lib/views.dart` is a view model, a page, the data
+///   layer or a platform library, so the Widgetbook can draw every view from
+///   plain values.
+/// - UI code chooses meaning, never looks: no hard-coded colors, font sizes or
+///   durations, which mean a token is missing or a style belongs in the design
+///   system. A line that needs one must explain why with a `// klaku:` comment
+///   on it or the line above. `data/` and `domain/` are exempt, since they use
+///   time for other reasons.
 void testAppRules({required List<String> platformFree}) {
   test('nothing above the services imports the platform', () {
     expect([
@@ -50,8 +51,8 @@ void testAppRules({required List<String> platformFree}) {
 
 final _lookOfItsOwn = RegExp(r'^package:(flutter/(material|cupertino)\.dart|(material|cupertino)_ui)');
 
-/// A look written into [root]'s code, line by line, where it should come
-/// from the design system; see [testAppRules].
+/// Lines in [root]'s code that hard-code a look that should come from the
+/// design system. See [testAppRules].
 List<String> lookOffenders(Directory root) {
   final rules = {
     'writes a colour: take a role from KlakuTheme.of(context).colors, or a tone': RegExp(r'Color\(0x(?!00000000\))'),
@@ -74,8 +75,8 @@ List<String> lookOffenders(Directory root) {
   return offenders;
 }
 
-/// The Dart files at [paths]: each a file, or a folder searched through.
-/// One that is not there is no files.
+/// The Dart files at [paths], each a file or a folder searched recursively.
+/// Missing paths yield nothing.
 Iterable<File> _dartFiles(List<String> paths) sync* {
   for (final path in paths) {
     switch (FileSystemEntity.typeSync(path)) {
@@ -88,8 +89,8 @@ Iterable<File> _dartFiles(List<String> paths) sync* {
   }
 }
 
-/// What [file] imports and exports, by URI, however its directives are
-/// broken across lines.
+/// The URIs [file] imports and exports, including directives split across
+/// lines.
 Iterable<String> _imports(File file) => _directive.allMatches(file.readAsStringSync()).map((m) => m[1]!);
 
 final _directive = RegExp(r'''^(?:import|export)\s+'([^']+)'(?:\s+if\s*\([^)]*\)\s*'[^']+')*''', multiLine: true);

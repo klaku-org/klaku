@@ -11,22 +11,24 @@ import 'running_dots.dart';
 import 'surface.dart';
 import 'tooltip.dart';
 
-/// What a [KButton] is for, which sets how loud it is.
+/// A [KButton]'s purpose, which decides its visual weight.
 enum KButtonVariant {
-  /// The one thing to do here: filled with the accent. At most one in view.
+  /// The main action here: filled with the accent. At most one visible at a
+  /// time.
   primary,
 
-  /// Anything else: outlined.
+  /// Any other action: outlined.
   secondary,
 
-  /// The least: words alone, for a command among others.
+  /// The lowest emphasis: text only, for a command among others.
   ghost,
 
-  /// What destroys: filled with danger. Used where the primary would be.
+  /// A destructive action: filled with the danger color. Used in place of a
+  /// primary button.
   danger,
 }
 
-/// A button with words, and an icon before them if [icon] is given.
+/// A button with a text label, and an optional leading [icon].
 class KButton extends StatelessWidget {
   const KButton({
     required this.label,
@@ -43,15 +45,16 @@ class KButton extends StatelessWidget {
 
   final String label;
 
-  /// Null disables it. A future returned keeps the button busy until it
-  /// completes: another press does nothing, and past [KMotion.busyDelay]
-  /// running dots stand in for its words ([KAsyncPress]).
+  /// Called on press; null disables the button. If it returns a future, the
+  /// button stays busy until it completes: further presses are ignored, and
+  /// after [KMotion.busyDelay] running dots replace the label ([KAsyncPress]).
   final KPressCallback? onPressed;
 
-  /// Why it is disabled, while [onPressed] is null: its tooltip, so a
-  /// pointer, a long press and a screen reader find it, and it stays a Tab
-  /// stop to be found by the keyboard ([KPressable.focusableWhenDisabled]).
-  /// A disabled control that cannot say why leaves a person guessing.
+  /// Why the button is disabled, while [onPressed] is null. Shown as its
+  /// tooltip, so pointer, long-press and screen reader users can find it, and
+  /// the button stays a Tab stop for keyboard users
+  /// ([KPressable.focusableWhenDisabled]). A disabled control that can't
+  /// explain why leaves people guessing.
   final String? disabledReason;
 
   final KButtonVariant variant;
@@ -117,16 +120,15 @@ class KButton extends StatelessWidget {
   }
 }
 
-/// A button that is an icon alone. [tooltip] names it, on hover and to a
-/// screen reader, so it is required.
+/// An icon-only button. [tooltip] labels it, on hover and for screen readers,
+/// so it's required.
 ///
-/// Square, with no fill until hovered. [selected] leaves a wash of its own
-/// colour on it, for a toggle that is on or a menu that is open. On a
-/// coloured surface, set on its tone ([KTone]), its icon and washes are
-/// that surface's.
+/// Square, with no fill until hovered. [selected] leaves an overlay in its own
+/// color, for a toggle that's on or a menu that's open. On a colored surface
+/// set as a tone ([KTone]), its icon and overlays use that surface's colors.
 ///
-/// [primary] fills it with the accent: the one thing a screen makes, New
-/// or Add, at most one in view, as a primary [KButton] is.
+/// [primary] fills it with the accent, for the screen's main create action
+/// (New, Add). At most one visible at a time, like a primary [KButton].
 class KIconButton extends StatelessWidget {
   const KIconButton({
     required this.icon,
@@ -145,18 +147,20 @@ class KIconButton extends StatelessWidget {
   final IconData icon;
   final String tooltip;
 
-  /// Shown in the tooltip, in the app's language: `Ctrl+N`, `Strg+N`.
+  /// A keyboard shortcut shown in the tooltip, localized, e.g. `Ctrl+N` or
+  /// `Strg+N`.
   final SingleActivator? shortcut;
 
-  /// Null disables it. See [KButton.onPressed] for one that takes a while.
+  /// Called on press; null disables the button. See [KButton.onPressed] for
+  /// long-running actions.
   final KPressCallback? onPressed;
 
-  /// Why it is disabled, while [onPressed] is null: shown in its tooltip
-  /// in place of its name. See [KButton.disabledReason].
+  /// Why the button is disabled, while [onPressed] is null: shown in its
+  /// tooltip in place of its name. See [KButton.disabledReason].
   final String? disabledReason;
   final bool selected;
 
-  /// Filled with the accent: the screen's one thing to make.
+  /// Whether it's filled with the accent, as the screen's main create action.
   final bool primary;
   final FocusNode? focusNode;
   final bool autofocus;
@@ -164,16 +168,15 @@ class KIconButton extends StatelessWidget {
   /// See [KPressable.semanticIdentifier].
   final String? semanticIdentifier;
 
-  /// How far an icon button's icon sits in from its edge, at the density of
-  /// [context]: what to hang it out by so the icon lines up with an edge.
+  /// How far an icon button's icon is inset from its edge at [context]'s
+  /// density: the offset to apply so the icon lines up with an edge.
   static double opticalInset(BuildContext context) {
     final density = KlakuTheme.of(context).density;
     final width = math.max(density.minHitSize, _width(density));
     return (width - density.iconSize) / 2;
   }
 
-  /// How tall an icon button is at the density of [context], its hit area
-  /// included.
+  /// An icon button's height at [context]'s density, including its hit area.
   static double heightOf(BuildContext context) {
     final density = KlakuTheme.of(context).density;
     return math.max(density.minHitSize, density.iconButtonSize);

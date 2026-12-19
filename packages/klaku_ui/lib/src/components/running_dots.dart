@@ -4,16 +4,15 @@ import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
 
-/// Dots running along the width they are given in [color], for
-/// something under way whose length is not known: [KProgress]'s, and a
-/// button's while what it started runs. With reduced motion they stand
-/// still in the middle and pulse.
+/// Dots running across the available width in [color], for something in
+/// progress with unknown duration: used by [KProgress], and by buttons while
+/// their action runs. With reduced motion they stay in the middle and pulse.
 class RunningDots extends StatefulWidget {
   const RunningDots({required this.color, super.key});
 
   final Color color;
 
-  /// A dot's side, and how high they run.
+  /// A dot's size, and the height of the area they run in.
   static const side = KSpace.s4;
 
   @override
@@ -46,8 +45,8 @@ class _RunningDotsState extends State<RunningDots> with SingleTickerProviderStat
   }
 }
 
-/// Five dots that run in from the start, gather slowly in the middle and
-/// run out at the end, one after another.
+/// Five dots that run in from the start, slow down in the middle, and run out
+/// at the end, one after another.
 class _Dots extends CustomPainter {
   _Dots(this.t, {required this.rtl, required this.still, required this.color});
 
@@ -86,8 +85,8 @@ class _Dots extends CustomPainter {
   bool shouldRepaint(_Dots old) => old.t != t || old.rtl != rtl || old.still != still || old.color != color;
 }
 
-/// A button's [content] while what its press started runs: kept for its
-/// size, hidden, with dots running across it in [ink].
+/// A button's [content] while its action runs: kept in place for its size but
+/// hidden, with dots running across it in [ink].
 Widget busyOver(Widget content, Color ink) => Stack(
   alignment: Alignment.center,
   children: [

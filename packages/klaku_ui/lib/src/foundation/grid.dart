@@ -2,40 +2,39 @@ import 'package:flutter/widgets.dart';
 
 import 'metrics.dart';
 
-/// The layout grid every screen is set on: [columns] across, [gutter]
-/// between them, [margin] from the window's edge to the first; and under
-/// everything a [baseline] of 4px that line heights, row heights and space
-/// all fall on, so words in neighbouring columns share their lines.
+/// The layout grid every screen is laid out on: [columns] across, [gutter]
+/// between them, and [margin] from the window edge to the first column.
+/// Underneath is a 4px [baseline] that all line heights, row heights and
+/// spacing are multiples of, so text in neighbouring columns shares baselines.
 ///
-/// The columns follow the width: 4 on a phone or a narrow window, 8 on a
-/// tablet or a half screen, 12 wider. The gutter is 8px on a phone or a
-/// narrow window and 16px wider, and the margin is always two gutters: one
-/// spacing, doubled at the window's edge, so a screen's frame and the gaps
-/// inside it read as one measure. Tiles are set on the same grid: their gap
-/// is the gutter, and the frame around a list of them the margin.
+/// The column count follows the width: 4 on a phone or narrow window, 8 on a
+/// tablet or half-screen window, 12 wider. The gutter is 8px on a phone or
+/// narrow window and 16px wider, and the margin is always two gutters, so a
+/// screen's edges and its internal gaps read as one measure. Tiles use the same
+/// grid: their gap is the gutter, and the padding around a list of them is the
+/// margin.
 @immutable
 class KLayoutGrid {
   const KLayoutGrid({required this.columns, required this.gutter, required this.margin});
 
-  /// The rhythm under everything: every line height and every row's height
-  /// is a whole number of it.
+  /// The base rhythm: every line height and row height is a multiple of it.
   static const baseline = KSpace.s4;
 
-  /// A gutter for the parts of one instrument, such as a keypad's keys, set
+  /// A narrow gutter for parts of one control, such as a keypad's keys, set
   /// close so they read as one block.
   static const tight = KSpace.s4;
 
-  /// Where the column count steps up.
+  /// The widths at which the column count increases.
   static const medium = 600.0;
   static const expanded = 1024.0;
 
   final int columns;
 
-  /// Between columns, and between tiles.
+  /// The gap between columns, and between tiles.
   final double gutter;
 
-  /// From the window's edge to the first column: where a title and a row's
-  /// words start.
+  /// The space from the window edge to the first column, where titles and row
+  /// text start.
   final double margin;
 
   /// The grid for a window [width] wide.
@@ -44,8 +43,8 @@ class KLayoutGrid {
     return KLayoutGrid(columns: width < medium ? 4 : (width < expanded ? 8 : 12), gutter: gutter, margin: gutter * 2);
   }
 
-  /// The narrowest a screen is laid out for, 240px: narrower, it keeps this
-  /// width and scrolls, rather than squeeze its words.
+  /// The minimum width a screen is laid out for, 240px. Narrower, it keeps this
+  /// width and scrolls instead of squeezing its text.
   static const narrowest = 240.0;
 
   /// The grid for content [width] wide, inside the margins. Breakpoints are
@@ -58,20 +57,20 @@ class KLayoutGrid {
         : KLayoutGrid.forWidth(width + 2 * KLayoutGrid.forWidth(medium).margin);
   }
 
-  /// The grid for the room [context] is laid out in: the nearest
-  /// [KLayoutScope]'s, which every app sets at its root and a window or a
-  /// pane may set again for itself; the screen's where there is none.
+  /// The grid for [context]'s layout area: the nearest [KLayoutScope]'s (every
+  /// app sets one at its root, and windows or panes can set their own), or the
+  /// screen's if there is none.
   static KLayoutGrid of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_KLayoutGridScope>()?.grid ??
       KLayoutGrid.forWidth(MediaQuery.sizeOf(context).width);
 
-  /// How wide one column is, in content [width] wide inside the margins.
+  /// The width of one column, for content [width] wide inside the margins.
   double columnWidth(double width) => (width - gutter * (columns - 1)) / columns;
 
-  /// How wide [n] columns and the gutters between them are.
+  /// The width of [n] columns plus the gutters between them.
   double span(int n, double width) => n * columnWidth(width) + (n - 1) * gutter;
 
-  /// [value] rounded up to the baseline.
+  /// [value] rounded up to the next baseline multiple.
   static double snap(double value) => (value / baseline).ceil() * baseline;
 
   @override
@@ -85,13 +84,13 @@ class KLayoutGrid {
   String toString() => 'KLayoutGrid($columns columns, gutter $gutter, margin $margin)';
 }
 
-/// Lays [child] out on the grid for the width it is given, as a container
-/// query does on the web: a note's window on the web demo's desk, a pane of
-/// a split view and a tiled window each get the grid for their own width,
-/// not the screen's. [KLayoutGrid.of] reads it.
+/// Lays out [child] on the grid for its own available width, like a CSS
+/// container query: a note window on the web demo's desk, a split-view pane and
+/// a tiled window each get the grid for their width, not the screen's. Read
+/// with [KLayoutGrid.of].
 ///
-/// Every app has one at its root ([KlakuDefaults]); set another where a
-/// part of the screen is laid out as a screen of its own.
+/// Every app has one at its root ([KlakuDefaults]). Add another wherever part
+/// of the screen is laid out as a screen of its own.
 class KLayoutScope extends StatelessWidget {
   const KLayoutScope({required this.child, super.key});
 
@@ -107,25 +106,25 @@ class KLayoutScope extends StatelessWidget {
   );
 }
 
-/// Sets [child]'s content no wider than [maxWidth], centred in what it is
-/// given: on a wide window the content keeps a measure the eye can take in, and
-/// the room either side is margin.
+/// Limits [child]'s content to [maxWidth], centred in the available space, so
+/// on wide windows the content keeps a readable line length and the extra space
+/// becomes margin.
 ///
-/// It widens the grid's [KLayoutGrid.margin] rather than boxing [child] in,
-/// so what reads the margin (a [KPageTitle], a [KTable]'s rows, the padding
-/// round a board) lines up on the column, while a scroll view still spans
-/// the width and scrolls under a pointer anywhere across it. A window's bar
-/// stays outside it, across the whole width.
+/// It widens the grid's [KLayoutGrid.margin] instead of constraining [child],
+/// so anything that reads the margin (a [KPageTitle], a [KTable]'s rows, a
+/// board's padding) lines up with the column, while scroll views still span the
+/// full width and scroll with the pointer anywhere across it. A window bar
+/// stays outside it, spanning the full width.
 class KMeasure extends StatelessWidget {
   const KMeasure({required this.child, this.maxWidth = defaultMaxWidth, super.key});
 
   final Widget child;
 
-  /// The widest the content between the margins is.
+  /// The maximum content width between the margins.
   final double maxWidth;
 
-  /// About seven of a board's 110px cells and their gaps, or a table whose
-  /// name column still reads as one with the columns at its end.
+  /// About seven 110px board cells with their gaps, or a table whose name
+  /// column still reads together with the columns at its end.
   static const defaultMaxWidth = 880.0;
 
   @override
