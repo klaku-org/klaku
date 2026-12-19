@@ -73,6 +73,21 @@
           flutterEngine = pkgs.callPackage ./nix/flutter-engine.nix { inherit flutter; };
           desktopRun = pkgs.callPackage ./nix/desktop-run.nix { inherit nixGLIntel; };
 
+          # `klaku-desktop-web`: the desktop in a browser (apps/desktop's
+          # main_web.dart), served on a fixed port for any browser to open,
+          # with hot reload in the terminal. Arguments go to `flutter run`.
+          desktopWeb = pkgs.writeShellApplication {
+            name = "klaku-desktop-web";
+            runtimeInputs = [ pkgs.gitMinimal ];
+            text = ''
+              root="$(git rev-parse --show-toplevel)"
+              cd "$root/apps/desktop"
+              port="''${KLAKU_WEB_PORT:-8090}"
+              echo "the desktop will be at http://localhost:$port"
+              exec flutter run -d web-server --web-port "$port" -t lib/main_web.dart "$@"
+            '';
+          };
+
           # What the compositor (compositor/) builds and links against: the
           # engine, EGL and GLES, Wayland, xkbcommon, and bindgen's clang.
           compositorInputs = [
@@ -108,7 +123,7 @@
         {
           default = pkgs.mkShell ({
             # Node is for the website in site/ (11ty).
-            nativeBuildInputs = [ flutter pkgs.nodejs agentCli ]
+            nativeBuildInputs = [ flutter pkgs.nodejs agentCli desktopWeb ]
               ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux ([ nixGLIntel (appRun "notes") (appRun "calculator") (appRun "keyboard") (appRun "files") ] ++ compositorInputs)
               # scrcpy shows the phone in a window, to watch and tap it from here.
               ++ lib.optionals withAndroid [ android.platform-tools pkgs.jdk21 pkgs.scrcpy ];

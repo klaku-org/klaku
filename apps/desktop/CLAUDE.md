@@ -19,6 +19,7 @@ which the compositor routes input by.
 
 Run in the compositor with `klaku-desktop-run` (hot reload attached), on
 its own over invented windows with `flutter run -d linux` here, or in a
-browser with `flutter run -d chrome -t lib/main_web.dart` (`npm run
-demo:desktop` in `site` builds it into the site). The plan for the MVP is
-`plan.md`; open work in `todo.md`.
+browser with `klaku-desktop-web` (`lib/main_web.dart` served at
+localhost:8090, or on `KLAKU_WEB_PORT`; `npm run demo:desktop` in `site`
+builds it into the site). The plan for the MVP is `plan.md`; open work in
+`todo.md`.

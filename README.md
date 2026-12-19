@@ -26,7 +26,7 @@ nix develop
 flutter pub get            # anywhere: one workspace, one lockfile
 klaku-notes-run            # or klaku-calculator-run, klaku-files-run
 klaku-desktop-run          # the desktop, nested in a window, with hot reload
-# the desktop in a browser: in apps/desktop, flutter run -d chrome -t lib/main_web.dart
+klaku-desktop-web          # the desktop in a browser, at localhost:8090, with hot reload
 flutter analyze            # the whole workspace, from the root
 flutter test               # from an app's or package's folder
 ```
