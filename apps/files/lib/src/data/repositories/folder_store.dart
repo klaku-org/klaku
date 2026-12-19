@@ -145,9 +145,6 @@ class FolderStore extends ChangeNotifier {
   /// Creates a folder here and returns its name.
   Future<String> newFolder([String name = 'New folder']) => _changing(() => files.newFolder(_path!, name));
 
-  /// Creates an empty note here and returns its name.
-  Future<String> newNote() => _changing(() => files.newNote(_path!));
-
   /// Adds [app] here as a `.desktop` file and returns its name.
   Future<String> newApp(DesktopFile app) => _changing(() => files.newApp(_path!, app));
 

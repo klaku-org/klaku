@@ -26,7 +26,11 @@ desktop: places down the side, a table to sort). `lib/src/domain` has
 `Opener` (`xdg-open`, or a `.desktop` file's `Exec=`), and the
 `Wallpaper` behind home (`AndroidWallpaper`, the system's, drawn by
 `klaku_ui`'s `KWallpaper`); `FolderStore` is
-the folder open, read again as it changes. Run with `klaku-files-run`;
+the folder open, read again as it changes. A note is
+opened and started in Files itself, through Notes' `NoteFolder`
+(`package:klaku_notes/notes.dart`), which `FolderViewModel` holds for the
+open folder: in the window, among tiles, edited in its tile; on a phone,
+as a page over the folder (`ui/note/note_route.dart`). Run with `klaku-files-run`;
 on a phone, `flutter run` from `apps/files`, then choose it as the home
 app. Open work in `apps/files/todo.md`. The design is the canvas "Klaku Files
 as home".

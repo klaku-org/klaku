@@ -5,6 +5,7 @@ import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_files/src/data/services/environment.dart';
 import 'package:klaku_files/src/ui/access/storage_access_view.dart';
 import 'package:klaku_files/src/ui/folder/folder_page.dart';
+import 'package:klaku_notes/views.dart' show NoteView;
 import 'package:klaku_ui/klaku_ui.dart';
 
 void main() {
@@ -38,6 +39,26 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Groceries.md'), findsOneWidget, reason: 'back on the desktop');
+  });
+
+  testWidgets('a note opens as a page over the folder, its back button and Back both close it', (tester) async {
+    await show(tester);
+    await tester.tap(find.bySemanticsIdentifier('entry.Desktop'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsIdentifier('entry.Groceries.md'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NoteView), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byType(NoteView), matching: find.bySemanticsIdentifier('back')));
+    await tester.pumpAndSettle();
+    expect(find.byType(NoteView), findsNothing);
+    expect(find.text('Groceries.md'), findsOneWidget, reason: 'back on the desktop');
+
+    await tester.tap(find.bySemanticsIdentifier('entry.Groceries.md'));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(NoteView), findsNothing);
+    expect(find.text('Groceries.md'), findsOneWidget);
   });
 
   testWidgets('back on the top line goes to the folder above', (tester) async {

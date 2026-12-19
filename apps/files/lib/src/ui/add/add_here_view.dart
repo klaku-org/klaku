@@ -42,7 +42,7 @@ class AddHereView extends StatelessWidget {
         if (onNote case final onNote?)
           row(
             'New note',
-            'Untitled.md, opens in Notes',
+            'Kept here once it has words',
             const KFileIcon(swatch: KSwatchName.butter, icon: KIcons.stickyNote),
             onNote,
             'add.note',

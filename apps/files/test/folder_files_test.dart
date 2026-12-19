@@ -46,10 +46,9 @@ void main() {
     expect(FolderFiles.sizeInWords(3100000), '3.1 MB');
   });
 
-  test('a new folder or note takes the next free name', () async {
+  test('a new folder takes the next free name', () async {
     expect(await files.newFolder('$home/Desktop', 'Trips'), 'Trips 2');
-    expect(await files.newNote('$home/Desktop'), 'Untitled.md');
-    expect(await files.newNote('$home/Desktop'), 'Untitled 2.md');
+    expect(await files.newFolder('$home/Desktop', 'Trips'), 'Trips 3');
   });
 
   test('renaming will not take a name in use, nor one no file can have', () async {

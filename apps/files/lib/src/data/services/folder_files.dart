@@ -194,13 +194,6 @@ class FolderFiles {
     return free;
   }
 
-  /// Creates an empty note in [folder] and returns its name.
-  Future<String> newNote(String folder, {String name = 'Untitled.md'}) async {
-    final free = await freeName(folder, name);
-    await fs.file(fs.path.join(folder, free)).create();
-    return free;
-  }
-
   /// Adds [app] to [folder] as a `.desktop` file named after it, and returns
   /// the file name.
   Future<String> newApp(String folder, DesktopFile app) async {

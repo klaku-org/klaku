@@ -58,6 +58,10 @@ class FolderState {
   /// drawn large while it is, without being kept at that size.
   final String? editing;
 
+  /// [editing] for a note with no file in the folder yet: one just started,
+  /// or emptied. A name no file can have.
+  static const unwritten = '/new note';
+
   /// The entry named [name], if there is one.
   Entry? entry(String name) => entries.where((e) => e.name == name).firstOrNull;
 

@@ -6,6 +6,7 @@ import 'package:klaku_agent/testing.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_files/src/data/services/environment.dart';
 import 'package:klaku_files/src/ui/folder/entries.dart';
+import 'package:klaku_files/src/ui/folder/folder_state.dart';
 import 'package:klaku_files/src/ui/folder/folder_view_model.dart';
 import 'package:klaku_files/src/ui/window/files_window_page.dart';
 import 'package:klaku_notes/views.dart' show NoteView;
@@ -138,5 +139,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(vm.editing, isNull);
     expect(find.byType(NoteView), findsNothing);
+  });
+
+  testWidgets('a new note opens in a tile of its own, and is kept once it has words', (tester) async {
+    await show(tester);
+    vm.showAs(FolderLook.tiles);
+    await tester.pumpAndSettle();
+    final before = names().toList();
+    await tester.tap(find.bySemanticsIdentifier('add'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsIdentifier('add.note'));
+    await tester.pumpAndSettle();
+    final editor = find.descendant(of: find.byType(NoteView), matching: find.byType(EditableText));
+    expect(tester.widget<EditableText>(editor).focusNode.hasFocus, isTrue);
+    expect(vm.state.editing, FolderState.unwritten);
+    expect(names(), [...before, FolderState.unwritten], reason: 'nothing written yet');
+
+    await tester.enterText(editor, '# Recipes');
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pumpAndSettle();
+    expect(vm.state.editing, 'Recipes.md');
+    expect(names(), isNot(contains(FolderState.unwritten)));
+    expect(tester.widget<EditableText>(editor).focusNode.hasFocus, isTrue, reason: 'moved to its file\'s tile');
   });
 }

@@ -19,13 +19,9 @@ decided later, behind the same small interface.
    note's tile summary (`markdownSummary`) are there; the note view, which
    already fills whatever bounds it is given, and a host for it come with
    step 3.
-3. **Files hosts notes** through `NoteFolder` and `OpenNote`. Done: a
-   markdown file's tile summarized by Notes, and in the window, among
-   tiles, a note edited in its tile, drawn large while it is. Still to do:
-   "New note" opening a live note in place where the cell was held
-   (nothing written until it has text), in place of `FolderFiles.newNote`
-   and its empty `Untitled.md`; and on a phone, a note opened over the
-   folder as a page of Files' own rather than in the Notes app.
+3. **Files hosts notes** through `NoteFolder` and `OpenNote`: done. Left:
+   a new note, like a new folder, goes last rather than in the cell held
+   for it (`AddHere`'s cell is not used yet).
 4. **Notes' Android list deleted**; Notes opens a note.
 5. **One hosting interface in `klaku_window`**, served by the desktop's
    windows and by Files' grid; Notes' own desk goes (`apps/desktop/todo.md`,

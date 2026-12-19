@@ -58,6 +58,10 @@ class FolderViewModel extends ChangeNotifier {
   /// one tile to the other in one step.
   String? _editingName;
 
+  /// Whether [_editing] is drawn in its tile, rather than over the folder by
+  /// the page.
+  var _inTile = true;
+
   /// Messages for the user, as they occur.
   Stream<FilesNotice> get notices => _notices.stream;
 
@@ -80,10 +84,13 @@ class FolderViewModel extends ChangeNotifier {
   /// sort order, folders first.
   FolderState get state {
     final query = _query.toLowerCase();
+    final editing = _editingTile();
     final shown = [
       for (final entry in store.entries)
         if (query.isEmpty || _words(entry).any((w) => w.toLowerCase().contains(query))) entry,
     ]..sort(_compare);
+    // A note with no file yet is still in its tile, last.
+    if (editing == FolderState.unwritten) shown.add(TextEntry(name: editing!, excerpt: ''));
     return FolderState(
       name: store.name,
       trail: store.trail,
@@ -95,7 +102,7 @@ class FolderViewModel extends ChangeNotifier {
       query: _query,
       sortBy: _sortBy,
       ascending: _ascending,
-      editing: _editingTile(),
+      editing: editing,
     );
   }
 
@@ -241,21 +248,42 @@ class FolderViewModel extends ChangeNotifier {
     }
   }
 
-  /// Opens the note [entry] in its tile, to be edited where it sits, closing
-  /// any other. Anything that isn't a note is opened as [open] opens it.
-  Future<void> edit(Entry entry) async {
+  /// Opens the note [entry] to be edited, closing any other: in its tile, or
+  /// with [inTile] false for the page to show it over the folder, as on a
+  /// phone. Anything that isn't a note is opened as [open] opens it.
+  Future<void> edit(Entry entry, {bool inTile = true}) async {
     final here = store.path;
     if (entry is! TextEntry || here == null) return open(entry);
-    final notes = _notes?.folder == here ? _notes! : _notes = await _reopenNotes(here);
+    final notes = await _notesHere(here);
     final note = await notes.note(store.pathOf(entry.name), onClose: stopEditing);
     // Not a note to Notes, or another folder opened in the meantime.
     if (note == null || store.path != here) {
       note?.dispose();
       return open(entry);
     }
+    _startEditing(note, name: entry.name, inTile: inTile);
+  }
+
+  /// Starts a new note here, to be edited as [edit] edits one. It is written to
+  /// a file once it has text; until then, in a tile, it has one of its own
+  /// ([FolderState.unwritten]).
+  Future<void> newNote({bool inTile = true}) async {
+    final here = store.path;
+    if (here == null) return;
+    final notes = await _notesHere(here);
+    if (store.path != here) return;
+    _startEditing(notes.create(onClose: stopEditing), inTile: inTile);
+  }
+
+  /// The open folder's notes, opened the first time one is edited.
+  Future<NoteFolder> _notesHere(String folder) async =>
+      _notes?.folder == folder ? _notes! : _notes = await _reopenNotes(folder);
+
+  void _startEditing(OpenNote note, {required bool inTile, String? name}) {
     _dropEditing();
     _editing = note..addListener(_noteMoved);
-    _editingName = entry.name;
+    _editingName = name;
+    _inTile = inTile;
     notifyListeners();
   }
 
@@ -299,18 +327,19 @@ class FolderViewModel extends ChangeNotifier {
     await notes?.close();
   }
 
-  /// The tile the note being edited is drawn in: its file's name once the
-  /// folder has it, which it doesn't for a moment after a rename. A note whose
-  /// file is gone, emptied or deleted, has no tile to be drawn in.
+  /// The tile the note being edited is drawn in, if it is edited in one: its
+  /// file's name once the folder has it, which it doesn't for a moment after a
+  /// rename; or, with no file the folder lists, as for a new note or one
+  /// emptied, [FolderState.unwritten].
   String? _editingTile() {
     final note = _editing;
-    if (note == null) return null;
+    if (note == null || !_inTile) return null;
     final names = {for (final e in store.entries) e.name};
     if (note.path case final path?) {
       final name = environment.files.fs.path.basename(path);
       if (names.contains(name)) _editingName = name;
     }
-    return names.contains(_editingName) ? _editingName : null;
+    return names.contains(_editingName) ? _editingName : FolderState.unwritten;
   }
 
   /// Saves the tile arrangement at the board's width.
@@ -342,12 +371,6 @@ class FolderViewModel extends ChangeNotifier {
 
   /// Creates a folder here named [name], or the next free name.
   Future<void> newFolder(String name) => _try(() => store.newFolder(name.trim().isEmpty ? 'New folder' : name.trim()));
-
-  /// Creates an empty note here and opens it.
-  Future<void> newNote() => _try(() async {
-    final name = await store.newNote();
-    await environment.opener.open(store.pathOf(name));
-  });
 
   /// Renames [entry] to [to]. Fails with a message for the dialog to show.
   Future<void> rename(Entry entry, String to) => store.rename(entry.name, to.trim());

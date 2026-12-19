@@ -5,6 +5,7 @@ import 'package:klaku_files/src/data/services/opener.dart';
 import 'package:klaku_files/src/domain/entry.dart';
 import 'package:klaku_files/src/domain/place.dart';
 import 'package:klaku_files/src/ui/folder/entries.dart';
+import 'package:klaku_files/src/ui/folder/folder_state.dart';
 import 'package:klaku_files/src/ui/folder/folder_view_model.dart';
 import 'package:klaku_ui/klaku_ui.dart' show KTileSize;
 
@@ -99,12 +100,10 @@ void main() {
     expect(vm.state.entries.map((e) => e.name), containsAll(['Groceries.md', 'Lease 2026.pdf']));
   });
 
-  test('a new folder takes the next free name, and a new note opens', () async {
+  test('a new folder takes the next free name', () async {
     await vm.go('$home/Desktop');
     await vm.newFolder('Trips');
     expect(vm.state.entries.whereType<FolderEntry>().map((e) => e.name), ['Trips', 'Trips 2']);
-    await vm.newNote();
-    expect(opener.opened, ['$home/Desktop/Untitled.md']);
   });
 
   test('things moved into a folder or a place can be moved back, and to the trash is thrown away', () async {
@@ -192,6 +191,26 @@ void main() {
       await vm.edit(named('Lease 2026.pdf'));
       expect(vm.editing, isNull);
       expect(opener.opened, ['$home/Desktop/Lease 2026.pdf']);
+    });
+
+    test('a new note has a tile of its own, last, and nothing is written for it', () async {
+      final before = vm.state.entries.map((e) => e.name).toList();
+      await vm.newNote();
+      expect(vm.state.editing, FolderState.unwritten);
+      expect(vm.state.entries.map((e) => e.name), [...before, FolderState.unwritten]);
+      expect(vm.state.layout(4).places[FolderState.unwritten]!.size, KTileSize.large);
+      vm.stopEditing();
+      await vm.store.reload();
+      expect(vm.state.entries.map((e) => e.name), before);
+      expect(opener.opened, isEmpty);
+    });
+
+    test('opened to be shown over the folder, it has no tile', () async {
+      await vm.edit(named('Groceries.md'), inTile: false);
+      expect(vm.editing, isNotNull);
+      expect(vm.state.editing, isNull);
+      await vm.newNote(inTile: false);
+      expect(vm.state.entries.map((e) => e.name), isNot(contains(FolderState.unwritten)));
     });
 
     test('another folder opened, it is closed', () async {
