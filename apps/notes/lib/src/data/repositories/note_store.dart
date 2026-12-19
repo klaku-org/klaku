@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:file/file.dart' show FileSystemException;
 import 'package:flutter/foundation.dart';
+import 'package:klaku_app/klaku_app.dart' show FolderLayout;
+import 'package:klaku_ui/klaku_ui.dart' show KSwatchName;
 
 import '../../domain/note.dart';
 import '../../domain/note_color.dart';
@@ -14,10 +17,14 @@ import 'note_book.dart';
 /// The text is the note, stored in a file named after its title
 /// (`Groceries.md`), using the same naming as Obsidian so the folder stays
 /// usable as a vault. A note without a title is named after when it was first
-/// written (`Untitled 2026-12-08 14.32.md`) until it gets one. Its color, size,
-/// position and open state are layout, stored separately and keyed by file
-/// name. That layout file is only a cache: if it's missing, unreadable or
-/// stale, notes lose their color and position, nothing more.
+/// written (`Untitled 2026-12-08 14.32.md`) until it gets one.
+///
+/// Its color is its tile's color in Klaku Files, kept in the folder's layout
+/// and followed as Files or anything else changes it; the default color is
+/// kept as no color at all. Its window's size, position and open state belong
+/// to this device, stored separately and keyed by file name. Both are only
+/// caches: if one is missing, unreadable or stale, notes lose their color or
+/// position, nothing more.
 ///
 /// A note's id identifies it for this run only, not its file. The file is
 /// renamed when the title changes, but the note keeps its id, and its window,
@@ -42,6 +49,11 @@ class NoteStore extends NoteBook {
   final Map<String, Timer> _pendingText = {};
   final Map<String, Timer> _pendingRename = {};
   Timer? _pendingLayout;
+  Timer? _pendingColors;
+
+  /// Changes to the folder's layout still being written. While any is, the
+  /// layout on disk is behind the notes' colors here, so it isn't read back.
+  final _coloring = <Future<void>>{};
 
   /// Each note's pending file operations, chained so a rename never happens in
   /// the middle of a write to the old name.
@@ -95,6 +107,7 @@ class NoteStore extends NoteBook {
     _notes[id] = Note(id: id, text: onDisk.text, modified: onDisk.modified);
     _names[id] = name;
     if (followsTitle(name, onDisk.text)) _following.add(id);
+    _scheduleColors();
     notifyListeners();
     return id;
   }
@@ -118,6 +131,9 @@ class NoteStore extends NoteBook {
 
   Future<void> _load() async {
     final layouts = await _files.readLayouts();
+    final swatches = await _files.readSwatches();
+    // Colors earlier versions kept with the windows, on this device alone.
+    final adopted = <String, NoteColor>{};
     var migrated = false;
     for (var (:name, :text, :modified) in await _files.readNotes()) {
       // Layout was keyed by the file's stem when that was the note's id.
@@ -135,10 +151,26 @@ class NoteStore extends NoteBook {
         }
       }
       final id = newNoteId();
-      final note = Note(id: id, text: text, modified: modified);
-      _notes[id] = layout is Map<String, Object?> ? _withLayout(note, layout) : note;
+      var note = Note(id: id, text: text, modified: modified);
+      if (layout is Map<String, Object?>) note = _withLayout(note, layout);
+      if (swatches[name] case final swatch?) {
+        note = note.copyWith(color: NoteColor.ofSwatch(swatch));
+      } else if (note.color != NoteColor.yellow) {
+        adopted[name] = note.color;
+      }
+      _notes[id] = note;
       _names[id] = name;
       if (followsTitle(name, text)) _following.add(id);
+    }
+    if (adopted.isNotEmpty) {
+      await _updateFolderLayout((layout) {
+        for (final MapEntry(key: name, value: color) in adopted.entries) {
+          layout = layout.recoloured(name, _swatchOf(color));
+        }
+        return layout;
+      });
+      // Written again without them, so they're adopted only once.
+      migrated = true;
     }
     if (migrated) await _writeLayout();
   }
@@ -151,6 +183,7 @@ class NoteStore extends NoteBook {
       (event) => switch (event) {
         NoteFileMoved(:final from, :final to) => _moved(from, to),
         NoteFileChanged(:final name) => _reread(name),
+        FolderLayoutChanged() => _scheduleColors(),
       },
       // Without a watch the app still works; outside edits wait for a restart.
       onError: (Object _) {},
@@ -169,6 +202,8 @@ class NoteStore extends NoteBook {
         _following.remove(id);
       }
       _scheduleLayout();
+      // Its color is kept by name; whoever renamed it may have moved it.
+      _scheduleColors();
       return;
     }
     // A file renamed into place, or a note renamed to what is not a note.
@@ -203,6 +238,7 @@ class NoteStore extends NoteBook {
       _notes[id] = Note(id: id, text: onDisk.text, modified: onDisk.modified);
       _names[id] = name;
       if (followsTitle(name, onDisk.text)) _following.add(id);
+      _scheduleColors();
     } else if (note.text != onDisk.text) {
       _notes[note.id] = note.copyWith(text: onDisk.text, modified: onDisk.modified);
       // Edited elsewhere: the file keeps following only if its name still
@@ -243,7 +279,10 @@ class NoteStore extends NoteBook {
     final note = _notes[id];
     if (note == null || note.color == color) return;
     _notes[id] = note.copyWith(color: color);
-    _scheduleLayout();
+    // One not yet written is colored once it is.
+    if (_names[id] case final name?) {
+      unawaited(_updateFolderLayout((layout) => layout.recoloured(name, _swatchOf(color))));
+    }
     notifyListeners();
   }
 
@@ -272,7 +311,10 @@ class NoteStore extends NoteBook {
     _following.remove(id);
     notifyListeners();
     final name = _names.remove(id);
-    if (name != null) await _serially(id, () => _files.deleteNote(name));
+    if (name != null) {
+      await _serially(id, () => _files.deleteNote(name));
+      await _updateFolderLayout((layout) => layout.forgetting(name));
+    }
     _scheduleLayout();
   }
 
@@ -288,6 +330,7 @@ class NoteStore extends NoteBook {
       await _rename(id);
     }
     await Future.wait(_fileWork.values.toList());
+    await Future.wait(_coloring.toList());
     if (_pendingLayout != null) {
       _pendingLayout!.cancel();
       _pendingLayout = null;
@@ -319,13 +362,22 @@ class NoteStore extends NoteBook {
         _names.remove(id);
         _following.add(id);
         _scheduleLayout();
-        return _files.deleteNote(name);
+        await _files.deleteNote(name);
+        return _updateFolderLayout((layout) => layout.forgetting(name));
       }
       if (name == null) {
-        _names[id] = uniqueName(firstNameFor(note.text, DateTime.now()), '.md', (n) => _isTaken(n, except: id));
+        final named = uniqueName(firstNameFor(note.text, DateTime.now()), '.md', (n) => _isTaken(n, except: id));
+        _names[id] = named;
         _scheduleLayout();
+        await _files.writeNote(named, note.text);
+        // Its color, chosen before it had a file to be kept by.
+        final color = _notes[id]?.color ?? note.color;
+        if (color != NoteColor.yellow) {
+          await _updateFolderLayout((layout) => layout.recoloured(named, _swatchOf(color)));
+        }
+        return;
       }
-      await _files.writeNote(_names[id]!, note.text);
+      await _files.writeNote(name, note.text);
     });
   }
 
@@ -344,8 +396,54 @@ class NoteStore extends NoteBook {
         _scheduleLayout();
       } on NoteFilesException {
         // Taken in the meantime, or the old file gone: it keeps its name.
+        return;
       }
+      // Its color, and its tile's size and place in Files, go with it.
+      await _updateFolderLayout((layout) => layout.renamed(name, target));
     });
+  }
+
+  /// [color] as the folder's layout keeps it: the default color as none.
+  static KSwatchName? _swatchOf(NoteColor color) => color == NoteColor.yellow ? null : color.swatchName;
+
+  /// Applies [change] to the folder's layout. A folder that can't be written
+  /// keeps its colors as they were, and the notes keep theirs here.
+  Future<void> _updateFolderLayout(FolderLayout Function(FolderLayout layout) change) {
+    late final Future<void> work;
+    work = () async {
+      try {
+        await _files.updateFolderLayout(change);
+      } on FileSystemException {
+        // Not kept; the colors here stand until the app closes.
+      } finally {
+        _coloring.remove(work);
+      }
+    }();
+    _coloring.add(work);
+    return work;
+  }
+
+  /// Reads the notes' colors from the folder's layout once its events stop.
+  void _scheduleColors() {
+    _pendingColors?.cancel();
+    _pendingColors = Timer(_settle, _readColors);
+  }
+
+  Future<void> _readColors() async {
+    _pendingColors = null;
+    // A write of this app's own is coming; its event reads the colors again.
+    if (_coloring.isNotEmpty) return;
+    final swatches = await _files.readSwatches();
+    if (_coloring.isNotEmpty) return;
+    var changed = false;
+    for (final MapEntry(key: id, value: name) in _names.entries) {
+      final note = _notes[id];
+      final color = NoteColor.ofSwatch(swatches[name]);
+      if (note == null || note.color == color) continue;
+      _notes[id] = note.copyWith(color: color);
+      changed = true;
+    }
+    if (changed) notifyListeners();
   }
 
   void _scheduleLayout() {
@@ -362,7 +460,6 @@ class NoteStore extends NoteBook {
   });
 
   static Map<String, Object?> _layoutOf(Note note) => {
-    'color': note.color.name,
     'open': note.open,
     'width': note.size.width,
     'height': note.size.height,
@@ -370,7 +467,8 @@ class NoteStore extends NoteBook {
   };
 
   /// [note] with a saved layout applied. Missing or malformed values keep their
-  /// defaults.
+  /// defaults. A color is there only from earlier versions, to be adopted into
+  /// the folder's layout.
   static Note _withLayout(Note note, Map<String, Object?> json) {
     final w = json['width'], h = json['height'];
     final x = json['x'], y = json['y'];
@@ -392,10 +490,15 @@ class NoteStore extends NoteBook {
       timer.cancel();
     }
     _pendingLayout?.cancel();
+    _pendingColors?.cancel();
     super.dispose();
   }
 
   @visibleForTesting
   bool get hasPendingWrites =>
-      _pendingText.isNotEmpty || _pendingRename.isNotEmpty || _fileWork.isNotEmpty || _pendingLayout != null;
+      _pendingText.isNotEmpty ||
+      _pendingRename.isNotEmpty ||
+      _fileWork.isNotEmpty ||
+      _pendingLayout != null ||
+      _coloring.isNotEmpty;
 }

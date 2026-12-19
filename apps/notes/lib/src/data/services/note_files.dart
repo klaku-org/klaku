@@ -4,7 +4,8 @@ import 'dart:convert';
 import 'dart:io' show FileSystemMoveEvent;
 
 import 'package:file/file.dart';
-import 'package:klaku_app/klaku_app.dart' show JsonFile, writeAtomically;
+import 'package:klaku_app/klaku_app.dart' show FolderLayout, FolderLayoutFile, JsonFile, writeAtomically;
+import 'package:klaku_ui/klaku_ui.dart' show KSwatchName;
 
 /// Note storage, with no knowledge of what a note is: a folder of files on a
 /// [FileSystem], the real disk on desktop and phone, or an in-memory one for
@@ -12,9 +13,11 @@ import 'package:klaku_app/klaku_app.dart' show JsonFile, writeAtomically;
 ///
 /// Each note's text is its own file in [folder], named after its title
 /// (`Groceries.md`) and containing only the text, so the folder can be grepped,
-/// synced, and opened in any editor, including Obsidian. The layout of all
-/// notes goes in the file at [layoutPath], as one JSON object keyed by file
-/// name.
+/// synced, and opened in any editor, including Obsidian. Each note's color is
+/// kept in the folder's own layout, which Klaku Files reads and writes too
+/// ([readSwatches]); where each note's window is goes in the file at
+/// [layoutPath], as one JSON object keyed by file name, since that belongs to
+/// this device alone.
 class NoteFiles {
   NoteFiles({required this.fs, required String folder, required this.layoutPath})
     : folder = fs.directory(folder).absolute.path;
@@ -69,6 +72,11 @@ class NoteFiles {
     }
     String nameOf(String path) => fs.path.basename(path);
     yield* events.map((event) {
+      // Written by renaming a temporary file over it.
+      if (event case FileSystemMoveEvent(:final destination?) when nameOf(destination) == FolderLayoutFile.name) {
+        return const FolderLayoutChanged();
+      }
+      if (nameOf(event.path) == FolderLayoutFile.name) return const FolderLayoutChanged();
       if (event case FileSystemMoveEvent(:final destination?)) {
         return NoteFileMoved(nameOf(event.path), nameOf(destination));
       }
@@ -109,6 +117,15 @@ class NoteFiles {
   };
 
   Future<void> writeLayouts(Map<String, Object?> layouts) => JsonFile(fs.file(layoutPath)).write({'notes': layouts});
+
+  /// The tile color of each file in [folder], by name, as the folder's layout
+  /// keeps it for Klaku Files and every app that shows the folder.
+  Future<Map<String, KSwatchName>> readSwatches() async => (await FolderLayoutFile(fs, folder).read()).swatches;
+
+  /// Applies [change] to the folder's layout as it is on disk. Throws a
+  /// [FileSystemException] if the folder can't be written.
+  Future<void> updateFolderLayout(FolderLayout Function(FolderLayout layout) change) =>
+      FolderLayoutFile(fs, folder).update(change);
 
   /// The path of note [name].
   String pathOf(String name) => fs.path.join(folder, name);
@@ -171,6 +188,12 @@ sealed class NoteFileEvent {
 final class NoteFileChanged extends NoteFileEvent {
   const NoteFileChanged(this.name);
   final String name;
+}
+
+/// The folder's layout was written, by this app or another, such as Files
+/// coloring a note's tile.
+final class FolderLayoutChanged extends NoteFileEvent {
+  const FolderLayoutChanged();
 }
 
 /// [from] was renamed to [to] within the folder. Either may not be a note, e.g.

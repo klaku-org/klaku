@@ -10,8 +10,10 @@ branch, from before the workspace. Paths below are in `apps/notes`.
 - `lib/src/domain`: the immutable `Note`, `NoteColor`, and the
   markdown parser (`markdown/`), whose nodes know their source offsets.
 - `lib/src/data/services`: I/O with no rules. Files go through
-  `package:file`'s `FileSystem`: `NoteFiles` (the notes folder, layout, and
-  its watch) and `SettingsFile` are written once against it, on
+  `package:file`'s `FileSystem`: `NoteFiles` (the notes folder, each
+  note's colour in the folder's `.layout.json` shared with Files, the
+  windows' layout, and its watch) and `SettingsFile` are written once
+  against it, on
   `LocalFiles.fs` on the desktop and the phone and a `MemoryFileSystem` in
   the web demo and tests. Other platform services are interfaces:
   `WindowPlatform` (`nativeWindowPlatform`, over `klaku_window`'s `Gtk`; the

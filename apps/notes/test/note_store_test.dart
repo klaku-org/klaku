@@ -3,10 +3,12 @@ import 'dart:ui';
 
 import 'package:file/local.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:klaku_app/klaku_app.dart' show FolderLayoutFile;
 import 'package:klaku_notes/src/data/repositories/note_store.dart';
 import 'package:klaku_notes/src/data/services/note_files.dart';
 import 'package:klaku_notes/src/domain/note.dart';
 import 'package:klaku_notes/src/domain/note_color.dart';
+import 'package:klaku_ui/klaku_ui.dart' show KSwatchName;
 
 /// The file name format for a note without a title, e.g.
 /// `Untitled 2026-12-08 14.32.md`.
@@ -175,6 +177,67 @@ void main() {
     expect(store[id], isNull);
   });
 
+  group('a note\'s color is its tile\'s in Files', () {
+    FolderLayoutFile folderLayout() => FolderLayoutFile(const LocalFileSystem(), notesDir.path);
+
+    test('kept in the folder\'s layout, the default as none', () async {
+      final store = await open();
+      final blue = store.create().id;
+      final plain = store.create().id;
+      store
+        ..setText(blue, '# Blue')
+        ..setColor(blue, NoteColor.blue)
+        ..setText(plain, '# Plain');
+      await store.flush();
+      expect((await folderLayout().read()).swatches, {'Blue.md': KSwatchName.sky});
+      expect(await layoutFile.readAsString(), isNot(contains('color')), reason: 'not kept with the windows');
+    });
+
+    test('a color chosen before the note has a file is kept once it has one', () async {
+      final store = await open();
+      final id = store.create(color: NoteColor.pink).id;
+      await store.flush();
+      store.setText(id, '# Pink');
+      await store.flush();
+      expect((await folderLayout().read()).swatches, {'Pink.md': KSwatchName.rose});
+    });
+
+    test('it goes with a rename, and is forgotten with the note', () async {
+      final store = await open();
+      final id = store.create().id;
+      store
+        ..setText(id, '# G')
+        ..setColor(id, NoteColor.green);
+      await store.flush();
+      store.setText(id, '# Groceries');
+      await store.flush();
+      expect((await folderLayout().read()).swatches, {'Groceries.md': KSwatchName.sage});
+      await store.delete(id);
+      expect((await folderLayout().read()).swatches, isEmpty);
+    });
+
+    test('the color Files chose is the note\'s', () async {
+      await notesDir.create(recursive: true);
+      await File('${notesDir.path}/Mine.md').writeAsString('# Mine');
+      await folderLayout().update((layout) => layout.recoloured('Mine.md', KSwatchName.graphite));
+      expect(withText(await open(), '# Mine').color, NoteColor.charcoal);
+    });
+
+    test('one kept with the windows by an earlier version is moved to the folder, once', () async {
+      await notesDir.create(recursive: true);
+      await File('${notesDir.path}/Old.md').writeAsString('# Old');
+      await layoutFile.parent.create(recursive: true);
+      await layoutFile.writeAsString('{"notes": {"Old.md": {"color": "purple", "open": true}}}');
+      expect(withText(await open(), '# Old').color, NoteColor.purple);
+      expect((await folderLayout().read()).swatches, {'Old.md': KSwatchName.lilac});
+      expect(await layoutFile.readAsString(), isNot(contains('color')));
+
+      // Set back to the default in Files, it stays so.
+      await folderLayout().update((layout) => layout.recoloured('Old.md', null));
+      expect(withText(await open(), '# Old').color, NoteColor.yellow);
+    });
+  });
+
   group('watching the folder', () {
     /// Waits until [condition] holds, which the folder's events eventually make
     /// true.
@@ -211,6 +274,18 @@ void main() {
       await eventually(() => store.notes.any((n) => n.text == 'synced in'));
       await file.delete();
       await eventually(() => store.notes.isEmpty);
+    });
+
+    test('a color chosen in Files shows up', () async {
+      await notesDir.create(recursive: true);
+      await File('${notesDir.path}/Mine.md').writeAsString('# Mine');
+      final store = await watching();
+      final id = withText(store, '# Mine').id;
+      await FolderLayoutFile(
+        const LocalFileSystem(),
+        notesDir.path,
+      ).update((layout) => layout.recoloured('Mine.md', KSwatchName.sky));
+      await eventually(() => store[id]!.color == NoteColor.blue);
     });
 
     test('a note renamed elsewhere stays the same note', () async {

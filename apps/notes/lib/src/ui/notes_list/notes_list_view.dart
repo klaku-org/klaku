@@ -4,7 +4,6 @@ import 'package:klaku_window/klaku_window.dart';
 
 import '../../domain/note.dart';
 import '../core/confirm_delete.dart';
-import '../core/notes_theme.dart';
 
 /// All notes, open or not, newest first, drawn from [notes] alone.
 ///

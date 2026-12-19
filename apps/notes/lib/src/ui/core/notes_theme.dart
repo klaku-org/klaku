@@ -16,18 +16,8 @@ Widget notesApp(Widget home, {double textScale = 1}) => KlakuApp(
   ),
 );
 
-/// The design system swatch for each note color.
+/// How a note color looks.
 extension NoteColorSwatch on NoteColor {
-  KSwatchName get swatchName => switch (this) {
-    NoteColor.yellow => KSwatchName.butter,
-    NoteColor.green => KSwatchName.sage,
-    NoteColor.pink => KSwatchName.rose,
-    NoteColor.purple => KSwatchName.lilac,
-    NoteColor.blue => KSwatchName.sky,
-    NoteColor.gray => KSwatchName.stone,
-    NoteColor.charcoal => KSwatchName.graphite,
-  };
-
   /// This color's swatch in [context]'s theme, light or dark.
   KSwatch swatchIn(BuildContext context) => KlakuTheme.of(context).swatches[swatchName];
 }
