@@ -285,12 +285,39 @@ void main() {
       expect([for (final w in app.notes) w.viewModel.note!.text], ['Just now']);
     });
 
-    test('a file outside the notes folder brings up the list instead', () async {
+    test('a file that is not a note brings up the list instead', () async {
       final (app, _) = await start();
-      final elsewhere = File('${root.path}/elsewhere.md')..writeAsStringSync('not here');
-      await app.handle('open ${elsewhere.path}');
+      final picture = File('${root.path}/Desktop/photo.jpg')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('not a note');
+      await app.handle('open ${picture.path}');
       expect(app.notes, isEmpty);
       expect(platform.lists.single.activations, 1);
+    });
+
+    test('a note in another folder opens there, and its folder is let go with its window', () async {
+      final store = await NoteStore.open(files);
+      final app = NotesAppViewModel(
+        store: store,
+        platform: platform,
+        quit: () async => quit.complete(),
+        folderOf: (path) => NoteFiles(fs: const LocalFileSystem(), folder: File(path).parent.path),
+      )..start();
+      final groceries = File('${root.path}/Desktop/Groceries.md')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('# Groceries\nmilk');
+      await app.handle('open ${groceries.path}');
+      final note = app.notes.single.viewModel;
+      expect(note.note!.text, '# Groceries\nmilk');
+
+      note.setText('# Groceries\nmilk, eggs');
+      app.closeNote(note.id);
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      expect(groceries.readAsStringSync(), '# Groceries\nmilk, eggs');
+      expect(
+        Directory(files.folder).existsSync() ? Directory(files.folder).listSync() : const <FileSystemEntity>[],
+        isEmpty,
+      );
     });
 
     test('launched with files, the app opens them without the list', () async {

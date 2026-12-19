@@ -15,13 +15,24 @@ import 'settings_file.dart';
 /// shared storage it requests access to; `main.dart` builds what it needs
 /// there.
 class NotesEnvironment {
-  const NotesEnvironment({required this.settings, required this.notesIn, required this.windows, this.autostart});
+  const NotesEnvironment({
+    required this.settings,
+    required this.notesIn,
+    required this.folderOf,
+    required this.windows,
+    this.autostart,
+  });
 
   final SettingsFile settings;
 
   /// The notes in the folder chosen in settings, or in the platform's default
   /// folder when [chosen] is null.
   final NoteFiles Function(String? chosen) notesIn;
+
+  /// The notes in the folder of the file at a path, for a note opened from
+  /// another folder than the notes folder, as Files opens one. They keep no
+  /// windows' layout.
+  final NoteFiles Function(String path) folderOf;
 
   final WindowPlatform windows;
 

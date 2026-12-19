@@ -21,6 +21,7 @@ Future<Widget> sampleNotesApp(WindowPlatform windows) async {
   final environment = NotesEnvironment(
     settings: SettingsFile(fs.file('/config/settings.json')),
     notesIn: (_) => notes,
+    folderOf: (path) => NoteFiles(fs: fs, folder: fs.file(path).parent.path),
     windows: windows,
   );
   final store = await NoteStore.open(environment.notesIn(null));
@@ -30,6 +31,7 @@ Future<Widget> sampleNotesApp(WindowPlatform windows) async {
     platform: environment.windows,
     settings: await SettingsStore.open(environment.settings),
     autostart: environment.autostart,
+    folderOf: environment.folderOf,
     // The page goes on when the last window closes: the list comes back.
     quit: () async => app.showList(),
   );

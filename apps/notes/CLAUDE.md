@@ -53,8 +53,9 @@ branch, from before the workspace. Paths below are in `apps/notes`.
   takes all-files access (the storage permission before Android 11), asked
   for on first start.
 - `klaku-notes --new` starts a note and `klaku-notes path/to/Note.md` opens
-  one; a second launch hands its requests to the app already running over
-  the same folder. `linux/org.klaku.Notes.desktop` declares both for a
+  one, in the notes folder or any other (that folder's notes read while
+  one of them is open); a second launch hands its requests to the app
+  already running over the same notes folder. `linux/org.klaku.Notes.desktop` declares both for a
   launcher and "Open with" (installed by packaging, not yet written).
 - Notes are files named for their `# ` titles; how, in
   `lib/src/domain/note_names.dart`.

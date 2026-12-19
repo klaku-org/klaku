@@ -4,6 +4,7 @@ import 'package:klaku_window/klaku_window.dart';
 import '../../data/repositories/note_store.dart';
 import '../../data/repositories/settings_store.dart';
 import '../../data/services/autostart.dart';
+import '../../data/services/note_files.dart';
 import '../../domain/note.dart';
 import '../note/note_view_model.dart';
 import '../notes_list/notes_list_view_model.dart';
@@ -13,9 +14,12 @@ import 'window_note_host.dart';
 /// The desktop app's windows: the notes list, the settings, and one window per
 /// open note.
 ///
-/// An already open note is raised rather than opened twice, because two windows
-/// on one note is how edits get lost. Closing the list leaves notes open; the
-/// app exits when its last window closes.
+/// A note is in the notes folder, or in any other folder a file is opened
+/// from, as Files opens one: that folder's notes are read when it is, and
+/// let go with its last window. An already open note is raised rather than
+/// opened twice, because two windows on one note is how edits get lost.
+/// Closing the list leaves notes open; the app exits when its last window
+/// closes.
 class NotesAppViewModel extends ChangeNotifier {
   NotesAppViewModel({
     required this._store,
@@ -24,6 +28,7 @@ class NotesAppViewModel extends ChangeNotifier {
     SettingsStore? settings,
     this._autostart,
     this._relaunch,
+    this._folderOf,
     void Function(String message)? warn,
   }) : settings = settings ?? SettingsStore.memory(),
        _warn = warn ?? debugPrint {
@@ -47,6 +52,16 @@ class NotesAppViewModel extends ChangeNotifier {
   /// as in the web demo, the notes stay where they are.
   final Future<void> Function()? _relaunch;
 
+  /// The notes in the folder of the file at a path, for a note opened from
+  /// outside the notes folder. When null, only the notes folder's open.
+  final NoteFiles Function(String path)? _folderOf;
+
+  /// The notes of other folders with a note open, by folder.
+  final Map<String, NoteStore> _folders = {};
+
+  /// The store of each open note, the notes folder's or another's.
+  final Map<String, NoteStore> _storeOf = {};
+
   AppWindow<NotesListViewModel>? _list;
   AppWindow<SettingsViewModel>? _settingsWindow;
   final Map<String, AppWindow<NoteViewModel>> _notes = {};
@@ -65,7 +80,7 @@ class NotesAppViewModel extends ChangeNotifier {
   /// notes left open; if there are none, it exits.
   void start([List<String> requests = const ['show']]) {
     for (final note in _store.notes) {
-      if (note.open) _openWindow(note);
+      if (note.open) _openWindow(_store, note);
     }
     requests.forEach(handle);
     if (requests.isEmpty) _quitIfDone();
@@ -80,13 +95,41 @@ class NotesAppViewModel extends ChangeNotifier {
     showList();
   }
 
-  /// Opens the note in the file at [path]. A file that isn't a note in the
-  /// notes folder can't be opened, and shows the list instead.
+  /// Opens the note in the file at [path], in the notes folder or any other. A
+  /// file that isn't a note can't be opened, and shows the list instead.
   Future<void> openPath(String path) async {
-    final id = await _store.noteAt(path);
-    if (id != null) return openNote(id);
-    _warn('klaku-notes: $path is not a note in $notesFolder');
+    if (await _store.noteAt(path) case final id?) return openNote(id);
+    final store = await _storeAt(path);
+    if (await store?.noteAt(path) case final id?) return _openWindow(store!, store[id]!);
+    _warn('klaku-notes: $path is not a note');
     showList();
+  }
+
+  /// The notes of the folder [path] is in, read the first time one of them is
+  /// opened and followed from then on. Null where only the notes folder opens.
+  Future<NoteStore?> _storeAt(String path) async {
+    final folderOf = _folderOf;
+    if (folderOf == null) return null;
+    final files = folderOf(path);
+    if (_folders[files.folder] case final open?) return open;
+    final store = await NoteStore.open(files);
+    // Opened twice at once: the first stands.
+    if (_folders[files.folder] case final first?) {
+      store.dispose();
+      return first;
+    }
+    return _folders[files.folder] = store
+      ..watchFolder()
+      ..addListener(_closeVanished);
+  }
+
+  /// Lets go of [store], another folder's, once none of its notes is open.
+  Future<void> _releaseIfDone(NoteStore store) async {
+    if (identical(store, _store) || _storeOf.values.any((s) => identical(s, store))) return;
+    _folders.remove(store.folder);
+    store.removeListener(_closeVanished);
+    await store.flush();
+    store.dispose();
   }
 
   void showList() {
@@ -172,15 +215,17 @@ class NotesAppViewModel extends ChangeNotifier {
     await relaunch();
   }
 
-  /// Creates a new note in the default color from settings.
-  void newNote() => _openWindow(_store.create(color: settings.settings.defaultColor), autofocus: true);
+  /// Creates a new note, in the notes folder, in the default color from
+  /// settings.
+  void newNote() => _openWindow(_store, _store.create(color: settings.settings.defaultColor), autofocus: true);
 
+  /// Opens note [id] of the notes folder.
   void openNote(String id) {
     final note = _store[id];
-    if (note != null) _openWindow(note);
+    if (note != null) _openWindow(_store, note);
   }
 
-  void _openWindow(Note note, {bool autofocus = false}) {
+  void _openWindow(NoteStore store, Note note, {bool autofocus = false}) {
     final existing = _notes[note.id];
     if (existing != null) {
       existing.window.activate();
@@ -194,11 +239,12 @@ class NotesAppViewModel extends ChangeNotifier {
     );
     if (note.position case final position?) window.moveTo(position);
     window.addListener(() => _remember(note.id, window));
-    _store.setOpen(note.id, open: true);
+    store.setOpen(note.id, open: true);
+    _storeOf[note.id] = store;
     _notes[note.id] = AppWindow(
       window,
       NoteViewModel(
-        book: _store,
+        book: store,
         id: note.id,
         host: WindowNoteHost(window, frameless: _platform.frameless),
         autofocus: autofocus,
@@ -210,52 +256,58 @@ class NotesAppViewModel extends ChangeNotifier {
   /// Saves the note's size and position as reported by the window manager.
   void _remember(String id, PlatformWindow window) {
     if (!_notes.containsKey(id)) return;
-    _store.setFrame(id, size: window.contentSize, position: window.position);
+    _storeOf[id]?.setFrame(id, size: window.contentSize, position: window.position);
   }
 
   /// Closes a note. An empty note isn't kept: closing it is the same as never
   /// having written it.
   void closeNote(String id) {
     final window = _notes.remove(id);
-    if (window == null) return;
+    final store = _storeOf.remove(id);
+    if (window == null || store == null) return;
     notifyListeners();
     window.dispose();
-    if (_store[id]?.isEmpty ?? false) {
-      _store.delete(id);
+    if (store[id]?.isEmpty ?? false) {
+      store.delete(id);
     } else {
-      _store.setOpen(id, open: false);
+      store.setOpen(id, open: false);
     }
+    _releaseIfDone(store);
     _quitIfDone();
   }
 
   Future<void> deleteNote(String id) async {
     final window = _notes.remove(id);
+    final store = _storeOf.remove(id) ?? _store;
     if (window != null) {
       notifyListeners();
       window.dispose();
     }
-    await _store.delete(id);
+    await store.delete(id);
+    await _releaseIfDone(store);
     await _quitIfDone();
   }
 
   /// Closes the windows of notes deleted outside the app.
   void _closeVanished() {
     final gone = [
-      for (final id in _notes.keys)
-        if (_store[id] == null) id,
+      for (final MapEntry(key: id, value: store) in _storeOf.entries)
+        if (store[id] == null) id,
     ];
     if (gone.isEmpty) return;
     final windows = [for (final id in gone) _notes.remove(id)!];
+    final stores = {for (final id in gone) _storeOf.remove(id)!};
     notifyListeners();
     for (final window in windows) {
       window.dispose();
     }
+    stores.forEach(_releaseIfDone);
     _quitIfDone();
   }
 
   Future<void> _quitIfDone() async {
     if (_list != null || _settingsWindow != null || _notes.isNotEmpty) return;
-    await _store.flush();
+    await Future.wait([_store.flush(), for (final store in _folders.values) store.flush()]);
     await _quit();
   }
 }

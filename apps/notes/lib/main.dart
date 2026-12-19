@@ -55,6 +55,7 @@ Future<void> main(List<String> args) async {
     platform: environment.windows,
     settings: settings,
     autostart: environment.autostart,
+    folderOf: environment.folderOf,
     warn: stderr.writeln,
     quit: () async {
       await instance.close();
