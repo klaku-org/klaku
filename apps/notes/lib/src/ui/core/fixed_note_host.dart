@@ -2,15 +2,16 @@ import 'package:flutter/widgets.dart';
 
 import 'package:klaku_window/klaku_window.dart';
 
-import '../core/note_host.dart';
+import 'note_host.dart';
 
-/// Hosts a note as a full-screen page on a phone.
+/// Hosts a note in a place it can't be moved from: a full-screen page on a
+/// phone, or a tile another app opened it in, such as Files.
 ///
-/// There's no pointer to hover with and nothing to move, so the note's commands
-/// are always visible and the page has no handles. There's no separate title
-/// either: the note's first line is already on the page.
-class PageNoteHost implements NoteHost {
-  const PageNoteHost();
+/// Shown there, the note is what is being worked on, so its commands are always
+/// visible, and it has no handles, since its place moves it. There's no
+/// separate title either: the note's first line is already on it.
+class FixedNoteHost implements NoteHost {
+  const FixedNoteHost();
 
   @override
   bool get isActive => true;

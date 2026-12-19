@@ -3,10 +3,10 @@ import 'package:flutter/foundation.dart';
 import '../../data/repositories/note_store.dart';
 import '../../data/repositories/settings_store.dart';
 import '../../domain/note.dart';
+import '../core/fixed_note_host.dart';
 import '../note/note_view_model.dart';
 import '../notes_list/notes_list_view_model.dart';
 import '../settings/settings_view_model.dart';
-import 'page_note_host.dart';
 
 /// The phone app's pages: the notes list, always, with one note or the settings
 /// on top.
@@ -52,7 +52,7 @@ class MobileAppViewModel extends ChangeNotifier {
     if (_note?.id == note.id) return;
     _putAway();
     _store.setOpen(note.id, open: true);
-    _note = NoteViewModel(book: _store, id: note.id, host: const PageNoteHost(), autofocus: autofocus);
+    _note = NoteViewModel(book: _store, id: note.id, host: const FixedNoteHost(), autofocus: autofocus);
     notifyListeners();
   }
 

@@ -339,7 +339,11 @@ void main() {
       store.addListener(() => changes++);
       await store.flush();
       await Future<void>.delayed(const Duration(milliseconds: 800));
-      expect(changes, 0);
+      expect(
+        changes,
+        1,
+        reason: 'its rename, which a host following its file is told of; the echoes of its writes nothing',
+      );
       expect(store.notes.single.text, '# still mine');
       expect(files(), ['still mine.md']);
     });

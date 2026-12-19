@@ -94,6 +94,7 @@ class NoteStore extends NoteBook {
   Note? operator [](String id) => _notes[id];
 
   /// The file path of note [id], or null if it hasn't been written yet.
+  /// Listeners are told when it changes: written, renamed, or deleted.
   String? pathOf(String id) => switch (_names[id]) {
     final name? => _files.pathOf(name),
     null => null,
@@ -210,6 +211,7 @@ class NoteStore extends NoteBook {
       _scheduleLayout();
       // Its color is kept by name; whoever renamed it may have moved it.
       _scheduleColors();
+      notifyListeners();
       return;
     }
     // A file renamed into place, or a note renamed to what is not a note.
@@ -369,6 +371,7 @@ class NoteStore extends NoteBook {
         _following.add(id);
         _scheduleLayout();
         await _files.deleteNote(name);
+        notifyListeners();
         return _updateFolderLayout((layout) => layout.forgetting(name));
       }
       if (name == null) {
@@ -376,6 +379,7 @@ class NoteStore extends NoteBook {
         _names[id] = named;
         _scheduleLayout();
         await _files.writeNote(named, note.text);
+        notifyListeners();
         // Its color, chosen before it had a file to be kept by.
         final color = _notes[id]?.color ?? note.color;
         if (color != NoteColor.yellow) {
@@ -400,6 +404,7 @@ class NoteStore extends NoteBook {
         await _files.renameNote(name, target);
         _names[id] = target;
         _scheduleLayout();
+        notifyListeners();
       } on NoteFilesException {
         // Taken in the meantime, or the old file gone: it keeps its name.
         return;
