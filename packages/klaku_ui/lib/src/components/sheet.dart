@@ -21,37 +21,53 @@ import '../theme/tone.dart';
 /// [title] heads it large and light (the heading style), a size under a
 /// page's title, lower case as chrome's words are. [label] names it for a
 /// screen reader where there is no [title].
-Future<T?> showKSheet<T>({required BuildContext context, required WidgetBuilder builder, String? title, String? label}) {
+Future<T?> showKSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  String? title,
+  String? label,
+}) {
   final theme = KlakuTheme.of(context);
   final navigator = Navigator.of(context);
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
   final name = title ?? label ?? '';
   Widget content(BuildContext context) => themes.wrap(Builder(builder: builder));
   if (theme.density.minHitSize > 0) {
-    return navigator.push<T>(_RisingSheet<T>(
-      content: content,
-      title: title,
-      label: name,
-      scrim: theme.scheme.colors.scrim,
-      dismiss: KLocalizations.of(context).dismiss,
-      duration: KMotion.of(context).slow,
-    ));
+    return navigator.push<T>(
+      _RisingSheet<T>(
+        content: content,
+        title: title,
+        label: name,
+        scrim: theme.scheme.colors.scrim,
+        dismiss: KLocalizations.of(context).dismiss,
+        duration: KMotion.of(context).slow,
+      ),
+    );
   }
   final box = context.findRenderObject() as RenderBox?;
   final anchor = box == null || !box.hasSize ? Rect.zero : box.localToGlobal(Offset.zero) & box.size;
-  return navigator.push<T>(_AnchoredSheet<T>(
-    content: content,
-    title: title,
-    label: name,
-    anchor: anchor,
-    dismiss: KLocalizations.of(context).dismiss,
-    duration: KMotion.of(context).fast,
-  ));
+  return navigator.push<T>(
+    _AnchoredSheet<T>(
+      content: content,
+      title: title,
+      label: name,
+      anchor: anchor,
+      dismiss: KLocalizations.of(context).dismiss,
+      duration: KMotion.of(context).fast,
+    ),
+  );
 }
 
 /// From the foot of the screen, dragged down to close.
 class _RisingSheet<T> extends PopupRoute<T> {
-  _RisingSheet({required this.content, required this.title, required this.label, required this.scrim, required this.dismiss, required this.duration});
+  _RisingSheet({
+    required this.content,
+    required this.title,
+    required this.label,
+    required this.scrim,
+    required this.dismiss,
+    required this.duration,
+  });
 
   final WidgetBuilder content;
   final String? title;
@@ -103,17 +119,34 @@ class _RisingSheet<T> extends PopupRoute<T> {
   }
 
   @override
-  Widget buildTransitions(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
     // Dragged, it moves by hand: no curve then, so it stays under the finger.
     final byHand = navigator?.userGestureInProgress ?? false;
-    final curved = byHand ? animation : CurvedAnimation(parent: animation, curve: KMotion.enter, reverseCurve: KMotion.exit);
-    return SlideTransition(position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(curved), child: child);
+    final curved = byHand
+        ? animation
+        : CurvedAnimation(parent: animation, curve: KMotion.enter, reverseCurve: KMotion.exit);
+    return SlideTransition(
+      position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(curved),
+      child: child,
+    );
   }
 }
 
 /// By what opened it, as a menu is: under a mouse.
 class _AnchoredSheet<T> extends PopupRoute<T> {
-  _AnchoredSheet({required this.content, required this.title, required this.label, required this.anchor, required this.dismiss, required this.duration});
+  _AnchoredSheet({
+    required this.content,
+    required this.title,
+    required this.label,
+    required this.anchor,
+    required this.dismiss,
+    required this.duration,
+  });
 
   final WidgetBuilder content;
   final String? title;
@@ -135,17 +168,27 @@ class _AnchoredSheet<T> extends PopupRoute<T> {
   Duration get transitionDuration => duration;
 
   @override
-  Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) => CustomSingleChildLayout(
+  Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) =>
+      CustomSingleChildLayout(
         delegate: _ByAnchor(anchor),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 360),
-          child: _Sheet(title: title, label: label, rising: false, child: Builder(builder: content)),
+          child: _Sheet(
+            title: title,
+            label: label,
+            rising: false,
+            child: Builder(builder: content),
+          ),
         ),
       );
 
   @override
-  Widget buildTransitions(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) =>
-      FadeTransition(opacity: animation, child: child);
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => FadeTransition(opacity: animation, child: child);
 }
 
 /// Below the anchor, or above where there is no room, kept off the edges.
@@ -164,7 +207,9 @@ class _ByAnchor extends SingleChildLayoutDelegate {
   @override
   Offset getPositionForChild(Size size, Size child) {
     var y = anchor.bottom + _gap;
-    if (y + child.height > size.height - _margin && anchor.top - _gap - child.height >= _margin) y = anchor.top - _gap - child.height;
+    if (y + child.height > size.height - _margin && anchor.top - _gap - child.height >= _margin) {
+      y = anchor.top - _gap - child.height;
+    }
     return Offset(
       anchor.left.clamp(_margin, math.max(_margin, size.width - _margin - child.width)),
       y.clamp(_margin, math.max(_margin, size.height - _margin - child.height)),
@@ -177,7 +222,15 @@ class _ByAnchor extends SingleChildLayoutDelegate {
 
 /// The panel itself: raised, headed, what it holds scrolling within it.
 class _Sheet extends StatelessWidget {
-  const _Sheet({required this.title, required this.label, required this.rising, required this.child, this.onDragStart, this.onDrag, this.onDragEnd});
+  const _Sheet({
+    required this.title,
+    required this.label,
+    required this.rising,
+    required this.child,
+    this.onDragStart,
+    this.onDrag,
+    this.onDragEnd,
+  });
 
   final String? title;
   final String label;
@@ -200,7 +253,10 @@ class _Sheet extends StatelessWidget {
       if (title case final title?)
         Padding(
           padding: EdgeInsets.fromLTRB(gutter, rising ? 0 : gutter, gutter, KSpace.s8),
-          child: Semantics(header: true, child: Text(title, style: theme.typography.heading.copyWith(color: colors.ink))),
+          child: Semantics(
+            header: true,
+            child: Text(title, style: theme.typography.heading.copyWith(color: colors.ink)),
+          ),
         ),
     ];
     return Semantics(
@@ -228,17 +284,15 @@ class _Sheet extends StatelessWidget {
                     behavior: HitTestBehavior.opaque,
                     excludeFromSemantics: true,
                     onVerticalDragStart: (_) => onDragStart?.call(),
-                    onVerticalDragUpdate: (d) => onDrag?.call(d.delta.dy, context.size?.height ?? constraints.maxHeight),
+                    onVerticalDragUpdate: (d) =>
+                        onDrag?.call(d.delta.dy, context.size?.height ?? constraints.maxHeight),
                     onVerticalDragEnd: (d) => onDragEnd?.call(d.velocity.pixelsPerSecond.dy),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: head),
                   )
                 else
                   ...head,
                 Flexible(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(0, 0, 0, KSpace.s8 + bottom),
-                    child: child,
-                  ),
+                  child: SingleChildScrollView(padding: EdgeInsets.fromLTRB(0, 0, 0, KSpace.s8 + bottom), child: child),
                 ),
               ],
             ),
@@ -267,7 +321,9 @@ class _GrabBar extends StatelessWidget {
         visible: states.isFocused,
         child: SizedBox(
           height: KSpace.s24,
-          child: Center(child: Container(width: KSpace.s32, height: KSpace.s4, color: colors.ruleStrong)),
+          child: Center(
+            child: Container(width: KSpace.s32, height: KSpace.s4, color: colors.ruleStrong),
+          ),
         ),
       ),
     );

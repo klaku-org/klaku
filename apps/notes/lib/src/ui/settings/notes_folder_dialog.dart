@@ -12,11 +12,10 @@ Future<void> showNotesFolderDialog(
   BuildContext context, {
   required String current,
   required Future<void> Function(String path) onChange,
-}) =>
-    showKDialog<void>(
-      context: context,
-      builder: (context) => _NotesFolderDialog(current: current, onChange: onChange),
-    );
+}) => showKDialog<void>(
+  context: context,
+  builder: (context) => _NotesFolderDialog(current: current, onChange: onChange),
+);
 
 class _NotesFolderDialog extends StatefulWidget {
   const _NotesFolderDialog({required this.current, required this.onChange});
@@ -105,7 +104,11 @@ class _NotesFolderDialogState extends State<_NotesFolderDialog> {
         ],
       ),
       actions: [
-        KButton(label: 'Cancel', variant: KButtonVariant.ghost, onPressed: _busy ? null : () => Navigator.of(context).pop()),
+        KButton(
+          label: 'Cancel',
+          variant: KButtonVariant.ghost,
+          onPressed: _busy ? null : () => Navigator.of(context).pop(),
+        ),
         KButton(label: 'Use this folder', variant: KButtonVariant.primary, onPressed: _busy ? null : _use),
       ],
     );

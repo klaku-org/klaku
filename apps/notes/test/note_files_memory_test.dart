@@ -11,7 +11,8 @@ void main() {
   setUp(() => files = NoteFiles(fs: MemoryFileSystem(), folder: '/Notes', layoutPath: '/state/notes.json'));
 
   test('a note is written under its title and renamed when the title settles', () async {
-    final store = await NoteStore.open(files)..watchFolder();
+    final store = await NoteStore.open(files)
+      ..watchFolder();
     addTearDown(store.dispose);
     final id = store.create().id;
     store.setText(id, '# Groceries\nmilk');
@@ -31,7 +32,10 @@ void main() {
     });
     final store = await NoteStore.open(files);
     final note = store.notes.single;
-    expect([note.text, note.color.name, note.open, note.position], ['Groceries\nmilk', 'green', true, const Offset(40, 50)]);
+    expect(
+      [note.text, note.color.name, note.open, note.position],
+      ['Groceries\nmilk', 'green', true, const Offset(40, 50)],
+    );
   });
 
   test('a folder that cannot be watched reports nothing', () async {

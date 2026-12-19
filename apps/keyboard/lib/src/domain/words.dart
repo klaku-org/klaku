@@ -69,7 +69,9 @@ class Words {
     for (final word in _beginning(lower)) {
       consider(_spelling[word]!, _frequency[word]!);
     }
-    final ownByTyping = {for (final MapEntry(key: word, value: frequency) in own.entries) word.toLowerCase(): (word, frequency)};
+    final ownByTyping = {
+      for (final MapEntry(key: word, value: frequency) in own.entries) word.toLowerCase(): (word, frequency),
+    };
     for (final MapEntry(key: typing, value: (word, frequency)) in ownByTyping.entries) {
       if (typing == lower) {
         consider(word, 500 + frequency);
@@ -85,9 +87,7 @@ class Words {
     }
 
     final ranked = scores.keys.toList()..sort((a, b) => scores[b]!.compareTo(scores[a]!));
-    return [
-      for (final word in ranked.take(count)) _inCaseOf(typed, word),
-    ];
+    return [for (final word in ranked.take(count)) _inCaseOf(typed, word)];
   }
 
   /// How much less likely a word one slip away is than one begun.
@@ -123,7 +123,9 @@ class Words {
   /// purpose.
   String? correction(String typed, {Map<String, int> own = const {}}) {
     final lower = typed.toLowerCase();
-    final ownByTyping = {for (final MapEntry(key: word, value: frequency) in own.entries) word.toLowerCase(): (word, frequency)};
+    final ownByTyping = {
+      for (final MapEntry(key: word, value: frequency) in own.entries) word.toLowerCase(): (word, frequency),
+    };
     if (lower.isEmpty || _frequency.containsKey(lower) || ownByTyping.containsKey(lower)) return null;
     if (_shortcuts[lower] case final shortcut?) return _inCaseOf(typed, shortcut);
     if (lower.length < _shortestCorrected) return null;
@@ -141,9 +143,12 @@ class Words {
       // A short word a letter longer or shorter is as likely a word one
       // has not got as a slip: `thx`, `pls`.
       if (slip.length != lower.length && lower.length < _shortestResized) continue;
-      final (String, int)? found = ownByTyping[slip] ?? (_frequency[slip] != null ? (_spelling[slip]!, _frequency[slip]!) : null);
+      final (String, int)? found =
+          ownByTyping[slip] ?? (_frequency[slip] != null ? (_spelling[slip]!, _frequency[slip]!) : null);
       final cost = slip.length == lower.length ? 0 : _resizeCost;
-      if (found case (final word, final frequency) when frequency - cost > (scores[word] ?? -1)) scores[word] = frequency - cost;
+      if (found case (final word, final frequency) when frequency - cost > (scores[word] ?? -1)) {
+        scores[word] = frequency - cost;
+      }
     }
     final ranked = scores.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
     if (ranked.isEmpty || ranked.first.value < _commonEnough) return null;

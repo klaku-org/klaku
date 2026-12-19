@@ -47,8 +47,10 @@ Future<void> main(List<String> arguments) async {
     return;
   }
   void show(Map<String, Object?> answer) => stdout.write(
-        options.containsKey('json') ? '${const JsonEncoder.withIndent('  ').convert(answer)}\n' : AgentClient.describe(answer),
-      );
+    options.containsKey('json')
+        ? '${const JsonEncoder.withIndent('  ').convert(answer)}\n'
+        : AgentClient.describe(answer),
+  );
   try {
     switch (args) {
       case ['apps']:

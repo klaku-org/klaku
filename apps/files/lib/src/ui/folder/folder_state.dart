@@ -67,7 +67,7 @@ class FolderState {
   /// The size a tile of [entry] starts at: a picture, a note, a folder and a
   /// document show what is in them, an app is small.
   static KTileSize sizeOf(Entry entry) => switch (entry) {
-        FolderEntry() || TextEntry() || PictureEntry() || DocumentEntry() => KTileSize.medium,
-        AppEntry() => KTileSize.small,
-      };
+    FolderEntry() || TextEntry() || PictureEntry() || DocumentEntry() => KTileSize.medium,
+    AppEntry() => KTileSize.small,
+  };
 }

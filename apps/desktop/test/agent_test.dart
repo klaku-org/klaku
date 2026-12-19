@@ -16,8 +16,17 @@ void main() {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final vm = DesktopViewModel(DesktopEnvironment.invented(), ratio: () => 1, clock: () => DateTime(2026, 12, 18, 9, 30));
-    await tester.pumpWidget(KlakuApp(id: 'test', home: DesktopPage(viewModel: vm)));
+    final vm = DesktopViewModel(
+      DesktopEnvironment.invented(),
+      ratio: () => 1,
+      clock: () => DateTime(2026, 12, 18, 9, 30),
+    );
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        home: DesktopPage(viewModel: vm),
+      ),
+    );
     await body();
     await tester.pumpWidget(const SizedBox());
     vm.dispose();
@@ -27,7 +36,7 @@ void main() {
     Iterable<Map<String, Object?>> visit(List<Object?> list) sync* {
       for (final node in list.cast<Map<String, Object?>>()) {
         yield node;
-        if (node['children'] case final List children) yield* visit(children);
+        if (node['children'] case final List<Object?> children) yield* visit(children);
       }
     }
 

@@ -16,13 +16,24 @@ Future<void> serveMcp(Stream<List<int>> input, StringSink output) async {
     try {
       final message = jsonDecode(line) as Map<String, Object?>;
       id = message['id'];
-      final result = await _handle(message['method'] as String?, (message['params'] as Map?)?.cast<String, Object?>() ?? const {});
+      final result = await _handle(
+        message['method'] as String?,
+        (message['params'] as Map?)?.cast<String, Object?>() ?? const {},
+      );
       // A notification is answered by nothing.
       if (id != null) send({'id': id, 'result': result});
     } on _RpcError catch (e) {
-      if (id != null) send({'id': id, 'error': {'code': e.code, 'message': e.message}});
+      if (id != null) {
+        send({
+          'id': id,
+          'error': {'code': e.code, 'message': e.message},
+        });
+      }
     } on FormatException catch (e) {
-      send({'id': null, 'error': {'code': -32700, 'message': 'Parse error: ${e.message}'}});
+      send({
+        'id': null,
+        'error': {'code': -32700, 'message': 'Parse error: ${e.message}'},
+      });
     }
   }
 }
@@ -60,19 +71,23 @@ Future<Map<String, Object?>> _handle(String? method, Map<String, Object?> params
 
 Future<List<Map<String, Object?>>> _call(String? tool, Map<String, Object?> arguments) async {
   String argument(String name) => switch (arguments[name]) {
-        final String value when value.isNotEmpty => value,
-        _ => throw AgentFailure('$tool needs "$name"'),
-      };
+    final String value when value.isNotEmpty => value,
+    _ => throw AgentFailure('$tool needs "$name"'),
+  };
   switch (tool) {
     case 'klaku_apps':
       final apps = await AgentClient.apps();
       return [
-        _content(apps.isEmpty
-            ? 'No Klaku app is open to agents. One is when started with KLAKU_AGENT=1; on a phone, after adb shell setprop debug.klaku.agent 1.'
-            : apps.join('\n')),
+        _content(
+          apps.isEmpty
+              ? 'No Klaku app is open to agents. One is when started with KLAKU_AGENT=1; on a phone, after adb shell setprop debug.klaku.agent 1.'
+              : apps.join('\n'),
+        ),
       ];
     case 'klaku_tree':
-      return [_content(AgentClient.describe(await AgentClient.ask(argument('app'), {'op': 'tree'})))];
+      return [
+        _content(AgentClient.describe(await AgentClient.ask(argument('app'), {'op': 'tree'}))),
+      ];
     case 'klaku_screenshot':
       final answer = await AgentClient.ask(argument('app'), {'op': 'screenshot', ..._shots(arguments)});
       return _images(answer);
@@ -96,26 +111,28 @@ Map<String, Object?> _content(String text) => {'type': 'text', 'text': text};
 /// The pictures a tool asks for: `longest`, and `every` and `for` for a
 /// series.
 Map<String, Object?> _shots(Map<String, Object?> arguments) => {
-      for (final name in ['longest', 'every', 'for'])
-        if (arguments[name] case final int value) name: value,
-    };
+  for (final name in ['longest', 'every', 'for'])
+    if (arguments[name] case final int value) name: value,
+};
 
 /// Each picture in [answer], said which window, how big and, in a series,
 /// when, then shown.
 List<Map<String, Object?>> _images(Map<String, Object?> answer) => [
-      for (final shot in (answer['shots'] as List? ?? const []).cast<Map<String, Object?>>()) ...[
-        _content([
-          '${answer['app']}.${answer['pid']}, window ${shot['window']}, ${shot['width']}×${shot['height']}',
-          if (shot['t'] case final int t) ', at ${t}ms',
-        ].join()),
-        {'type': 'image', 'data': shot['png'], 'mimeType': 'image/png'},
-      ],
-    ];
+  for (final shot in (answer['shots'] as List? ?? const []).cast<Map<String, Object?>>()) ...[
+    _content(
+      [
+        '${answer['app']}.${answer['pid']}, window ${shot['window']}, ${shot['width']}×${shot['height']}',
+        if (shot['t'] case final int t) ', at ${t}ms',
+      ].join(),
+    ),
+    {'type': 'image', 'data': shot['png'], 'mimeType': 'image/png'},
+  ],
+];
 
 Map<String, Object?> _text(String text, {bool error = false}) => {
-      'content': [_content(text)],
-      if (error) 'isError': true,
-    };
+  'content': [_content(text)],
+  if (error) 'isError': true,
+};
 
 const _app = {
   'type': 'string',
@@ -139,7 +156,8 @@ const _tools = [
   {
     'name': 'klaku_tree',
     'title': 'Read a Klaku app',
-    'description': "What is in a Klaku app's windows, as a screen reader has it: a node a line, nested, "
+    'description':
+        "What is in a Klaku app's windows, as a screen reader has it: a node a line, nested, "
         'as role id #identifier "label" = "value" (state) [actions].',
     'inputSchema': {
       'type': 'object',
@@ -151,13 +169,17 @@ const _tools = [
   {
     'name': 'klaku_screenshot',
     'title': 'See a Klaku app',
-    'description': "Each of a Klaku app's windows as it is drawn, a PNG: how it looks, which the tree does not say; "
+    'description':
+        "Each of a Klaku app's windows as it is drawn, a PNG: how it looks, which the tree does not say; "
         'with "every" and "for", a series of them, for what moves.',
     'inputSchema': {
       'type': 'object',
       'properties': {
         'app': _app,
-        'longest': {'type': 'integer', 'description': 'The longest side in pixels, at most; 1600 unless given, 800 in a series.'},
+        'longest': {
+          'type': 'integer',
+          'description': 'The longest side in pixels, at most; 1600 unless given, 800 in a series.',
+        },
         ..._series,
       },
       'required': ['app'],
@@ -167,7 +189,8 @@ const _tools = [
   {
     'name': 'klaku_act',
     'title': 'Act in a Klaku app',
-    'description': 'Does an action on a node of a Klaku app, as a screen reader would, without the pointer or '
+    'description':
+        'Does an action on a node of a Klaku app, as a screen reader would, without the pointer or '
         'keyboard, then returns the tree after it, as klaku_tree does; with "every" and "for", pictures of '
         'what the action sets moving, from the moment it is done.',
     'inputSchema': {
@@ -180,7 +203,8 @@ const _tools = [
         },
         'action': {
           'type': 'string',
-          'description': 'One the node lists in its [actions]: tap, longPress, setText, increase, decrease, '
+          'description':
+              'One the node lists in its [actions]: tap, longPress, setText, increase, decrease, '
               'scrollUp, scrollDown, focus… or a custom one, such as "Move up".',
         },
         'text': {'type': 'string', 'description': 'The text, for setText: it replaces what the field holds.'},

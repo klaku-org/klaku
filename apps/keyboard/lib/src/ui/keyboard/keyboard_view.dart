@@ -93,10 +93,20 @@ class KeyboardView extends StatelessWidget {
                 ),
                 const SizedBox(height: KLayoutGrid.tight),
               ] else
-                SizedBox(width: double.infinity, height: stripHeight, child: _Suggestions(view: this)),
+                SizedBox(
+                  width: double.infinity,
+                  height: stripHeight,
+                  child: _Suggestions(view: this),
+                ),
               Padding(
                 padding: EdgeInsets.fromLTRB(KLayoutGrid.tight, 0, KLayoutGrid.tight, KLayoutGrid.tight + inset),
-                child: KKeys(columns: columns, rowHeight: rowHeight, rows: [for (final row in rows) [for (final key in row) _key(context, key)]]),
+                child: KKeys(
+                  columns: columns,
+                  rowHeight: rowHeight,
+                  rows: [
+                    for (final row in rows) [for (final key in row) _key(context, key)],
+                  ],
+                ),
               ),
             ],
           ),
@@ -170,7 +180,9 @@ class KeyboardView extends StatelessWidget {
         },
         semanticIdentifier: 'key.enter',
         span: key.span,
-        kind: state.field.enter == Enter.newline || state.field.enter == Enter.enter ? KKeyKind.function : KKeyKind.primary,
+        kind: state.field.enter == Enter.newline || state.field.enter == Enter.enter
+            ? KKeyKind.function
+            : KKeyKind.primary,
         onPressed: onEnter,
         child: Icon(switch (state.field.enter) {
           Enter.newline || Enter.enter => KIcons.cornerDownLeft,
@@ -214,7 +226,8 @@ class _Suggestions extends StatelessWidget {
         ),
       );
     }
-    Widget word(String word, {required String label, required String id, required Color color, String? shown}) => KSurface(
+    Widget word(String word, {required String label, required String id, required Color color, String? shown}) =>
+        KSurface(
           onPressed: () => view.onChoose(word),
           onLongPress: state.own.contains(word) ? () => view.onAskToForget(word) : null,
           takesFocus: false,
@@ -230,7 +243,8 @@ class _Suggestions extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: KLayoutGrid.tight),
       child: Row(
         children: [
-          if (state.typed case final typed?) word(typed, label: 'keep “$typed”', id: 'suggestion.typed', color: colors.inkMuted, shown: '“$typed”'),
+          if (state.typed case final typed?)
+            word(typed, label: 'keep “$typed”', id: 'suggestion.typed', color: colors.inkMuted, shown: '“$typed”'),
           for (final (i, suggestion) in words.indexed)
             word(
               suggestion,
@@ -239,8 +253,8 @@ class _Suggestions extends StatelessWidget {
               color: suggestion == state.correction
                   ? colors.accentInk
                   : i == 0 && state.typed == null
-                      ? colors.ink
-                      : colors.inkMuted,
+                  ? colors.ink
+                  : colors.inkMuted,
             ),
         ],
       ),

@@ -4,8 +4,8 @@ import 'package:flutter/widgets.dart';
 
 import '../app/localizations.dart';
 import '../foundation/metrics.dart';
-import '../theme/theme.dart';
 import '../interaction/async_press.dart';
+import '../theme/theme.dart';
 import 'disabled.dart';
 import 'running_dots.dart';
 import 'surface.dart';
@@ -84,7 +84,12 @@ class KButton extends StatelessWidget {
           Icon(icon, color: ink, size: density.iconSize),
           const SizedBox(width: KSpace.s8),
         ],
-        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.typography.label.copyWith(color: ink)),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.typography.label.copyWith(color: ink),
+        ),
       ],
     );
     return KAsyncPress(

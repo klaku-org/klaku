@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:file/memory.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_keyboard/src/data/repositories/personal_words_store.dart';
 import 'package:klaku_keyboard/src/data/repositories/settings_store.dart';
 import 'package:klaku_keyboard/src/data/services/json_file.dart';
@@ -11,10 +12,9 @@ import 'package:klaku_keyboard/src/data/services/text_input.dart';
 import 'package:klaku_keyboard/src/domain/field.dart';
 import 'package:klaku_keyboard/src/domain/personal_words.dart';
 import 'package:klaku_keyboard/src/domain/words.dart';
+import 'package:klaku_keyboard/src/ui/app/app_view_model.dart';
 import 'package:klaku_keyboard/src/ui/demo/demo_page.dart';
 import 'package:klaku_keyboard/src/ui/keyboard/keyboard_view_model.dart';
-import 'package:klaku_keyboard/src/ui/app/app_view_model.dart';
-import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 /// A few words to suggest from.
@@ -27,7 +27,13 @@ final testEmoji = KEmojiGroup.parse(File('../../packages/klaku_ui/assets/emoji/e
 /// phone's screen.
 class Fixture {
   Fixture({Field field = Field.prose}) : input = ControllerTextInput(TextEditingController(), field: field) {
-    viewModel = KeyboardViewModel(input: input, words: Future.value(testWords), emoji: Future.value(testEmoji), personal: personal, settings: settings);
+    viewModel = KeyboardViewModel(
+      input: input,
+      words: Future.value(testWords),
+      emoji: Future.value(testEmoji),
+      personal: personal,
+      settings: settings,
+    );
   }
 
   /// The words learned, in a file kept in memory.
@@ -47,7 +53,13 @@ class Fixture {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(KlakuApp(id: 'test', density: KDensity.comfortable, home: DemoPage(viewModel: viewModel, controller: input.controller)));
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        density: KDensity.comfortable,
+        home: DemoPage(viewModel: viewModel, controller: input.controller),
+      ),
+    );
     input.start();
     await tester.pump();
   }

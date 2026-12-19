@@ -90,7 +90,8 @@ class AndroidTextInput implements TextInput {
   Stream<InputEvent> get events => _events.stream;
 
   @override
-  Future<void> write(String text, {int replacing = 0}) => _channel.invokeMethod('write', {'text': text, 'replacing': replacing});
+  Future<void> write(String text, {int replacing = 0}) =>
+      _channel.invokeMethod('write', {'text': text, 'replacing': replacing});
 
   @override
   Future<void> backspace() => _channel.invokeMethod('backspace');
@@ -164,7 +165,9 @@ class ControllerTextInput implements TextInput {
     final value = controller.value;
     final selection = value.selection.isValid ? value.selection : TextSelection.collapsed(offset: value.text.length);
     if (selection.isCollapsed && selection.start == 0) return;
-    final start = selection.isCollapsed ? selection.start - value.text.substring(0, selection.start).characters.last.length : selection.start;
+    final start = selection.isCollapsed
+        ? selection.start - value.text.substring(0, selection.start).characters.last.length
+        : selection.start;
     controller.value = TextEditingValue(
       text: value.text.replaceRange(start, selection.end, ''),
       selection: TextSelection.collapsed(offset: start),

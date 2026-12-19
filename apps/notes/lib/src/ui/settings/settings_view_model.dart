@@ -8,18 +8,15 @@ import '../../domain/settings.dart';
 /// The settings window's view of the settings: what each is now, and the
 /// change of each.
 class SettingsViewModel extends ChangeNotifier {
-  SettingsViewModel({
-    required this._settings,
-    this._autostart,
-    required this.notesFolder,
-    this._changeNotesFolder,
-  }) {
+  SettingsViewModel({required this._settings, this._autostart, required this.notesFolder, this._changeNotesFolder}) {
     _settings.addListener(notifyListeners);
   }
 
   final SettingsStore _settings;
+
   /// The login entry, where the app has one: not on a phone.
   final Autostart? _autostart;
+
   /// Where the notes can be moved: not in the web demo.
   final Future<void> Function(String path)? _changeNotesFolder;
 

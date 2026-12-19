@@ -93,7 +93,17 @@ enum KRole {
 /// recipe. Lightness is not here: grounds take it from the tone, and
 /// everything drawn on them from the contrast it must reach.
 class KHue {
-  const KHue({required this.hue, required this.ground, required this.ink, required this.solid, required this.tint, required this.mark, this.markHue, this.markLightness = (0.64, 0.71), this.paperLift = 0});
+  const KHue({
+    required this.hue,
+    required this.ground,
+    required this.ink,
+    required this.solid,
+    required this.tint,
+    required this.mark,
+    this.markHue,
+    this.markLightness = (0.64, 0.71),
+    this.paperLift = 0,
+  });
 
   /// A hue made from one colour, as a person's accent is: its hue, its
   /// chroma for solids, text and marks, and the rest in proportion to
@@ -102,7 +112,14 @@ class KHue {
     final o = seed.oklch;
     final k = (o.c / KHues.accent.solid.$1).clamp(0.0, 1.5);
     (double, double) scale((double, double) v) => (v.$1 * k, v.$2 * k);
-    return KHue(hue: o.h, ground: scale(KHues.accent.ground), ink: scale(KHues.accent.ink), solid: (o.c, o.c), tint: scale(KHues.accent.tint), mark: (o.c, o.c));
+    return KHue(
+      hue: o.h,
+      ground: scale(KHues.accent.ground),
+      ink: scale(KHues.accent.ink),
+      solid: (o.c, o.c),
+      tint: scale(KHues.accent.tint),
+      mark: (o.c, o.c),
+    );
   }
 
   /// Degrees, in OKLCH.
@@ -140,23 +157,99 @@ class KHue {
 /// The hues Klaku draws with.
 abstract final class KHues {
   /// Warm, barely coloured: off-white and near-black, never white on black.
-  static const neutral = KHue(hue: 100, ground: (0.004, 0.004), ink: (0.008, 0.008), solid: (0.009, 0.009), tint: (0.008, 0.008), mark: (0.016, 0.014));
+  static const neutral = KHue(
+    hue: 100,
+    ground: (0.004, 0.004),
+    ink: (0.008, 0.008),
+    solid: (0.009, 0.009),
+    tint: (0.008, 0.008),
+    mark: (0.016, 0.014),
+  );
 
   /// Klaku blue, #2F5FB3: the accent unless the person has chosen another.
-  static const accent = KHue(hue: 261, ground: (0.004, 0.006), ink: (0.143, 0.11), solid: (0.143, 0.143), tint: (0.018, 0.045), mark: (0.143, 0.12));
+  static const accent = KHue(
+    hue: 261,
+    ground: (0.004, 0.006),
+    ink: (0.143, 0.11),
+    solid: (0.143, 0.143),
+    tint: (0.018, 0.045),
+    mark: (0.143, 0.12),
+  );
 
-  static const danger = KHue(hue: 31.5, ground: (0.004, 0.006), ink: (0.15, 0.12), solid: (0.153, 0.156), tint: (0.03, 0.05), mark: (0.15, 0.12));
+  static const danger = KHue(
+    hue: 31.5,
+    ground: (0.004, 0.006),
+    ink: (0.15, 0.12),
+    solid: (0.153, 0.156),
+    tint: (0.03, 0.05),
+    mark: (0.15, 0.12),
+  );
 
   /// Each swatch: muted, so a page of them is calm, and in the dark deep and
   /// tinted rather than bright.
   static const swatches = {
-    KSwatchName.butter: KHue(hue: 97, ground: (0.087, 0.034), ink: (0.031, 0.05), solid: (0.141, 0.129), tint: (0.06, 0.04), mark: (0.141, 0.129), markHue: 86, markLightness: (0.75, 0.78), paperLift: 0.016),
-    KSwatchName.sage: KHue(hue: 135, ground: (0.042, 0.022), ink: (0.037, 0.038), solid: (0.102, 0.094), tint: (0.04, 0.03), mark: (0.102, 0.094)),
-    KSwatchName.rose: KHue(hue: 5, ground: (0.037, 0.028), ink: (0.042, 0.028), solid: (0.122, 0.105), tint: (0.04, 0.03), mark: (0.122, 0.105), markHue: 8),
-    KSwatchName.lilac: KHue(hue: 297, ground: (0.036, 0.029), ink: (0.044, 0.032), solid: (0.105, 0.095), tint: (0.04, 0.03), mark: (0.105, 0.095)),
-    KSwatchName.sky: KHue(hue: 246, ground: (0.028, 0.029), ink: (0.035, 0.027), solid: (0.094, 0.084), tint: (0.03, 0.03), mark: (0.094, 0.084), markHue: 250),
-    KSwatchName.stone: KHue(hue: 94, ground: (0.0097, 0.0036), ink: (0.004, 0.0097), solid: (0.0165, 0.0136), tint: (0.01, 0.01), mark: (0.0165, 0.0136)),
-    KSwatchName.graphite: KHue(hue: 100, ground: (0.0036, 0.0081), ink: (0.008, 0.004), solid: (0.009, 0.009), tint: (0.008, 0.008), mark: (0.006, 0.008), markLightness: (0.288, 0.927)),
+    KSwatchName.butter: KHue(
+      hue: 97,
+      ground: (0.087, 0.034),
+      ink: (0.031, 0.05),
+      solid: (0.141, 0.129),
+      tint: (0.06, 0.04),
+      mark: (0.141, 0.129),
+      markHue: 86,
+      markLightness: (0.75, 0.78),
+      paperLift: 0.016,
+    ),
+    KSwatchName.sage: KHue(
+      hue: 135,
+      ground: (0.042, 0.022),
+      ink: (0.037, 0.038),
+      solid: (0.102, 0.094),
+      tint: (0.04, 0.03),
+      mark: (0.102, 0.094),
+    ),
+    KSwatchName.rose: KHue(
+      hue: 5,
+      ground: (0.037, 0.028),
+      ink: (0.042, 0.028),
+      solid: (0.122, 0.105),
+      tint: (0.04, 0.03),
+      mark: (0.122, 0.105),
+      markHue: 8,
+    ),
+    KSwatchName.lilac: KHue(
+      hue: 297,
+      ground: (0.036, 0.029),
+      ink: (0.044, 0.032),
+      solid: (0.105, 0.095),
+      tint: (0.04, 0.03),
+      mark: (0.105, 0.095),
+    ),
+    KSwatchName.sky: KHue(
+      hue: 246,
+      ground: (0.028, 0.029),
+      ink: (0.035, 0.027),
+      solid: (0.094, 0.084),
+      tint: (0.03, 0.03),
+      mark: (0.094, 0.084),
+      markHue: 250,
+    ),
+    KSwatchName.stone: KHue(
+      hue: 94,
+      ground: (0.0097, 0.0036),
+      ink: (0.004, 0.0097),
+      solid: (0.0165, 0.0136),
+      tint: (0.01, 0.01),
+      mark: (0.0165, 0.0136),
+    ),
+    KSwatchName.graphite: KHue(
+      hue: 100,
+      ground: (0.0036, 0.0081),
+      ink: (0.008, 0.004),
+      solid: (0.009, 0.009),
+      tint: (0.008, 0.008),
+      mark: (0.006, 0.008),
+      markLightness: (0.288, 0.927),
+    ),
   };
 }
 
@@ -175,8 +268,26 @@ class KContrastTargets {
     required this.solid,
   });
 
-  static const normal = KContrastTargets(rule: 1.22, faint: 2.0, edge: 3.0, muted: 4.5, ink: 7, mark: 2.0, onSolid: 4.5, solid: 3.0);
-  static const high = KContrastTargets(rule: 1.6, faint: 3.0, edge: 4.5, muted: 7.0, ink: 12, mark: 3.0, onSolid: 7.0, solid: 3.0);
+  static const normal = KContrastTargets(
+    rule: 1.22,
+    faint: 2.0,
+    edge: 3.0,
+    muted: 4.5,
+    ink: 7,
+    mark: 2.0,
+    onSolid: 4.5,
+    solid: 3.0,
+  );
+  static const high = KContrastTargets(
+    rule: 1.6,
+    faint: 3.0,
+    edge: 4.5,
+    muted: 7.0,
+    ink: 12,
+    mark: 3.0,
+    onSolid: 7.0,
+    solid: 3.0,
+  );
 
   static KContrastTargets of(KContrast contrast) => contrast == KContrast.high ? high : normal;
 
@@ -216,26 +327,27 @@ abstract final class KGrounds {
 
   /// A swatch's paper, by brightness; graphite's runs the other way.
   static double paper(KSwatchName name, KBrightness b) => switch ((name, b)) {
-        (KSwatchName.graphite, KBrightness.light) => 0.288,
-        (KSwatchName.graphite, KBrightness.dark) => 0.927,
-        (_, KBrightness.light) => 0.905 + KHues.swatches[name]!.paperLift,
-        (_, KBrightness.dark) => 0.31,
-      };
+    (KSwatchName.graphite, KBrightness.light) => 0.288,
+    (KSwatchName.graphite, KBrightness.dark) => 0.927,
+    (_, KBrightness.light) => 0.905 + KHues.swatches[name]!.paperLift,
+    (_, KBrightness.dark) => 0.31,
+  };
 
   /// From a ground to the others: (raised, sunken, canvas), on a light ground
   /// or a dark one. On a dark one the sunken and the canvas stand apart
   /// enough for a keypad's two kinds of key.
-  static (double, double, double) offsets({required bool dark}) => dark ? (0.045, -0.027, -0.06) : (0.013, -0.032, -0.066);
+  static (double, double, double) offsets({required bool dark}) =>
+      dark ? (0.045, -0.027, -0.06) : (0.013, -0.032, -0.066);
 
   /// Text's lightness, on a light ground or a dark one: near-black and
   /// off-white, a little further at high contrast. Less than white on a dark
   /// ground, where light text on near-black glares.
   static double ink({required bool dark, required KContrast contrast}) => switch ((dark, contrast)) {
-        (false, KContrast.normal) => 0.23,
-        (false, KContrast.high) => 0.17,
-        (true, KContrast.normal) => 0.925,
-        (true, KContrast.high) => 0.97,
-      };
+    (false, KContrast.normal) => 0.23,
+    (false, KContrast.high) => 0.17,
+    (true, KContrast.normal) => 0.925,
+    (true, KContrast.high) => 0.97,
+  };
 
   /// How far a tint sits from its ground, toward the ink: a selected row's
   /// fill.
@@ -251,7 +363,8 @@ class KToneSpec {
   factory KToneSpec.page(KBrightness b) => KToneSpec(hue: KHues.neutral, ground: KGrounds.page(b));
 
   /// A swatch's paper.
-  factory KToneSpec.swatch(KSwatchName name, KBrightness b) => KToneSpec(hue: KHues.swatches[name]!, ground: KGrounds.paper(name, b));
+  factory KToneSpec.swatch(KSwatchName name, KBrightness b) =>
+      KToneSpec(hue: KHues.swatches[name]!, ground: KGrounds.paper(name, b));
 
   final KHue hue;
 
@@ -348,7 +461,14 @@ Rgb resolveMark(KSwatchName name, KBrightness b, KContrast contrast, Rgb on) {
 /// The lightness nearest [from] at which a colour of [chroma] and [hue]
 /// reaches [target] against every colour in [on]; or the end of the range,
 /// where nothing does.
-Rgb _solve({required double target, required List<Rgb> on, required double chroma, required double hue, required double from, required bool lighter}) {
+Rgb _solve({
+  required double target,
+  required List<Rgb> on,
+  required double chroma,
+  required double hue,
+  required double from,
+  required bool lighter,
+}) {
   bool reaches(double l) => on.every((g) => Oklch(l, chroma, hue).rgb.contrastOn(g) >= target);
   var near = from, far = lighter ? 1.0 : 0.0;
   if (!reaches(far)) return Oklch(far, chroma, hue).rgb;

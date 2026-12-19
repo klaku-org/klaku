@@ -1,16 +1,16 @@
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
-import 'package:klaku_app/klaku_app.dart';
-import 'package:klaku_ui/klaku_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:klaku_notes/src/data/services/note_files.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_notes/src/data/repositories/settings_store.dart';
 import 'package:klaku_notes/src/data/services/desktop_entry_autostart.dart';
+import 'package:klaku_notes/src/data/services/note_files.dart';
 import 'package:klaku_notes/src/domain/note_color.dart';
 import 'package:klaku_notes/src/domain/settings.dart';
 import 'package:klaku_notes/src/ui/settings/settings_page.dart';
 import 'package:klaku_notes/src/ui/settings/settings_view_model.dart';
+import 'package:klaku_ui/klaku_ui.dart';
 
 void main() {
   late SettingsStore store;
@@ -21,23 +21,29 @@ void main() {
     await tester.runAsync(() async {
       final root = await Directory.systemTemp.createTemp('klaku_settings_page_test');
       addTearDown(() => root.delete(recursive: true));
-      autostart = DesktopEntryAutostart(File('${root.path}/autostart/org.klaku.Notes.desktop'), executable: '/bin/klaku_notes');
+      autostart = DesktopEntryAutostart(
+        File('${root.path}/autostart/org.klaku.Notes.desktop'),
+        executable: '/bin/klaku_notes',
+      );
     });
     store = SettingsStore.memory();
     chosen = [];
     tester.view.physicalSize = const Size(480, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(KlakuApp(id: 'test',
-      home: SettingsPage(
-        viewModel: SettingsViewModel(
-          settings: store,
-          autostart: autostart,
-          notesFolder: '/somewhere/Notes',
-          changeNotesFolder: onChange ?? (dir) async => chosen.add(dir),
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        home: SettingsPage(
+          viewModel: SettingsViewModel(
+            settings: store,
+            autostart: autostart,
+            notesFolder: '/somewhere/Notes',
+            changeNotesFolder: onChange ?? (dir) async => chosen.add(dir),
+          ),
         ),
       ),
-    ));
+    );
   }
 
   testWidgets('choosing a colour and a text size changes them at once', (tester) async {

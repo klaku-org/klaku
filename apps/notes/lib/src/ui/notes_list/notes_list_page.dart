@@ -32,18 +32,18 @@ class NotesListPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: viewModel,
-        builder: (context, _) => NotesListView(
-          notes: viewModel.notes,
-          searching: viewModel.isSearching,
-          onSearch: viewModel.search,
-          onNew: onNew,
-          onOpen: onOpen,
-          onDelete: onDelete,
-          onShowSettings: onShowSettings,
-          onClose: onClose,
-          onBeginMove: onBeginMove,
-          onBeginResize: onBeginResize,
-        ),
-      );
+    listenable: viewModel,
+    builder: (context, _) => NotesListView(
+      notes: viewModel.notes,
+      searching: viewModel.isSearching,
+      onSearch: viewModel.search,
+      onNew: onNew,
+      onOpen: onOpen,
+      onDelete: onDelete,
+      onShowSettings: onShowSettings,
+      onClose: onClose,
+      onBeginMove: onBeginMove,
+      onBeginResize: onBeginResize,
+    ),
+  );
 }

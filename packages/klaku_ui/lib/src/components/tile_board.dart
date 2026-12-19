@@ -7,9 +7,9 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../app/localizations.dart';
 import '../foundation/grid.dart';
 import '../foundation/icons.g.dart';
-import '../app/localizations.dart';
 import '../foundation/metrics.dart';
 import '../interaction/pressable.dart';
 import '../theme/theme.dart';
@@ -399,7 +399,9 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
     if (_held == null || finger == null || cells == null) return null;
     final scrollable = Scrollable.maybeOf(context);
     final box = scrollable?.context.findRenderObject() as RenderBox?;
-    if (scrollable == null || box == null || axisDirectionToAxis(scrollable.axisDirection) != Axis.vertical) return null;
+    if (scrollable == null || box == null || axisDirectionToAxis(scrollable.axisDirection) != Axis.vertical) {
+      return null;
+    }
     final top = box.localToGlobal(Offset.zero).dy;
     final bottom = top + box.size.height;
     final edge = cells.cell / 2;
@@ -428,9 +430,9 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
 
   /// Whether a tile covers [column] and [row].
   bool _covered(KTileLayout layout, int column, int row) => layout.places.values.any((p) {
-        final width = layout.widthOf(p.size);
-        return column >= p.column && column < p.column + width && row >= p.row && row < p.row + p.size.rows;
-      });
+    final width = layout.widthOf(p.size);
+    return column >= p.column && column < p.column + width && row >= p.row && row < p.row + p.size.rows;
+  });
 
   /// An empty cell held: marked, and asked of [KTileBoard.onHoldHole].
   void _holdHole(Offset global) {
@@ -492,7 +494,6 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
     }
     return KeyEventResult.ignored;
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -556,7 +557,11 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
                     top: cells.topLeft(KTilePlace(KTileSize.small, hole.$1, hole.$2), 1).dy,
                     width: cells.cell,
                     height: cells.cell,
-                    child: IgnorePointer(child: CustomPaint(painter: _HolePainter(fill: colors.accentSubtle, edge: colors.accent))),
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: _HolePainter(fill: colors.accentSubtle, edge: colors.accent),
+                      ),
+                    ),
                   ),
                 if (editing)
                   // Said, as the way to be done for a screen reader or an
@@ -571,7 +576,11 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
                         button: true,
                         onTap: _controller.done,
                         child: CustomPaint(
-                          painter: _CellsPainter(cells: cells, rows: rows, color: KlakuTheme.of(context).colors.surfaceSunken),
+                          painter: _CellsPainter(
+                            cells: cells,
+                            rows: rows,
+                            color: KlakuTheme.of(context).colors.surfaceSunken,
+                          ),
                         ),
                       ),
                     ),
@@ -585,7 +594,14 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
     );
   }
 
-  Widget _placed(BuildContext context, String id, KTileLayout shown, _Cells cells, {required bool editing, required bool picked}) {
+  Widget _placed(
+    BuildContext context,
+    String id,
+    KTileLayout shown,
+    _Cells cells, {
+    required bool editing,
+    required bool picked,
+  }) {
     final motion = KMotion.of(context);
     final place = shown.places[id]!;
     final width = shown.widthOf(place.size);
@@ -597,8 +613,17 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
     // The tree keeps one shape, arranging or not, held or not, so a hold that
     // becomes a drag keeps its recognizer, and the tile its state.
     tile = IgnorePointer(ignoring: editing, child: tile);
-    tile = AnimatedScale(scale: !editing ? 1 : (picked || held ? 1.04 : 0.92), duration: motion.standard, curve: KMotion.enter, child: tile);
-    tile = RawGestureDetector(behavior: HitTestBehavior.opaque, gestures: {..._holding(id), if (editing) ..._arranging(id)}, child: tile);
+    tile = AnimatedScale(
+      scale: !editing ? 1 : (picked || held ? 1.04 : 0.92),
+      duration: motion.standard,
+      curve: KMotion.enter,
+      child: tile,
+    );
+    tile = RawGestureDetector(
+      behavior: HitTestBehavior.opaque,
+      gestures: {..._holding(id), if (editing) ..._arranging(id)},
+      child: tile,
+    );
     final words = KLocalizations.of(context);
     tile = MergeSemantics(
       child: Semantics(
@@ -625,7 +650,9 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
       );
     }
     final corners = editing && picked && !held;
-    final next = widget.sizes.isEmpty ? null : widget.sizes[(widget.sizes.indexOf(place.size) + 1) % widget.sizes.length];
+    final next = widget.sizes.isEmpty
+        ? null
+        : widget.sizes[(widget.sizes.indexOf(place.size) + 1) % widget.sizes.length];
     tile = Stack(
       clipBehavior: Clip.none,
       children: [
@@ -748,7 +775,13 @@ class _Grab extends OneSequenceGestureRecognizer {
 /// One of a picked tile's corners: a small square of inverse colour with
 /// its icon, answering over as much of the corner as the tile has room for.
 class _Corner extends StatelessWidget {
-  const _Corner({required this.icon, required this.label, required this.alignment, required this.tile, required this.onPressed});
+  const _Corner({
+    required this.icon,
+    required this.label,
+    required this.alignment,
+    required this.tile,
+    required this.onPressed,
+  });
 
   final IconData icon;
   final String label;
@@ -804,7 +837,8 @@ class _CellsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CellsPainter old) => old.rows != rows || old.color != color || old.cells.cell != cells.cell || old.cells.columns != cells.columns;
+  bool shouldRepaint(_CellsPainter old) =>
+      old.rows != rows || old.color != color || old.cells.cell != cells.cell || old.cells.columns != cells.columns;
 }
 
 /// An empty cell held: tinted, and edged in dashes, as a place something

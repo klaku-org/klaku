@@ -154,7 +154,9 @@ class _AppScreenState extends State<AppScreen> {
   @override
   Widget build(BuildContext context) {
     final touch = KlakuTheme.of(context).density != KDensity.compact;
-    return LayoutBuilder(builder: (context, constraints) => touch ? _touch(context) : _pointer(context, constraints.maxWidth));
+    return LayoutBuilder(
+      builder: (context, constraints) => touch ? _touch(context) : _pointer(context, constraints.maxWidth),
+    );
   }
 
   Widget _searchField({bool autofocus = false}) {
@@ -206,10 +208,25 @@ class _AppScreenState extends State<AppScreen> {
       children: [
         if (sidebar != null && !besides) KSidebarToggle(open: false, onPressed: toggleSidebar),
         if (view.history) ...[
-          KIconButton(icon: KIcons.arrowLeft, tooltip: KLocalizations.of(context).back, semanticIdentifier: 'back', onPressed: view.onBack),
-          KIconButton(icon: KIcons.arrowRight, tooltip: 'Forward', semanticIdentifier: 'forward', onPressed: view.onForward),
+          KIconButton(
+            icon: KIcons.arrowLeft,
+            tooltip: KLocalizations.of(context).back,
+            semanticIdentifier: 'back',
+            onPressed: view.onBack,
+          ),
+          KIconButton(
+            icon: KIcons.arrowRight,
+            tooltip: 'Forward',
+            semanticIdentifier: 'forward',
+            onPressed: view.onForward,
+          ),
         ] else if (view.onBack case final back?)
-          KIconButton(icon: KIcons.arrowLeft, tooltip: KLocalizations.of(context).back, semanticIdentifier: 'back', onPressed: back),
+          KIconButton(
+            icon: KIcons.arrowLeft,
+            tooltip: KLocalizations.of(context).back,
+            semanticIdentifier: 'back',
+            onPressed: back,
+          ),
         const SizedBox(width: KSpace.s8),
         if (small && _searching)
           Expanded(
@@ -219,18 +236,31 @@ class _AppScreenState extends State<AppScreen> {
             ),
           )
         else
-          Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: _where(context, small))),
+          Expanded(
+            child: Align(alignment: AlignmentDirectional.centerStart, child: _where(context, small)),
+          ),
         if (view.search != null) ...[
           const SizedBox(width: KSpace.s8),
           if (!small)
             SizedBox(width: width >= KLayoutGrid.expanded ? 240 : 180, child: _searchField())
           else if (!_searching)
-            KIconButton(icon: KIcons.search, tooltip: KLocalizations.of(context).search, semanticIdentifier: '${view.search!.semanticIdentifier}.open', onPressed: _openSearch),
+            KIconButton(
+              icon: KIcons.search,
+              tooltip: KLocalizations.of(context).search,
+              semanticIdentifier: '${view.search!.semanticIdentifier}.open',
+              onPressed: _openSearch,
+            ),
           const SizedBox(width: KSpace.s4),
         ],
         ?view.primary,
         ...view.actions,
-        if (view.onClose case final close?) KIconButton(icon: KIcons.x, tooltip: KLocalizations.of(context).close, semanticIdentifier: 'close', onPressed: close),
+        if (view.onClose case final close?)
+          KIconButton(
+            icon: KIcons.x,
+            tooltip: KLocalizations.of(context).close,
+            semanticIdentifier: 'close',
+            onPressed: close,
+          ),
       ],
     );
 
@@ -244,7 +274,8 @@ class _AppScreenState extends State<AppScreen> {
     content = CallbackShortcuts(
       bindings: {
         if (view.search != null) ...{
-          const SingleActivator(LogicalKeyboardKey.keyF, control: true): () => small ? _openSearch() : _searchFocus.requestFocus(),
+          const SingleActivator(LogicalKeyboardKey.keyF, control: true): () =>
+              small ? _openSearch() : _searchFocus.requestFocus(),
         },
         if (view.history) ...{
           const SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true): ?view.onBack,
@@ -255,7 +286,11 @@ class _AppScreenState extends State<AppScreen> {
     );
     if (sidebar == null) return content;
 
-    final header = WindowBar(onDragStart: view.onDragStart, iconInset: KSidebar.iconInset, children: [KSidebarToggle(open: true, onPressed: toggleSidebar)]);
+    final header = WindowBar(
+      onDragStart: view.onDragStart,
+      iconInset: KSidebar.iconInset,
+      children: [KSidebarToggle(open: true, onPressed: toggleSidebar)],
+    );
     if (!small) return KSidebarPage(open: sidebarOpen, sidebar: sidebar(header), child: content);
     // Over the content, shut by a press beside it or by choosing a place.
     return Stack(
@@ -282,13 +317,24 @@ class _AppScreenState extends State<AppScreen> {
     final view = widget;
     final theme = KlakuTheme.of(context);
     if (!small) return view.trail.isEmpty ? const SizedBox.shrink() : KTrail(here: view.title, crumbs: view.trail);
-    final name = Text(view.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.typography.label.copyWith(color: theme.colors.ink));
+    final name = Text(
+      view.title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: theme.typography.label.copyWith(color: theme.colors.ink),
+    );
     // Words that let presses through: a press on them moves the window, as one
     // anywhere else on the bar does.
     if (view.trail.isEmpty) return IgnorePointer(child: Semantics(header: true, child: name));
     return KMenuAnchor(
       items: [
-        for (final crumb in view.trail.reversed) KMenuItem(label: crumb.label, icon: KIcons.folder, semanticIdentifier: crumb.semanticIdentifier, onPressed: crumb.onPressed),
+        for (final crumb in view.trail.reversed)
+          KMenuItem(
+            label: crumb.label,
+            icon: KIcons.folder,
+            semanticIdentifier: crumb.semanticIdentifier,
+            onPressed: crumb.onPressed,
+          ),
       ],
       builder: (context, menu, _) => KSurface(
         onPressed: () => menu.isOpen ? menu.close() : menu.open(),
@@ -297,11 +343,14 @@ class _AppScreenState extends State<AppScreen> {
         semanticIdentifier: 'trail',
         padding: const EdgeInsets.symmetric(horizontal: KSpace.s8),
         height: KIconButton.heightOf(context),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Flexible(child: name),
-          const SizedBox(width: KSpace.s4),
-          Icon(KIcons.chevronDown, size: theme.density.iconSize, color: theme.colors.ink),
-        ]),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(child: name),
+            const SizedBox(width: KSpace.s4),
+            Icon(KIcons.chevronDown, size: theme.density.iconSize, color: theme.colors.ink),
+          ],
+        ),
       ),
     );
   }

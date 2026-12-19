@@ -1,16 +1,20 @@
 import 'package:flutter/widgets.dart';
 
-import '../foundation/metrics.dart';
 import '../app/localizations.dart';
+import '../foundation/icons.g.dart';
+import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 import '../theme/tone.dart';
-import '../foundation/icons.g.dart';
 import 'button.dart';
 
 /// Shows a modal dialog built by [builder] over a scrim, and returns what
 /// it is popped with. Escape, or a click on the scrim if
 /// [barrierDismissible], closes it with null.
-Future<T?> showKDialog<T>({required BuildContext context, required WidgetBuilder builder, bool barrierDismissible = true}) {
+Future<T?> showKDialog<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool barrierDismissible = true,
+}) {
   final theme = KlakuTheme.of(context);
   final motion = KMotion.of(context);
   final navigator = Navigator.of(context);
@@ -50,7 +54,10 @@ Future<bool> showKConfirm(
       title: title,
       body: message == null ? null : Text(message),
       actions: [
-        KButton(label: cancelLabel ?? KLocalizations.of(context).cancel, onPressed: () => Navigator.pop(context, false)),
+        KButton(
+          label: cancelLabel ?? KLocalizations.of(context).cancel,
+          onPressed: () => Navigator.pop(context, false),
+        ),
         KButton(
           label: confirmLabel,
           variant: danger ? KButtonVariant.danger : KButtonVariant.primary,
@@ -112,11 +119,17 @@ class KDialog extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Expanded(child: Text(title, style: theme.typography.headline.copyWith(color: colors.ink))),
+                        Expanded(
+                          child: Text(title, style: theme.typography.headline.copyWith(color: colors.ink)),
+                        ),
                         if (onClose case final close?)
                           Transform.translate(
                             offset: Offset(KIconButton.opticalInset(context), 0),
-                            child: KIconButton(icon: KIcons.x, tooltip: KLocalizations.of(context).close, onPressed: close),
+                            child: KIconButton(
+                              icon: KIcons.x,
+                              tooltip: KLocalizations.of(context).close,
+                              onPressed: close,
+                            ),
                           ),
                       ],
                     ),
@@ -126,12 +139,7 @@ class KDialog extends StatelessWidget {
                     ],
                     if (actions.isNotEmpty) ...[
                       const SizedBox(height: KSpace.s24),
-                      Wrap(
-                        alignment: WrapAlignment.end,
-                        spacing: KSpace.s8,
-                        runSpacing: KSpace.s8,
-                        children: actions,
-                      ),
+                      Wrap(alignment: WrapAlignment.end, spacing: KSpace.s8, runSpacing: KSpace.s8, children: actions),
                     ],
                   ],
                 ),

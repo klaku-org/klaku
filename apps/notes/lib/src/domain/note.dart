@@ -55,30 +55,23 @@ class Note {
 
   /// This note with some of it replaced. A null [position] keeps the old one;
   /// a note's place is forgotten only by building it afresh.
-  Note copyWith({
-    String? text,
-    NoteColor? color,
-    Size? size,
-    Offset? position,
-    bool? open,
-    DateTime? modified,
-  }) =>
-      Note(
-        id: id,
-        text: text ?? this.text,
-        color: color ?? this.color,
-        size: size ?? this.size,
-        position: position ?? this.position,
-        open: open ?? this.open,
-        modified: modified ?? this.modified,
-      );
+  Note copyWith({String? text, NoteColor? color, Size? size, Offset? position, bool? open, DateTime? modified}) => Note(
+    id: id,
+    text: text ?? this.text,
+    color: color ?? this.color,
+    size: size ?? this.size,
+    position: position ?? this.position,
+    open: open ?? this.open,
+    modified: modified ?? this.modified,
+  );
 }
 
 /// A new id: sortable by creation time, and safe as a filename everywhere.
 String newNoteId([Random? random]) {
   final now = DateTime.now().toUtc();
   String two(int n) => n.toString().padLeft(2, '0');
-  final stamp = '${now.year}${two(now.month)}${two(now.day)}-'
+  final stamp =
+      '${now.year}${two(now.month)}${two(now.day)}-'
       '${two(now.hour)}${two(now.minute)}${two(now.second)}';
   final suffix = (random ?? Random()).nextInt(1 << 20).toRadixString(16).padLeft(5, '0');
   return '$stamp-$suffix';

@@ -32,7 +32,10 @@ class KTooltip extends StatelessWidget {
       animationStyle: AnimationStyle(duration: motion.fast, reverseDuration: motion.fast),
       positionDelegate: _below,
       ignorePointer: true,
-      tooltipBuilder: (context, animation) => FadeTransition(opacity: animation, child: _Label(message: message, shortcut: shortcut)),
+      tooltipBuilder: (context, animation) => FadeTransition(
+        opacity: animation,
+        child: _Label(message: message, shortcut: shortcut),
+      ),
       child: child,
     );
   }
@@ -40,13 +43,13 @@ class KTooltip extends StatelessWidget {
   /// Under [child], clear of it by [gap]: the default hangs from its middle,
   /// over it.
   static Offset _below(TooltipPositionContext context) => positionDependentBox(
-        size: context.overlaySize,
-        childSize: context.tooltipSize,
-        target: context.target,
-        verticalOffset: context.targetSize.height / 2 + gap,
-        preferBelow: true,
-        margin: KSpace.s8,
-      );
+    size: context.overlaySize,
+    childSize: context.tooltipSize,
+    target: context.target,
+    verticalOffset: context.targetSize.height / 2 + gap,
+    preferBelow: true,
+    margin: KSpace.s8,
+  );
 
   /// How far the label hangs from what it names.
   static const gap = KSpace.s4;
@@ -73,7 +76,11 @@ class _Label extends StatelessWidget {
         TextSpan(
           children: [
             TextSpan(text: message),
-            if (shortcut case final shortcut?) TextSpan(text: '  ${KLocalizations.of(context).shortcut(shortcut)}', style: TextStyle(color: colors.inkMuted)),
+            if (shortcut case final shortcut?)
+              TextSpan(
+                text: '  ${KLocalizations.of(context).shortcut(shortcut)}',
+                style: TextStyle(color: colors.inkMuted),
+              ),
           ],
         ),
         style: style,

@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/data/repositories/note_book.dart';
 import 'package:klaku_notes/src/domain/note.dart';
 import 'package:klaku_notes/src/domain/note_color.dart';
-import 'package:klaku_window/klaku_window.dart';
 import 'package:klaku_notes/src/ui/core/note_host.dart';
 import 'package:klaku_notes/src/ui/note/note_view_model.dart';
+import 'package:klaku_window/klaku_window.dart';
 
 class _Book extends NoteBook {
   final notes = {'a': Note(id: 'a', text: 'first'), 'b': Note(id: 'b')};

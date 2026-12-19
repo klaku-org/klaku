@@ -38,7 +38,13 @@ List<String> draw(KTileLayout l) {
 
 void main() {
   test('a start not yet arranged is packed as KGrid packs it', () {
-    final l = KTileLayout.packed(4, [('A', KTileSize.medium), ('b', KTileSize.small), ('c', KTileSize.small), ('d', KTileSize.small), ('W', KTileSize.wide)]);
+    final l = KTileLayout.packed(4, [
+      ('A', KTileSize.medium),
+      ('b', KTileSize.small),
+      ('c', KTileSize.small),
+      ('d', KTileSize.small),
+      ('W', KTileSize.wide),
+    ]);
     expect(draw(l), ['AAbc', 'AAd.', 'WWWW', 'WWWW']);
     expect(l.readingOrder, ['A', 'b', 'c', 'd', 'W']);
   });

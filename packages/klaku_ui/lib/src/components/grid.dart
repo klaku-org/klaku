@@ -97,7 +97,14 @@ class _Extent extends KGridRows {
 /// takes one cell. Children keep the order they are given for the keyboard
 /// and a screen reader.
 class KGrid extends StatelessWidget {
-  const KGrid({required this.children, this.columns, this.gap, this.rows = KGridRows.square, this.itemWidth, super.key});
+  const KGrid({
+    required this.children,
+    this.columns,
+    this.gap,
+    this.rows = KGridRows.square,
+    this.itemWidth,
+    super.key,
+  });
 
   final List<Widget> children;
 
@@ -121,7 +128,7 @@ class KGrid extends StatelessWidget {
     final places = <(int, int)>[];
     for (final (across, down) in spans) {
       final width = math.min(across, columns);
-      for (var row = 0;; row++) {
+      for (var row = 0; ; row++) {
         final column = _firstFree(taken, row, width, down, columns);
         if (column == null) continue;
         for (var y = row; y < row + down; y++) {
@@ -171,7 +178,9 @@ class KGrid extends StatelessWidget {
           rowCount = math.max(rowCount, row + spans[i].$2);
         }
         double across(int cells) => cells * column + (cells - 1) * gap;
-        if (rows is _Content) return _byContent(places, spans, columns: columns, gap: gap, rowCount: rowCount, across: across);
+        if (rows is _Content) {
+          return _byContent(places, spans, columns: columns, gap: gap, rowCount: rowCount, across: across);
+        }
         final rowHeight = rows._height(column: column, available: constraints.maxHeight, rows: rowCount, gap: gap);
         double down(int cells) => cells * rowHeight + (cells - 1) * gap;
         return SizedBox(
@@ -207,7 +216,10 @@ class KGrid extends StatelessWidget {
     assert(spans.every((s) => s.$2 == 1), 'In rows that size to their content, each item spans one row.');
     final rows = <Widget>[];
     for (var y = 0; y < rowCount; y++) {
-      final inRow = [for (final (i, (x, row)) in places.indexed) if (row == y) (x, i)]..sort((a, b) => a.$1.compareTo(b.$1));
+      final inRow = [
+        for (final (i, (x, row)) in places.indexed)
+          if (row == y) (x, i),
+      ]..sort((a, b) => a.$1.compareTo(b.$1));
       final cells = <Widget>[];
       var at = 0;
       for (final (x, i) in inRow) {
@@ -218,7 +230,11 @@ class KGrid extends StatelessWidget {
         at = x + width;
         if (at < columns) cells.add(SizedBox(width: gap));
       }
-      rows.add(IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: cells)));
+      rows.add(
+        IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: cells),
+        ),
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

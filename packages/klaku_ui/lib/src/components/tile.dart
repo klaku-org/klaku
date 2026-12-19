@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import '../app/localizations.dart';
-import '../foundation/metrics.dart';
 import '../foundation/colors.dart';
+import '../foundation/metrics.dart';
 import '../foundation/typography.dart';
 import '../theme/theme.dart';
 import '../theme/tone.dart';
@@ -101,9 +101,9 @@ class KTile extends StatelessWidget implements KGridItem {
 
   @override
   Widget build(BuildContext context) => switch (swatch) {
-        null => KTone.sunken(fill: false, child: Builder(builder: _face)),
-        final swatch => KTone.swatch(swatch, fill: false, child: Builder(builder: _face)),
-      };
+    null => KTone.sunken(fill: false, child: Builder(builder: _face)),
+    final swatch => KTone.swatch(swatch, fill: false, child: Builder(builder: _face)),
+  };
 
   Widget _face(BuildContext context) {
     final theme = KlakuTheme.of(context);
@@ -128,17 +128,26 @@ class KTile extends StatelessWidget implements KGridItem {
       pressScale: 0.97,
       child: DefaultTextStyle(
         style: theme.typography.body.copyWith(color: ink),
-        child: IconTheme.merge(data: IconThemeData(size: theme.density.iconSize), child: child),
+        child: IconTheme.merge(
+          data: IconThemeData(size: theme.density.iconSize),
+          child: child,
+        ),
       ),
     );
     if (glass) face = KFrosted.glass(borderRadius: const BorderRadius.all(KRadius.control), child: face);
     final checked = this.checked;
     if (checked == null) return face;
     // In the tile's top corner, over what it shows, on the tile's own ground.
-    return Stack(children: [
-      Positioned.fill(child: face),
-      PositionedDirectional(top: KSpace.s8, end: KSpace.s8, child: IgnorePointer(child: Tick(checked: checked))),
-    ]);
+    return Stack(
+      children: [
+        Positioned.fill(child: face),
+        PositionedDirectional(
+          top: KSpace.s8,
+          end: KSpace.s8,
+          child: IgnorePointer(child: Tick(checked: checked)),
+        ),
+      ],
+    );
   }
 }
 
@@ -229,20 +238,21 @@ class KAppTile extends StatelessWidget implements KGridItem {
   /// room on a small tile, and kept modest on a big one, where the room is
   /// for what it shows.
   static double iconSizeFor(KTileSize size) => switch (size) {
-        KTileSize.small => 24,
-        KTileSize.medium || KTileSize.wide => 32,
-        KTileSize.large => 40,
-      };
+    KTileSize.small => 24,
+    KTileSize.medium || KTileSize.wide => 32,
+    KTileSize.large => 40,
+  };
 
   /// A small tile's name: the caption's size at the label's weight, so it
   /// holds on stained glass.
-  static TextStyle smallName(KTypography typography) => typography.caption.copyWith(fontWeight: typography.label.fontWeight);
+  static TextStyle smallName(KTypography typography) =>
+      typography.caption.copyWith(fontWeight: typography.label.fontWeight);
 
   @override
   Widget build(BuildContext context) => switch (swatch) {
-        final swatch? => _tile(context, swatch),
-        null => KPictureSwatchBuilder(picture: colourImage ?? image, builder: _tile),
-      };
+    final swatch? => _tile(context, swatch),
+    null => KPictureSwatchBuilder(picture: colourImage ?? image, builder: _tile),
+  };
 
   Widget _tile(BuildContext context, KSwatchName swatch) {
     final theme = KlakuTheme.of(context);
@@ -257,7 +267,10 @@ class KAppTile extends StatelessWidget implements KGridItem {
     // one's in the room above the name.
     Widget place(Widget mark) => small
         ? PositionedDirectional(top: 0, start: 0, child: mark)
-        : Positioned.fill(bottom: foot, child: Center(child: mark));
+        : Positioned.fill(
+            bottom: foot,
+            child: Center(child: mark),
+          );
 
     final tile = KTile(
       semanticIdentifier: semanticIdentifier,
@@ -275,7 +288,10 @@ class KAppTile extends StatelessWidget implements KGridItem {
         child: Stack(
           children: [
             if (live != null)
-              Positioned.fill(bottom: foot, child: ClipRect(child: live))
+              Positioned.fill(
+                bottom: foot,
+                child: ClipRect(child: live),
+              )
             else if (image case final image?)
               place(_picture(image, ink))
             else if (icon case final icon?)
@@ -284,13 +300,21 @@ class KAppTile extends StatelessWidget implements KGridItem {
               PositionedDirectional(
                 top: 0,
                 end: 0,
-                child: Text('$count', style: (small ? typography.headline : typography.title).copyWith(color: ink, height: 1)),
+                child: Text(
+                  '$count',
+                  style: (small ? typography.headline : typography.title).copyWith(color: ink, height: 1),
+                ),
               ),
             PositionedDirectional(
               start: 0,
               end: 0,
               bottom: 0,
-              child: Text(label, maxLines: small ? 2 : 1, overflow: TextOverflow.ellipsis, style: (small ? smallName(typography) : typography.label).copyWith(color: ink)),
+              child: Text(
+                label,
+                maxLines: small ? 2 : 1,
+                overflow: TextOverflow.ellipsis,
+                style: (small ? smallName(typography) : typography.label).copyWith(color: ink),
+              ),
             ),
           ],
         ),
@@ -306,13 +330,12 @@ class KAppTile extends StatelessWidget implements KGridItem {
   }
 }
 
-
 /// An app's icon on its swatch, small and square, for where the app is a
 /// row rather than a tile: a list of apps, a search result. The glyph or
 /// picture is drawn as [KAppTile] draws it.
 class KAppIcon extends StatelessWidget {
   const KAppIcon({this.swatch, this.icon, this.image, this.tintImage = true, this.colourImage, super.key})
-      : assert(icon != null || image != null, 'An app icon needs an icon or a picture.');
+    : assert(icon != null || image != null, 'An app icon needs an icon or a picture.');
 
   /// See [KAppTile.swatch].
   final KSwatchName? swatch;
@@ -325,9 +348,9 @@ class KAppIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (swatch) {
-        final swatch? => _icon(context, swatch),
-        null => KPictureSwatchBuilder(picture: colourImage ?? image, builder: _icon),
-      };
+    final swatch? => _icon(context, swatch),
+    null => KPictureSwatchBuilder(picture: colourImage ?? image, builder: _icon),
+  };
 
   Widget _icon(BuildContext context, KSwatchName name) {
     final theme = KlakuTheme.of(context);
@@ -340,7 +363,9 @@ class KAppIcon extends StatelessWidget {
     final Widget mark;
     if (image case final image?) {
       final picture = Image(image: image, width: glyph, height: glyph, fit: BoxFit.contain, excludeFromSemantics: true);
-      mark = tintImage ? ColorFiltered(colorFilter: ColorFilter.mode(swatch.ink, BlendMode.srcIn), child: picture) : picture;
+      mark = tintImage
+          ? ColorFiltered(colorFilter: ColorFilter.mode(swatch.ink, BlendMode.srcIn), child: picture)
+          : picture;
     } else {
       mark = Icon(icon, size: glyph, color: swatch.ink);
     }

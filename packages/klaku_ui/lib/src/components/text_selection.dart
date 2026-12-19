@@ -4,8 +4,8 @@ import 'package:flutter/widgets.dart';
 import '../app/localizations.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
-import 'menu.dart';
 import '../theme/tone.dart';
+import 'menu.dart';
 import 'surface.dart';
 
 /// Selection handles for a touch screen: small accent squares hanging from
@@ -19,10 +19,10 @@ class KTextSelectionControls extends TextSelectionControls with TextSelectionHan
 
   @override
   Offset getHandleAnchor(TextSelectionHandleType type, double textLineHeight) => switch (type) {
-        TextSelectionHandleType.left => const Offset(_block, 0),
-        TextSelectionHandleType.right => Offset.zero,
-        TextSelectionHandleType.collapsed => const Offset(_side / 2, 0),
-      };
+    TextSelectionHandleType.left => const Offset(_block, 0),
+    TextSelectionHandleType.right => Offset.zero,
+    TextSelectionHandleType.collapsed => const Offset(_side / 2, 0),
+  };
 
   @override
   Widget buildHandle(BuildContext context, TextSelectionHandleType type, double textLineHeight, [VoidCallback? onTap]) {
@@ -32,8 +32,11 @@ class KTextSelectionControls extends TextSelectionControls with TextSelectionHan
       TextSelectionHandleType.left => Align(alignment: Alignment.topLeft, child: block),
       TextSelectionHandleType.right => Align(alignment: Alignment.topLeft, child: block),
       TextSelectionHandleType.collapsed => Column(
-          children: [Container(width: KStroke.focus, height: KSpace.s4, color: color), block],
-        ),
+        children: [
+          Container(width: KStroke.focus, height: KSpace.s4, color: color),
+          block,
+        ],
+      ),
     };
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
@@ -75,7 +78,8 @@ class KTextContextMenu extends StatelessWidget {
 
   // Raised over the page, whatever field it is for.
   @override
-  Widget build(BuildContext context) => items.isEmpty ? const SizedBox.shrink() : KTone.raised(fill: false, child: Builder(builder: _toolbar));
+  Widget build(BuildContext context) =>
+      items.isEmpty ? const SizedBox.shrink() : KTone.raised(fill: false, child: Builder(builder: _toolbar));
 
   Widget _toolbar(BuildContext context) {
     final theme = KlakuTheme.of(context);
@@ -96,7 +100,10 @@ class KTextContextMenu extends StatelessWidget {
         boxShadow: theme.shadows.overlay,
       ),
       child: touch
-          ? Row(mainAxisSize: MainAxisSize.min, children: [for (final item in items) _Item(item: item, horizontal: true)])
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [for (final item in items) _Item(item: item, horizontal: true)],
+            )
           : IntrinsicWidth(
               child: Column(
                 // As tall as its items, not the window it is laid out in.

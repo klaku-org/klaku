@@ -50,15 +50,16 @@ class _KRovingGroupState extends State<KRovingGroup> {
   void _fit() {
     while (_nodes.length < widget.length) {
       final index = _nodes.length;
-      _nodes.add(FocusNode(debugLabel: 'KRovingGroup item $index')
-        ..addListener(() {
+      _nodes.add(
+        FocusNode(debugLabel: 'KRovingGroup item $index')..addListener(() {
           if (!mounted || index >= _nodes.length) return;
           // The Tab stop follows the focus, and goes back to the chosen one
           // when the focus leaves.
           setState(() {
             if (_nodes[index].hasFocus) _last = index;
           });
-        }));
+        }),
+      );
     }
     while (_nodes.length > widget.length) {
       _nodes.removeLast().dispose();

@@ -61,35 +61,38 @@ class KTrail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        container: true,
-        explicitChildNodes: true,
-        label: KLocalizations.of(context).path,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final (first, from) = _fit(context, constraints.maxWidth);
-            final hidden = crumbs.isEmpty ? const <KCrumb>[] : [if (!first) crumbs.first, ...crumbs.sublist(1, from)];
-            return ClipRect(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (first && crumbs.isNotEmpty) ..._step(crumbs.first),
-                  if (hidden.isNotEmpty) ...[_Between(hidden: hidden), const _Glyph()],
-                  for (final crumb in crumbs.skip(from)) ..._step(crumb),
-                  if (here case final here?) Flexible(child: _Here(label: here)),
-                ],
-              ),
-            );
-          },
-        ),
-      );
+    container: true,
+    explicitChildNodes: true,
+    label: KLocalizations.of(context).path,
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final (first, from) = _fit(context, constraints.maxWidth);
+        final hidden = crumbs.isEmpty ? const <KCrumb>[] : [if (!first) crumbs.first, ...crumbs.sublist(1, from)];
+        return ClipRect(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (first && crumbs.isNotEmpty) ..._step(crumbs.first),
+              if (hidden.isNotEmpty) ...[_Between(hidden: hidden), const _Glyph()],
+              for (final crumb in crumbs.skip(from)) ..._step(crumb),
+              if (here case final here?) Flexible(child: _Here(label: here)),
+            ],
+          ),
+        );
+      },
+    ),
+  );
 
   List<Widget> _step(KCrumb crumb) => [
-        switch (crumb.onDrop) {
-          null => _Step(crumb: crumb),
-          final drop => KDropTarget<Object>(onAccept: drop, child: _Step(crumb: crumb)),
-        },
-        if (crumb.items case final items?) _Chevron(crumb: crumb, items: items) else const _Glyph(),
-      ];
+    switch (crumb.onDrop) {
+      null => _Step(crumb: crumb),
+      final drop => KDropTarget<Object>(
+        onAccept: drop,
+        child: _Step(crumb: crumb),
+      ),
+    },
+    if (crumb.items case final items?) _Chevron(crumb: crumb, items: items) else const _Glyph(),
+  ];
 
   /// Whether the first step shows, and the step from which the rest show:
   /// all, where they fit; otherwise the first and as many of the last as
@@ -104,7 +107,11 @@ class KTrail extends StatelessWidget {
     final hit = density.minHitSize;
     double atLeast(double w) => w < hit ? hit : w;
     double widthOf(KCrumb crumb) {
-      final painter = TextPainter(text: TextSpan(text: crumb.label, style: theme.typography.label), textDirection: TextDirection.ltr, textScaler: scaler)..layout();
+      final painter = TextPainter(
+        text: TextSpan(text: crumb.label, style: theme.typography.label),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+      )..layout();
       final step = atLeast(painter.width + KSpace.s8);
       painter.dispose();
       return step + (crumb.items == null ? density.iconSize : atLeast(density.iconSize + KSpace.s8));
@@ -113,7 +120,11 @@ class KTrail extends StatelessWidget {
     final widths = [for (final crumb in crumbs) widthOf(crumb)];
     // The place itself always shows: what is left for the steps is the rest.
     if (here case final here?) {
-      final painter = TextPainter(text: TextSpan(text: here, style: theme.typography.label), textDirection: TextDirection.ltr, textScaler: scaler)..layout();
+      final painter = TextPainter(
+        text: TextSpan(text: here, style: theme.typography.label),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+      )..layout();
       room -= painter.width + KSpace.s8;
       painter.dispose();
     }
@@ -172,7 +183,12 @@ class _Here extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: KSpace.s4),
         child: Align(
           widthFactor: 1,
-          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.typography.label.copyWith(color: theme.colors.ink)),
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.typography.label.copyWith(color: theme.colors.ink),
+          ),
         ),
       ),
     );
@@ -246,7 +262,13 @@ class _Between extends StatelessWidget {
     final colors = theme.colors;
     return KMenuAnchor(
       items: [
-        for (final crumb in hidden) KMenuItem(label: crumb.label, icon: KIcons.cornerLeftUp, semanticIdentifier: crumb.semanticIdentifier, onPressed: crumb.onPressed),
+        for (final crumb in hidden)
+          KMenuItem(
+            label: crumb.label,
+            icon: KIcons.cornerLeftUp,
+            semanticIdentifier: crumb.semanticIdentifier,
+            onPressed: crumb.onPressed,
+          ),
       ],
       builder: (context, menu, _) => KSurface(
         onPressed: () => menu.isOpen ? menu.close() : menu.open(),

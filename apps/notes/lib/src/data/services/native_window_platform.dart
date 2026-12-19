@@ -8,9 +8,9 @@ import 'dart:io';
 import 'package:flutter/src/widgets/_window.dart';
 import 'package:flutter/src/widgets/_window_linux.dart';
 import 'package:flutter/widgets.dart';
-
-import 'package:klaku_window/klaku_window.dart';
 import 'package:klaku_window/gtk.dart';
+import 'package:klaku_window/klaku_window.dart';
+
 import 'window_platform.dart';
 
 export 'window_platform.dart';
@@ -22,8 +22,7 @@ export 'window_platform.dart';
 /// client may and positions are simply not kept. A desktop that can be asked
 /// some other way — a GNOME Shell extension, a KWin script — is another
 /// implementation of this, and nothing above it changes.
-WindowPlatform nativeWindowPlatform() =>
-    Platform.isLinux ? _GtkPlatform(canPlace: Gtk.isX11) : const _PlainPlatform();
+WindowPlatform nativeWindowPlatform() => Platform.isLinux ? _GtkPlatform(canPlace: Gtk.isX11) : const _PlainPlatform();
 
 /// Every native platform shows its windows the same way: each a view of its own.
 abstract class _NativePlatform implements WindowPlatform {
@@ -31,11 +30,11 @@ abstract class _NativePlatform implements WindowPlatform {
 
   @override
   Widget present(List<PresentedWindow> windows) => ViewCollection(
-        views: [
-          for (final (:key, :window, :child) in windows)
-            RegularWindow(key: key, controller: (window as _NativeWindow).controller, child: child),
-        ],
-      );
+    views: [
+      for (final (:key, :window, :child) in windows)
+        RegularWindow(key: key, controller: (window as _NativeWindow).controller, child: child),
+    ],
+  );
 }
 
 class _GtkPlatform extends _NativePlatform {
@@ -85,8 +84,7 @@ class _PlainPlatform extends _NativePlatform {
     required Size size,
     required String title,
     required VoidCallback onCloseRequested,
-  }) =>
-      _NativeWindow(RegularWindowController(size: size, title: title, delegate: _CloseHandler(onCloseRequested)));
+  }) => _NativeWindow(RegularWindowController(size: size, title: title, delegate: _CloseHandler(onCloseRequested)));
 }
 
 class _NativeWindow implements PlatformWindow {

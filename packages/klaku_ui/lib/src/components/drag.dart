@@ -104,20 +104,20 @@ class KDropTarget<T extends Object> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DragTarget<T>(
-        onWillAcceptWithDetails: (details) => canAccept?.call(details.data) ?? true,
-        onAcceptWithDetails: (details) => onAccept(details.data),
-        builder: (context, candidates, _) {
-          if (candidates.isEmpty) return child;
-          final colors = KlakuTheme.of(context).colors;
-          return DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              color: colors.stateLayer(const {WidgetState.hovered}, on: colors.accent),
-              border: Border.all(color: colors.accent, width: KStroke.focus),
-              borderRadius: const BorderRadius.all(KRadius.control),
-            ),
-            child: child,
-          );
-        },
+    onWillAcceptWithDetails: (details) => canAccept?.call(details.data) ?? true,
+    onAcceptWithDetails: (details) => onAccept(details.data),
+    builder: (context, candidates, _) {
+      if (candidates.isEmpty) return child;
+      final colors = KlakuTheme.of(context).colors;
+      return DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          color: colors.stateLayer(const {WidgetState.hovered}, on: colors.accent),
+          border: Border.all(color: colors.accent, width: KStroke.focus),
+          borderRadius: const BorderRadius.all(KRadius.control),
+        ),
+        child: child,
       );
+    },
+  );
 }

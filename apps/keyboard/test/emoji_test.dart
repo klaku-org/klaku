@@ -7,7 +7,7 @@ import 'support.dart';
 
 void main() {
   testWidgets('the app has the emoji, under klaku_ui', (tester) async {
-    final groups = await tester.runAsync(() => KEmoji.load());
+    final groups = await tester.runAsync(KEmoji.load);
     expect(groups!.map((g) => g.name).first, 'Smileys & Emotion');
   });
 
@@ -31,7 +31,7 @@ void main() {
       expect(f.text, isEmpty);
     });
 
-    testWidgets("a hand held offers its tones; the one chosen is typed, and shown from then on", (tester) async {
+    testWidgets('a hand held offers its tones; the one chosen is typed, and shown from then on', (tester) async {
       final f = await open(tester);
       await tester.tap(find.bySemanticsLabel('people & body'));
       await tester.pumpAndSettle();
@@ -51,7 +51,9 @@ void main() {
       await tester.tap(find.bySemanticsLabel('food & drink'));
       await tester.pumpAndSettle();
       expect(find.text('🍎'), findsOneWidget);
-      final food = tester.widget<KSurface>(find.ancestor(of: find.byIcon(KIcons.apple), matching: find.byType(KSurface)));
+      final food = tester.widget<KSurface>(
+        find.ancestor(of: find.byIcon(KIcons.apple), matching: find.byType(KSurface)),
+      );
       expect(food.selected, isTrue);
     });
 
@@ -61,7 +63,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('👋'));
       await tester.pumpAndSettle();
-      KSurface groupOf(IconData icon) => tester.widget<KSurface>(find.ancestor(of: find.byIcon(icon), matching: find.byType(KSurface)));
+      KSurface groupOf(IconData icon) =>
+          tester.widget<KSurface>(find.ancestor(of: find.byIcon(icon), matching: find.byType(KSurface)));
       expect(groupOf(KIcons.hand).selected, isTrue);
       expect(groupOf(KIcons.smile).selected, isFalse);
       // And the hands are still in view, though the recent ones came above.

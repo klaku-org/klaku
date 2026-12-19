@@ -17,7 +17,13 @@ void main() {
     addTearDown(tester.view.reset);
     vm = FolderViewModel(await tester.runAsync(FilesEnvironment.sample) as FilesEnvironment);
     addTearDown(vm.dispose);
-    await tester.pumpWidget(KlakuApp(id: 'test', density: KDensity.compact, home: FilesWindowPage(viewModel: vm)));
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        density: KDensity.compact,
+        home: FilesWindowPage(viewModel: vm),
+      ),
+    );
     await vm.start();
     await vm.go('/home/you/Desktop');
     await tester.pumpAndSettle();
@@ -48,7 +54,10 @@ void main() {
     await tester.tap(find.bySemanticsIdentifier('name.done'));
     await tester.pumpAndSettle();
     expect(find.text('Something called “Trips” is already here.'), findsOneWidget);
-    await tester.enterText(find.descendant(of: find.byType(KDialog), matching: find.byType(EditableText)), 'Shopping.md');
+    await tester.enterText(
+      find.descendant(of: find.byType(KDialog), matching: find.byType(EditableText)),
+      'Shopping.md',
+    );
     await tester.tap(find.bySemanticsIdentifier('name.done'));
     await tester.pumpAndSettle();
     expect(names(), contains('Shopping.md'));

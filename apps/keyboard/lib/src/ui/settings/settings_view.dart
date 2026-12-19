@@ -7,7 +7,14 @@ import 'package:klaku_window/klaku_window.dart';
 /// a field to try it in, the words it has learned, whether it corrects
 /// typos, and the keyboard typed with.
 class SettingsView extends StatelessWidget {
-  const SettingsView({required this.words, required this.autocorrect, required this.onWords, required this.onAutocorrect, required this.onChoose, super.key});
+  const SettingsView({
+    required this.words,
+    required this.autocorrect,
+    required this.onWords,
+    required this.onAutocorrect,
+    required this.onChoose,
+    super.key,
+  });
 
   /// How many words it has learned.
   final int words;
@@ -36,7 +43,12 @@ class SettingsView extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(grid.margin, 0, grid.margin, KSpace.s32),
               child: const KField(
                 label: 'Try it',
-                child: KTextField(placeholder: 'Type here', maxLines: 4, minLines: 2, textCapitalization: TextCapitalization.sentences),
+                child: KTextField(
+                  placeholder: 'Type here',
+                  maxLines: 4,
+                  minLines: 2,
+                  textCapitalization: TextCapitalization.sentences,
+                ),
               ),
             ),
             KList.of(shrinkWrap: true, [
@@ -58,11 +70,19 @@ class SettingsView extends StatelessWidget {
                   child: KSwitch(value: autocorrect, onChanged: onAutocorrect),
                 ),
               ),
-              KListRow(title: const Text('Typing with'), subtitle: const Text('Klaku Keyboard'), semanticIdentifier: 'settings.keyboard', onPressed: onChoose),
+              KListRow(
+                title: const Text('Typing with'),
+                subtitle: const Text('Klaku Keyboard'),
+                semanticIdentifier: 'settings.keyboard',
+                onPressed: onChoose,
+              ),
             ]),
             Padding(
               padding: EdgeInsets.fromLTRB(grid.margin, KSpace.s32, grid.margin, KSpace.s32),
-              child: Text('No internet access. What you type stays on this phone.', style: theme.typography.bodySmall.copyWith(color: theme.colors.inkMuted)),
+              child: Text(
+                'No internet access. What you type stays on this phone.',
+                style: theme.typography.bodySmall.copyWith(color: theme.colors.inkMuted),
+              ),
             ),
           ],
         ),

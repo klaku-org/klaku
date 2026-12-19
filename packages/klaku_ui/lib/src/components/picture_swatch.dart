@@ -58,7 +58,12 @@ abstract final class KPictureSwatch {
 /// [builder] given the swatch nearest [picture]'s colour, and [fallback]
 /// until it is known, or where there is no picture.
 class KPictureSwatchBuilder extends StatefulWidget {
-  const KPictureSwatchBuilder({required this.picture, required this.builder, this.fallback = KSwatchName.stone, super.key});
+  const KPictureSwatchBuilder({
+    required this.picture,
+    required this.builder,
+    this.fallback = KSwatchName.stone,
+    super.key,
+  });
 
   final ImageProvider? picture;
   final KSwatchName fallback;

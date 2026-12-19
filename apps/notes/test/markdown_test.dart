@@ -15,13 +15,13 @@ List<String> inlines(String source) {
 }
 
 List<String> describe(String source, List<Inline> inlines) => [
-      for (final inline in inlines)
-        switch (inline) {
-          Span(:final children) =>
-            '${inline.runtimeType}(${source.substring(inline.start, inline.end)}: ${describe(source, children).join(', ')})',
-          _ => '${inline.runtimeType}(${source.substring(inline.start, inline.end)})',
-        },
-    ];
+  for (final inline in inlines)
+    switch (inline) {
+      Span(:final children) =>
+        '${inline.runtimeType}(${source.substring(inline.start, inline.end)}: ${describe(source, children).join(', ')})',
+      _ => '${inline.runtimeType}(${source.substring(inline.start, inline.end)})',
+    },
+];
 
 String slice(String source, ({int start, int end}) range) => source.substring(range.start, range.end);
 
@@ -77,7 +77,10 @@ void main() {
     test('bare and bracketed urls', () {
       const source = 'at https://x.y/path, (www.z.com) or <mailto:a@b.c>';
       final links = (parseMarkdown(source).single as Paragraph).content.whereType<Link>().toList();
-      expect([for (final l in links) source.substring(l.start, l.end)], ['https://x.y/path', 'www.z.com', '<mailto:a@b.c>']);
+      expect(
+        [for (final l in links) source.substring(l.start, l.end)],
+        ['https://x.y/path', 'www.z.com', '<mailto:a@b.c>'],
+      );
       expect([for (final l in links) l.url], ['https://x.y/path', 'https://www.z.com', 'mailto:a@b.c']);
     });
 
@@ -112,7 +115,10 @@ void main() {
       expect(source.substring(task.checkbox!.start, task.checkbox!.end), '[x]');
       final [words as Paragraph, nested as ListItem] = task.children;
       expect(describe(source, words.content), ['Plain(done )', 'Strong(**well**: Plain(well))']);
-      expect(describe(source, (nested.children.single as Paragraph).content), ['Plain(nested )', 'Emphasis(*b*: Plain(b))']);
+      expect(describe(source, (nested.children.single as Paragraph).content), [
+        'Plain(nested )',
+        'Emphasis(*b*: Plain(b))',
+      ]);
     });
 
     test('a list item runs on over an unindented line', () {
@@ -180,11 +186,40 @@ void main() {
 
   test('any text parses, every node inside its parent and in order', () {
     final random = Random(7);
-    const alphabet = ['a', ' ', '\n', '*', '_', '~', '`', '[', ']', '(', ')', '!', '<', '>', '#', '-', '1.', '|', '\\', ':', '\r', '\t', 'http://a.b', '[ ] '];
+    const alphabet = [
+      'a',
+      ' ',
+      '\n',
+      '*',
+      '_',
+      '~',
+      '`',
+      '[',
+      ']',
+      '(',
+      ')',
+      '!',
+      '<',
+      '>',
+      '#',
+      '-',
+      '1.',
+      '|',
+      '\\',
+      ':',
+      '\r',
+      '\t',
+      'http://a.b',
+      '[ ] ',
+    ];
     for (var round = 0; round < 3000; round++) {
       final source = [for (var i = random.nextInt(60); i > 0; i--) alphabet[random.nextInt(alphabet.length)]].join();
       void inRange(int start, int end, int from, int to) {
-        expect(start <= end && start >= from && end <= to, isTrue, reason: '$start..$end outside $from..$to in ${jsonEncode(source)}');
+        expect(
+          start <= end && start >= from && end <= to,
+          isTrue,
+          reason: '$start..$end outside $from..$to in ${jsonEncode(source)}',
+        );
       }
 
       void checkInlines(List<Inline> inlines, int from, int to) {

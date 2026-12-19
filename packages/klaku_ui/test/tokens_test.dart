@@ -14,7 +14,11 @@ void main() {
   });
 
   test("klaku.org's colours are up to date", () {
-    expect(File('../../site/src/css/tokens.css').readAsStringSync(), cssTokens(), reason: 'run dart run tool/tokens.dart');
+    expect(
+      File('../../site/src/css/tokens.css').readAsStringSync(),
+      cssTokens(),
+      reason: 'run dart run tool/tokens.dart',
+    );
   });
 
   test('the tokens are plain Dart, to be written out without Flutter', () {

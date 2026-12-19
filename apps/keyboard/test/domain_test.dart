@@ -5,7 +5,10 @@ import 'package:klaku_keyboard/src/domain/words.dart';
 
 void main() {
   group('words', () {
-    final words = Words({'the': 222, 'they': 180, 'then': 170, 'there': 175, 'hello': 120, 'hell': 100, 'I': 200, 'Paris': 90}, shortcuts: {'im': "I'm"});
+    final words = Words(
+      {'the': 222, 'they': 180, 'then': 170, 'there': 175, 'hello': 120, 'hell': 100, 'I': 200, 'Paris': 90},
+      shortcuts: {'im': "I'm"},
+    );
 
     test('the word itself first, then the commonest it begins', () {
       expect(words.suggest('the'), ['the', 'they', 'there']);

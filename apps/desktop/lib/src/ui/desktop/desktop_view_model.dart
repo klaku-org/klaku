@@ -2,9 +2,8 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:ui';
 
-import 'package:flutter/painting.dart' show AxisDirection;
-
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart' show AxisDirection;
 import 'package:klaku_window/klaku_window.dart';
 
 import '../../data/services/environment.dart';
@@ -18,9 +17,9 @@ import 'desktop_state.dart';
 /// moved or resized.
 class DesktopViewModel extends ChangeNotifier {
   DesktopViewModel(DesktopEnvironment environment, {double Function()? ratio, DateTime Function()? clock})
-      : _source = environment.windows,
-        _ratio = ratio ?? (() => PlatformDispatcher.instance.implicitView?.devicePixelRatio ?? 1),
-        _clock = clock ?? DateTime.now {
+    : _source = environment.windows,
+      _ratio = ratio ?? (() => PlatformDispatcher.instance.implicitView?.devicePixelRatio ?? 1),
+      _clock = clock ?? DateTime.now {
     _source.clients.addListener(_onClients);
     _moves = _source.moveRequests.listen(onMoveStart);
     _resizes = _source.resizeRequests.listen((request) => onResizeStart(request.$1, request.$2));
@@ -74,7 +73,9 @@ class DesktopViewModel extends ChangeNotifier {
       final rect = (origin + sub.offset / ratio) & sub.buffer / ratio;
       origins[sub.id] = rect.topLeft;
       final owner = owners[sub.id] = owners[sub.parent]!;
-      (parts[owner] ??= []).add(DesktopSurface(id: sub.id, rect: rect, buffer: rect.size, crop: Offset.zero & rect.size, live: sub.live));
+      (parts[owner] ??= []).add(
+        DesktopSurface(id: sub.id, rect: rect, buffer: rect.size, crop: Offset.zero & rect.size, live: sub.live),
+      );
     }
     return DesktopState(
       windows: [
@@ -108,7 +109,13 @@ class DesktopViewModel extends ChangeNotifier {
 
   /// Each popup against where its parent's window was drawn, parents
   /// first; each one's own top-left kept in [origins] for its parts.
-  List<DesktopSurface> _popups(List<DesktopWindow> windows, List<Popup> all, double ratio, Map<int, Offset> origins, Map<int, int> owners) {
+  List<DesktopSurface> _popups(
+    List<DesktopWindow> windows,
+    List<Popup> all,
+    double ratio,
+    Map<int, Offset> origins,
+    Map<int, int> owners,
+  ) {
     final placedAt = {
       for (final w in windows)
         if (!w.minimized) w.id: w.content.topLeft,
@@ -127,7 +134,8 @@ class DesktopViewModel extends ChangeNotifier {
     return popups;
   }
 
-  static Rect _scale(Rect rect, double by) => Rect.fromLTWH(rect.left * by, rect.top * by, rect.width * by, rect.height * by);
+  static Rect _scale(Rect rect, double by) =>
+      Rect.fromLTWH(rect.left * by, rect.top * by, rect.width * by, rect.height * by);
 
   /// The whole window for what the program drew: its window, and the title
   /// bar if the desktop draws one.
@@ -269,7 +277,6 @@ class DesktopViewModel extends ChangeNotifier {
     _cycled = 0;
   }
 
-
   void onDeskSize(Size size) => _deskSize = size;
 
   void onContent(List<(int, Rect)> content) => _source.showContent(content, focused: _desk.focused);
@@ -315,8 +322,24 @@ class DesktopViewModel extends ChangeNotifier {
       return;
     }
     final from = grab.from;
-    final width = max(minimum.width, from.width + (edge.east ? travel.dx : edge.west ? -travel.dx : 0));
-    final height = max(minimum.height, from.height + (edge.south ? travel.dy : edge.north ? -travel.dy : 0));
+    final width = max(
+      minimum.width,
+      from.width +
+          (edge.east
+              ? travel.dx
+              : edge.west
+              ? -travel.dx
+              : 0),
+    );
+    final height = max(
+      minimum.height,
+      from.height +
+          (edge.south
+              ? travel.dy
+              : edge.north
+              ? -travel.dy
+              : 0),
+    );
     _source.resize(grab.id, _contentSize(window.client, Size(width, height)));
   }
 

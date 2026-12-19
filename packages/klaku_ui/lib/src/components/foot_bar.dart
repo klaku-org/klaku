@@ -27,10 +27,12 @@ class KFootBar extends StatelessWidget {
     final margin = KLayoutGrid.of(context).margin;
     return Padding(
       padding: EdgeInsets.fromLTRB(margin, KSpace.s8, margin, KSpace.s8),
-      child: Row(children: [
-        Expanded(child: search),
-        for (final action in [...actions, ?primary]) ...[const SizedBox(width: KSpace.s8), action],
-      ]),
+      child: Row(
+        children: [
+          Expanded(child: search),
+          for (final action in [...actions, ?primary]) ...[const SizedBox(width: KSpace.s8), action],
+        ],
+      ),
     );
   }
 }

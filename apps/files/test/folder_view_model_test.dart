@@ -2,10 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_files/src/data/services/ejector.dart';
 import 'package:klaku_files/src/data/services/environment.dart';
 import 'package:klaku_files/src/data/services/opener.dart';
-import 'package:klaku_files/src/ui/folder/entries.dart';
-import 'package:klaku_files/src/ui/folder/folder_view_model.dart';
 import 'package:klaku_files/src/domain/entry.dart';
 import 'package:klaku_files/src/domain/place.dart';
+import 'package:klaku_files/src/ui/folder/entries.dart';
+import 'package:klaku_files/src/ui/folder/folder_view_model.dart';
 
 /// Ejects nothing, and keeps what it was asked to eject.
 class _Ejector implements Ejector {
@@ -34,7 +34,15 @@ void main() {
     final sample = await FilesEnvironment.sample();
     opener = _Opener();
     ejector = _Ejector();
-    environment = FilesEnvironment(home: sample.home, files: sample.files, trash: sample.trash, places: sample.places, settings: sample.settings, opener: opener, ejector: ejector);
+    environment = FilesEnvironment(
+      home: sample.home,
+      files: sample.files,
+      trash: sample.trash,
+      places: sample.places,
+      settings: sample.settings,
+      opener: opener,
+      ejector: ejector,
+    );
     vm = FolderViewModel(environment);
     await vm.start();
   });
@@ -126,7 +134,15 @@ void main() {
 
   test('things can be moved up the trail, into the folders here, or to a place', () async {
     await vm.go('$home/Desktop/Trips');
-    expect(vm.destinationsFor({'Packing.md'}).map((d) => d.name), ['Desktop', 'Home', 'Lisbon', 'Documents', 'Pictures', 'Music', 'Downloads']);
+    expect(vm.destinationsFor({'Packing.md'}).map((d) => d.name), [
+      'Desktop',
+      'Home',
+      'Lisbon',
+      'Documents',
+      'Pictures',
+      'Music',
+      'Downloads',
+    ]);
     expect(vm.destinationsFor({'Lisbon'}).map((d) => d.name), isNot(contains('Lisbon')));
   });
 

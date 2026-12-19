@@ -15,29 +15,43 @@ import 'window_edge.dart';
 abstract final class Gtk {
   static final _lib = ffi.DynamicLibrary.process();
 
-  static final _beginMoveDrag = _lib.lookupFunction<
-      ffi.Void Function(ffi.Pointer<ffi.Void>, ffi.Int, ffi.Int, ffi.Int, ffi.Uint32),
-      void Function(ffi.Pointer<ffi.Void>, int, int, int, int)>('gtk_window_begin_move_drag');
+  static final _beginMoveDrag = _lib
+      .lookupFunction<
+        ffi.Void Function(ffi.Pointer<ffi.Void>, ffi.Int, ffi.Int, ffi.Int, ffi.Uint32),
+        void Function(ffi.Pointer<ffi.Void>, int, int, int, int)
+      >('gtk_window_begin_move_drag');
 
-  static final _beginResizeDrag = _lib.lookupFunction<
-      ffi.Void Function(ffi.Pointer<ffi.Void>, ffi.Int, ffi.Int, ffi.Int, ffi.Int, ffi.Uint32),
-      void Function(ffi.Pointer<ffi.Void>, int, int, int, int, int)>('gtk_window_begin_resize_drag');
+  static final _beginResizeDrag = _lib
+      .lookupFunction<
+        ffi.Void Function(ffi.Pointer<ffi.Void>, ffi.Int, ffi.Int, ffi.Int, ffi.Int, ffi.Uint32),
+        void Function(ffi.Pointer<ffi.Void>, int, int, int, int, int)
+      >('gtk_window_begin_resize_drag');
 
-  static final _move = _lib.lookupFunction<ffi.Void Function(ffi.Pointer<ffi.Void>, ffi.Int, ffi.Int),
-      void Function(ffi.Pointer<ffi.Void>, int, int)>('gtk_window_move');
+  static final _move = _lib
+      .lookupFunction<
+        ffi.Void Function(ffi.Pointer<ffi.Void>, ffi.Int, ffi.Int),
+        void Function(ffi.Pointer<ffi.Void>, int, int)
+      >('gtk_window_move');
 
-  static final _getPosition = _lib.lookupFunction<
-      ffi.Void Function(ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Int>, ffi.Pointer<ffi.Int>),
-      void Function(ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Int>, ffi.Pointer<ffi.Int>)>('gtk_window_get_position');
+  static final _getPosition = _lib
+      .lookupFunction<
+        ffi.Void Function(ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Int>, ffi.Pointer<ffi.Int>),
+        void Function(ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Int>, ffi.Pointer<ffi.Int>)
+      >('gtk_window_get_position');
 
-  static final _close = _lib.lookupFunction<ffi.Void Function(ffi.Pointer<ffi.Void>),
-      void Function(ffi.Pointer<ffi.Void>)>('gtk_window_close');
+  static final _close = _lib
+      .lookupFunction<ffi.Void Function(ffi.Pointer<ffi.Void>), void Function(ffi.Pointer<ffi.Void>)>(
+        'gtk_window_close',
+      );
 
-  static final _defaultApplication =
-      _lib.lookupFunction<ffi.Pointer<ffi.Void> Function(), ffi.Pointer<ffi.Void> Function()>('g_application_get_default');
+  static final _defaultApplication = _lib
+      .lookupFunction<ffi.Pointer<ffi.Void> Function(), ffi.Pointer<ffi.Void> Function()>('g_application_get_default');
 
-  static final _applicationWindows = _lib.lookupFunction<ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>),
-      ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>)>('gtk_application_get_windows');
+  static final _applicationWindows = _lib
+      .lookupFunction<
+        ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>),
+        ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>)
+      >('gtk_application_get_windows');
 
   // On Wayland GTK finds the serial of the press that started this itself,
   // and under X11 a zero timestamp means "now", so neither the pointer
@@ -87,8 +101,10 @@ abstract final class Gtk {
   /// the app.
   static final _own = ffi.DynamicLibrary.open('libklaku_window.so');
 
-  static final _seeThrough = _own.lookupFunction<ffi.Int Function(ffi.Pointer<ffi.Void>),
-      int Function(ffi.Pointer<ffi.Void>)>('klaku_window_see_through');
+  static final _seeThrough = _own
+      .lookupFunction<ffi.Int Function(ffi.Pointer<ffi.Void>), int Function(ffi.Pointer<ffi.Void>)>(
+        'klaku_window_see_through',
+      );
 
   /// Makes [window] see-through where the app draws nothing, if the
   /// compositor blurs what is behind it (Wayland's

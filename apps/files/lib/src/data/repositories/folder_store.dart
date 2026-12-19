@@ -18,7 +18,12 @@ import '../services/folder_files.dart';
 /// What [named] names is a place of its own, called that and with no trail
 /// above it: the trash, whose folder is deep in the home.
 class FolderStore extends ChangeNotifier {
-  FolderStore({required this.files, required this.home, this.named = const {}, this.settle = const Duration(milliseconds: 150)});
+  FolderStore({
+    required this.files,
+    required this.home,
+    this.named = const {},
+    this.settle = const Duration(milliseconds: 150),
+  });
 
   final FolderFiles files;
   final String home;
@@ -140,12 +145,14 @@ class FolderStore extends ChangeNotifier {
 
   /// Renames [from] to [to], its tile kept where it was.
   Future<void> rename(String from, String to) => _changing(() async {
-        await files.rename(_path!, from, to);
-        await reload();
-        if (_layout.sizes.containsKey(from) || _layout.swatches.containsKey(from) || _layout.places.values.any((p) => p.containsKey(from))) {
-          await _keep(_layout.renamed(from, to));
-        }
-      });
+    await files.rename(_path!, from, to);
+    await reload();
+    if (_layout.sizes.containsKey(from) ||
+        _layout.swatches.containsKey(from) ||
+        _layout.places.values.any((p) => p.containsKey(from))) {
+      await _keep(_layout.renamed(from, to));
+    }
+  });
 
   /// Where its tiles are on a board [columns] wide, [shown] in the order
   /// they go in where it has not been arranged, each at the size it starts.
@@ -155,7 +162,8 @@ class FolderStore extends ChangeNotifier {
   Future<void> arrange(KTileLayout layout) => _keep(_layout.arranged(layout));
 
   /// Makes [name]'s tile [size], at each width arranged on.
-  Future<void> resize(String name, KTileSize size, List<(String, KTileSize)> shown) => _keep(_layout.resized(name, size, shown));
+  Future<void> resize(String name, KTileSize size, List<(String, KTileSize)> shown) =>
+      _keep(_layout.resized(name, size, shown));
 
   Future<void> recolour(String name, KSwatchName? swatch) => _keep(_layout.recoloured(name, swatch));
 
@@ -175,7 +183,8 @@ class FolderStore extends ChangeNotifier {
   }
 
   /// Moves [names] from here into the folder at [to].
-  Future<List<(String, String)>> move(Iterable<String> names, String to) => _changing(() => files.move(_path!, names, to));
+  Future<List<(String, String)>> move(Iterable<String> names, String to) =>
+      _changing(() => files.move(_path!, names, to));
 
   /// A change, then the folder read at once: a file system that cannot
   /// watch would not say, and one that can says later.

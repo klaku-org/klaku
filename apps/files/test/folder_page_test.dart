@@ -14,7 +14,13 @@ void main() {
     addTearDown(tester.view.reset);
     final environment = await tester.runAsync(FilesEnvironment.sample) as FilesEnvironment;
     // The phone's files open over home, as a page from its foot.
-    await tester.pumpWidget(KlakuApp(id: 'test', density: KDensity.comfortable, home: const SizedBox.expand(key: Key('home'))));
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        density: KDensity.comfortable,
+        home: const SizedBox.expand(key: Key('home')),
+      ),
+    );
     Navigator.of(tester.element(find.byKey(const Key('home')))).push(FolderPage.route(environment, environment.home));
     await tester.pumpAndSettle();
     return environment;
@@ -43,7 +49,11 @@ void main() {
     await tester.tap(find.bySemanticsIdentifier('back'));
     await tester.pumpAndSettle();
     expect(find.text('Groceries.md'), findsOneWidget, reason: 'back on the desktop');
-    expect(find.byType(FolderPage, skipOffstage: false), findsNWidgets(2), reason: 'the storage, and the desktop over it');
+    expect(
+      find.byType(FolderPage, skipOffstage: false),
+      findsNWidgets(2),
+      reason: 'the storage, and the desktop over it',
+    );
   });
 
   testWidgets('a tile held and let go on a folder\'s tile moves into it', (tester) async {
@@ -60,14 +70,22 @@ void main() {
     await tester.pump(KTileBoard.settle);
     await gesture.up();
     await tester.pumpAndSettle();
-    expect(await tester.runAsync(() => environment.files.fs.file('${environment.home}/Desktop/Trips/Groceries.md').exists()), isTrue);
+    expect(
+      await tester.runAsync(() => environment.files.fs.file('${environment.home}/Desktop/Trips/Groceries.md').exists()),
+      isTrue,
+    );
     expect(find.text('Groceries.md moved to Trips'), findsOneWidget);
   });
 
   testWidgets('usable by an agent, and so is the ask for storage', (tester) async {
     await show(tester);
     await expectAgentReady(tester);
-    await tester.pumpWidget(KlakuApp(id: 'test', home: StorageAccessView(onAllow: () {})));
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        home: StorageAccessView(onAllow: () {}),
+      ),
+    );
     await expectAgentReady(tester);
   });
 }

@@ -69,11 +69,16 @@ void main() {
     await fs.file('$home/Desktop/Trips/Groceries.md').writeAsString('other');
     await files.move('$home/Desktop', ['Groceries.md'], '$home/Desktop/Trips');
     expect(await fs.file('$home/Desktop/Trips/Groceries 2.md').exists(), isTrue);
-    expect(() => files.move('$home/Desktop', ['Trips'], '$home/Desktop/Trips/Lisbon'), throwsA(isA<FolderFilesException>()));
+    expect(
+      () => files.move('$home/Desktop', ['Trips'], '$home/Desktop/Trips/Lisbon'),
+      throwsA(isA<FolderFilesException>()),
+    );
   });
 
   test('a desktop file names its app and how it is started', () {
-    final app = DesktopFile.parse('[Desktop Entry]\nName=Text Editor\nName[de]=Texteditor\nExec="/opt/my editor/run" --new %U\nIcon=editor\n[Desktop Action new]\nName=New\n')!;
+    final app = DesktopFile.parse(
+      '[Desktop Entry]\nName=Text Editor\nName[de]=Texteditor\nExec="/opt/my editor/run" --new %U\nIcon=editor\n[Desktop Action new]\nName=New\n',
+    )!;
     expect(app.name, 'Text Editor');
     expect(app.icon, 'editor');
     expect(app.command, ['/opt/my editor/run', '--new']);
@@ -86,10 +91,16 @@ void main() {
     final name = await files.newApp('$home/Desktop', const DesktopFile.forAndroid(name: 'Maps', component: maps));
     expect(name, 'Maps.desktop');
     expect(DesktopFile.parse(await fs.file('$home/Desktop/Maps.desktop').readAsString())!.android, maps);
-    expect(await files.newApp('$home/Desktop', const DesktopFile.forAndroid(name: 'Maps', component: maps)), 'Maps 2.desktop');
+    expect(
+      await files.newApp('$home/Desktop', const DesktopFile.forAndroid(name: 'Maps', component: maps)),
+      'Maps 2.desktop',
+    );
 
     final icon = MemoryImage(Uint8List(1));
-    final onPhone = FolderFiles(fs, androidAppOf: (id) => id == maps ? InstalledApp(id: id, label: 'Maps', image: icon) : null);
+    final onPhone = FolderFiles(
+      fs,
+      androidAppOf: (id) => id == maps ? InstalledApp(id: id, label: 'Maps', image: icon) : null,
+    );
     final app = await onPhone.read(fs.file('$home/Desktop/Maps.desktop')) as AppEntry;
     expect((app.label, app.android, app.image, app.tinted), ('Maps', maps, icon, false));
     final gone = await files.read(fs.file('$home/Desktop/Maps.desktop')) as AppEntry;

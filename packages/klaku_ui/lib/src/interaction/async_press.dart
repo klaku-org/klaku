@@ -50,27 +50,37 @@ class _KAsyncPressState extends State<KAsyncPress> {
     _showing = Timer(KMotion.busyDelay, () {
       if (mounted) setState(() => _shown = true);
     });
-    result.then<void>((_) {}, onError: (Object error, StackTrace stack) {
-      FlutterError.reportError(FlutterErrorDetails(
-        exception: error,
-        stack: stack,
-        library: 'klaku_ui',
-        context: ErrorDescription('while what a button started ran'),
-      ));
-    }).whenComplete(() {
-      _showing?.cancel();
-      if (mounted) {
-        setState(() {
-          _running = false;
-          _shown = false;
+    result
+        .then<void>(
+          (_) {},
+          onError: (Object error, StackTrace stack) {
+            FlutterError.reportError(
+              FlutterErrorDetails(
+                exception: error,
+                stack: stack,
+                library: 'klaku_ui',
+                context: ErrorDescription('while what a button started ran'),
+              ),
+            );
+          },
+        )
+        .whenComplete(() {
+          _showing?.cancel();
+          if (mounted) {
+            setState(() {
+              _running = false;
+              _shown = false;
+            });
+          }
         });
-      }
-    });
   }
 
   @override
   // Waiting on a dialog it opened, it shows nothing while the dialog is
   // over it: only what still runs once its screen is back on top.
-  Widget build(BuildContext context) =>
-      widget.builder(context, widget.onPressed == null ? null : _press, _shown && (ModalRoute.isCurrentOf(context) ?? true));
+  Widget build(BuildContext context) => widget.builder(
+    context,
+    widget.onPressed == null ? null : _press,
+    _shown && (ModalRoute.isCurrentOf(context) ?? true),
+  );
 }

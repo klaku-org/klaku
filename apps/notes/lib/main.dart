@@ -10,8 +10,8 @@ import 'src/data/repositories/settings_store.dart';
 import 'src/data/services/android_storage.dart';
 import 'src/data/services/desktop_entry_autostart.dart';
 import 'src/data/services/local_files.dart';
-import 'src/data/services/single_instance.dart';
 import 'src/data/services/native_environment.dart';
+import 'src/data/services/single_instance.dart';
 import 'src/ui/app/app.dart';
 import 'src/ui/app/app_view_model.dart';
 import 'src/ui/core/notes_theme.dart';
@@ -45,7 +45,8 @@ Future<void> main(List<String> args) async {
   final instance = await SingleInstance.claim(Directory(files.folder), requests: requests);
   if (instance == null) exit(0);
 
-  final store = await NoteStore.open(files)..watchFolder();
+  final store = await NoteStore.open(files)
+    ..watchFolder();
   final app = NotesAppViewModel(
     store: store,
     platform: environment.windows,
@@ -87,7 +88,8 @@ Future<void> _runAndroid() async {
       defaultDir: storage.defaultNotesDir.path,
       stateDir: storage.state.path,
     );
-    final opened = store = await NoteStore.open(files)..watchFolder();
+    final opened = store = await NoteStore.open(files)
+      ..watchFolder();
     final running = app = MobileAppViewModel(
       store: opened,
       settings: settings,

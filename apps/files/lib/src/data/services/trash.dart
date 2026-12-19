@@ -52,9 +52,12 @@ class Trash {
     final stem = dot <= 0 ? name : name.substring(0, dot);
     final extension = dot <= 0 ? '' : name.substring(dot);
     var candidate = name;
-    for (var n = 2;
-        await fs.type(fs.path.join(files, candidate)) != FileSystemEntityType.notFound || await fs.file(fs.path.join(_info, '$candidate.trashinfo')).exists();
-        n++) {
+    for (
+      var n = 2;
+      await fs.type(fs.path.join(files, candidate)) != FileSystemEntityType.notFound ||
+          await fs.file(fs.path.join(_info, '$candidate.trashinfo')).exists();
+      n++
+    ) {
       candidate = '$stem.$n$extension';
     }
     return candidate;

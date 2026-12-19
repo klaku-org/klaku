@@ -52,7 +52,8 @@ final class FolderEntry extends Entry {
   String get kind => 'Folder';
 
   @override
-  FolderEntry withSwatch(KSwatchName? swatch) => FolderEntry(name: name, count: count, contents: contents, modified: modified, swatch: swatch);
+  FolderEntry withSwatch(KSwatchName? swatch) =>
+      FolderEntry(name: name, count: count, contents: contents, modified: modified, swatch: swatch);
 }
 
 /// Words a person wrote: a note, a text file.
@@ -69,7 +70,8 @@ final class TextEntry extends Entry {
   String get kind => 'Note';
 
   @override
-  TextEntry withSwatch(KSwatchName? swatch) => TextEntry(name: name, title: title, excerpt: excerpt, modified: modified, swatch: swatch);
+  TextEntry withSwatch(KSwatchName? swatch) =>
+      TextEntry(name: name, title: title, excerpt: excerpt, modified: modified, swatch: swatch);
 }
 
 /// A picture: a photo, an image.
@@ -83,7 +85,8 @@ final class PictureEntry extends Entry {
   String get kind => 'Picture';
 
   @override
-  PictureEntry withSwatch(KSwatchName? swatch) => PictureEntry(name: name, image: image, modified: modified, swatch: swatch);
+  PictureEntry withSwatch(KSwatchName? swatch) =>
+      PictureEntry(name: name, image: image, modified: modified, swatch: swatch);
 }
 
 /// A file of pages, or of anything else Files cannot show the inside of:
@@ -98,14 +101,25 @@ final class DocumentEntry extends Entry {
   String get kind => extension.isEmpty ? 'File' : extension;
 
   @override
-  DocumentEntry withSwatch(KSwatchName? swatch) => DocumentEntry(name: name, detail: detail, modified: modified, swatch: swatch);
+  DocumentEntry withSwatch(KSwatchName? swatch) =>
+      DocumentEntry(name: name, detail: detail, modified: modified, swatch: swatch);
 }
 
 /// An app, put in a folder as a file that opens it: a `.desktop` file, as
 /// the desktop keeps them.
 final class AppEntry extends Entry {
-  const AppEntry({required super.name, required this.label, this.icon, this.image, this.tinted = true, this.colourImage, this.android, this.count, super.modified, super.swatch})
-      : assert(icon != null || image != null, 'An app needs an icon or a picture of one.');
+  const AppEntry({
+    required super.name,
+    required this.label,
+    this.icon,
+    this.image,
+    this.tinted = true,
+    this.colourImage,
+    this.android,
+    this.count,
+    super.modified,
+    super.swatch,
+  }) : assert(icon != null || image != null, 'An app needs an icon or a picture of one.');
 
   /// What it is called, which is not its file's name.
   final String label;
@@ -136,8 +150,18 @@ final class AppEntry extends Entry {
   String get kind => 'App';
 
   @override
-  AppEntry withSwatch(KSwatchName? swatch) =>
-      AppEntry(name: name, label: label, icon: icon, image: image, tinted: tinted, colourImage: colourImage, android: android, count: count, modified: modified, swatch: swatch);
+  AppEntry withSwatch(KSwatchName? swatch) => AppEntry(
+    name: name,
+    label: label,
+    icon: icon,
+    image: image,
+    tinted: tinted,
+    colourImage: colourImage,
+    android: android,
+    count: count,
+    modified: modified,
+    swatch: swatch,
+  );
 }
 
 /// What a folder's tile shows of each of the first things in it.

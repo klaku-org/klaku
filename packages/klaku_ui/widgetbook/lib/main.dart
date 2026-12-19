@@ -30,69 +30,122 @@ class KlakuWidgetbook extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Widgetbook(
-        initialRoute: initialRoute,
-        // The app is the KApp the Klaku add-on draws each use case in.
-        appBuilder: (context, child) => child,
-        addons: [
-          KlakuAddon(),
-          TextScaleAddon(min: 1, max: 2, divisions: 4),
+    initialRoute: initialRoute,
+    // The app is the KApp the Klaku add-on draws each use case in.
+    appBuilder: (context, child) => child,
+    addons: [KlakuAddon(), TextScaleAddon(min: 1, max: 2, divisions: 4)],
+    directories: [
+      WidgetbookCategory(
+        name: 'Foundations',
+        children: [
+          _all('Grid', const _Grid()),
+          _all('Colour', const _Colours()),
+          _all('Type', const _Type()),
+          _all('Icons', const _Icons()),
         ],
-        directories: [
-          WidgetbookCategory(name: 'Foundations', children: [
-            _all('Grid', const _Grid()),
-            _all('Colour', const _Colours()),
-            _all('Type', const _Type()),
-            _all('Icons', const _Icons()),
-          ]),
-          WidgetbookCategory(name: 'Components', children: [
-            _all('Buttons', const _Buttons()),
-            _all('Toggles', const _Toggles()),
-            _all('Fields', const _Fields()),
-            _all('Inputs', const _Inputs()),
-            _all('Lists', const _Lists()),
-            _all('Tiles', const _Tiles()),
-            _all('Pivots', const _Pivots()),
-            _all('Menus', const _Menus()),
-            _all('Dialogs', const _Dialogs()),
-            _all('Feedback', const _Feedback()),
-            _all('Containers', const _Containers()),
-            WidgetbookComponent(name: 'KEmojiPicker', useCases: [WidgetbookUseCase(name: 'every emoji and a field to open them', builder: (_) => _page(const _Emoji()))]),
-            WidgetbookComponent(name: 'KToday', useCases: [WidgetbookUseCase(name: 'now', builder: (_) => _page(const KToday()))]),
-            WidgetbookComponent(name: 'KWallpaper', useCases: [WidgetbookUseCase(name: 'a picture behind pages', builder: (_) => framed(phone, const _Wallpaper()))]),
-          ]),
-          WidgetbookCategory(name: 'Files and places', children: [
-            WidgetbookComponent(name: 'KTrail', useCases: [
+      ),
+      WidgetbookCategory(
+        name: 'Components',
+        children: [
+          _all('Buttons', const _Buttons()),
+          _all('Toggles', const _Toggles()),
+          _all('Fields', const _Fields()),
+          _all('Inputs', const _Inputs()),
+          _all('Lists', const _Lists()),
+          _all('Tiles', const _Tiles()),
+          _all('Pivots', const _Pivots()),
+          _all('Menus', const _Menus()),
+          _all('Dialogs', const _Dialogs()),
+          _all('Feedback', const _Feedback()),
+          _all('Containers', const _Containers()),
+          WidgetbookComponent(
+            name: 'KEmojiPicker',
+            useCases: [
+              WidgetbookUseCase(name: 'every emoji and a field to open them', builder: (_) => _page(const _Emoji())),
+            ],
+          ),
+          WidgetbookComponent(
+            name: 'KToday',
+            useCases: [WidgetbookUseCase(name: 'now', builder: (_) => _page(const KToday()))],
+          ),
+          WidgetbookComponent(
+            name: 'KWallpaper',
+            useCases: [
+              WidgetbookUseCase(name: 'a picture behind pages', builder: (_) => framed(phone, const _Wallpaper())),
+            ],
+          ),
+        ],
+      ),
+      WidgetbookCategory(
+        name: 'Files and places',
+        children: [
+          WidgetbookComponent(
+            name: 'KTrail',
+            useCases: [
               WidgetbookUseCase(name: 'a folder in folders', builder: _trail),
               WidgetbookUseCase(name: 'ending in the place itself', builder: _trailHere),
-            ]),
-            WidgetbookComponent(name: 'KSidebar', useCases: [
+            ],
+          ),
+          WidgetbookComponent(
+            name: 'KSidebar',
+            useCases: [
               WidgetbookUseCase(name: 'places', builder: _sidebar),
-              WidgetbookUseCase(name: 'a window with one line of chrome', builder: (_) => framed(const Size(1024, 680), const _SidebarWindow())),
-            ]),
-            WidgetbookComponent(name: 'AppScreen', useCases: [
-              WidgetbookUseCase(name: 'by input and width', builder: _appScreen),
-            ]),
-            WidgetbookComponent(name: 'KFileTile', useCases: [WidgetbookUseCase(name: 'each kind', builder: _fileTile)]),
-            WidgetbookComponent(name: 'KTable', useCases: [WidgetbookUseCase(name: 'the files of a folder', builder: _table)]),
-            WidgetbookComponent(name: 'KTileBoard', useCases: [WidgetbookUseCase(name: 'arranged and an empty cell held', builder: (_) => _page(const _Board()))]),
-            WidgetbookComponent(name: 'Together', useCases: [WidgetbookUseCase(name: 'choosing and dragging and a sheet', builder: (_) => _page(const _Files()))]),
-          ]),
-          // Each app's screens, drawn by its views from values alone.
-          WidgetbookCategory(name: 'Apps', children: [calculator, desktop, files, keyboard, notes]),
+              WidgetbookUseCase(
+                name: 'a window with one line of chrome',
+                builder: (_) => framed(const Size(1024, 680), const _SidebarWindow()),
+              ),
+            ],
+          ),
+          WidgetbookComponent(
+            name: 'AppScreen',
+            useCases: [WidgetbookUseCase(name: 'by input and width', builder: _appScreen)],
+          ),
+          WidgetbookComponent(
+            name: 'KFileTile',
+            useCases: [WidgetbookUseCase(name: 'each kind', builder: _fileTile)],
+          ),
+          WidgetbookComponent(
+            name: 'KTable',
+            useCases: [WidgetbookUseCase(name: 'the files of a folder', builder: _table)],
+          ),
+          WidgetbookComponent(
+            name: 'KTileBoard',
+            useCases: [
+              WidgetbookUseCase(name: 'arranged and an empty cell held', builder: (_) => _page(const _Board())),
+            ],
+          ),
+          WidgetbookComponent(
+            name: 'Together',
+            useCases: [
+              WidgetbookUseCase(name: 'choosing and dragging and a sheet', builder: (_) => _page(const _Files())),
+            ],
+          ),
         ],
-      );
+      ),
+      // Each app's screens, drawn by its views from values alone.
+      WidgetbookCategory(name: 'Apps', children: [calculator, desktop, files, keyboard, notes]),
+    ],
+  );
 }
 
 /// A part's every state, on one page.
-WidgetbookComponent _all(String name, Widget page) => WidgetbookComponent(name: name, useCases: [WidgetbookUseCase(name: 'every state', builder: (_) => _page(page))]);
+WidgetbookComponent _all(String name, Widget page) => WidgetbookComponent(
+  name: name,
+  useCases: [WidgetbookUseCase(name: 'every state', builder: (_) => _page(page))],
+);
 
 /// A use case on a page that scrolls, set in from the edges by the grid.
 Widget _page(Widget child) => Builder(
-      builder: (context) => ListView(
-        padding: EdgeInsets.fromLTRB(KLayoutGrid.of(context).margin, KSpace.s16, KLayoutGrid.of(context).margin, KSpace.s32),
-        children: [child],
-      ),
-    );
+  builder: (context) => ListView(
+    padding: EdgeInsets.fromLTRB(
+      KLayoutGrid.of(context).margin,
+      KSpace.s16,
+      KLayoutGrid.of(context).margin,
+      KSpace.s32,
+    ),
+    children: [child],
+  ),
+);
 
 /// A picture to show on a tile: a field under a sky, drawn rather than
 /// shipped, as the Widgetbook has no pictures of its own.
@@ -123,29 +176,62 @@ Widget _trail(BuildContext context) {
   final title = context.knobs.string(label: 'title', initialValue: 'Lisbon');
   const names = ['Home', 'Documents', 'Desktop', 'Trips', 'A folder with a long name'];
   KMenuItem folder(String name) => KMenuItem(label: name, icon: KIcons.folder, onPressed: () {});
-  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    KPageTitle(title: title, trail: [
-      for (final name in names.take(depth)) KCrumb(label: name, onPressed: () {}, items: menus ? [folder('Porto 2024'), folder('Skye')] : null),
-    ]),
-    const Expanded(child: SizedBox()),
-  ]);
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      KPageTitle(
+        title: title,
+        trail: [
+          for (final name in names.take(depth))
+            KCrumb(label: name, onPressed: () {}, items: menus ? [folder('Porto 2024'), folder('Skye')] : null),
+        ],
+      ),
+      const Expanded(child: SizedBox()),
+    ],
+  );
 }
 
 Widget _sidebar(BuildContext context) {
   final width = context.knobs.double.slider(label: 'width', initialValue: 220, min: 48, max: 320);
-  final current = context.knobs.object.dropdown(label: 'where the window is', options: const ['Desktop', 'Documents', 'Downloads', 'Trips'], initialOption: 'Desktop');
-  KSidebarItem place(String name, IconData icon, {Widget? trailing}) => KSidebarItem(label: name, icon: icon, selected: name == current, trailing: trailing, onPressed: () {});
-  return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    SizedBox(
-      width: width,
-      child: KSidebar(label: 'Places', sections: [
-        KSidebarSection(items: [place('Desktop', KIcons.layoutGrid, trailing: const Text('9')), place('Documents', KIcons.fileText), place('Downloads', KIcons.download)]),
-        KSidebarSection(title: 'kept', items: [place('Trips', KIcons.folder)]),
-        KSidebarSection(title: 'devices', items: [place('Sandisk 32 GB', KIcons.usb, trailing: KIconButton(icon: KIcons.eject, tooltip: 'Eject', onPressed: () {}))]),
-      ]),
-    ),
-    const Expanded(child: SizedBox()),
-  ]);
+  final current = context.knobs.object.dropdown(
+    label: 'where the window is',
+    options: const ['Desktop', 'Documents', 'Downloads', 'Trips'],
+    initialOption: 'Desktop',
+  );
+  KSidebarItem place(String name, IconData icon, {Widget? trailing}) =>
+      KSidebarItem(label: name, icon: icon, selected: name == current, trailing: trailing, onPressed: () {});
+  return Row(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SizedBox(
+        width: width,
+        child: KSidebar(
+          label: 'Places',
+          sections: [
+            KSidebarSection(
+              items: [
+                place('Desktop', KIcons.layoutGrid, trailing: const Text('9')),
+                place('Documents', KIcons.fileText),
+                place('Downloads', KIcons.download),
+              ],
+            ),
+            KSidebarSection(title: 'kept', items: [place('Trips', KIcons.folder)]),
+            KSidebarSection(
+              title: 'devices',
+              items: [
+                place(
+                  'Sandisk 32 GB',
+                  KIcons.usb,
+                  trailing: KIconButton(icon: KIcons.eject, tooltip: 'Eject', onPressed: () {}),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      const Expanded(child: SizedBox()),
+    ],
+  );
 }
 
 Widget _trailHere(BuildContext context) {
@@ -158,7 +244,10 @@ Widget _trailHere(BuildContext context) {
       padding: const EdgeInsets.all(KSpace.s16),
       child: SizedBox(
         width: width,
-        child: KTrail(here: 'Lisbon', crumbs: [for (final name in names.take(depth)) KCrumb(label: name, onPressed: () {})]),
+        child: KTrail(
+          here: 'Lisbon',
+          crumbs: [for (final name in names.take(depth)) KCrumb(label: name, onPressed: () {})],
+        ),
       ),
     ),
   );
@@ -188,7 +277,10 @@ class _SidebarWindowState extends State<_SidebarWindow> {
       title: 'Trips',
       history: true,
       onBack: () {},
-      trail: [KCrumb(label: 'Home', onPressed: () {}), KCrumb(label: 'Desktop', onPressed: () {})],
+      trail: [
+        KCrumb(label: 'Home', onPressed: () {}),
+        KCrumb(label: 'Desktop', onPressed: () {}),
+      ],
       search: AppSearch(placeholder: 'Search Trips', onChanged: (_) {}),
       primary: KIconButton(icon: KIcons.plus, tooltip: 'Add here', primary: true, onPressed: () {}),
       actions: [KIconButton(icon: KIcons.slidersHorizontal, tooltip: 'View', onPressed: () {})],
@@ -197,12 +289,17 @@ class _SidebarWindowState extends State<_SidebarWindow> {
         label: 'Places',
         header: header,
         sections: [
-          KSidebarSection(items: [
-            KSidebarItem(label: 'Desktop', icon: KIcons.layoutGrid, onPressed: () {}),
-            KSidebarItem(label: 'Documents', icon: KIcons.fileText, onPressed: () {}),
-            KSidebarItem(label: 'Downloads', icon: KIcons.download, onPressed: () {}),
-          ]),
-          KSidebarSection(title: 'kept', items: [KSidebarItem(label: 'Trips', icon: KIcons.folder, selected: true, onPressed: () {})]),
+          KSidebarSection(
+            items: [
+              KSidebarItem(label: 'Desktop', icon: KIcons.layoutGrid, onPressed: () {}),
+              KSidebarItem(label: 'Documents', icon: KIcons.fileText, onPressed: () {}),
+              KSidebarItem(label: 'Downloads', icon: KIcons.download, onPressed: () {}),
+            ],
+          ),
+          KSidebarSection(
+            title: 'kept',
+            items: [KSidebarItem(label: 'Trips', icon: KIcons.folder, selected: true, onPressed: () {})],
+          ),
         ],
       ),
       body: (context, heading) => KMeasure(
@@ -235,33 +332,75 @@ Widget _appScreen(BuildContext context) {
     initialOption: ('phone, touch', const Size(390, 844), KDensity.comfortable),
     labelBuilder: (s) => s.$1,
   );
-  return framed(shape.$2, KDensityScope(density: shape.$3, child: const KPage(child: _SidebarWindow())));
+  return framed(
+    shape.$2,
+    KDensityScope(
+      density: shape.$3,
+      child: const KPage(child: _SidebarWindow()),
+    ),
+  );
 }
 
 Widget _fileTile(BuildContext context) {
-  final size = context.knobs.object.dropdown(label: 'size', options: KTileSize.values, initialOption: KTileSize.medium, labelBuilder: (s) => s.name);
+  final size = context.knobs.object.dropdown(
+    label: 'size',
+    options: KTileSize.values,
+    initialOption: KTileSize.medium,
+    labelBuilder: (s) => s.name,
+  );
   final choosing = context.knobs.boolean(label: 'choosing');
   final ticked = context.knobs.boolean(label: 'ticked', initialValue: true);
   final selected = context.knobs.boolean(label: 'selected');
   final long = context.knobs.boolean(label: 'long names');
   final checked = choosing ? ticked : null;
-  return _page(KSpan(
-    columns: 4,
-    child: KGrid(children: [
-      KFileTile.text(name: long ? 'Groceries for the week after the trip to Lisbon.md' : 'Groceries.md', title: 'Groceries', excerpt: 'Oat milk, lemons, rice, something for Friday', size: size, checked: checked, selected: selected, onPressed: () {}),
-      KFileTile.picture(name: long ? 'Allotment in the spring, from the shed.jpg' : 'Allotment.jpg', image: _picture, size: size, checked: checked, selected: selected, onPressed: () {}),
-      KFileTile.folder(
-        name: 'Trips',
-        count: 7,
-        size: size,
-        checked: checked,
-        selected: selected,
-        contents: const [KFileIcon(swatch: KSwatchName.sky, icon: KIcons.image), KFileIcon(swatch: KSwatchName.butter, icon: KIcons.stickyNote), KFileIcon(type: 'PDF')],
-        onPressed: () {},
+  return _page(
+    KSpan(
+      columns: 4,
+      child: KGrid(
+        children: [
+          KFileTile.text(
+            name: long ? 'Groceries for the week after the trip to Lisbon.md' : 'Groceries.md',
+            title: 'Groceries',
+            excerpt: 'Oat milk, lemons, rice, something for Friday',
+            size: size,
+            checked: checked,
+            selected: selected,
+            onPressed: () {},
+          ),
+          KFileTile.picture(
+            name: long ? 'Allotment in the spring, from the shed.jpg' : 'Allotment.jpg',
+            image: _picture,
+            size: size,
+            checked: checked,
+            selected: selected,
+            onPressed: () {},
+          ),
+          KFileTile.folder(
+            name: 'Trips',
+            count: 7,
+            size: size,
+            checked: checked,
+            selected: selected,
+            contents: const [
+              KFileIcon(swatch: KSwatchName.sky, icon: KIcons.image),
+              KFileIcon(swatch: KSwatchName.butter, icon: KIcons.stickyNote),
+              KFileIcon(type: 'PDF'),
+            ],
+            onPressed: () {},
+          ),
+          KFileTile.document(
+            name: long ? 'Lease for the flat on the corner 2026.pdf' : 'Lease 2026',
+            type: 'PDF',
+            detail: '3 pages · 28 Nov',
+            size: size,
+            checked: checked,
+            selected: selected,
+            onPressed: () {},
+          ),
+        ],
       ),
-      KFileTile.document(name: long ? 'Lease for the flat on the corner 2026.pdf' : 'Lease 2026', type: 'PDF', detail: '3 pages · 28 Nov', size: size, checked: checked, selected: selected, onPressed: () {}),
-    ]),
-  ));
+    ),
+  );
 }
 
 Widget _table(BuildContext context) {
@@ -269,7 +408,9 @@ Widget _table(BuildContext context) {
   final choosing = context.knobs.boolean(label: 'choosing');
   final loading = context.knobs.boolean(label: 'loading');
   const kinds = [('Note', 'md'), ('Sheet', 'ods'), ('PDF', 'pdf'), ('Picture', 'jpg')];
-  final rows = [for (var i = 0; i < count; i++) ('File ${i + 1}.${kinds[i % 4].$2}', kinds[i % 4].$1, '${(i % 28) + 1} Nov')];
+  final rows = [
+    for (var i = 0; i < count; i++) ('File ${i + 1}.${kinds[i % 4].$2}', kinds[i % 4].$1, '${(i % 28) + 1} Nov'),
+  ];
   return _SortedTable(rows: rows, choosing: choosing, loading: loading);
 }
 
@@ -292,7 +433,11 @@ class _SortedTableState extends State<_SortedTable> {
 
   @override
   Widget build(BuildContext context) {
-    String key((String, String, String) f) => switch (_by) { 1 => f.$2, 2 => f.$3, _ => f.$1 };
+    String key((String, String, String) f) => switch (_by) {
+      1 => f.$2,
+      2 => f.$3,
+      _ => f.$1,
+    };
     final rows = [...widget.rows]..sort((a, b) => _ascending ? key(a).compareTo(key(b)) : key(b).compareTo(key(a)));
     return KTable<(String, String, String)>(
       columns: [
@@ -325,12 +470,15 @@ class _Specimen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          KSectionLabel(name, padding: const EdgeInsets.only(top: KSpace.s24, bottom: KSpace.s12)),
-          child,
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      KSectionLabel(
+        name,
+        padding: const EdgeInsets.only(top: KSpace.s24, bottom: KSpace.s12),
+      ),
+      child,
+    ],
+  );
 }
 
 const _gap = SizedBox(width: KSpace.s12, height: KSpace.s12);
@@ -343,9 +491,11 @@ class _Grid extends StatelessWidget {
     final theme = KlakuTheme.of(context);
     final typography = theme.typography;
     Widget cell(int columns) => KGridCell(
-          columns: columns,
-          child: KTile(child: Center(child: Text('$columns', style: typography.label))),
-        );
+      columns: columns,
+      child: KTile(
+        child: Center(child: Text('$columns', style: typography.label)),
+      ),
+    );
     return LayoutBuilder(
       builder: (context, constraints) {
         final grid = KLayoutGrid.forContent(constraints.maxWidth);
@@ -357,7 +507,12 @@ class _Grid extends StatelessWidget {
               'KLayoutGrid: ${grid.columns} columns, a ${grid.gutter.round()}px gutter, a ${grid.margin.round()}px margin at this width',
               KGrid(
                 rows: const KGridRows.extent(KSpace.s40),
-                children: [cell(n), for (var i = 0; i < 2; i++) cell(n ~/ 2), for (var i = 0; i < 4; i++) cell(n ~/ 4), for (var i = 0; i < n; i++) cell(1)],
+                children: [
+                  cell(n),
+                  for (var i = 0; i < 2; i++) cell(n ~/ 2),
+                  for (var i = 0; i < 4; i++) cell(n ~/ 4),
+                  for (var i = 0; i < n; i++) cell(1),
+                ],
               ),
             ),
             _Specimen(
@@ -409,27 +564,34 @@ class _Colours extends StatelessWidget {
       'inverse': c.inverse,
     };
     Widget chip(String name, Color fill, {Color? ink}) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: double.infinity,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: fill,
-                  borderRadius: const BorderRadius.all(KRadius.control),
-                  border: Border.all(color: c.rule),
-                ),
-                padding: const EdgeInsets.all(KSpace.s8),
-                child: ink == null ? null : Text('Aa', style: theme.typography.strong.copyWith(color: ink)),
-              ),
-              const SizedBox(height: KSpace.s4),
-              Text(name, style: theme.typography.caption.copyWith(color: c.inkMuted)),
-            ],
-        );
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: double.infinity,
+          height: 56,
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: const BorderRadius.all(KRadius.control),
+            border: Border.all(color: c.rule),
+          ),
+          padding: const EdgeInsets.all(KSpace.s8),
+          child: ink == null ? null : Text('Aa', style: theme.typography.strong.copyWith(color: ink)),
+        ),
+        const SizedBox(height: KSpace.s4),
+        Text(name, style: theme.typography.caption.copyWith(color: c.inkMuted)),
+      ],
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _Specimen('Roles', KGrid(rows: KGridRows.content, itemWidth: 120, children: [for (final e in roles.entries) chip(e.key, e.value)])),
+        _Specimen(
+          'Roles',
+          KGrid(
+            rows: KGridRows.content,
+            itemWidth: 120,
+            children: [for (final e in roles.entries) chip(e.key, e.value)],
+          ),
+        ),
         _Specimen(
           'Swatches',
           KGrid(
@@ -451,15 +613,18 @@ class _Type extends StatelessWidget {
     final t = KlakuTheme.of(context).typography;
     final muted = KlakuTheme.of(context).colors.inkMuted;
     Widget row(String name, TextStyle style, String sample) => Padding(
-          padding: const EdgeInsets.only(bottom: KSpace.s16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('$name · ${style.fontSize!.round()} / ${style.fontWeight!.value}', style: t.caption.copyWith(color: muted)),
-              Text(sample, style: style),
-            ],
+      padding: const EdgeInsets.only(bottom: KSpace.s16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '$name · ${style.fontSize!.round()} / ${style.fontWeight!.value}',
+            style: t.caption.copyWith(color: muted),
           ),
-        );
+          Text(sample, style: style),
+        ],
+      ),
+    );
     return _Specimen(
       'Scale',
       Column(
@@ -533,61 +698,111 @@ class _Buttons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _Specimen(
-            'KButton',
-            Wrap(spacing: KSpace.s8, runSpacing: KSpace.s8, children: [
-              KButton(label: 'Primary', variant: KButtonVariant.primary, onPressed: () {}),
-              KButton(label: 'Secondary', onPressed: () {}),
-              KButton(label: 'Ghost', variant: KButtonVariant.ghost, onPressed: () {}),
-              KButton(label: 'Danger', icon: KIcons.trash2, variant: KButtonVariant.danger, onPressed: () {}),
-              const KButton(label: 'Disabled', onPressed: null),
-              const KButton(label: 'Sync', onPressed: null, disabledReason: 'No network, so nothing to sync with'),
-            ]),
-          ),
-          _Specimen(
-            'Too narrow: the last commands fold into "more", the segments into a select',
-            SizedBox(
-              width: 260,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                KCommandBar(children: [
-                  for (final (icon, label) in [(KIcons.plus, 'new'), (KIcons.search, 'search'), (KIcons.share2, 'share'), (KIcons.pencil, 'rename'), (KIcons.trash2, 'delete')])
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _Specimen(
+        'KButton',
+        Wrap(
+          spacing: KSpace.s8,
+          runSpacing: KSpace.s8,
+          children: [
+            KButton(label: 'Primary', variant: KButtonVariant.primary, onPressed: () {}),
+            KButton(label: 'Secondary', onPressed: () {}),
+            KButton(label: 'Ghost', variant: KButtonVariant.ghost, onPressed: () {}),
+            KButton(label: 'Danger', icon: KIcons.trash2, variant: KButtonVariant.danger, onPressed: () {}),
+            const KButton(label: 'Disabled', onPressed: null),
+            const KButton(label: 'Sync', onPressed: null, disabledReason: 'No network, so nothing to sync with'),
+          ],
+        ),
+      ),
+      _Specimen(
+        'Too narrow: the last commands fold into "more", the segments into a select',
+        SizedBox(
+          width: 260,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              KCommandBar(
+                children: [
+                  for (final (icon, label) in [
+                    (KIcons.plus, 'new'),
+                    (KIcons.search, 'search'),
+                    (KIcons.share2, 'share'),
+                    (KIcons.pencil, 'rename'),
+                    (KIcons.trash2, 'delete'),
+                  ])
                     KCommandButton(icon: icon, label: label, onPressed: () {}),
-                ]),
-                _gap,
-                KSegmented<int>(label: 'Text size', segments: const [KSegment(value: 1, label: 'small'), KSegment(value: 2, label: 'medium'), KSegment(value: 3, label: 'large'), KSegment(value: 4, label: 'larger')], selected: 2, onChanged: (_) {}),
-              ]),
+                ],
+              ),
+              _gap,
+              KSegmented<int>(
+                label: 'Text size',
+                segments: const [
+                  KSegment(value: 1, label: 'small'),
+                  KSegment(value: 2, label: 'medium'),
+                  KSegment(value: 3, label: 'large'),
+                  KSegment(value: 4, label: 'larger'),
+                ],
+                selected: 2,
+                onChanged: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+      _Specimen(
+        'A press that takes a while: busy past a moment, a second press ignored',
+        Wrap(
+          spacing: KSpace.s8,
+          runSpacing: KSpace.s8,
+          children: [
+            KButton(
+              label: 'Save',
+              variant: KButtonVariant.primary,
+              onPressed: () => Future<void>.delayed(const Duration(seconds: 2)),
             ),
-          ),
-          _Specimen(
-            'A press that takes a while: busy past a moment, a second press ignored',
-            Wrap(spacing: KSpace.s8, runSpacing: KSpace.s8, children: [
-              KButton(label: 'Save', variant: KButtonVariant.primary, onPressed: () => Future<void>.delayed(const Duration(seconds: 2))),
-              KButton(label: 'Quick', onPressed: () => Future<void>.delayed(const Duration(milliseconds: 40))),
-              KIconButton(icon: KIcons.refreshCw, tooltip: 'Refresh', onPressed: () => Future<void>.delayed(const Duration(seconds: 2))),
-              KCommandButton(icon: KIcons.download, label: 'fetch', onPressed: () => Future<void>.delayed(const Duration(seconds: 2))),
-            ]),
-          ),
-          _Specimen(
-            'KIconButton',
-            Row(children: [
-              KIconButton(icon: KIcons.plus, tooltip: 'New', shortcut: const SingleActivator(LogicalKeyboardKey.keyN, control: true), onPressed: () {}),
-              KIconButton(icon: KIcons.ellipsis, tooltip: 'Selected', selected: true, onPressed: () {}),
-              const KIconButton(icon: KIcons.x, tooltip: 'Disabled', onPressed: null),
-              const KIconButton(icon: KIcons.refreshCw, tooltip: 'Sync', onPressed: null, disabledReason: 'No network'),
-            ]),
-          ),
-          _Specimen(
-            'KCommandBar',
-            KCommandBar(children: [
-              KCommandButton(icon: KIcons.plus, label: 'new', onPressed: () {}),
-              KCommandButton(icon: KIcons.search, label: 'search', selected: true, onPressed: () {}),
-              KCommandButton(icon: KIcons.ellipsis, label: 'more', onPressed: () {}),
-            ]),
-          ),
-        ],
-      );
+            KButton(label: 'Quick', onPressed: () => Future<void>.delayed(const Duration(milliseconds: 40))),
+            KIconButton(
+              icon: KIcons.refreshCw,
+              tooltip: 'Refresh',
+              onPressed: () => Future<void>.delayed(const Duration(seconds: 2)),
+            ),
+            KCommandButton(
+              icon: KIcons.download,
+              label: 'fetch',
+              onPressed: () => Future<void>.delayed(const Duration(seconds: 2)),
+            ),
+          ],
+        ),
+      ),
+      _Specimen(
+        'KIconButton',
+        Row(
+          children: [
+            KIconButton(
+              icon: KIcons.plus,
+              tooltip: 'New',
+              shortcut: const SingleActivator(LogicalKeyboardKey.keyN, control: true),
+              onPressed: () {},
+            ),
+            KIconButton(icon: KIcons.ellipsis, tooltip: 'Selected', selected: true, onPressed: () {}),
+            const KIconButton(icon: KIcons.x, tooltip: 'Disabled', onPressed: null),
+            const KIconButton(icon: KIcons.refreshCw, tooltip: 'Sync', onPressed: null, disabledReason: 'No network'),
+          ],
+        ),
+      ),
+      _Specimen(
+        'KCommandBar',
+        KCommandBar(
+          children: [
+            KCommandButton(icon: KIcons.plus, label: 'new', onPressed: () {}),
+            KCommandButton(icon: KIcons.search, label: 'search', selected: true, onPressed: () {}),
+            KCommandButton(icon: KIcons.ellipsis, label: 'more', onPressed: () {}),
+          ],
+        ),
+      ),
+    ],
+  );
 }
 
 class _Toggles extends StatefulWidget {
@@ -610,11 +825,18 @@ class _TogglesState extends State<_Toggles> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _Specimen('KCheckbox', KCheckbox(value: _box, label: 'Bold', onChanged: (v) => setState(() => _box = v))),
-        _Specimen('KSwitch', KSwitch(value: _switch, semanticLabel: 'Wrap', onChanged: (v) => setState(() => _switch = v))),
+        _Specimen(
+          'KSwitch',
+          KSwitch(value: _switch, semanticLabel: 'Wrap', onChanged: (v) => setState(() => _switch = v)),
+        ),
         _Specimen(
           'KSegmented',
           KSegmented<int>(
-            segments: const [KSegment(value: 0, label: 'Small'), KSegment(value: 1, label: 'Default'), KSegment(value: 2, label: 'Large')],
+            segments: const [
+              KSegment(value: 0, label: 'Small'),
+              KSegment(value: 1, label: 'Default'),
+              KSegment(value: 2, label: 'Large'),
+            ],
             selected: _segment,
             onChanged: (v) => setState(() => _segment = v),
           ),
@@ -640,19 +862,30 @@ class _Fields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const KSpan(
-        columns: 4,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Specimen('Boxed', KTextField(placeholder: 'Search', leading: Icon(KIcons.search))),
-            _gap,
-            KTextField(placeholder: 'Folder', errorText: 'Could not use that folder.'),
-            _gap,
-            KTextField(placeholder: 'Several lines', maxLines: 4, minLines: 3),
-            _Specimen('Bare, for an editor', SizedBox(height: 120, child: KTextField(variant: KTextFieldVariant.bare, placeholder: 'Take a note…', maxLines: null, expands: true))),
-          ],
+    columns: 4,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Specimen('Boxed', KTextField(placeholder: 'Search', leading: Icon(KIcons.search))),
+        _gap,
+        KTextField(placeholder: 'Folder', errorText: 'Could not use that folder.'),
+        _gap,
+        KTextField(placeholder: 'Several lines', maxLines: 4, minLines: 3),
+        _Specimen(
+          'Bare, for an editor',
+          SizedBox(
+            height: 120,
+            child: KTextField(
+              variant: KTextFieldVariant.bare,
+              placeholder: 'Take a note…',
+              maxLines: null,
+              expands: true,
+            ),
+          ),
         ),
-      );
+      ],
+    ),
+  );
 }
 
 class _Lists extends StatefulWidget {
@@ -698,7 +931,9 @@ class _ListsState extends State<_Lists> {
               subtitle: const Text('Reopens what was open'),
               semanticsToggled: _login,
               onPressed: () => setState(() => _login = !_login),
-              trailing: ExcludeSemantics(child: KSwitch(value: _login, onChanged: (v) => setState(() => _login = v))),
+              trailing: ExcludeSemantics(
+                child: KSwitch(value: _login, onChanged: (v) => setState(() => _login = v)),
+              ),
             ),
           ],
         ),
@@ -706,7 +941,6 @@ class _ListsState extends State<_Lists> {
     );
   }
 }
-
 
 class _Tiles extends StatefulWidget {
   const _Tiles();
@@ -757,11 +991,41 @@ class _TilesState extends State<_Tiles> {
                     ],
                   ),
                 ),
-                KAppTile(label: 'Photos', icon: KIcons.image, swatch: KSwatchName.rose, onPressed: () => open('Photos')),
-                KAppTile(label: 'Phone', icon: KIcons.phone, size: KTileSize.small, swatch: KSwatchName.stone, onPressed: () => open('Phone')),
-                KAppTile(label: 'Messages', icon: KIcons.messageSquare, count: 2, size: KTileSize.small, swatch: KSwatchName.sky, onPressed: () => open('Messages')),
-                KAppTile(label: 'Camera', icon: KIcons.camera, size: KTileSize.small, swatch: KSwatchName.lilac, onPressed: () => open('Camera')),
-                KAppTile(label: 'Terminal', icon: KIcons.squareTerminal, size: KTileSize.small, swatch: KSwatchName.graphite, onPressed: () => open('Terminal')),
+                KAppTile(
+                  label: 'Photos',
+                  icon: KIcons.image,
+                  swatch: KSwatchName.rose,
+                  onPressed: () => open('Photos'),
+                ),
+                KAppTile(
+                  label: 'Phone',
+                  icon: KIcons.phone,
+                  size: KTileSize.small,
+                  swatch: KSwatchName.stone,
+                  onPressed: () => open('Phone'),
+                ),
+                KAppTile(
+                  label: 'Messages',
+                  icon: KIcons.messageSquare,
+                  count: 2,
+                  size: KTileSize.small,
+                  swatch: KSwatchName.sky,
+                  onPressed: () => open('Messages'),
+                ),
+                KAppTile(
+                  label: 'Camera',
+                  icon: KIcons.camera,
+                  size: KTileSize.small,
+                  swatch: KSwatchName.lilac,
+                  onPressed: () => open('Camera'),
+                ),
+                KAppTile(
+                  label: 'Terminal',
+                  icon: KIcons.squareTerminal,
+                  size: KTileSize.small,
+                  swatch: KSwatchName.graphite,
+                  onPressed: () => open('Terminal'),
+                ),
                 KAppTile(
                   label: 'Music',
                   size: KTileSize.wide,
@@ -786,7 +1050,10 @@ class _TilesState extends State<_Tiles> {
             style: typography.bodySmall.copyWith(color: theme.colors.inkMuted),
           ),
         ),
-        const _Specimen('KTileBoard: hold a tile to arrange; tap outside the tiles when done', KSpan(columns: 4, child: _Board())),
+        const _Specimen(
+          'KTileBoard: hold a tile to arrange; tap outside the tiles when done',
+          KSpan(columns: 4, child: _Board()),
+        ),
         _Specimen(
           'KKeys: keys touched as one surface; a key held repeats or does more',
           KSpan(
@@ -798,18 +1065,61 @@ class _TilesState extends State<_Tiles> {
                 for (final row in ['q w e r t y u i o p', 'a s d f g h j k l'])
                   [
                     if (row.length < 19) const KKey.gap(),
-                    for (final l in row.split(' ')) KKey(label: l, span: 2, onPressed: () => open(l), child: Text(l, style: typography.title)),
+                    for (final l in row.split(' '))
+                      KKey(
+                        label: l,
+                        span: 2,
+                        onPressed: () => open(l),
+                        child: Text(l, style: typography.title),
+                      ),
                     if (row.length < 19) const KKey.gap(),
                   ],
                 [
-                  KKey(label: 'Shift', span: 3, kind: KKeyKind.tinted, toggled: true, onPressed: () {}, child: const Icon(KIcons.arrowBigUp)),
-                  for (final l in 'z x c v b n m'.split(' ')) KKey(label: l, span: 2, onPressed: () => open(l), child: Text(l, style: typography.title)),
-                  KKey(label: 'Backspace', span: 3, kind: KKeyKind.function, repeats: true, onPressed: () {}, child: const Icon(KIcons.delete)),
+                  KKey(
+                    label: 'Shift',
+                    span: 3,
+                    kind: KKeyKind.tinted,
+                    toggled: true,
+                    onPressed: () {},
+                    child: const Icon(KIcons.arrowBigUp),
+                  ),
+                  for (final l in 'z x c v b n m'.split(' '))
+                    KKey(
+                      label: l,
+                      span: 2,
+                      onPressed: () => open(l),
+                      child: Text(l, style: typography.title),
+                    ),
+                  KKey(
+                    label: 'Backspace',
+                    span: 3,
+                    kind: KKeyKind.function,
+                    repeats: true,
+                    onPressed: () {},
+                    child: const Icon(KIcons.delete),
+                  ),
                 ],
                 [
-                  KKey(label: 'Digits', span: 3, kind: KKeyKind.function, onPressed: () {}, child: Text('?123', style: typography.label)),
-                  KKey(label: 'Space', span: 14, onPressed: () => open('space'), child: Text('space', style: typography.label)),
-                  KKey(label: 'Search', span: 3, kind: KKeyKind.primary, onPressed: () {}, child: const Icon(KIcons.search)),
+                  KKey(
+                    label: 'Digits',
+                    span: 3,
+                    kind: KKeyKind.function,
+                    onPressed: () {},
+                    child: Text('?123', style: typography.label),
+                  ),
+                  KKey(
+                    label: 'Space',
+                    span: 14,
+                    onPressed: () => open('space'),
+                    child: Text('space', style: typography.label),
+                  ),
+                  KKey(
+                    label: 'Search',
+                    span: 3,
+                    kind: KKeyKind.primary,
+                    onPressed: () {},
+                    child: const Icon(KIcons.search),
+                  ),
                 ],
               ],
             ),
@@ -820,7 +1130,6 @@ class _TilesState extends State<_Tiles> {
   }
 }
 
-
 class _Pivots extends StatelessWidget {
   const _Pivots();
 
@@ -828,9 +1137,9 @@ class _Pivots extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
     Widget view(String words) => Padding(
-          padding: EdgeInsets.all(KLayoutGrid.of(context).margin),
-          child: Text(words, style: theme.typography.body.copyWith(color: theme.colors.inkMuted)),
-        );
+      padding: EdgeInsets.all(KLayoutGrid.of(context).margin),
+      child: Text(words, style: theme.typography.body.copyWith(color: theme.colors.inkMuted)),
+    );
     return _Specimen(
       'KPivot: views under headers that run off the edge; swipe, press a header, or use the arrow keys',
       DecoratedBox(
@@ -864,11 +1173,16 @@ class _MenusState extends State<_Menus> {
   var _sortBy = 'name';
 
   List<Widget> _items() => [
-        KMenuItem(icon: KIcons.externalLink, label: 'Open', onPressed: () => setState(() => _last = 'Open')),
-        KMenuItem(icon: KIcons.settings2, label: 'Settings…', shortcut: const SingleActivator(LogicalKeyboardKey.comma, control: true), onPressed: () => setState(() => _last = 'Settings')),
-        const KMenuDivider(),
-        KMenuItem(icon: KIcons.trash2, label: 'Delete', danger: true, onPressed: () => setState(() => _last = 'Delete')),
-      ];
+    KMenuItem(icon: KIcons.externalLink, label: 'Open', onPressed: () => setState(() => _last = 'Open')),
+    KMenuItem(
+      icon: KIcons.settings2,
+      label: 'Settings…',
+      shortcut: const SingleActivator(LogicalKeyboardKey.comma, control: true),
+      onPressed: () => setState(() => _last = 'Settings'),
+    ),
+    const KMenuDivider(),
+    KMenuItem(icon: KIcons.trash2, label: 'Delete', danger: true, onPressed: () => setState(() => _last = 'Delete')),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -880,7 +1194,11 @@ class _MenusState extends State<_Menus> {
           'KMenuAnchor from a button',
           KMenuAnchor(
             items: _items(),
-            builder: (context, menu, _) => KButton(label: 'Open menu', icon: KIcons.chevronDown, onPressed: () => menu.isOpen ? menu.close() : menu.open()),
+            builder: (context, menu, _) => KButton(
+              label: 'Open menu',
+              icon: KIcons.chevronDown,
+              onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+            ),
           ),
         ),
         _Specimen(
@@ -890,7 +1208,11 @@ class _MenusState extends State<_Menus> {
               for (final by in const ['name', 'kind', 'date modified'])
                 KMenuItem(label: 'Sort by $by', checked: _sortBy == by, onPressed: () => setState(() => _sortBy = by)),
             ],
-            builder: (context, menu, _) => KButton(label: 'Sort by $_sortBy', icon: KIcons.chevronDown, onPressed: () => menu.isOpen ? menu.close() : menu.open()),
+            builder: (context, menu, _) => KButton(
+              label: 'Sort by $_sortBy',
+              icon: KIcons.chevronDown,
+              onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+            ),
           ),
         ),
         _Specimen(
@@ -916,7 +1238,14 @@ class _MenusState extends State<_Menus> {
         ),
         _gap,
         Text('Last chosen: $_last', style: theme.typography.caption.copyWith(color: theme.colors.inkMuted)),
-        _Specimen('KTooltip', KTooltip(message: 'A tooltip', shortcut: const SingleActivator(LogicalKeyboardKey.keyT, control: true), child: KButton(label: 'Hover me', onPressed: () {}))),
+        _Specimen(
+          'KTooltip',
+          KTooltip(
+            message: 'A tooltip',
+            shortcut: const SingleActivator(LogicalKeyboardKey.keyT, control: true),
+            child: KButton(label: 'Hover me', onPressed: () {}),
+          ),
+        ),
       ],
     );
   }
@@ -927,36 +1256,49 @@ class _Dialogs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Specimen(
-        'showKConfirm and showKDialog',
-        Wrap(spacing: KSpace.s8, children: [
-          KButton(
-            label: 'Confirm',
-            onPressed: () => showKConfirm(context, title: 'Delete this note?', message: 'It cannot be brought back.', confirmLabel: 'Delete', danger: true),
+    'showKConfirm and showKDialog',
+    Wrap(
+      spacing: KSpace.s8,
+      children: [
+        KButton(
+          label: 'Confirm',
+          onPressed: () => showKConfirm(
+            context,
+            title: 'Delete this note?',
+            message: 'It cannot be brought back.',
+            confirmLabel: 'Delete',
+            danger: true,
           ),
-          KButton(
-            label: 'Dialog',
-            onPressed: () => showKDialog<void>(
-              context: context,
-              builder: (context) => KDialog(
-                title: 'Notes folder',
-                body: const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text('Each note is a text file in this folder.'),
-                    SizedBox(height: KSpace.s16),
-                    KTextField(placeholder: '~/Notes', autofocus: true),
-                  ],
-                ),
-                actions: [
-                  KButton(label: 'Cancel', variant: KButtonVariant.ghost, onPressed: () => Navigator.pop(context)),
-                  KButton(label: 'Use this folder', variant: KButtonVariant.primary, onPressed: () => Navigator.pop(context)),
+        ),
+        KButton(
+          label: 'Dialog',
+          onPressed: () => showKDialog<void>(
+            context: context,
+            builder: (context) => KDialog(
+              title: 'Notes folder',
+              body: const Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Each note is a text file in this folder.'),
+                  SizedBox(height: KSpace.s16),
+                  KTextField(placeholder: '~/Notes', autofocus: true),
                 ],
               ),
+              actions: [
+                KButton(label: 'Cancel', variant: KButtonVariant.ghost, onPressed: () => Navigator.pop(context)),
+                KButton(
+                  label: 'Use this folder',
+                  variant: KButtonVariant.primary,
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
             ),
           ),
-        ]),
-      );
+        ),
+      ],
+    ),
+  );
 }
 
 /// A start to arrange: tiles where they were put, with holes.
@@ -1039,7 +1381,7 @@ class _BoardState extends State<_Board> {
                   size: _layout.places[id]?.size ?? KTileSize.small,
                   swatch: swatch,
                   onPressed: () => setState(() => _said = 'Opened $id.'),
-                  onContextMenu: (at) => _menu.openAt(at),
+                  onContextMenu: _menu.openAt,
                 );
               },
             ),
@@ -1060,36 +1402,70 @@ class _Feedback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _Specimen(
-            'KToast, with showKToast',
-            Wrap(spacing: KSpace.s8, children: [
-              KButton(label: 'Toast', onPressed: () => showKToast(context, const KToast(message: 'Saved'))),
-              KButton(
-                label: 'Toast with undo',
-                onPressed: () => showKToast(context, KToast(message: 'Note deleted', action: 'undo', onAction: () => showKToast(context, const KToast(message: 'Note back')))),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _Specimen(
+        'KToast, with showKToast',
+        Wrap(
+          spacing: KSpace.s8,
+          children: [
+            KButton(
+              label: 'Toast',
+              onPressed: () => showKToast(context, const KToast(message: 'Saved')),
+            ),
+            KButton(
+              label: 'Toast with undo',
+              onPressed: () => showKToast(
+                context,
+                KToast(
+                  message: 'Note deleted',
+                  action: 'undo',
+                  onAction: () => showKToast(context, const KToast(message: 'Note back')),
+                ),
               ),
-            ]),
-          ),
-          const _Specimen('KMessage, by intent', Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              KMessage(message: 'Notes changed outside the app have been read again.'),
-              _gap,
-              KMessage(title: 'A new version', message: 'Klaku Notes 1.2 is ready.', intent: KIntent.accent),
-              _gap,
-              KMessage(title: 'Could not read the folder', message: '~/Notes is not there.', intent: KIntent.danger),
-            ],
-          )),
-          const _Specimen('KProgress, known and not', Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [KProgress(label: 'Copying', value: 0.35), _gap, KProgress(label: 'Reading')],
-          )),
-          const _Specimen('KBadge', Row(children: [KBadge('new'), _gap, KBadge('3', intent: KIntent.accent), _gap, KBadge('12', intent: KIntent.danger)])),
-          const _Specimen('KEmpty', KEmpty(title: 'no notes yet', message: 'A note is kept as you type it.')),
-        ],
-      );
+            ),
+          ],
+        ),
+      ),
+      const _Specimen(
+        'KMessage, by intent',
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            KMessage(message: 'Notes changed outside the app have been read again.'),
+            _gap,
+            KMessage(title: 'A new version', message: 'Klaku Notes 1.2 is ready.', intent: KIntent.accent),
+            _gap,
+            KMessage(title: 'Could not read the folder', message: '~/Notes is not there.', intent: KIntent.danger),
+          ],
+        ),
+      ),
+      const _Specimen(
+        'KProgress, known and not',
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            KProgress(label: 'Copying', value: 0.35),
+            _gap,
+            KProgress(label: 'Reading'),
+          ],
+        ),
+      ),
+      const _Specimen(
+        'KBadge',
+        Row(
+          children: [
+            KBadge('new'),
+            _gap,
+            KBadge('3', intent: KIntent.accent),
+            _gap,
+            KBadge('12', intent: KIntent.danger),
+          ],
+        ),
+      ),
+      const _Specimen('KEmpty', KEmpty(title: 'no notes yet', message: 'A note is kept as you type it.')),
+    ],
+  );
 }
 
 class _Inputs extends StatefulWidget {
@@ -1106,37 +1482,49 @@ class _InputsState extends State<_Inputs> {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _Specimen(
-            'KRadioGroup',
-            KRadioGroup<int>(
-              choices: const [KRadio(value: 1, label: 'Follow the system'), KRadio(value: 2, label: 'Light'), KRadio(value: 3, label: 'Dark')],
-              selected: _mode,
-              onChanged: (v) => setState(() => _mode = v),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _Specimen(
+        'KRadioGroup',
+        KRadioGroup<int>(
+          choices: const [
+            KRadio(value: 1, label: 'Follow the system'),
+            KRadio(value: 2, label: 'Light'),
+            KRadio(value: 3, label: 'Dark'),
+          ],
+          selected: _mode,
+          onChanged: (v) => setState(() => _mode = v),
+        ),
+      ),
+      _Specimen(
+        'KSlider',
+        KSlider(
+          label: 'Text size',
+          value: _size,
+          step: 0.05,
+          valueLabel: (v) => '${(80 + v * 100).round()}%',
+          onChanged: (v) => setState(() => _size = v),
+        ),
+      ),
+      _Specimen(
+        'KSelect and KLink',
+        Row(
+          children: [
+            KSelect<String>(
+              label: 'Colour of new notes',
+              values: const ['butter', 'sage', 'rose', 'lilac', 'sky'],
+              selected: _colour,
+              labelOf: (v) => v,
+              onChanged: (v) => setState(() => _colour = v),
             ),
-          ),
-          _Specimen(
-            'KSlider',
-            KSlider(label: 'Text size', value: _size, step: 0.05, valueLabel: (v) => '${(80 + v * 100).round()}%', onChanged: (v) => setState(() => _size = v)),
-          ),
-          _Specimen(
-            'KSelect and KLink',
-            Row(children: [
-              KSelect<String>(
-                label: 'Colour of new notes',
-                values: const ['butter', 'sage', 'rose', 'lilac', 'sky'],
-                selected: _colour,
-                labelOf: (v) => v,
-                onChanged: (v) => setState(() => _colour = v),
-              ),
-              _gap,
-              KLink('klaku.org', onPressed: () => showKToast(context, const KToast(message: 'Would open klaku.org'))),
-            ]),
-          ),
-          const _Specimen('KSearchField', SizedBox(width: 320, child: KSearchField())),
-        ],
-      );
+            _gap,
+            KLink('klaku.org', onPressed: () => showKToast(context, const KToast(message: 'Would open klaku.org'))),
+          ],
+        ),
+      ),
+      const _Specimen('KSearchField', SizedBox(width: 320, child: KSearchField())),
+    ],
+  );
 }
 
 class _Containers extends StatefulWidget {
@@ -1152,46 +1540,64 @@ class _ContainersState extends State<_Containers> {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _Specimen(
-            'KToolbar: one Tab stop, the arrows along it',
-            Row(children: [
-              KToolbar(label: 'Text', tools: [
-                KTool(icon: KIcons.bold, tooltip: 'Bold', shortcut: const SingleActivator(LogicalKeyboardKey.keyB, control: true), selected: _bold, onPressed: () => setState(() => _bold = !_bold)),
-                KTool(icon: KIcons.italic, tooltip: 'Italic', shortcut: const SingleActivator(LogicalKeyboardKey.keyI, control: true), onPressed: () {}),
-                KTool(icon: KIcons.strikethrough, tooltip: 'Strikethrough', onPressed: () {}),
-              ]),
-            ]),
-          ),
-          _Specimen(
-            'KPopover',
-            Row(children: [
-              KPopover(
-                label: 'Rename',
-                builder: (context, controller, _) => KButton(label: 'rename', onPressed: controller.open),
-                content: (context) => const SizedBox(width: 240, child: KTextField(placeholder: 'Name')),
-              ),
-            ]),
-          ),
-          _Specimen(
-            'KSplitView: drag the rule, or the arrows on it',
-            SizedBox(
-              height: 200,
-              child: DecoratedBox(
-                decoration: BoxDecoration(border: Border.all(color: KlakuTheme.of(context).colors.rule)),
-                child: KSplitView(
-                  fraction: _split,
-                  minEnd: 160,
-                  onChanged: (f) => setState(() => _split = f),
-                  start: const Padding(padding: EdgeInsets.all(KSpace.s16), child: Text('the list')),
-                  end: const Padding(padding: EdgeInsets.all(KSpace.s16), child: Text('the note open')),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _Specimen(
+        'KToolbar: one Tab stop, the arrows along it',
+        Row(
+          children: [
+            KToolbar(
+              label: 'Text',
+              tools: [
+                KTool(
+                  icon: KIcons.bold,
+                  tooltip: 'Bold',
+                  shortcut: const SingleActivator(LogicalKeyboardKey.keyB, control: true),
+                  selected: _bold,
+                  onPressed: () => setState(() => _bold = !_bold),
                 ),
-              ),
+                KTool(
+                  icon: KIcons.italic,
+                  tooltip: 'Italic',
+                  shortcut: const SingleActivator(LogicalKeyboardKey.keyI, control: true),
+                  onPressed: () {},
+                ),
+                KTool(icon: KIcons.strikethrough, tooltip: 'Strikethrough', onPressed: () {}),
+              ],
+            ),
+          ],
+        ),
+      ),
+      _Specimen(
+        'KPopover',
+        Row(
+          children: [
+            KPopover(
+              label: 'Rename',
+              builder: (context, controller, _) => KButton(label: 'rename', onPressed: controller.open),
+              content: (context) => const SizedBox(width: 240, child: KTextField(placeholder: 'Name')),
+            ),
+          ],
+        ),
+      ),
+      _Specimen(
+        'KSplitView: drag the rule, or the arrows on it',
+        SizedBox(
+          height: 200,
+          child: DecoratedBox(
+            decoration: BoxDecoration(border: Border.all(color: KlakuTheme.of(context).colors.rule)),
+            child: KSplitView(
+              fraction: _split,
+              minEnd: 160,
+              onChanged: (f) => setState(() => _split = f),
+              start: const Padding(padding: EdgeInsets.all(KSpace.s16), child: Text('the list')),
+              end: const Padding(padding: EdgeInsets.all(KSpace.s16), child: Text('the note open')),
             ),
           ),
-        ],
-      );
+        ),
+      ),
+    ],
+  );
 }
 
 /// What a file manager and a desktop of files are made of.
@@ -1209,7 +1615,12 @@ class _FilesState extends State<_Files> {
   var _place = 'Desktop';
   String? _said;
 
-  static const _files = [('Groceries.md', 'Note', 'Today'), ('Taxes.ods', 'Sheet', '20 Nov'), ('Lease 2026.pdf', 'PDF', '28 Nov'), ('Trips', 'Folder', '30 Nov')];
+  static const _files = [
+    ('Groceries.md', 'Note', 'Today'),
+    ('Taxes.ods', 'Sheet', '20 Nov'),
+    ('Lease 2026.pdf', 'PDF', '28 Nov'),
+    ('Trips', 'Folder', '30 Nov'),
+  ];
 
   @override
   void dispose() {
@@ -1222,11 +1633,17 @@ class _FilesState extends State<_Files> {
   @override
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
-    final rows = [..._files]..sort((a, b) {
-        final key = switch (_sortBy) { 1 => (a.$2, b.$2), 2 => (a.$3, b.$3), _ => (a.$1, b.$1) };
+    final rows = [..._files]
+      ..sort((a, b) {
+        final key = switch (_sortBy) {
+          1 => (a.$2, b.$2),
+          2 => (a.$3, b.$3),
+          _ => (a.$1, b.$1),
+        };
         return _ascending ? key.$1.compareTo(key.$2) : key.$2.compareTo(key.$1);
       });
-    KMenuItem folder(String name) => KMenuItem(label: name, icon: KIcons.folder, onPressed: () => _say('Went to $name.'));
+    KMenuItem folder(String name) =>
+        KMenuItem(label: name, icon: KIcons.folder, onPressed: () => _say('Went to $name.'));
     return ListenableBuilder(
       listenable: _selection,
       builder: (context, _) => Column(
@@ -1234,29 +1651,66 @@ class _FilesState extends State<_Files> {
         children: [
           _Specimen(
             'KPageTitle with a trail: each step goes back, its chevron opens what is in it',
-            KPageTitle(title: 'Lisbon', trail: [
-              KCrumb(label: 'Desktop', onPressed: () => _say('Went to Desktop.'), items: [folder('Trips'), folder('Letters'), folder('Recipes')]),
-              KCrumb(label: 'Trips', onPressed: () => _say('Went to Trips.'), onDrop: (f) => _say('Moved $f to Trips.'), items: [folder('Lisbon'), folder('Porto 2024'), folder('Skye')]),
-            ]),
+            KPageTitle(
+              title: 'Lisbon',
+              trail: [
+                KCrumb(
+                  label: 'Desktop',
+                  onPressed: () => _say('Went to Desktop.'),
+                  items: [folder('Trips'), folder('Letters'), folder('Recipes')],
+                ),
+                KCrumb(
+                  label: 'Trips',
+                  onPressed: () => _say('Went to Trips.'),
+                  onDrop: (f) => _say('Moved $f to Trips.'),
+                  items: [folder('Lisbon'), folder('Porto 2024'), folder('Skye')],
+                ),
+              ],
+            ),
           ),
           _Specimen(
             'KFileTile: a text, a folder, a document; KFileIcon, a file\'s mark',
             KSpan(
               columns: 4,
-              child: KGrid(children: [
-                KFileTile.text(name: 'Groceries.md', title: 'Groceries', excerpt: 'Oat milk, lemons, rice, something for Friday', checked: _selection.checkedOf('Groceries.md'), onPressed: () => _press('Groceries.md'), onContextMenu: (_) => _selection.toggle('Groceries.md')),
-                KFileTile.folder(
-                  name: 'Trips',
-                  count: 7,
-                  checked: _selection.checkedOf('Trips'),
-                  contents: const [KFileIcon(swatch: KSwatchName.sky, icon: KIcons.image), KFileIcon(swatch: KSwatchName.butter, icon: KIcons.stickyNote), KFileIcon(type: 'PDF')],
-                  onPressed: () => _press('Trips'),
-                  onContextMenu: (_) => _selection.toggle('Trips'),
-                ),
-                KFileTile.document(name: 'Lease 2026', type: 'PDF', detail: '3 pages · 28 Nov', checked: _selection.checkedOf('Lease 2026.pdf'), onPressed: () => _press('Lease 2026.pdf'), onContextMenu: (_) => _selection.toggle('Lease 2026.pdf')),
-                KFileTile.folder(name: 'Letters', size: KTileSize.small, onPressed: () => _press('Letters')),
-                KFileTile.text(name: 'Ideas.md', excerpt: '', size: KTileSize.small, onPressed: () => _press('Ideas.md')),
-              ]),
+              child: KGrid(
+                children: [
+                  KFileTile.text(
+                    name: 'Groceries.md',
+                    title: 'Groceries',
+                    excerpt: 'Oat milk, lemons, rice, something for Friday',
+                    checked: _selection.checkedOf('Groceries.md'),
+                    onPressed: () => _press('Groceries.md'),
+                    onContextMenu: (_) => _selection.toggle('Groceries.md'),
+                  ),
+                  KFileTile.folder(
+                    name: 'Trips',
+                    count: 7,
+                    checked: _selection.checkedOf('Trips'),
+                    contents: const [
+                      KFileIcon(swatch: KSwatchName.sky, icon: KIcons.image),
+                      KFileIcon(swatch: KSwatchName.butter, icon: KIcons.stickyNote),
+                      KFileIcon(type: 'PDF'),
+                    ],
+                    onPressed: () => _press('Trips'),
+                    onContextMenu: (_) => _selection.toggle('Trips'),
+                  ),
+                  KFileTile.document(
+                    name: 'Lease 2026',
+                    type: 'PDF',
+                    detail: '3 pages · 28 Nov',
+                    checked: _selection.checkedOf('Lease 2026.pdf'),
+                    onPressed: () => _press('Lease 2026.pdf'),
+                    onContextMenu: (_) => _selection.toggle('Lease 2026.pdf'),
+                  ),
+                  KFileTile.folder(name: 'Letters', size: KTileSize.small, onPressed: () => _press('Letters')),
+                  KFileTile.text(
+                    name: 'Ideas.md',
+                    excerpt: '',
+                    size: KTileSize.small,
+                    onPressed: () => _press('Ideas.md'),
+                  ),
+                ],
+              ),
             ),
           ),
           _Specimen(
@@ -1282,59 +1736,130 @@ class _FilesState extends State<_Files> {
               ),
             ),
           ),
-          KSelectionBar(selection: _selection, actions: [
-            KCommandButton(icon: KIcons.folderInput, label: 'move', onPressed: () => _say('Moved ${_selection.length}.')),
-            KCommandButton(icon: KIcons.trash2, label: 'delete', onPressed: _selection.clear),
-          ]),
+          KSelectionBar(
+            selection: _selection,
+            actions: [
+              KCommandButton(
+                icon: KIcons.folderInput,
+                label: 'move',
+                onPressed: () => _say('Moved ${_selection.length}.'),
+              ),
+              KCommandButton(icon: KIcons.trash2, label: 'delete', onPressed: _selection.clear),
+            ],
+          ),
           _Specimen(
             'KSidebar: one Tab stop, the arrows through it; narrow, icons. KDraggable onto a place or a step',
             SizedBox(
               height: 260,
-              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                SizedBox(
-                  width: 200,
-                  child: KSidebar(label: 'Places', sections: [
-                    KSidebarSection(items: [
-                      for (final (name, icon) in [('Desktop', KIcons.layoutGrid), ('Documents', KIcons.fileText), ('Downloads', KIcons.download)])
-                        KSidebarItem(label: name, icon: icon, selected: _place == name, onPressed: () => setState(() => _place = name), onDrop: (f) => _say('Moved $f to $name.')),
-                    ]),
-                    KSidebarSection(title: 'devices', items: [
-                      KSidebarItem(label: 'Sandisk 32 GB', icon: KIcons.usb, trailing: KIconButton(icon: KIcons.eject, tooltip: 'Eject', onPressed: () => _say('Ejected.')), onPressed: () => setState(() => _place = 'Sandisk 32 GB')),
-                    ]),
-                  ]),
-                ),
-                const SizedBox(width: KSpace.s16),
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: SizedBox(width: 120, height: 120, child: KDraggable<String>(data: 'Harbour.jpg', child: KFileTile.document(name: 'Harbour.jpg', type: 'JPG', detail: 'drag me', onPressed: () {}))),
-                ),
-              ]),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: 200,
+                    child: KSidebar(
+                      label: 'Places',
+                      sections: [
+                        KSidebarSection(
+                          items: [
+                            for (final (name, icon) in [
+                              ('Desktop', KIcons.layoutGrid),
+                              ('Documents', KIcons.fileText),
+                              ('Downloads', KIcons.download),
+                            ])
+                              KSidebarItem(
+                                label: name,
+                                icon: icon,
+                                selected: _place == name,
+                                onPressed: () => setState(() => _place = name),
+                                onDrop: (f) => _say('Moved $f to $name.'),
+                              ),
+                          ],
+                        ),
+                        KSidebarSection(
+                          title: 'devices',
+                          items: [
+                            KSidebarItem(
+                              label: 'Sandisk 32 GB',
+                              icon: KIcons.usb,
+                              trailing: KIconButton(
+                                icon: KIcons.eject,
+                                tooltip: 'Eject',
+                                onPressed: () => _say('Ejected.'),
+                              ),
+                              onPressed: () => setState(() => _place = 'Sandisk 32 GB'),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: KSpace.s16),
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: SizedBox(
+                      width: 120,
+                      height: 120,
+                      child: KDraggable<String>(
+                        data: 'Harbour.jpg',
+                        child: KFileTile.document(
+                          name: 'Harbour.jpg',
+                          type: 'JPG',
+                          detail: 'drag me',
+                          onPressed: () {},
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           _Specimen(
             'KFootBar: search, and a way to all apps, within a thumb\'s reach',
-            KFootBar(actions: [KIconButton(icon: KIcons.layoutGrid, tooltip: 'All apps', onPressed: () => _say('All apps.'))], search: const KSearchField()),
+            KFootBar(
+              actions: [KIconButton(icon: KIcons.layoutGrid, tooltip: 'All apps', onPressed: () => _say('All apps.'))],
+              search: const KSearchField(),
+            ),
           ),
           _Specimen(
             'showKSheet: rises from the foot under a finger, by its opener under a mouse',
-            Row(children: [
-              Builder(
-                builder: (context) => KButton(
-                  label: 'add here',
-                  onPressed: () => showKSheet<void>(
-                    context: context,
-                    title: 'add here',
-                    builder: (context) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      KListRow(leading: const KFileIcon(swatch: KSwatchName.butter, icon: KIcons.stickyNote), title: const Text('New note'), subtitle: const Text('Untitled.md'), onPressed: () => Navigator.pop(context)),
-                      KListRow(leading: const KFileIcon(swatch: KSwatchName.sky, icon: KIcons.folderPlus), title: const Text('New folder'), subtitle: const Text('Opens in place'), onPressed: () => Navigator.pop(context)),
-                    ]),
+            Row(
+              children: [
+                Builder(
+                  builder: (context) => KButton(
+                    label: 'add here',
+                    onPressed: () => showKSheet<void>(
+                      context: context,
+                      title: 'add here',
+                      builder: (context) => Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          KListRow(
+                            leading: const KFileIcon(swatch: KSwatchName.butter, icon: KIcons.stickyNote),
+                            title: const Text('New note'),
+                            subtitle: const Text('Untitled.md'),
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                          KListRow(
+                            leading: const KFileIcon(swatch: KSwatchName.sky, icon: KIcons.folderPlus),
+                            title: const Text('New folder'),
+                            subtitle: const Text('Opens in place'),
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ]),
+              ],
+            ),
           ),
           if (_said case final said?)
-            Padding(padding: const EdgeInsets.only(top: KSpace.s12), child: Text(said, style: theme.typography.bodySmall.copyWith(color: theme.colors.inkMuted))),
+            Padding(
+              padding: const EdgeInsets.only(top: KSpace.s12),
+              child: Text(said, style: theme.typography.bodySmall.copyWith(color: theme.colors.inkMuted)),
+            ),
         ],
       ),
     );
@@ -1381,16 +1906,25 @@ class _WallpaperState extends State<_Wallpaper> {
           children: [
             Padding(
               padding: EdgeInsets.all(margin),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const KToday(),
-                const Spacer(),
-                SizedBox.square(dimension: 160, child: KAppTile(label: 'Camera', swatch: KSwatchName.stone, icon: KIcons.camera, onPressed: () {})),
-              ]),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const KToday(),
+                  const Spacer(),
+                  SizedBox.square(
+                    dimension: 160,
+                    child: KAppTile(label: 'Camera', swatch: KSwatchName.stone, icon: KIcons.camera, onPressed: () {}),
+                  ),
+                ],
+              ),
             ),
             KFrosted(
               child: Padding(
                 padding: EdgeInsets.all(margin),
-                child: Text('Swiped to, a page over the picture, frosted.', style: theme.typography.body.copyWith(color: theme.colors.ink)),
+                child: Text(
+                  'Swiped to, a page over the picture, frosted.',
+                  style: theme.typography.body.copyWith(color: theme.colors.ink),
+                ),
               ),
             ),
           ],
@@ -1410,7 +1944,10 @@ class _Emoji extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _Specimen('A field: Ctrl+. or Ctrl+; opens the emoji at the caret', SizedBox(width: 320, child: KTextField(placeholder: 'Type, then Ctrl+.'))),
+        const _Specimen(
+          'A field: Ctrl+. or Ctrl+; opens the emoji at the caret',
+          SizedBox(width: 320, child: KTextField(placeholder: 'Type, then Ctrl+.')),
+        ),
         _Specimen(
           'KEmojiPicker',
           SizedBox(
@@ -1423,7 +1960,12 @@ class _Emoji extends StatelessWidget {
                   ? const KProgress(label: 'Reading the emoji')
                   : ListenableBuilder(
                       listenable: memory,
-                      builder: (context, _) => KEmojiPicker(groups: groups.data!, recent: memory.recent, shown: memory.shown, onEmoji: (emoji, of) => memory.chose(emoji, of: of)),
+                      builder: (context, _) => KEmojiPicker(
+                        groups: groups.data!,
+                        recent: memory.recent,
+                        shown: memory.shown,
+                        onEmoji: (emoji, of) => memory.chose(emoji, of: of),
+                      ),
                     ),
             ),
           ),

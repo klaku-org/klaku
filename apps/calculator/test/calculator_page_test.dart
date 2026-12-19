@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_calculator/src/ui/calculator/calculator_page.dart';
 import 'package:klaku_calculator/src/ui/calculator/calculator_view_model.dart';
-import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_window/klaku_window.dart';
 
 void main() {
@@ -15,7 +15,12 @@ void main() {
     addTearDown(tester.view.reset);
     vm = CalculatorViewModel();
     addTearDown(vm.dispose);
-    await tester.pumpWidget(KlakuApp(id: 'test', home: CalculatorPage(viewModel: vm, window: window)));
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        home: CalculatorPage(viewModel: vm, window: window),
+      ),
+    );
   }
 
   Future<void> tapKey(WidgetTester tester, String label) async {

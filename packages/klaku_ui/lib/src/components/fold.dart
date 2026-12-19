@@ -24,7 +24,11 @@ List<Widget> foldCommands(BuildContext context, List<Widget> children, double wi
   final scaler = MediaQuery.textScalerOf(context);
   double widthOf(Widget child) {
     if (child is! KCommandButton) return least;
-    final painter = TextPainter(text: TextSpan(text: child.label, style: theme.typography.micro), textDirection: TextDirection.ltr, textScaler: scaler)..layout();
+    final painter = TextPainter(
+      text: TextSpan(text: child.label, style: theme.typography.micro),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+    )..layout();
     final width = painter.width + KSpace.s8 * 2;
     painter.dispose();
     return width < least ? least : width;

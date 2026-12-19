@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,11 +16,24 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(KlakuApp(
-      id: 'test',
-      density: KDensity.comfortable,
-      home: FolderView(state: state, onOpen: (_) {}, onGo: (_) {}, onSearch: (_) {}, onLook: (_) {}, onArrange: (_) {}, onAdd: (_, _) async {}, onRename: (_) {}, onMove: (_) {}, onTrash: (_) {}),
-    ));
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        density: KDensity.comfortable,
+        home: FolderView(
+          state: state,
+          onOpen: (_) {},
+          onGo: (_) {},
+          onSearch: (_) {},
+          onLook: (_) {},
+          onArrange: (_) {},
+          onAdd: (_, _) async {},
+          onRename: (_) {},
+          onMove: (_) {},
+          onTrash: (_) {},
+        ),
+      ),
+    );
   }
 
   testScreens('a folder as tiles, its menu, and things chosen', (tester, scheme) async {
@@ -37,7 +52,13 @@ void main() {
     await show(tester, trips(look: FolderLook.list));
     await expectScreen(tester, 'folder_list', scheme);
 
-    await show(tester, const FolderState(name: 'Letters', trail: [Crumb(name: 'Desktop', path: 'Documents/Desktop')]));
+    await show(
+      tester,
+      const FolderState(
+        name: 'Letters',
+        trail: [Crumb(name: 'Desktop', path: 'Documents/Desktop')],
+      ),
+    );
     await expectScreen(tester, 'folder_empty', scheme);
   });
 
@@ -45,11 +66,27 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(KlakuApp(
-      id: 'test',
-      density: KDensity.comfortable,
-      home: HomeView(state: home(), onOpen: (_) {}, onLaunch: (_) {}, onSearch: (_) {}, onPin: (_) {}, onArrange: (_) {}, onResize: (_, _) {}, onRecolour: (_, _) {}, onRename: (_) {}, onMove: (_) {}, onTrash: (_) {}, onAdd: (_, _) async {}, onSettings: () {}),
-    ));
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        density: KDensity.comfortable,
+        home: HomeView(
+          state: home(),
+          onOpen: (_) {},
+          onLaunch: (_) {},
+          onSearch: (_) {},
+          onPin: (_) {},
+          onArrange: (_) {},
+          onResize: (_, _) {},
+          onRecolour: (_, _) {},
+          onRename: (_) {},
+          onMove: (_) {},
+          onTrash: (_) {},
+          onAdd: (_, _) async {},
+          onSettings: () {},
+        ),
+      ),
+    );
     await expectScreen(tester, 'home', scheme);
 
     await tester.tap(find.bySemanticsIdentifier('entry.Messages.desktop'), buttons: kSecondaryButton);
@@ -58,12 +95,25 @@ void main() {
     await tester.pumpAndSettle();
 
     final context = tester.element(find.byType(HomeView));
-    showKSheet<void>(context: context, title: 'add here', builder: (_) => AddHereView(folder: 'Documents/Desktop', onNote: () {}, onFolder: () {}, onApp: () {}, onFile: () {}));
+    unawaited(
+      showKSheet<void>(
+        context: context,
+        title: 'add here',
+        builder: (_) =>
+            AddHereView(folder: 'Documents/Desktop', onNote: () {}, onFolder: () {}, onApp: () {}, onFile: () {}),
+      ),
+    );
     await expectScreen(tester, 'add_here', scheme);
     await tester.tapAt(const Offset(195, 100));
     await tester.pumpAndSettle();
 
-    showKSheet<void>(context: context, title: 'settings', builder: (_) => HomeSettingsView(transparency: true, onTransparency: (_) {}));
+    unawaited(
+      showKSheet<void>(
+        context: context,
+        title: 'settings',
+        builder: (_) => HomeSettingsView(transparency: true, onTransparency: (_) {}),
+      ),
+    );
     await expectScreen(tester, 'home_settings', scheme);
     await tester.tapAt(const Offset(195, 100));
     await tester.pumpAndSettle();
@@ -72,28 +122,31 @@ void main() {
     await expectScreen(tester, 'home_apps', scheme);
   });
 
-  testScreens('files in a window, as a table and as tiles, then in a medium window and a small one', (tester, scheme) async {
+  testScreens('files in a window, as a table and as tiles, then in a medium window and a small one', (
+    tester,
+    scheme,
+  ) async {
     tester.view.physicalSize = const Size(1024, 680);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     Widget window(FolderLook look) => KlakuApp(
-          id: 'test',
-          density: KDensity.compact,
-          home: FilesWindowView(
-            folder: trips(look: look),
-            places: places,
-            onOpen: (_) {},
-            onGo: (_) {},
-            onSearch: (_) {},
-            onLook: (_) {},
-            onSort: (_, _) {},
-            onAdd: (_, _) async {},
-            onTrash: (_) {},
-            onEject: (_) {},
-            onClose: () {},
-            onBeginMove: () {},
-          ),
-        );
+      id: 'test',
+      density: KDensity.compact,
+      home: FilesWindowView(
+        folder: trips(look: look),
+        places: places,
+        onOpen: (_) {},
+        onGo: (_) {},
+        onSearch: (_) {},
+        onLook: (_) {},
+        onSort: (_, _) {},
+        onAdd: (_, _) async {},
+        onTrash: (_) {},
+        onEject: (_) {},
+        onClose: () {},
+        onBeginMove: () {},
+      ),
+    );
     await tester.pumpWidget(window(FolderLook.list));
     await expectScreen(tester, 'window_list', scheme);
     await tester.pumpWidget(window(FolderLook.tiles));

@@ -6,7 +6,12 @@ import 'package:klaku_agent/testing.dart';
 void main() {
   Future<List<String>> problemsOf(WidgetTester tester, Widget child) async {
     final semantics = tester.ensureSemantics();
-    await tester.pumpWidget(Directionality(textDirection: TextDirection.ltr, child: Column(children: [child])));
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Column(children: [child]),
+      ),
+    );
     final problems = agentProblems();
     semantics.dispose();
     return problems;
@@ -29,13 +34,18 @@ void main() {
   });
 
   testWidgets('a name is one node', (tester) async {
-    final twice = Row(children: [
-      for (var i = 0; i < 2; i++) Semantics(container: true, identifier: 'key.7', label: '7', child: box()),
-    ]);
+    final twice = Row(
+      children: [for (var i = 0; i < 2; i++) Semantics(container: true, identifier: 'key.7', label: '7', child: box())],
+    );
     expect(await problemsOf(tester, twice), [contains('#key.7 names 2 nodes')]);
     // Merged into the node above, as a screen reader has it: the name is that
     // node's alone.
-    final merged = MergeSemantics(child: Semantics(customSemanticsActions: {const CustomSemanticsAction(label: 'Move up'): () {}}, child: Semantics(container: true, identifier: 'tile.a', label: 'A', onTap: () {}, child: box())));
+    final merged = MergeSemantics(
+      child: Semantics(
+        customSemanticsActions: {const CustomSemanticsAction(label: 'Move up'): () {}},
+        child: Semantics(container: true, identifier: 'tile.a', label: 'A', onTap: () {}, child: box()),
+      ),
+    );
     expect(await problemsOf(tester, merged), isEmpty);
   });
 }

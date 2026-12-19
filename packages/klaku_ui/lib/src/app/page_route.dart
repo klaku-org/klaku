@@ -26,7 +26,12 @@ class KPageRoute<T> extends PageRoute<T> {
       Semantics(scopesRoute: true, explicitChildNodes: true, child: builder(context));
 
   @override
-  Widget buildTransitions(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
     if (KMotion.of(context).slow == Duration.zero) return child;
     final curved = CurvedAnimation(parent: animation, curve: KMotion.enter, reverseCurve: KMotion.exit);
     return FadeTransition(

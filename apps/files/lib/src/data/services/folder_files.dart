@@ -81,7 +81,13 @@ class FolderFiles {
       final file = fs.file(entity.path);
       final extension = _extensionOf(name);
       if (_texts.contains(extension)) return await _text(name, file, modified);
-      if (_pictures.contains(extension)) return PictureEntry(name: name, image: ResizeImage(FsFileImage(file), width: 480, allowUpscaling: false), modified: modified);
+      if (_pictures.contains(extension)) {
+        return PictureEntry(
+          name: name,
+          image: ResizeImage(FsFileImage(file), width: 480, allowUpscaling: false),
+          modified: modified,
+        );
+      }
       if (extension == 'desktop') {
         if (await _app(name, file, modified) case final app?) return app;
       }
@@ -105,7 +111,12 @@ class FolderFiles {
       return FolderEntry(name: name, modified: modified);
     }
     marks.sort((a, b) => a.$1.toLowerCase().compareTo(b.$1.toLowerCase()));
-    return FolderEntry(name: name, count: count, contents: [for (final (_, mark) in marks.take(KFileTile.shownContents)) mark], modified: modified);
+    return FolderEntry(
+      name: name,
+      count: count,
+      contents: [for (final (_, mark) in marks.take(KFileTile.shownContents)) mark],
+      modified: modified,
+    );
   }
 
   Future<TextEntry> _text(String name, File file, DateTime modified) async {
@@ -154,7 +165,9 @@ class FolderFiles {
     final lines = const LineSplitter().convert(text).map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
     String? title;
     if (lines.isNotEmpty && lines.first.startsWith('# ')) title = lines.removeAt(0).substring(2).trim();
-    final words = lines.map((l) => l.replaceFirst(RegExp(r'^(#+|[-*+]|\d+\.|>)\s+'), '').replaceFirst(RegExp(r'^\[[ xX]\]\s+'), '')).join(' ');
+    final words = lines
+        .map((l) => l.replaceFirst(RegExp(r'^(#+|[-*+]|\d+\.|>)\s+'), '').replaceFirst(RegExp(r'^\[[ xX]\]\s+'), ''))
+        .join(' ');
     return (title: title, excerpt: words.length > _excerpt ? '${words.substring(0, _excerpt).trimRight()}…' : words);
   }
 
@@ -208,10 +221,14 @@ class FolderFiles {
   /// Renames [from] in [folder] to [to]. Fails where [to] is taken, or not
   /// a name.
   Future<void> rename(String folder, String from, String to) async {
-    if (to.isEmpty || to.contains('/') || to == '.' || to == '..') throw FolderFilesException('“$to” is not a name a file can have.');
+    if (to.isEmpty || to.contains('/') || to == '.' || to == '..') {
+      throw FolderFilesException('“$to” is not a name a file can have.');
+    }
     if (to == from) return;
     final target = fs.path.join(folder, to);
-    if (await fs.type(target) != FileSystemEntityType.notFound) throw FolderFilesException('Something called “$to” is already here.');
+    if (await fs.type(target) != FileSystemEntityType.notFound) {
+      throw FolderFilesException('Something called “$to” is already here.');
+    }
     await _entity(fs.path.join(folder, from)).rename(target);
   }
 
@@ -222,7 +239,9 @@ class FolderFiles {
     final moved = <(String, String)>[];
     for (final name in names) {
       final from = fs.path.join(folder, name);
-      if (fs.path.isWithin(from, to) || fs.path.equals(from, to)) throw FolderFilesException('“$name” cannot go inside itself.');
+      if (fs.path.isWithin(from, to) || fs.path.equals(from, to)) {
+        throw FolderFilesException('“$name” cannot go inside itself.');
+      }
       final there = fs.path.join(to, await freeName(to, name));
       await _entity(from).rename(there);
       moved.add((from, there));
@@ -233,7 +252,9 @@ class FolderFiles {
   /// Moves what is at [from] back to [to], unless something has taken its
   /// place.
   Future<void> putBack(String from, String to) async {
-    if (await fs.type(to) != FileSystemEntityType.notFound) throw FolderFilesException('Something else is where “${fs.path.basename(to)}” was.');
+    if (await fs.type(to) != FileSystemEntityType.notFound) {
+      throw FolderFilesException('Something else is where “${fs.path.basename(to)}” was.');
+    }
     await _entity(from).rename(to);
   }
 

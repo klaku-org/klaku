@@ -15,13 +15,13 @@ import 'package:flutter/scheduler.dart';
 abstract final class SemanticsTree {
   /// Every window's tree, as JSON.
   static List<Map<String, Object?>> windows() => [
-        for (final view in RendererBinding.instance.renderViews)
-          if (view.owner?.semanticsOwner?.rootSemanticsNode case final root?)
-            {
-              'window': view.flutterView.viewId,
-              'nodes': _children(root, view.flutterView.devicePixelRatio, Matrix4.identity()),
-            },
-      ];
+    for (final view in RendererBinding.instance.renderViews)
+      if (view.owner?.semanticsOwner?.rootSemanticsNode case final root?)
+        {
+          'window': view.flutterView.viewId,
+          'nodes': _children(root, view.flutterView.devicePixelRatio, Matrix4.identity()),
+        },
+  ];
 
   /// Does [action] on the node [target] names: a Flutter id, an
   /// [SemanticsData.identifier], or a label, tried in that order. [action] is
@@ -175,11 +175,11 @@ abstract final class SemanticsTree {
   /// What an agent can do to it: the actions a screen reader would offer,
   /// not those that only move a screen reader's own focus around.
   static List<String> _actions(SemanticsData data) => [
-        for (final action in SemanticsAction.values)
-          if (data.hasAction(action) && !_screenReaderOnly.contains(action) && action != SemanticsAction.customAction) action.name,
-        for (final id in data.customSemanticsActionIds ?? const <int>[])
-          ?CustomSemanticsAction.getAction(id)?.label,
-      ];
+    for (final action in SemanticsAction.values)
+      if (data.hasAction(action) && !_screenReaderOnly.contains(action) && action != SemanticsAction.customAction)
+        action.name,
+    for (final id in data.customSemanticsActionIds ?? const <int>[]) ?CustomSemanticsAction.getAction(id)?.label,
+  ];
 
   static const _screenReaderOnly = {
     SemanticsAction.didGainAccessibilityFocus,
@@ -193,16 +193,13 @@ abstract final class SemanticsTree {
   };
 
   static String _takes(SemanticsData data) => switch (_actions(data)) {
-        [] => 'it takes no actions',
-        final actions => 'it takes ${actions.join(', ')}',
-      };
+    [] => 'it takes no actions',
+    final actions => 'it takes ${actions.join(', ')}',
+  };
 
   static String _describe(SemanticsNode node) {
     final data = node.getSemanticsData();
-    final name = [
-      if (data.identifier.isNotEmpty) '#${data.identifier}',
-      if (data.label.isNotEmpty) '"${data.label}"',
-    ];
+    final name = [if (data.identifier.isNotEmpty) '#${data.identifier}', if (data.label.isNotEmpty) '"${data.label}"'];
     return '${_role(data) ?? 'node'} ${node.id}${name.isEmpty ? '' : ' ${name.join(' ')}'}';
   }
 }

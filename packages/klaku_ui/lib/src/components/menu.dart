@@ -131,10 +131,7 @@ class _KMenuAnchorState extends State<KMenuAnchor> {
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop && _open) controller.close();
         },
-        child: Focus(
-          focusNode: _anchorScope,
-          child: widget.builder?.call(context, controller, child) ?? child!,
-        ),
+        child: Focus(focusNode: _anchorScope, child: widget.builder?.call(context, controller, child) ?? child!),
       ),
       child: widget.child,
     );
@@ -142,11 +139,19 @@ class _KMenuAnchorState extends State<KMenuAnchor> {
 }
 
 class _MenuPanel extends StatefulWidget {
-  const _MenuPanel({required this.info, required this.at, required this.alignEnd, required this.takeFocus, required this.close, required this.items});
+  const _MenuPanel({
+    required this.info,
+    required this.at,
+    required this.alignEnd,
+    required this.takeFocus,
+    required this.close,
+    required this.items,
+  });
 
   final RawMenuOverlayInfo info;
   final Offset? at;
   final bool alignEnd;
+
   /// Asked after the menu shows, once the anchor knows how it was opened.
   final bool Function() takeFocus;
 
@@ -195,33 +200,38 @@ class _MenuPanelState extends State<_MenuPanel> {
     }
 
     return Positioned.fill(
-      child: _OverPage(child: CustomSingleChildLayout(
-        delegate: _MenuLayout(anchor: info.anchorRect, at: at, alignEnd: widget.alignEnd),
-        child: TapRegion(
-          groupId: info.tapRegionGroupId,
-          onTapOutside: (_) => widget.close(),
-          child: Semantics(
-            scopesRoute: true,
-            explicitChildNodes: true,
-            child: FocusScope(
-              node: _scope,
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: 1),
-                duration: motion.fast,
-                builder: (context, t, child) => Opacity(opacity: t, child: child),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: KMenuSizes.minWidth(theme.density), maxWidth: KMenuSizes.maxWidth),
-                  child: IntrinsicWidth(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: KSpace.s4),
-                      decoration: BoxDecoration(
-                        color: colors.background,
-                        border: Border.all(color: colors.rule),
-                        borderRadius: const BorderRadius.all(KRadius.overlay),
-                        boxShadow: theme.shadows.overlay,
-                      ),
-                      child: SingleChildScrollView(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: widget.items),
+      child: _OverPage(
+        child: CustomSingleChildLayout(
+          delegate: _MenuLayout(anchor: info.anchorRect, at: at, alignEnd: widget.alignEnd),
+          child: TapRegion(
+            groupId: info.tapRegionGroupId,
+            onTapOutside: (_) => widget.close(),
+            child: Semantics(
+              scopesRoute: true,
+              explicitChildNodes: true,
+              child: FocusScope(
+                node: _scope,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: 1),
+                  duration: motion.fast,
+                  builder: (context, t, child) => Opacity(opacity: t, child: child),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: KMenuSizes.minWidth(theme.density),
+                      maxWidth: KMenuSizes.maxWidth,
+                    ),
+                    child: IntrinsicWidth(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: KSpace.s4),
+                        decoration: BoxDecoration(
+                          color: colors.background,
+                          border: Border.all(color: colors.rule),
+                          borderRadius: const BorderRadius.all(KRadius.overlay),
+                          boxShadow: theme.shadows.overlay,
+                        ),
+                        child: SingleChildScrollView(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: widget.items),
+                        ),
                       ),
                     ),
                   ),
@@ -230,7 +240,7 @@ class _MenuPanelState extends State<_MenuPanel> {
             ),
           ),
         ),
-      )),
+      ),
     );
   }
 }
@@ -246,10 +256,12 @@ class _OverPage extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Stack(children: [
-        const Positioned.fill(child: Listener(behavior: HitTestBehavior.opaque)),
-        Positioned.fill(child: child),
-      ]);
+  Widget build(BuildContext context) => Stack(
+    children: [
+      const Positioned.fill(child: Listener(behavior: HitTestBehavior.opaque)),
+      Positioned.fill(child: child),
+    ],
+  );
 }
 
 /// Below the anchor or at a point, flipped above or to the left where it
@@ -297,7 +309,17 @@ class _MenuLayout extends SingleChildLayoutDelegate {
 /// for a command that destroys. Under the keyboard, focus washes it as hover
 /// does, rather than ringing it.
 class KMenuItem extends StatelessWidget {
-  const KMenuItem({required this.label, required this.onPressed, this.icon, this.checked, this.shortcut, this.danger = false, this.disabledReason, this.semanticIdentifier, super.key});
+  const KMenuItem({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.checked,
+    this.shortcut,
+    this.danger = false,
+    this.disabledReason,
+    this.semanticIdentifier,
+    super.key,
+  });
 
   /// See [KPressable.semanticIdentifier].
   final String? semanticIdentifier;
@@ -358,18 +380,29 @@ class KMenuItem extends StatelessWidget {
           child: Row(
             children: [
               if (checked case final checked?) ...[
-                SizedBox.square(dimension: density.iconSize, child: checked ? Icon(KIcons.check, size: density.iconSize, color: ink) : null),
+                SizedBox.square(
+                  dimension: density.iconSize,
+                  child: checked ? Icon(KIcons.check, size: density.iconSize, color: ink) : null,
+                ),
                 const SizedBox(width: KSpace.s12),
               ] else if (icon case final icon?) ...[
                 Icon(icon, size: density.iconSize, color: danger ? ink : colors.inkMuted),
                 const SizedBox(width: KSpace.s12),
               ],
               Expanded(
-                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.typography.item.copyWith(color: ink)),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.typography.item.copyWith(color: ink),
+                ),
               ),
               if (shortcut case final shortcut?) ...[
                 const SizedBox(width: KSpace.s24),
-                Text(KLocalizations.of(context).shortcut(shortcut), style: theme.typography.caption.copyWith(color: colors.inkMuted)),
+                Text(
+                  KLocalizations.of(context).shortcut(shortcut),
+                  style: theme.typography.caption.copyWith(color: colors.inkMuted),
+                ),
               ],
             ],
           ),
@@ -385,10 +418,10 @@ class KMenuDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        height: 1,
-        margin: const EdgeInsets.symmetric(vertical: KSpace.s4),
-        color: KlakuTheme.of(context).colors.rule,
-      );
+    height: 1,
+    margin: const EdgeInsets.symmetric(vertical: KSpace.s4),
+    color: KlakuTheme.of(context).colors.rule,
+  );
 }
 
 /// The name over a group of menu items that choose one of a kind, as
@@ -401,7 +434,8 @@ class KMenuHeading extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => KSectionLabel(text, padding: const EdgeInsets.fromLTRB(KSpace.s12, KSpace.s8, KSpace.s12, KSpace.s4));
+  Widget build(BuildContext context) =>
+      KSectionLabel(text, padding: const EdgeInsets.fromLTRB(KSpace.s12, KSpace.s8, KSpace.s12, KSpace.s4));
 }
 
 /// Anything else in a menu, such as a row of colours to choose from, set in
@@ -412,10 +446,8 @@ class KMenuSection extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(KSpace.s12, KSpace.s8, KSpace.s12, KSpace.s8),
-        child: child,
-      );
+  Widget build(BuildContext context) =>
+      Padding(padding: const EdgeInsets.fromLTRB(KSpace.s12, KSpace.s8, KSpace.s12, KSpace.s8), child: child);
 }
 
 /// A panel anchored to what opens it, raised over the page: a small form, a
@@ -427,7 +459,15 @@ class KMenuSection extends StatelessWidget {
 /// Placed as a menu is: below its anchor, above where there is no room,
 /// kept off the window's edges.
 class KPopover extends StatefulWidget {
-  const KPopover({required this.builder, required this.content, required this.label, this.alignEnd = false, this.width, this.semanticIdentifier, super.key});
+  const KPopover({
+    required this.builder,
+    required this.content,
+    required this.label,
+    this.alignEnd = false,
+    this.width,
+    this.semanticIdentifier,
+    super.key,
+  });
 
   final RawMenuAnchorChildBuilder builder;
   final WidgetBuilder content;
@@ -453,17 +493,17 @@ class _KPopoverState extends State<KPopover> {
 
   @override
   Widget build(BuildContext context) => RawMenuAnchor(
-        controller: _controller,
-        consumeOutsideTaps: true,
-        onOpen: () => _returnFocus = FocusManager.instance.primaryFocus,
-        onClose: () {
-          final back = _returnFocus;
-          _returnFocus = null;
-          if (back != null && back.context != null) back.requestFocus();
-        },
-        overlayBuilder: (context, info) => _PopoverPanel(info: info, popover: widget, close: _controller.close),
-        builder: widget.builder,
-      );
+    controller: _controller,
+    consumeOutsideTaps: true,
+    onOpen: () => _returnFocus = FocusManager.instance.primaryFocus,
+    onClose: () {
+      final back = _returnFocus;
+      _returnFocus = null;
+      if (back != null && back.context != null) back.requestFocus();
+    },
+    overlayBuilder: (context, info) => _PopoverPanel(info: info, popover: widget, close: _controller.close),
+    builder: widget.builder,
+  );
 }
 
 class _PopoverPanel extends StatefulWidget {
@@ -505,42 +545,44 @@ class _PopoverPanelState extends State<_PopoverPanel> {
     final info = widget.info;
     final popover = widget.popover;
     return Positioned.fill(
-      child: _OverPage(child: CustomSingleChildLayout(
-        delegate: _MenuLayout(anchor: info.anchorRect, at: null, alignEnd: popover.alignEnd),
-        child: TapRegion(
-          groupId: info.tapRegionGroupId,
-          onTapOutside: (_) => widget.close(),
-          child: CallbackShortcuts(
-            bindings: {const SingleActivator(LogicalKeyboardKey.escape): widget.close},
-            child: Semantics(
-              scopesRoute: true,
-              namesRoute: true,
-              explicitChildNodes: true,
-              label: popover.label,
-              identifier: popover.semanticIdentifier,
-              child: FocusScope(
-                node: _scope,
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0, end: 1),
-                  duration: motion.fast,
-                  builder: (context, t, child) => Opacity(opacity: t, child: child),
-                  child: IntrinsicWidth(
-                    child: Container(
-                      width: popover.width,
-                      padding: const EdgeInsets.all(KSpace.s16),
-                      decoration: BoxDecoration(
-                        color: colors.background,
-                        border: Border.all(color: colors.rule),
-                        borderRadius: const BorderRadius.all(KRadius.overlay),
-                        boxShadow: theme.shadows.overlay,
-                      ),
-                      child: DefaultTextStyle(
-                        style: theme.typography.body.copyWith(color: colors.ink),
-                        // As tall as what is in it, not the room below the anchor.
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [Builder(builder: popover.content)],
+      child: _OverPage(
+        child: CustomSingleChildLayout(
+          delegate: _MenuLayout(anchor: info.anchorRect, at: null, alignEnd: popover.alignEnd),
+          child: TapRegion(
+            groupId: info.tapRegionGroupId,
+            onTapOutside: (_) => widget.close(),
+            child: CallbackShortcuts(
+              bindings: {const SingleActivator(LogicalKeyboardKey.escape): widget.close},
+              child: Semantics(
+                scopesRoute: true,
+                namesRoute: true,
+                explicitChildNodes: true,
+                label: popover.label,
+                identifier: popover.semanticIdentifier,
+                child: FocusScope(
+                  node: _scope,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: 1),
+                    duration: motion.fast,
+                    builder: (context, t, child) => Opacity(opacity: t, child: child),
+                    child: IntrinsicWidth(
+                      child: Container(
+                        width: popover.width,
+                        padding: const EdgeInsets.all(KSpace.s16),
+                        decoration: BoxDecoration(
+                          color: colors.background,
+                          border: Border.all(color: colors.rule),
+                          borderRadius: const BorderRadius.all(KRadius.overlay),
+                          boxShadow: theme.shadows.overlay,
+                        ),
+                        child: DefaultTextStyle(
+                          style: theme.typography.body.copyWith(color: colors.ink),
+                          // As tall as what is in it, not the room below the anchor.
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [Builder(builder: popover.content)],
+                          ),
                         ),
                       ),
                     ),
@@ -550,7 +592,7 @@ class _PopoverPanelState extends State<_PopoverPanel> {
             ),
           ),
         ),
-      )),
+      ),
     );
   }
 }

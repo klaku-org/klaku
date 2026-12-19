@@ -75,9 +75,9 @@ class NoteStore extends NoteBook {
 
   /// Where note [id] is kept, or null before it is written.
   String? pathOf(String id) => switch (_names[id]) {
-        final name? => _files.pathOf(name),
-        null => null,
-      };
+    final name? => _files.pathOf(name),
+    null => null,
+  };
 
   /// The note at [path], read now if the folder's watch has not caught up
   /// with it yet; null if [path] is not a note in this folder.
@@ -123,7 +123,7 @@ class NoteStore extends NoteBook {
       if (legacyName.hasMatch(name)) {
         // Named by time before notes were named for their titles: renamed
         // once, the layout going with it.
-        final target = uniqueName(firstNameFor(text, modified), '.md', (n) => _isTaken(n));
+        final target = uniqueName(firstNameFor(text, modified), '.md', _isTaken);
         try {
           await _files.renameNote(name, target);
           name = target;
@@ -356,17 +356,17 @@ class NoteStore extends NoteBook {
   }
 
   Future<void> _writeLayout() => _files.writeLayouts({
-        for (final MapEntry(key: id, value: name) in _names.entries)
-          if (_notes[id] case final note? when !note.isEmpty) name: _layoutOf(note),
-      });
+    for (final MapEntry(key: id, value: name) in _names.entries)
+      if (_notes[id] case final note? when !note.isEmpty) name: _layoutOf(note),
+  });
 
   static Map<String, Object?> _layoutOf(Note note) => {
-        'color': note.color.name,
-        'open': note.open,
-        'width': note.size.width,
-        'height': note.size.height,
-        if (note.position case final position?) ...{'x': position.dx, 'y': position.dy},
-      };
+    'color': note.color.name,
+    'open': note.open,
+    'width': note.size.width,
+    'height': note.size.height,
+    if (note.position case final position?) ...{'x': position.dx, 'y': position.dy},
+  };
 
   /// [note] with a saved layout applied. Anything missing or malformed keeps
   /// the default.

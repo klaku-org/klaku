@@ -11,8 +11,8 @@ import '../core/note_host.dart';
 /// in the book: a note is replaced whenever it changes, so identity tells.
 class NoteViewModel extends ChangeNotifier {
   NoteViewModel({required NoteBook book, required this.id, required this.host, this.autofocus = false})
-      : _book = book,
-        _note = book[id] {
+    : _book = book,
+      _note = book[id] {
     _title = _note?.title;
     _book.addListener(_onBookChanged);
     host.addListener(notifyListeners);

@@ -28,7 +28,14 @@ enum KIntent {
 /// where colour cannot be told apart. A screen reader hears it as it
 /// appears.
 class KMessage extends StatelessWidget {
-  const KMessage({required this.message, this.title, this.intent = KIntent.neutral, this.action, this.semanticIdentifier, super.key});
+  const KMessage({
+    required this.message,
+    this.title,
+    this.intent = KIntent.neutral,
+    this.action,
+    this.semanticIdentifier,
+    super.key,
+  });
 
   final String? title;
   final String message;
@@ -56,7 +63,9 @@ class KMessage extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: fill,
-          border: BorderDirectional(start: BorderSide(color: strip, width: KSpace.s4)),
+          border: BorderDirectional(
+            start: BorderSide(color: strip, width: KSpace.s4),
+          ),
         ),
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(KSpace.s12, KSpace.s12, KSpace.s12, KSpace.s12),
@@ -68,7 +77,8 @@ class KMessage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (title case final title?) Text(title, style: theme.typography.strong.copyWith(color: colors.ink)),
+                    if (title case final title?)
+                      Text(title, style: theme.typography.strong.copyWith(color: colors.ink)),
                     Text(message, style: theme.typography.bodySmall.copyWith(color: colors.ink)),
                   ],
                 ),
@@ -134,7 +144,9 @@ class _KProgressState extends State<KProgress> {
     final colors = KlakuTheme.of(context).colors;
     final value = widget.value?.clamp(0.0, 1.0);
     // Not yet: its place held, nothing in it.
-    if (value == null && widget.delay && !_waited) return const SizedBox(height: KProgress.thickness, width: double.infinity);
+    if (value == null && widget.delay && !_waited) {
+      return const SizedBox(height: KProgress.thickness, width: double.infinity);
+    }
     final rtl = Directionality.maybeOf(context) == TextDirection.rtl;
     return Semantics(
       label: widget.label,
@@ -143,7 +155,9 @@ class _KProgressState extends State<KProgress> {
         height: KProgress.thickness,
         width: double.infinity,
         child: value != null
-            ? CustomPaint(painter: _Bar(value, rtl: rtl, track: colors.rule, fill: colors.accent))
+            ? CustomPaint(
+                painter: _Bar(value, rtl: rtl, track: colors.rule, fill: colors.accent),
+              )
             : RunningDots(color: colors.accent),
       ),
     );

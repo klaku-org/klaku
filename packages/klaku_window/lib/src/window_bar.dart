@@ -27,7 +27,8 @@ class WindowBar extends StatelessWidget {
   /// How tall the bar is at the density of [context].
   static double heightOf(BuildContext context) => KIconButton.heightOf(context) + 2 * _band(context);
 
-  static double _band(BuildContext context) => KlakuTheme.of(context).density == KDensity.compact ? KSpace.s8 : KSpace.s4;
+  static double _band(BuildContext context) =>
+      KlakuTheme.of(context).density == KDensity.compact ? KSpace.s8 : KSpace.s4;
 
   /// Room for three buttons.
   static const _minWidth = 3 * 40.0;
@@ -100,7 +101,6 @@ class WindowBar extends StatelessWidget {
     );
   }
 }
-
 
 /// The top of a window headed by its title, as the list and the settings
 /// are: a [KPageTitle] with the window's [actions] and, last, its close, on

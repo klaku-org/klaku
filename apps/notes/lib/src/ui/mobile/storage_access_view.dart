@@ -13,11 +13,12 @@ class StorageAccessView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => KAsk(
-        title: 'Your notes are files',
-        reason: 'Klaku Notes keeps each note as a text file in $notesFolder, where you can '
-            'open them in other apps and sync them with your computer, so it needs your '
-            'leave to use your storage.',
-        action: 'Allow access',
-        onAction: onAllow,
-      );
+    title: 'Your notes are files',
+    reason:
+        'Klaku Notes keeps each note as a text file in $notesFolder, where you can '
+        'open them in other apps and sync them with your computer, so it needs your '
+        'leave to use your storage.',
+    action: 'Allow access',
+    onAction: onAllow,
+  );
 }

@@ -10,10 +10,10 @@ class DesktopFile {
   /// An Android app's, as pinning it to home writes it: its name and the
   /// [component] that starts it.
   const DesktopFile.forAndroid({required this.name, required String component})
-      : android = component,
-        icon = null,
-        exec = null,
-        hidden = false;
+    : android = component,
+      icon = null,
+      exec = null,
+      hidden = false;
 
   /// What it is called: `Name=`, not localized.
   final String name;
@@ -61,15 +61,15 @@ class DesktopFile {
 
   /// It as a file's text: what pinning an app to home writes.
   String get text => [
-        '[Desktop Entry]',
-        'Type=Application',
-        'Name=$name',
-        if (icon case final icon?) 'Icon=$icon',
-        if (exec case final exec?) 'Exec=$exec',
-        if (hidden) 'NoDisplay=true',
-        if (android case final android?) 'X-Klaku-Android=$android',
-        '',
-      ].join('\n');
+    '[Desktop Entry]',
+    'Type=Application',
+    'Name=$name',
+    if (icon case final icon?) 'Icon=$icon',
+    if (exec case final exec?) 'Exec=$exec',
+    if (hidden) 'NoDisplay=true',
+    if (android case final android?) 'X-Klaku-Android=$android',
+    '',
+  ].join('\n');
 
   /// [exec] as words to run, its field codes taken out (`%f`, `%U`, …) and
   /// its quoting undone, as the spec says; null where there is none.

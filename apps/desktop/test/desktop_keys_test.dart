@@ -12,8 +12,17 @@ void main() {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final vm = DesktopViewModel(DesktopEnvironment.invented(), ratio: () => 1, clock: () => DateTime(2026, 12, 18, 9, 30));
-    await tester.pumpWidget(KlakuApp(id: 'test', home: DesktopPage(viewModel: vm)));
+    final vm = DesktopViewModel(
+      DesktopEnvironment.invented(),
+      ratio: () => 1,
+      clock: () => DateTime(2026, 12, 18, 9, 30),
+    );
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        home: DesktopPage(viewModel: vm),
+      ),
+    );
     await tester.pump();
     int? focused() => vm.state.windows.where((w) => w.focused).single.id;
     expect(focused(), 3);

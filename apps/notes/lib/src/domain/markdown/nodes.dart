@@ -74,13 +74,7 @@ final class Quote extends Block {
 /// A fenced block of code, its fences included in [start]..[end]. The code
 /// itself is [codeStart]..[codeEnd]; an unclosed fence runs to the end.
 final class CodeBlock extends Block {
-  const CodeBlock(
-    super.start,
-    super.end, {
-    required this.info,
-    required this.codeStart,
-    required this.codeEnd,
-  });
+  const CodeBlock(super.start, super.end, {required this.info, required this.codeStart, required this.codeEnd});
 
   /// What follows the opening fence, usually a language name.
   final String info;
@@ -173,24 +167,47 @@ sealed class Span extends Inline {
 
 /// `*this*` or `_this_`.
 final class Emphasis extends Span {
-  const Emphasis(super.start, super.end, {required super.contentStart, required super.contentEnd, required super.children});
+  const Emphasis(
+    super.start,
+    super.end, {
+    required super.contentStart,
+    required super.contentEnd,
+    required super.children,
+  });
 }
 
 /// `**this**` or `__this__`.
 final class Strong extends Span {
-  const Strong(super.start, super.end, {required super.contentStart, required super.contentEnd, required super.children});
+  const Strong(
+    super.start,
+    super.end, {
+    required super.contentStart,
+    required super.contentEnd,
+    required super.children,
+  });
 }
 
 /// `~~this~~`.
 final class Strikethrough extends Span {
-  const Strikethrough(super.start, super.end,
-      {required super.contentStart, required super.contentEnd, required super.children});
+  const Strikethrough(
+    super.start,
+    super.end, {
+    required super.contentStart,
+    required super.contentEnd,
+    required super.children,
+  });
 }
 
 /// `[words](url)`, `<url>`, or a bare `https://…`.
 final class Link extends Span {
-  const Link(super.start, super.end,
-      {required super.contentStart, required super.contentEnd, required super.children, required this.url});
+  const Link(
+    super.start,
+    super.end, {
+    required super.contentStart,
+    required super.contentEnd,
+    required super.children,
+    required this.url,
+  });
 
   final String url;
 }

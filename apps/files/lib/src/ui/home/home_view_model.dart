@@ -1,8 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter/widgets.dart';
 import 'package:klaku_app/klaku_app.dart';
-import 'package:flutter/services.dart' show PlatformException;
 
 import '../../data/repositories/app_catalog.dart';
 import '../../data/services/desktop_file.dart';
@@ -16,9 +16,7 @@ import 'home_state.dart';
 /// and the apps installed, which are found by a search, started, and put
 /// on the desktop as files that start them.
 class HomeViewModel extends ChangeNotifier {
-  HomeViewModel(this.environment)
-      : desktop = FolderViewModel(environment),
-        _catalog = AppCatalog(environment.apps) {
+  HomeViewModel(this.environment) : desktop = FolderViewModel(environment), _catalog = AppCatalog(environment.apps) {
     desktop.addListener(notifyListeners);
     _catalog.addListener(_appsChanged);
     _home = environment.homePresses.listen((_) {
@@ -63,7 +61,13 @@ class HomeViewModel extends ChangeNotifier {
     ];
   }
 
-  HomeState get state => HomeState(desktop: desktop.state, apps: found, query: _query, wallpaper: _wallpaper, transparency: _klaku.transparency);
+  HomeState get state => HomeState(
+    desktop: desktop.state,
+    apps: found,
+    query: _query,
+    wallpaper: _wallpaper,
+    transparency: _klaku.transparency,
+  );
 
   /// Makes the desktop folder where there is none, opens it, and reads the
   /// apps.

@@ -101,7 +101,13 @@ class KKey {
 ///
 /// A screen reader hears each key as a button, which a double tap presses.
 class KKeys extends StatefulWidget {
-  const KKeys({required this.rows, required this.columns, required this.rowHeight, this.gap = KLayoutGrid.tight, super.key});
+  const KKeys({
+    required this.rows,
+    required this.columns,
+    required this.rowHeight,
+    this.gap = KLayoutGrid.tight,
+    super.key,
+  });
 
   final List<List<KKey>> rows;
   final int columns;
@@ -148,11 +154,22 @@ class _KKeysState extends State<KKeys> {
     final column = (width - gap * (widget.columns - 1)) / widget.columns;
     final rects = <(KKey, Rect)>[];
     for (final (r, row) in widget.rows.indexed) {
-      assert(row.fold(0, (sum, key) => sum + key.span) == widget.columns, 'Row $r of KKeys does not span ${widget.columns} columns.');
+      assert(
+        row.fold(0, (sum, key) => sum + key.span) == widget.columns,
+        'Row $r of KKeys does not span ${widget.columns} columns.',
+      );
       var at = 0;
       for (final key in row) {
         if (!key.isGap) {
-          rects.add((key, Rect.fromLTWH(at * (column + gap), r * (widget.rowHeight + gap), key.span * column + (key.span - 1) * gap, widget.rowHeight)));
+          rects.add((
+            key,
+            Rect.fromLTWH(
+              at * (column + gap),
+              r * (widget.rowHeight + gap),
+              key.span * column + (key.span - 1) * gap,
+              widget.rowHeight,
+            ),
+          ));
         }
         at += key.span;
       }
@@ -245,13 +262,21 @@ class _KKeysState extends State<KKeys> {
                         onLongPress: key.onHeld,
                         child: ExcludeSemantics(
                           child: KSurface.part(
-                            states: {if (pressed.contains(i)) WidgetState.pressed, if (_hovered == i) WidgetState.hovered},
+                            states: {
+                              if (pressed.contains(i)) WidgetState.pressed,
+                              if (_hovered == i) WidgetState.hovered,
+                            },
                             fillFor: (states) {
                               final (fill, ink) = _colours(colors, key.kind);
-                              if (!states.contains(WidgetState.pressed)) return Color.alphaBlend(colors.stateLayer(states, on: ink), fill);
-                              return key.kind == KKeyKind.primary ? Color.alphaBlend(colors.stateLayer(states, on: colors.onAccent), fill) : colors.accent;
+                              if (!states.contains(WidgetState.pressed)) {
+                                return Color.alphaBlend(colors.stateLayer(states, on: ink), fill);
+                              }
+                              return key.kind == KKeyKind.primary
+                                  ? Color.alphaBlend(colors.stateLayer(states, on: colors.onAccent), fill)
+                                  : colors.accent;
                             },
-                            inkFor: (states) => states.contains(WidgetState.pressed) ? colors.onAccent : _colours(colors, key.kind).$2,
+                            inkFor: (states) =>
+                                states.contains(WidgetState.pressed) ? colors.onAccent : _colours(colors, key.kind).$2,
                             alignment: Alignment.center,
                             child: key.child!,
                           ),

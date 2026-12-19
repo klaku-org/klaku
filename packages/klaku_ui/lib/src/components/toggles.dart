@@ -11,7 +11,15 @@ import 'surface.dart';
 /// A box to tick: square, its edge the control edge, filled with the accent
 /// and ticked when [value]. With a [label], the words press it too.
 class KCheckbox extends StatelessWidget {
-  const KCheckbox({required this.value, required this.onChanged, this.label, this.semanticLabel, this.focusNode, this.semanticIdentifier, super.key});
+  const KCheckbox({
+    required this.value,
+    required this.onChanged,
+    this.label,
+    this.semanticLabel,
+    this.focusNode,
+    this.semanticIdentifier,
+    super.key,
+  });
 
   /// See [KPressable.semanticIdentifier].
   final String? semanticIdentifier;
@@ -72,7 +80,14 @@ class KCheckbox extends StatelessWidget {
 /// A switch, after Metro's: a squared track with a square thumb that slides
 /// over when on, and fills with the accent.
 class KSwitch extends StatelessWidget {
-  const KSwitch({required this.value, required this.onChanged, this.semanticLabel, this.focusNode, this.semanticIdentifier, super.key});
+  const KSwitch({
+    required this.value,
+    required this.onChanged,
+    this.semanticLabel,
+    this.focusNode,
+    this.semanticIdentifier,
+    super.key,
+  });
 
   /// See [KPressable.semanticIdentifier].
   final String? semanticIdentifier;
@@ -151,7 +166,14 @@ class KSegment<T> {
 /// Where its segments do not all fit, it is a [KSelect] of them instead,
 /// rather than cutting their labels short; give it a [label] to be heard by.
 class KSegmented<T> extends StatelessWidget {
-  const KSegmented({required this.segments, required this.selected, required this.onChanged, this.label, this.semanticIdentifier, super.key});
+  const KSegmented({
+    required this.segments,
+    required this.selected,
+    required this.onChanged,
+    this.label,
+    this.semanticIdentifier,
+    super.key,
+  });
 
   /// What it chooses, for a screen reader: `Text size`. Needed once it is
   /// a [KSelect], which a screen reader hears as one control.
@@ -169,22 +191,22 @@ class KSegmented<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) {
-          // Where its segments do not all fit, it is a menu of them, as a
-          // toggle group that would otherwise cut its labels short.
-          if (constraints.maxWidth < _naturalWidth(context)) {
-            return KSelect<T>(
-              values: [for (final s in segments) s.value],
-              selected: selected,
-              labelOf: (v) => segments.firstWhere((s) => s.value == v).label,
-              label: label ?? '',
-              semanticIdentifier: semanticIdentifier,
-              onChanged: onChanged,
-            );
-          }
-          return _segments(context);
-        },
-      );
+    builder: (context, constraints) {
+      // Where its segments do not all fit, it is a menu of them, as a
+      // toggle group that would otherwise cut its labels short.
+      if (constraints.maxWidth < _naturalWidth(context)) {
+        return KSelect<T>(
+          values: [for (final s in segments) s.value],
+          selected: selected,
+          labelOf: (v) => segments.firstWhere((s) => s.value == v).label,
+          label: label ?? '',
+          semanticIdentifier: semanticIdentifier,
+          onChanged: onChanged,
+        );
+      }
+      return _segments(context);
+    },
+  );
 
   /// How wide it is with every label whole.
   double _naturalWidth(BuildContext context) {
@@ -192,7 +214,11 @@ class KSegmented<T> extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     var width = KStroke.hairline * 2;
     for (final segment in segments) {
-      final painter = TextPainter(text: TextSpan(text: segment.label, style: theme.typography.label), textDirection: TextDirection.ltr, textScaler: scaler)..layout();
+      final painter = TextPainter(
+        text: TextSpan(text: segment.label, style: theme.typography.label),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+      )..layout();
       width += painter.width + KSpace.s12 * 2;
       painter.dispose();
     }
@@ -220,33 +246,38 @@ class KSegmented<T> extends StatelessWidget {
             active: chosen < 0 ? null : chosen,
             onMove: onChanged == null ? null : (i) => onChanged(segments[i].value),
             builder: (context, focusNodeFor) => Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final (i, segment) in segments.indexed)
-                Flexible(
-                  child: KSurface(
-                    onPressed: onChanged == null ? null : () => onChanged(segment.value),
-                    focusNode: focusNodeFor(i),
-                    semanticIdentifier: segment.semanticIdentifier,
-                    selected: segment.value == selected,
-                    // The control is a control's height already; a taller hit area
-                    // would push its segments out of its edge.
-                    enlargeHitArea: false,
-                    selectedColor: colors.accent,
-                    inkFor: (states) => states.isSelected ? colors.onAccent : colors.ink,
-                    // Inside the outline, its corner follows the outline's.
-                    borderRadius: BorderRadius.all(KRadius.inside(KRadius.control, KStroke.hairline)),
-                    height: theme.density.controlHeight - KStroke.hairline * 2,
-                    padding: const EdgeInsets.symmetric(horizontal: KSpace.s12),
-                    // As wide as its label, not the room it is given.
-                    child: Center(
-                      widthFactor: 1,
-                      child: Text(segment.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.typography.label),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final (i, segment) in segments.indexed)
+                  Flexible(
+                    child: KSurface(
+                      onPressed: onChanged == null ? null : () => onChanged(segment.value),
+                      focusNode: focusNodeFor(i),
+                      semanticIdentifier: segment.semanticIdentifier,
+                      selected: segment.value == selected,
+                      // The control is a control's height already; a taller hit area
+                      // would push its segments out of its edge.
+                      enlargeHitArea: false,
+                      selectedColor: colors.accent,
+                      inkFor: (states) => states.isSelected ? colors.onAccent : colors.ink,
+                      // Inside the outline, its corner follows the outline's.
+                      borderRadius: BorderRadius.all(KRadius.inside(KRadius.control, KStroke.hairline)),
+                      height: theme.density.controlHeight - KStroke.hairline * 2,
+                      padding: const EdgeInsets.symmetric(horizontal: KSpace.s12),
+                      // As wide as its label, not the room it is given.
+                      child: Center(
+                        widthFactor: 1,
+                        child: Text(
+                          segment.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.typography.label,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-            ],
-          ),
+              ],
+            ),
           ),
         ),
       ),
@@ -300,42 +331,42 @@ class KSwatchPicker<T> extends StatelessWidget {
       explicitChildNodes: true,
       identifier: semanticIdentifier,
       child: KRovingGroup(
-      length: values.length,
-      active: chosen < 0 ? null : chosen,
-      onMove: (i) => onSelected(values[i]),
-      builder: (context, focusNodeFor) => Wrap(
-      spacing: KSpace.s8,
-      runSpacing: KSpace.s8,
-      children: [
-        for (final (i, value) in values.indexed)
-          KSurface(
-            onPressed: () => onSelected(value),
-            focusNode: focusNodeFor(i),
-            semanticIdentifier: identifierOf?.call(value),
-            selected: value == selected,
-            semanticLabel: labelOf(value),
-            color: colorOf(value),
-            ink: checkColorOf?.call(value) ?? colors.ink,
-            // Chosen, it keeps its colour: the ring and tick say so.
-            selectedColor: colorOf(value),
-            width: side,
-            height: side,
-            decoration: (fill, states) => BoxDecoration(
-              color: fill,
-              borderRadius: const BorderRadius.all(KRadius.control),
-              border: Border.all(color: colors.rule),
-              boxShadow: [
-                // A ring of ink, then a gap of background inside it.
-                if (states.isSelected) ...[
-                  BoxShadow(color: colors.ink, spreadRadius: KSpace.s2 + KStroke.control),
-                  BoxShadow(color: colors.background, spreadRadius: KSpace.s2),
-                ],
-              ],
-            ),
-            child: value == selected ? Icon(KIcons.check, size: side * 0.6) : const SizedBox.shrink(),
-          ),
-      ],
-    ),
+        length: values.length,
+        active: chosen < 0 ? null : chosen,
+        onMove: (i) => onSelected(values[i]),
+        builder: (context, focusNodeFor) => Wrap(
+          spacing: KSpace.s8,
+          runSpacing: KSpace.s8,
+          children: [
+            for (final (i, value) in values.indexed)
+              KSurface(
+                onPressed: () => onSelected(value),
+                focusNode: focusNodeFor(i),
+                semanticIdentifier: identifierOf?.call(value),
+                selected: value == selected,
+                semanticLabel: labelOf(value),
+                color: colorOf(value),
+                ink: checkColorOf?.call(value) ?? colors.ink,
+                // Chosen, it keeps its colour: the ring and tick say so.
+                selectedColor: colorOf(value),
+                width: side,
+                height: side,
+                decoration: (fill, states) => BoxDecoration(
+                  color: fill,
+                  borderRadius: const BorderRadius.all(KRadius.control),
+                  border: Border.all(color: colors.rule),
+                  boxShadow: [
+                    // A ring of ink, then a gap of background inside it.
+                    if (states.isSelected) ...[
+                      BoxShadow(color: colors.ink, spreadRadius: KSpace.s2 + KStroke.control),
+                      BoxShadow(color: colors.background, spreadRadius: KSpace.s2),
+                    ],
+                  ],
+                ),
+                child: value == selected ? Icon(KIcons.check, size: side * 0.6) : const SizedBox.shrink(),
+              ),
+          ],
+        ),
       ),
     );
   }

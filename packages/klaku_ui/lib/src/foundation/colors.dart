@@ -37,9 +37,11 @@ class KScheme {
 
   /// The colours of a subtree set on [tone].
   KColors colorsFor(KToneSpec tone) => _cache.putIfAbsent((this, tone), () {
-        final roles = resolveRoles(brightness: _b, contrast: contrast, tone: tone, accent: _accent);
-        return KColors._(tone.isDark ? Brightness.dark : Brightness.light, [for (final role in KRole.values) Color(roles[role]!.argb)]);
-      });
+    final roles = resolveRoles(brightness: _b, contrast: contrast, tone: tone, accent: _accent);
+    return KColors._(tone.isDark ? Brightness.dark : Brightness.light, [
+      for (final role in KRole.values) Color(roles[role]!.argb),
+    ]);
+  });
 
   /// The page's tone in this scheme.
   KToneSpec get page => KToneSpec.page(_b);
@@ -63,18 +65,19 @@ class KScheme {
   KToneSpec get inverse => KToneSpec.page(_b == KBrightness.light ? KBrightness.dark : KBrightness.light);
 
   KSwatches get swatches => _swatches.putIfAbsent(this, () {
-        final page = Rgb(colors.background.toARGB32());
-        return KSwatches._({
-          for (final name in KSwatchName.values)
-            name: KSwatch._(name, colorsFor(swatchTone(name)), Color(resolveMark(name, _b, contrast, page).argb)),
-        });
-      });
+    final page = Rgb(colors.background.toARGB32());
+    return KSwatches._({
+      for (final name in KSwatchName.values)
+        name: KSwatch._(name, colorsFor(swatchTone(name)), Color(resolveMark(name, _b, contrast, page).argb)),
+    });
+  });
 
   static final _cache = <(KScheme, KToneSpec), KColors>{};
   static final _swatches = <KScheme, KSwatches>{};
 
   @override
-  bool operator ==(Object other) => other is KScheme && other.brightness == brightness && other.contrast == contrast && other.accent == accent;
+  bool operator ==(Object other) =>
+      other is KScheme && other.brightness == brightness && other.contrast == contrast && other.accent == accent;
 
   @override
   int get hashCode => Object.hash(brightness, contrast, accent);
@@ -182,11 +185,14 @@ class KColors {
 
   static KColors lerp(KColors a, KColors b, double t) {
     if (identical(a, b)) return a;
-    return KColors._(t < 0.5 ? a.brightness : b.brightness, [for (var i = 0; i < KRole.values.length; i++) Color.lerp(a._values[i], b._values[i], t)!]);
+    return KColors._(t < 0.5 ? a.brightness : b.brightness, [
+      for (var i = 0; i < KRole.values.length; i++) Color.lerp(a._values[i], b._values[i], t)!,
+    ]);
   }
 
   @override
-  bool operator ==(Object other) => other is KColors && other.brightness == brightness && listEquals(other._values, _values);
+  bool operator ==(Object other) =>
+      other is KColors && other.brightness == brightness && listEquals(other._values, _values);
 
   @override
   int get hashCode => Object.hash(brightness, Object.hashAll(_values));
@@ -219,11 +225,13 @@ class KSwatch {
   /// A hairline on [paper].
   Color get rule => colors.rule;
 
-  static KSwatch lerp(KSwatch a, KSwatch b, double t) =>
-      identical(a, b) ? a : KSwatch._(t < 0.5 ? a.name : b.name, KColors.lerp(a.colors, b.colors, t), Color.lerp(a.mark, b.mark, t)!);
+  static KSwatch lerp(KSwatch a, KSwatch b, double t) => identical(a, b)
+      ? a
+      : KSwatch._(t < 0.5 ? a.name : b.name, KColors.lerp(a.colors, b.colors, t), Color.lerp(a.mark, b.mark, t)!);
 
   @override
-  bool operator ==(Object other) => other is KSwatch && other.name == name && other.colors == colors && other.mark == mark;
+  bool operator ==(Object other) =>
+      other is KSwatch && other.name == name && other.colors == colors && other.mark == mark;
 
   @override
   int get hashCode => Object.hash(name, colors, mark);
@@ -246,8 +254,9 @@ class KSwatches {
   /// In [KSwatchName] order, as a picker shows them.
   List<KSwatch> get all => [for (final name in KSwatchName.values) this[name]];
 
-  static KSwatches lerp(KSwatches a, KSwatches b, double t) =>
-      identical(a, b) ? a : KSwatches._({for (final name in KSwatchName.values) name: KSwatch.lerp(a[name], b[name], t)});
+  static KSwatches lerp(KSwatches a, KSwatches b, double t) => identical(a, b)
+      ? a
+      : KSwatches._({for (final name in KSwatchName.values) name: KSwatch.lerp(a[name], b[name], t)});
 
   @override
   bool operator ==(Object other) => other is KSwatches && KSwatchName.values.every((n) => other[n] == this[n]);

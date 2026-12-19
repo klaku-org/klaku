@@ -1,9 +1,8 @@
 import 'dart:async';
 import 'dart:ui';
 
-import 'package:flutter/painting.dart' show AxisDirection;
-
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart' show AxisDirection;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_desktop/src/data/services/environment.dart';
 import 'package:klaku_desktop/src/data/services/window_source.dart';
@@ -34,9 +33,11 @@ class _Recorder implements WindowSource {
   @override
   void resize(int id, Size size) => requests.add('resize $id ${size.width}x${size.height}');
   @override
-  void maximize(int id, {required bool maximized, required Size size}) => requests.add('maximize $id $maximized ${size.width}x${size.height}');
+  void maximize(int id, {required bool maximized, required Size size}) =>
+      requests.add('maximize $id $maximized ${size.width}x${size.height}');
   @override
-  void showContent(List<(int, Rect)> content, {required int? focused}) => requests.add('content ${content.map((c) => c.$1).join(',')} focused $focused');
+  void showContent(List<(int, Rect)> content, {required int? focused}) =>
+      requests.add('content ${content.map((c) => c.$1).join(',')} focused $focused');
   @override
   void dispose() {}
 }
@@ -49,7 +50,11 @@ void main() {
     source = _Recorder();
     // At a ratio of 2, as on a screen of twice the density: the program's
     // pixels are twice the desktop's.
-    vm = DesktopViewModel(DesktopEnvironment(windows: source), ratio: () => 2, clock: () => DateTime(2026, 12, 18, 9, 30));
+    vm = DesktopViewModel(
+      DesktopEnvironment(windows: source),
+      ratio: () => 2,
+      clock: () => DateTime(2026, 12, 18, 9, 30),
+    );
   });
   tearDown(() => vm.dispose());
 
@@ -66,7 +71,9 @@ void main() {
   });
 
   test('a window drawing its own frame is its window geometry, its shadow cut off', () {
-    source.report([Client(id: 1, title: 'gedit', buffer: const Size(870, 570), crop: const Rect.fromLTWH(35, 32, 800, 500))]);
+    source.report([
+      Client(id: 1, title: 'gedit', buffer: const Size(870, 570), crop: const Rect.fromLTWH(35, 32, 800, 500)),
+    ]);
     final w = window(1);
     expect(w.decorated, isFalse);
     expect(w.frame.size, const Size(400, 250));
@@ -178,7 +185,9 @@ void main() {
   });
 
   test('Alt+Tab goes down the stack as it was, and starts again after Alt', () {
-    source.report([for (final id in [1, 2, 3]) decorated.withId(id)]);
+    source.report([
+      for (final id in [1, 2, 3]) decorated.withId(id),
+    ]);
     expect(vm.state.windows.last.id, 3);
     vm.onCycle();
     expect(window(2).focused, isTrue);
@@ -208,12 +217,21 @@ void main() {
 
   test('a part of a window is placed from its surface, shadow and all, and stays with it', () {
     // A program drawing its own frame: its window is 26, 23 into its buffer.
-    final gedit = Client(id: 1, title: 'gedit', buffer: const Size(852, 552), crop: const Rect.fromLTWH(26, 23, 800, 500));
-    source.report([gedit, decorated.withId(2)], const [], [
-      const Subsurface(id: 7, parent: 1, offset: Offset(600, 60), buffer: Size(200, 300)),
-      // A part of that part: placed from it.
-      const Subsurface(id: 8, parent: 7, offset: Offset(20, 40), buffer: Size(100, 50)),
-    ]);
+    final gedit = Client(
+      id: 1,
+      title: 'gedit',
+      buffer: const Size(852, 552),
+      crop: const Rect.fromLTWH(26, 23, 800, 500),
+    );
+    source.report(
+      [gedit, decorated.withId(2)],
+      const [],
+      [
+        const Subsurface(id: 7, parent: 1, offset: Offset(600, 60), buffer: Size(200, 300)),
+        // A part of that part: placed from it.
+        const Subsurface(id: 8, parent: 7, offset: Offset(20, 40), buffer: Size(100, 50)),
+      ],
+    );
     final w = window(1);
     // The surface's top-left is the window's, less the shadow.
     final surface = w.content.topLeft - const Offset(13, 11.5);

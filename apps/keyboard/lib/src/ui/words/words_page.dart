@@ -15,12 +15,12 @@ class WordsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: viewModel.words,
-        builder: (context, _) => WordsView(
-          words: viewModel.words.words.learned,
-          onAdd: viewModel.add,
-          onForget: viewModel.forget,
-          onBack: () => Navigator.of(context).maybePop(),
-        ),
-      );
+    listenable: viewModel.words,
+    builder: (context, _) => WordsView(
+      words: viewModel.words.words.learned,
+      onAdd: viewModel.add,
+      onForget: viewModel.forget,
+      onBack: () => Navigator.of(context).maybePop(),
+    ),
+  );
 }

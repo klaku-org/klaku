@@ -2,7 +2,6 @@
 /// a golden in each scheme.
 library;
 
-
 import 'package:clock/clock.dart';
 
 import 'package:flutter/services.dart';

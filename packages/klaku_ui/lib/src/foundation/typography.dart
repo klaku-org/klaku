@@ -19,17 +19,17 @@ class KTypography {
   static const package = 'klaku_ui';
 
   static TextStyle _style(KTypeSpec s) => TextStyle(
-        fontFamily: s.mono ? KFaces.mono : KFaces.sans,
-        package: package,
-        fontSize: s.size,
-        fontWeight: FontWeight.values[s.weight ~/ 100 - 1],
-        // The monospace face is one variable font; its weight is an axis.
-        fontVariations: s.mono ? [FontVariation.weight(s.weight.toDouble())] : null,
-        letterSpacing: s.tracking == 0 ? null : s.tracking,
-        height: s.line / s.size,
-        leadingDistribution: TextLeadingDistribution.even,
-        fontFeatures: s.tabular || s.mono ? const [FontFeature.tabularFigures()] : null,
-      );
+    fontFamily: s.mono ? KFaces.mono : KFaces.sans,
+    package: package,
+    fontSize: s.size,
+    fontWeight: FontWeight.values[s.weight ~/ 100 - 1],
+    // The monospace face is one variable font; its weight is an axis.
+    fontVariations: s.mono ? [FontVariation.weight(s.weight.toDouble())] : null,
+    letterSpacing: s.tracking == 0 ? null : s.tracking,
+    height: s.line / s.size,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontFeatures: s.tabular || s.mono ? const [FontFeature.tabularFigures()] : null,
+  );
 
   static final standard = KTypography._({for (final MapEntry(:key, :value) in kTypeScale.entries) key: _style(value)});
 
@@ -86,11 +86,13 @@ class KTypography {
   /// Prose set at [size]: what a person wrote, at the size they chose.
   KProse prose(double size) => KProse._(size);
 
-  static KTypography lerp(KTypography a, KTypography b, double t) =>
-      identical(a, b) ? a : KTypography._({for (final key in a._styles.keys) key: TextStyle.lerp(a._styles[key], b._styles[key], t)!});
+  static KTypography lerp(KTypography a, KTypography b, double t) => identical(a, b)
+      ? a
+      : KTypography._({for (final key in a._styles.keys) key: TextStyle.lerp(a._styles[key], b._styles[key], t)!});
 
   @override
-  bool operator ==(Object other) => other is KTypography && listEquals(other._styles.values.toList(), _styles.values.toList());
+  bool operator ==(Object other) =>
+      other is KTypography && listEquals(other._styles.values.toList(), _styles.values.toList());
 
   @override
   int get hashCode => Object.hashAll(_styles.values);

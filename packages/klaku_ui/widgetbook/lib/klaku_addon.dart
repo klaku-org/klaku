@@ -53,41 +53,64 @@ class KlakuAddon extends WidgetbookAddon<KlakuSetting> {
 
   @override
   List<Field> get fields => [
-        ObjectSegmentedField<KThemeMode>(name: 'theme', values: _modes, initialValue: KThemeMode.light, labelBuilder: (m) => m.name),
-        ObjectSegmentedField<KContrast>(name: 'contrast', values: KContrast.values, initialValue: KContrast.normal, labelBuilder: (c) => c.name),
-        ObjectSegmentedField<KDensity>(
-          name: 'density',
-          values: _densities,
-          initialValue: KDensity.compact,
-          labelBuilder: (d) => d == KDensity.compact ? 'mouse' : 'touch',
-        ),
-        ObjectDropdownField<KlakuAccent>(name: 'accent', values: KlakuAccent.all, initialValue: KlakuAccent.all.first, labelBuilder: (a) => a.name),
-        ObjectSegmentedField<Locale>(
-          name: 'language',
-          values: KLocalizations.supportedLocales,
-          initialValue: KLocalizations.supportedLocales.first,
-          labelBuilder: (l) => l.languageCode,
-        ),
-        ObjectSegmentedField<TextDirection>(name: 'direction', values: _directions, initialValue: TextDirection.ltr, labelBuilder: (d) => d.name),
-      ];
+    ObjectSegmentedField<KThemeMode>(
+      name: 'theme',
+      values: _modes,
+      initialValue: KThemeMode.light,
+      labelBuilder: (m) => m.name,
+    ),
+    ObjectSegmentedField<KContrast>(
+      name: 'contrast',
+      values: KContrast.values,
+      initialValue: KContrast.normal,
+      labelBuilder: (c) => c.name,
+    ),
+    ObjectSegmentedField<KDensity>(
+      name: 'density',
+      values: _densities,
+      initialValue: KDensity.compact,
+      labelBuilder: (d) => d == KDensity.compact ? 'mouse' : 'touch',
+    ),
+    ObjectDropdownField<KlakuAccent>(
+      name: 'accent',
+      values: KlakuAccent.all,
+      initialValue: KlakuAccent.all.first,
+      labelBuilder: (a) => a.name,
+    ),
+    ObjectSegmentedField<Locale>(
+      name: 'language',
+      values: KLocalizations.supportedLocales,
+      initialValue: KLocalizations.supportedLocales.first,
+      labelBuilder: (l) => l.languageCode,
+    ),
+    ObjectSegmentedField<TextDirection>(
+      name: 'direction',
+      values: _directions,
+      initialValue: TextDirection.ltr,
+      labelBuilder: (d) => d.name,
+    ),
+  ];
 
   @override
   KlakuSetting valueFromQueryGroup(Map<String, String> group) => KlakuSetting(
-        mode: valueOf<KThemeMode>('theme', group)!,
-        contrast: valueOf<KContrast>('contrast', group)!,
-        density: valueOf<KDensity>('density', group)!,
-        accent: valueOf<KlakuAccent>('accent', group)!,
-        locale: valueOf<Locale>('language', group)!,
-        direction: valueOf<TextDirection>('direction', group)!,
-      );
+    mode: valueOf<KThemeMode>('theme', group)!,
+    contrast: valueOf<KContrast>('contrast', group)!,
+    density: valueOf<KDensity>('density', group)!,
+    accent: valueOf<KlakuAccent>('accent', group)!,
+    locale: valueOf<Locale>('language', group)!,
+    direction: valueOf<TextDirection>('direction', group)!,
+  );
 
   @override
   Widget buildUseCase(BuildContext context, Widget child, KlakuSetting setting) => KApp(
-        themeMode: setting.mode,
-        contrast: setting.contrast,
-        density: setting.density,
-        accent: setting.accent.color,
-        locale: setting.locale,
-        home: Directionality(textDirection: setting.direction, child: KPage(child: child)),
-      );
+    themeMode: setting.mode,
+    contrast: setting.contrast,
+    density: setting.density,
+    accent: setting.accent.color,
+    locale: setting.locale,
+    home: Directionality(
+      textDirection: setting.direction,
+      child: KPage(child: child),
+    ),
+  );
 }

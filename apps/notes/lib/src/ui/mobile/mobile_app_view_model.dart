@@ -14,11 +14,8 @@ import 'page_note_host.dart';
 /// The list is home. A note opens over it and goes back to it; as on the
 /// desktop, a note closed with no words was never written.
 class MobileAppViewModel extends ChangeNotifier {
-  MobileAppViewModel({
-    required this._store,
-    required this.settings,
-    required this._changeNotesFolder,
-  }) : list = NotesListViewModel(store: _store) {
+  MobileAppViewModel({required this._store, required this.settings, required this._changeNotesFolder})
+    : list = NotesListViewModel(store: _store) {
     _store.addListener(_closeVanished);
   }
 

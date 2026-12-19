@@ -14,24 +14,42 @@ void main() {
     testWidgets('goes to a step, and opens what is in it from its chevron', (tester) async {
       final went = <String>[];
       final semantics = tester.ensureSemantics();
-      await tester.pumpWidget(KApp(
-        home: Column(children: [
-          KPageTitle(title: 'Lisbon', trail: [
-            KCrumb(label: 'Desktop', semanticIdentifier: 'desktop', onPressed: () => went.add('desktop')),
-            KCrumb(
-              label: 'Trips',
-              semanticIdentifier: 'trips',
-              onPressed: () => went.add('trips'),
-              items: [KMenuItem(label: 'Porto', onPressed: () => went.add('porto'))],
-            ),
-          ]),
-        ]),
-      ));
+      await tester.pumpWidget(
+        KApp(
+          home: Column(
+            children: [
+              KPageTitle(
+                title: 'Lisbon',
+                trail: [
+                  KCrumb(label: 'Desktop', semanticIdentifier: 'desktop', onPressed: () => went.add('desktop')),
+                  KCrumb(
+                    label: 'Trips',
+                    semanticIdentifier: 'trips',
+                    onPressed: () => went.add('trips'),
+                    items: [KMenuItem(label: 'Porto', onPressed: () => went.add('porto'))],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
       expect(find.bySemanticsLabel('Path'), findsOneWidget, reason: 'heard as one group');
       await tester.tap(find.text('Desktop'));
       expect(went, ['desktop']);
 
-      expect(tester.getSemantics(find.bySemanticsIdentifier('trips.menu')), isSemantics(label: 'What is in Trips', isButton: true, hasTapAction: true, hasEnabledState: true, isEnabled: true, isFocusable: true, hasFocusAction: true));
+      expect(
+        tester.getSemantics(find.bySemanticsIdentifier('trips.menu')),
+        isSemantics(
+          label: 'What is in Trips',
+          isButton: true,
+          hasTapAction: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          isFocusable: true,
+          hasFocusAction: true,
+        ),
+      );
       await tester.tap(find.bySemanticsIdentifier('trips.menu'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Porto'));
@@ -43,14 +61,24 @@ void main() {
 
     testWidgets('a step takes what is dropped on it', (tester) async {
       final dropped = <Object>[];
-      await tester.pumpWidget(KApp(
-        density: KDensity.compact,
-        home: Column(children: [
-          KPageTitle(title: 'Lisbon', trail: [KCrumb(label: 'Trips', onPressed: () {}, onDrop: dropped.add)]),
-          const SizedBox(height: 100),
-          const KDraggable<String>(data: 'Harbour.jpg', child: SizedBox(width: 80, height: 80, child: Text('Harbour'))),
-        ]),
-      ));
+      await tester.pumpWidget(
+        KApp(
+          density: KDensity.compact,
+          home: Column(
+            children: [
+              KPageTitle(
+                title: 'Lisbon',
+                trail: [KCrumb(label: 'Trips', onPressed: () {}, onDrop: dropped.add)],
+              ),
+              const SizedBox(height: 100),
+              const KDraggable<String>(
+                data: 'Harbour.jpg',
+                child: SizedBox(width: 80, height: 80, child: Text('Harbour')),
+              ),
+            ],
+          ),
+        ),
+      );
       final drag = await tester.startGesture(tester.getCenter(find.text('Harbour')));
       await drag.moveTo(tester.getCenter(find.text('Trips')));
       await tester.pump();
@@ -62,23 +90,47 @@ void main() {
 
   group('a sidebar', () {
     Widget sidebar({double width = 220, List<String>? opened}) => KApp(
-          density: KDensity.compact,
-          home: Row(children: [
-            SizedBox(
-              width: width,
-              child: KSidebar(label: 'Places', sections: [
-                KSidebarSection(items: [
-                  KSidebarItem(label: 'Desktop', icon: KIcons.layoutGrid, onPressed: () => opened?.add('desktop')),
-                  KSidebarItem(label: 'Documents', icon: KIcons.fileText, selected: true, onPressed: () => opened?.add('documents')),
-                ]),
-                KSidebarSection(title: 'devices', items: [
-                  KSidebarItem(label: 'Sandisk', icon: KIcons.usb, semanticIdentifier: 'sandisk', onPressed: () => opened?.add('sandisk')),
-                ]),
-              ]),
+      density: KDensity.compact,
+      home: Row(
+        children: [
+          SizedBox(
+            width: width,
+            child: KSidebar(
+              label: 'Places',
+              sections: [
+                KSidebarSection(
+                  items: [
+                    KSidebarItem(label: 'Desktop', icon: KIcons.layoutGrid, onPressed: () => opened?.add('desktop')),
+                    KSidebarItem(
+                      label: 'Documents',
+                      icon: KIcons.fileText,
+                      selected: true,
+                      onPressed: () => opened?.add('documents'),
+                    ),
+                  ],
+                ),
+                KSidebarSection(
+                  title: 'devices',
+                  items: [
+                    KSidebarItem(
+                      label: 'Sandisk',
+                      icon: KIcons.usb,
+                      semanticIdentifier: 'sandisk',
+                      onPressed: () => opened?.add('sandisk'),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            Expanded(child: Center(child: KButton(label: 'after', onPressed: () {}))),
-          ]),
-        );
+          ),
+          Expanded(
+            child: Center(
+              child: KButton(label: 'after', onPressed: () {}),
+            ),
+          ),
+        ],
+      ),
+    );
 
     testWidgets('is one Tab stop, on where the window is, the arrows moving through it', (tester) async {
       final opened = <String>[];
@@ -108,17 +160,34 @@ void main() {
   group('a file tile', () {
     testWidgets('is heard by its name, and as ticked while things are chosen', (tester) async {
       final semantics = tester.ensureSemantics();
-      await tester.pumpWidget(KApp(
-        home: Center(
-          child: SizedBox(
-            width: 200,
-            child: KGrid(columns: 2, children: [
-              KFileTile.folder(name: 'Trips', count: 7, checked: true, semanticIdentifier: 'trips', onPressed: () {}),
-              KFileTile.document(name: 'Lease 2026', type: 'PDF', detail: '3 pages', semanticIdentifier: 'lease', onPressed: () {}),
-            ]),
+      await tester.pumpWidget(
+        KApp(
+          home: Center(
+            child: SizedBox(
+              width: 200,
+              child: KGrid(
+                columns: 2,
+                children: [
+                  KFileTile.folder(
+                    name: 'Trips',
+                    count: 7,
+                    checked: true,
+                    semanticIdentifier: 'trips',
+                    onPressed: () {},
+                  ),
+                  KFileTile.document(
+                    name: 'Lease 2026',
+                    type: 'PDF',
+                    detail: '3 pages',
+                    semanticIdentifier: 'lease',
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
-      ));
+      );
       final trips = tester.getSemantics(find.bySemanticsIdentifier('trips'));
       expect(trips.label, 'Trips, 7');
       expect(trips.getSemanticsData().flagsCollection.isChecked, ui.CheckedState.isTrue);
@@ -130,21 +199,31 @@ void main() {
   group('a sheet', () {
     Future<BuildContext> pump(WidgetTester tester, KDensity density) async {
       late BuildContext context;
-      await tester.pumpWidget(KApp(
-        density: density,
-        home: Center(child: Builder(builder: (c) {
-          context = c;
-          return const SizedBox(width: 80, height: 40);
-        })),
-      ));
+      await tester.pumpWidget(
+        KApp(
+          density: density,
+          home: Center(
+            child: Builder(
+              builder: (c) {
+                context = c;
+                return const SizedBox(width: 80, height: 40);
+              },
+            ),
+          ),
+        ),
+      );
       return context;
     }
 
     testWidgets('under a finger rises, and a press on its grab bar closes it', (tester) async {
       final context = await pump(tester, KDensity.comfortable);
-      showKSheet<void>(context: context, title: 'add here', builder: (_) => const Text('New note'));
+      unawaited(showKSheet<void>(context: context, title: 'add here', builder: (_) => const Text('New note')));
       await tester.pumpAndSettle();
-      expect(tester.getBottomLeft(find.byType(KTone).last).dy, tester.view.physicalSize.height / tester.view.devicePixelRatio, reason: 'at the foot of the screen');
+      expect(
+        tester.getBottomLeft(find.byType(KTone).last).dy,
+        tester.view.physicalSize.height / tester.view.devicePixelRatio,
+        reason: 'at the foot of the screen',
+      );
       await tester.tap(find.bySemanticsLabel('Close'));
       await tester.pumpAndSettle();
       expect(find.text('New note'), findsNothing);
@@ -152,7 +231,13 @@ void main() {
 
     testWidgets('under a finger, dragged down, it closes', (tester) async {
       final context = await pump(tester, KDensity.comfortable);
-      showKSheet<void>(context: context, title: 'add here', builder: (_) => const SizedBox(height: 200, child: Text('New note')));
+      unawaited(
+        showKSheet<void>(
+          context: context,
+          title: 'add here',
+          builder: (_) => const SizedBox(height: 200, child: Text('New note')),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.fling(find.text('add here'), const Offset(0, 300), 1000);
       await tester.pumpAndSettle();
@@ -161,10 +246,14 @@ void main() {
 
     testWidgets('under a mouse is by what opened it, and Escape closes it', (tester) async {
       final context = await pump(tester, KDensity.compact);
-      showKSheet<void>(context: context, title: 'add here', builder: (_) => const Text('New note'));
+      unawaited(showKSheet<void>(context: context, title: 'add here', builder: (_) => const Text('New note')));
       await tester.pumpAndSettle();
       final opener = tester.getRect(find.byType(SizedBox).first);
-      expect((tester.getTopLeft(find.text('add here')).dy - opener.bottom).abs(), lessThan(40), reason: 'just below its opener');
+      expect(
+        (tester.getTopLeft(find.text('add here')).dy - opener.bottom).abs(),
+        lessThan(40),
+        reason: 'just below its opener',
+      );
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
       expect(find.text('New note'), findsNothing);
@@ -172,41 +261,54 @@ void main() {
   });
 
   group('a board', () {
-    final layout = KTileLayout(4, {'Phone': const KTilePlace(KTileSize.medium, 0, 0), 'Notes': const KTilePlace(KTileSize.small, 2, 0)});
+    final layout = KTileLayout(4, {
+      'Phone': const KTilePlace(KTileSize.medium, 0, 0),
+      'Notes': const KTilePlace(KTileSize.small, 2, 0),
+    });
 
     testWidgets('asks what goes in an empty cell held, and marks it until answered', (tester) async {
       final held = <(int, int)>[];
       final answer = Completer<void>();
-      await tester.pumpWidget(KApp(
-        density: KDensity.comfortable,
-        home: Align(
-          alignment: Alignment.topLeft,
-          child: SizedBox(
-            width: 348,
-            child: KTileBoard(
-              layoutOf: (_) => layout,
-              onArranged: (_) {},
-              onHoldHole: (column, row, _) {
-                held.add((column, row));
-                return answer.future;
-              },
-              tileBuilder: (context, id) => KAppTile(label: id, swatch: KSwatchName.sky, size: layout.places[id]!.size, onPressed: () {}),
+      await tester.pumpWidget(
+        KApp(
+          density: KDensity.comfortable,
+          home: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 348,
+              child: KTileBoard(
+                layoutOf: (_) => layout,
+                onArranged: (_) {},
+                onHoldHole: (column, row, _) {
+                  held.add((column, row));
+                  return answer.future;
+                },
+                tileBuilder: (context, id) =>
+                    KAppTile(label: id, swatch: KSwatchName.sky, size: layout.places[id]!.size, onPressed: () {}),
+              ),
             ),
           ),
         ),
-      ));
+      );
       // A cell's pitch is 89: the fourth column of the first row is empty.
       await tester.longPressAt(tester.getTopLeft(find.byType(KTileBoard)) + const Offset(3 * 89 + 40, 40));
       await tester.pump();
       expect(held, [(3, 0)]);
       expect(find.byType(CustomPaint), findsWidgets);
-      final marks = tester.widgetList<CustomPaint>(find.byType(CustomPaint)).where((p) => p.painter.runtimeType.toString() == '_HolePainter');
+      final marks = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .where((p) => p.painter.runtimeType.toString() == '_HolePainter');
       expect(marks, hasLength(1), reason: 'marked while asked');
       answer.complete();
       // Answered in a microtask, and marked off in the frame after.
       await tester.pump();
       await tester.pump();
-      expect(tester.widgetList<CustomPaint>(find.byType(CustomPaint)).where((p) => p.painter.runtimeType.toString() == '_HolePainter'), isEmpty);
+      expect(
+        tester
+            .widgetList<CustomPaint>(find.byType(CustomPaint))
+            .where((p) => p.painter.runtimeType.toString() == '_HolePainter'),
+        isEmpty,
+      );
 
       await tester.longPressAt(tester.getTopLeft(find.byType(KTileBoard)) + const Offset(40, 40));
       await tester.pump();
@@ -217,16 +319,27 @@ void main() {
   group('choosing', () {
     testWidgets('a bar counts what is chosen, and its way out stops choosing', (tester) async {
       final selection = KSelection<String>();
-      await tester.pumpWidget(KApp(
-        home: Column(children: [
-          ListenableBuilder(
-            listenable: selection,
-            builder: (context, _) => KListRow(title: const Text('Taxes.ods'), checked: selection.checkedOf('taxes'), onPressed: () => selection.toggle('taxes')),
+      await tester.pumpWidget(
+        KApp(
+          home: Column(
+            children: [
+              ListenableBuilder(
+                listenable: selection,
+                builder: (context, _) => KListRow(
+                  title: const Text('Taxes.ods'),
+                  checked: selection.checkedOf('taxes'),
+                  onPressed: () => selection.toggle('taxes'),
+                ),
+              ),
+              const Spacer(),
+              KSelectionBar(
+                selection: selection,
+                actions: [KCommandButton(icon: KIcons.trash2, label: 'delete', onPressed: () {})],
+              ),
+            ],
           ),
-          const Spacer(),
-          KSelectionBar(selection: selection, actions: [KCommandButton(icon: KIcons.trash2, label: 'delete', onPressed: () {})]),
-        ]),
-      ));
+        ),
+      );
       expect(find.text('delete'), findsNothing, reason: 'no bar while nothing is chosen');
       selection.start('lease');
       await tester.pump();
@@ -244,26 +357,29 @@ void main() {
   group('a table', () {
     final rows = ['Lease 2026.pdf', 'Taxes.ods', 'Boiler manual.pdf'];
 
-    Widget table({void Function(int, bool)? onSort, List<String>? opened, int? sortColumn, bool ascending = true}) => KApp(
+    Widget table({void Function(int, bool)? onSort, List<String>? opened, int? sortColumn, bool ascending = true}) =>
+        KApp(
           density: KDensity.compact,
-          home: Column(children: [
-            SizedBox(
-              height: 300,
-              width: 600,
-              child: KTable<String>(
-                columns: [
-                  KColumn(label: 'Name', cell: (_, r) => Text(r)),
-                  KColumn(label: 'Kind', width: 120, muted: true, cell: (_, r) => Text(r.split('.').last)),
-                ],
-                rows: rows,
-                sortColumn: sortColumn,
-                ascending: ascending,
-                onSort: onSort,
-                onPressed: opened?.add,
+          home: Column(
+            children: [
+              SizedBox(
+                height: 300,
+                width: 600,
+                child: KTable<String>(
+                  columns: [
+                    KColumn(label: 'Name', cell: (_, r) => Text(r)),
+                    KColumn(label: 'Kind', width: 120, muted: true, cell: (_, r) => Text(r.split('.').last)),
+                  ],
+                  rows: rows,
+                  sortColumn: sortColumn,
+                  ascending: ascending,
+                  onSort: onSort,
+                  onPressed: opened?.add,
+                ),
               ),
-            ),
-            KButton(label: 'after', onPressed: () {}),
-          ]),
+              KButton(label: 'after', onPressed: () {}),
+            ],
+          ),
         );
 
     testWidgets('sorts by a header pressed, the other way pressed again', (tester) async {
@@ -300,22 +416,24 @@ void main() {
 
     testWidgets('a row is dragged onto a row that takes it, and not onto one that does not', (tester) async {
       final dropped = <(String, Object)>[];
-      await tester.pumpWidget(KApp(
-        density: KDensity.compact,
-        home: SizedBox(
-          height: 300,
-          width: 600,
-          child: KTable<String>(
-            columns: [KColumn(label: 'Name', cell: (_, r) => Text(r))],
-            rows: rows,
-            onPressed: (_) {},
-            dragDataOf: (r) => r,
-            onDropOn: (r, data) => dropped.add((r, data)),
-            // Only a PDF takes what is dropped, as only a folder would.
-            canDropOn: (r, data) => r.endsWith('.pdf') && r != data,
+      await tester.pumpWidget(
+        KApp(
+          density: KDensity.compact,
+          home: SizedBox(
+            height: 300,
+            width: 600,
+            child: KTable<String>(
+              columns: [KColumn(label: 'Name', cell: (_, r) => Text(r))],
+              rows: rows,
+              onPressed: (_) {},
+              dragDataOf: (r) => r,
+              onDropOn: (r, data) => dropped.add((r, data)),
+              // Only a PDF takes what is dropped, as only a folder would.
+              canDropOn: (r, data) => r.endsWith('.pdf') && r != data,
+            ),
           ),
         ),
-      ));
+      );
       Future<void> drag(String from, String to) async {
         final gesture = await tester.startGesture(tester.getCenter(find.text(from)));
         await gesture.moveBy(const Offset(0, 4));
@@ -336,7 +454,13 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(900, 520));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final selection = KSelection<String>()..addAll(['Taxes.ods']);
-      await tester.pumpWidget(KApp(themeMode: mode, density: KDensity.compact, home: _Desktop(selection: selection)));
+      await tester.pumpWidget(
+        KApp(
+          themeMode: mode,
+          density: KDensity.compact,
+          home: _Desktop(selection: selection),
+        ),
+      );
       await expectLater(find.byType(KApp), matchesGoldenFile('goldens/files_desktop_$name.png'));
     });
 
@@ -344,10 +468,18 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(2 * 390, 760));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final picture = await tester.runAsync(_picture);
-      await tester.pumpWidget(KApp(themeMode: mode, density: KDensity.comfortable, home: _Phone(picture: picture!)));
+      await tester.pumpWidget(
+        KApp(
+          themeMode: mode,
+          density: KDensity.comfortable,
+          home: _Phone(picture: picture!),
+        ),
+      );
       await tester.runAsync(() => precacheImage(picture, tester.element(find.byType(_Phone))));
       // An empty cell held on the second, and what can be added there.
-      await tester.longPressAt(tester.getTopLeft(find.byType(KTileBoard).last) + const Offset(3 * 89 + 40, 3 * 89 + 40));
+      await tester.longPressAt(
+        tester.getTopLeft(find.byType(KTileBoard).last) + const Offset(3 * 89 + 40, 3 * 89 + 40),
+      );
       await tester.pumpAndSettle();
       await expectLater(find.byType(KApp), matchesGoldenFile('goldens/files_phone_$name.png'));
     });
@@ -373,46 +505,85 @@ class _Desktop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final files = [('Groceries.md', 'Note', 'Today'), ('Taxes.ods', 'Sheet', '20 Nov'), ('Lease 2026.pdf', 'PDF', '28 Nov'), ('Trips', 'Folder', '30 Nov')];
-    return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SizedBox(
-        width: 200,
-        child: KSidebar(label: 'Places', sections: [
-          KSidebarSection(items: [
-            KSidebarItem(label: 'Desktop', icon: KIcons.layoutGrid, selected: true, trailing: const Text('9'), onPressed: () {}),
-            KSidebarItem(label: 'Documents', icon: KIcons.fileText, onPressed: () {}),
-            KSidebarItem(label: 'Downloads', icon: KIcons.download, onPressed: () {}),
-          ]),
-          KSidebarSection(title: 'kept', items: [KSidebarItem(label: 'Trips', icon: KIcons.folder, onPressed: () {})]),
-          KSidebarSection(title: 'devices', items: [
-            KSidebarItem(label: 'Sandisk 32 GB', icon: KIcons.usb, trailing: KIconButton(icon: KIcons.eject, tooltip: 'Eject', onPressed: () {}), onPressed: () {}),
-          ]),
-        ]),
-      ),
-      Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          KPageTitle(title: 'Desktop', trail: [KCrumb(label: 'Home', onPressed: () {}, items: const [])]),
-          Expanded(
-            child: KTable<(String, String, String)>(
-              columns: [
-                KColumn(label: 'Name', cell: (_, f) => Text(f.$1)),
-                KColumn(label: 'Kind', width: 100, muted: true, cell: (_, f) => Text(f.$2)),
-                KColumn(label: 'Modified', width: 100, muted: true, cell: (_, f) => Text(f.$3)),
-              ],
-              rows: files,
-              sortColumn: 0,
-              onSort: (_, _) {},
-              onPressed: (_) {},
-              checkedOf: (f) => selection.checkedOf(f.$1),
-            ),
+    final files = [
+      ('Groceries.md', 'Note', 'Today'),
+      ('Taxes.ods', 'Sheet', '20 Nov'),
+      ('Lease 2026.pdf', 'PDF', '28 Nov'),
+      ('Trips', 'Folder', '30 Nov'),
+    ];
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          width: 200,
+          child: KSidebar(
+            label: 'Places',
+            sections: [
+              KSidebarSection(
+                items: [
+                  KSidebarItem(
+                    label: 'Desktop',
+                    icon: KIcons.layoutGrid,
+                    selected: true,
+                    trailing: const Text('9'),
+                    onPressed: () {},
+                  ),
+                  KSidebarItem(label: 'Documents', icon: KIcons.fileText, onPressed: () {}),
+                  KSidebarItem(label: 'Downloads', icon: KIcons.download, onPressed: () {}),
+                ],
+              ),
+              KSidebarSection(
+                title: 'kept',
+                items: [KSidebarItem(label: 'Trips', icon: KIcons.folder, onPressed: () {})],
+              ),
+              KSidebarSection(
+                title: 'devices',
+                items: [
+                  KSidebarItem(
+                    label: 'Sandisk 32 GB',
+                    icon: KIcons.usb,
+                    trailing: KIconButton(icon: KIcons.eject, tooltip: 'Eject', onPressed: () {}),
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+            ],
           ),
-          KSelectionBar(selection: selection, actions: [
-            KCommandButton(icon: KIcons.folderInput, label: 'move', onPressed: () {}),
-            KCommandButton(icon: KIcons.trash2, label: 'delete', onPressed: () {}),
-          ]),
-        ]),
-      ),
-    ]);
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              KPageTitle(
+                title: 'Desktop',
+                trail: [KCrumb(label: 'Home', onPressed: () {}, items: const [])],
+              ),
+              Expanded(
+                child: KTable<(String, String, String)>(
+                  columns: [
+                    KColumn(label: 'Name', cell: (_, f) => Text(f.$1)),
+                    KColumn(label: 'Kind', width: 100, muted: true, cell: (_, f) => Text(f.$2)),
+                    KColumn(label: 'Modified', width: 100, muted: true, cell: (_, f) => Text(f.$3)),
+                  ],
+                  rows: files,
+                  sortColumn: 0,
+                  onSort: (_, _) {},
+                  onPressed: (_) {},
+                  checkedOf: (f) => selection.checkedOf(f.$1),
+                ),
+              ),
+              KSelectionBar(
+                selection: selection,
+                actions: [
+                  KCommandButton(icon: KIcons.folderInput, label: 'move', onPressed: () {}),
+                  KCommandButton(icon: KIcons.trash2, label: 'delete', onPressed: () {}),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -434,22 +605,36 @@ class _Phone extends StatelessWidget {
   Widget _tile(BuildContext context, String id, {bool? checked}) {
     final size = _desktop.places[id]!.size;
     return switch (id) {
-      'Groceries.md' => KFileTile.text(name: id, title: 'Groceries', excerpt: 'Oat milk, lemons, rice, something for Friday', size: size, checked: checked, onPressed: () {}),
+      'Groceries.md' => KFileTile.text(
+        name: id,
+        title: 'Groceries',
+        excerpt: 'Oat milk, lemons, rice, something for Friday',
+        size: size,
+        checked: checked,
+        onPressed: () {},
+      ),
       'Allotment.jpg' => KFileTile.picture(name: id, image: picture, size: size, checked: checked, onPressed: () {}),
       'Trips' => KFileTile.folder(
-          name: id,
-          count: 7,
-          size: size,
-          checked: checked,
-          contents: const [
-            KFileIcon(swatch: KSwatchName.sky, icon: KIcons.image),
-            KFileIcon(swatch: KSwatchName.butter, icon: KIcons.stickyNote),
-            KFileIcon(type: 'PDF'),
-            KFileIcon(swatch: KSwatchName.rose, icon: KIcons.trainFront),
-          ],
-          onPressed: () {},
-        ),
-      'Lease 2026.pdf' => KFileTile.document(name: 'Lease 2026', type: 'PDF', detail: '3 pages · 28 Nov', size: size, checked: checked, onPressed: () {}),
+        name: id,
+        count: 7,
+        size: size,
+        checked: checked,
+        contents: const [
+          KFileIcon(swatch: KSwatchName.sky, icon: KIcons.image),
+          KFileIcon(swatch: KSwatchName.butter, icon: KIcons.stickyNote),
+          KFileIcon(type: 'PDF'),
+          KFileIcon(swatch: KSwatchName.rose, icon: KIcons.trainFront),
+        ],
+        onPressed: () {},
+      ),
+      'Lease 2026.pdf' => KFileTile.document(
+        name: 'Lease 2026',
+        type: 'PDF',
+        detail: '3 pages · 28 Nov',
+        size: size,
+        checked: checked,
+        onPressed: () {},
+      ),
       'Phone' => KAppTile(label: id, icon: KIcons.phone, swatch: KSwatchName.stone, size: size, onPressed: () {}),
       'Notes' => KAppTile(label: id, icon: KIcons.stickyNote, swatch: KSwatchName.butter, size: size, onPressed: () {}),
       _ => KAppTile(label: id, icon: KIcons.camera, swatch: KSwatchName.lilac, size: size, onPressed: () {}),
@@ -459,36 +644,63 @@ class _Phone extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget screen({required Widget body, required bool choosing}) => SizedBox(
-          width: 390,
-          child: KLayoutScope(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              KPageTitle(title: 'Desktop', trail: [KCrumb(label: 'Documents', onPressed: () {}, items: const [])]),
-              Expanded(child: body),
-              KFootBar(actions: [KIconButton(icon: KIcons.layoutGrid, tooltip: 'All apps', onPressed: () {})], search: const KSearchField()),
-            ]),
-          ),
-        );
-    Widget board({bool choosing = false}) => Builder(
-          builder: (context) => SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: KLayoutGrid.of(context).margin),
-          child: KTileBoard(
-            layoutOf: (_) => _desktop,
-            onArranged: (_) {},
-            onHoldHole: (column, row, _) async => showKSheet<void>(
-              context: context,
-              title: 'add here',
-              builder: (context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                KListRow(leading: const KFileIcon(swatch: KSwatchName.butter, icon: KIcons.stickyNote), title: const Text('New note'), subtitle: const Text('Untitled.md'), onPressed: () {}),
-                KListRow(leading: const KFileIcon(swatch: KSwatchName.sky, icon: KIcons.folderPlus), title: const Text('New folder'), subtitle: const Text('Opens in place'), onPressed: () {}),
-              ]),
+      width: 390,
+      child: KLayoutScope(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            KPageTitle(
+              title: 'Desktop',
+              trail: [KCrumb(label: 'Documents', onPressed: () {}, items: const [])],
             ),
-            tileBuilder: (context, id) => _tile(context, id, checked: choosing ? id == 'Trips' || id == 'Allotment.jpg' : null),
+            Expanded(child: body),
+            KFootBar(
+              actions: [KIconButton(icon: KIcons.layoutGrid, tooltip: 'All apps', onPressed: () {})],
+              search: const KSearchField(),
+            ),
+          ],
+        ),
+      ),
+    );
+    Widget board({bool choosing = false}) => Builder(
+      builder: (context) => SingleChildScrollView(
+        padding: EdgeInsets.symmetric(horizontal: KLayoutGrid.of(context).margin),
+        child: KTileBoard(
+          layoutOf: (_) => _desktop,
+          onArranged: (_) {},
+          onHoldHole: (column, row, _) async => showKSheet<void>(
+            context: context,
+            title: 'add here',
+            builder: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                KListRow(
+                  leading: const KFileIcon(swatch: KSwatchName.butter, icon: KIcons.stickyNote),
+                  title: const Text('New note'),
+                  subtitle: const Text('Untitled.md'),
+                  onPressed: () {},
+                ),
+                KListRow(
+                  leading: const KFileIcon(swatch: KSwatchName.sky, icon: KIcons.folderPlus),
+                  title: const Text('New folder'),
+                  subtitle: const Text('Opens in place'),
+                  onPressed: () {},
+                ),
+              ],
+            ),
           ),
-          ),
-        );
-    return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      screen(body: board(choosing: true), choosing: true),
-      screen(body: board(), choosing: false),
-    ]);
+          tileBuilder: (context, id) =>
+              _tile(context, id, checked: choosing ? id == 'Trips' || id == 'Allotment.jpg' : null),
+        ),
+      ),
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        screen(body: board(choosing: true), choosing: true),
+        screen(body: board(), choosing: false),
+      ],
+    );
   }
 }

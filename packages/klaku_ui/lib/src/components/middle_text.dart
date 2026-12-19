@@ -37,7 +37,13 @@ class KMiddleText extends StatelessWidget {
   /// [text] as it is shown in [width]: whole if it fits, otherwise as much
   /// of its start and end as fit around an ellipsis, the end keeping at
   /// least what follows its last dot.
-  static String fit(String text, double width, {required TextStyle style, TextScaler textScaler = TextScaler.noScaling, TextDirection textDirection = TextDirection.ltr}) {
+  static String fit(
+    String text,
+    double width, {
+    required TextStyle style,
+    TextScaler textScaler = TextScaler.noScaling,
+    TextDirection textDirection = TextDirection.ltr,
+  }) {
     final painter = TextPainter(textDirection: textDirection, textScaler: textScaler, maxLines: 1);
     bool fits(String s) {
       painter.text = TextSpan(text: s, style: style);

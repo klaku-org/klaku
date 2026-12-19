@@ -30,7 +30,11 @@ void main() {
 
   testWidgets('a screen reader hears the whole name', (tester) async {
     final semantics = tester.ensureSemantics();
-    await tester.pumpWidget(const KApp(home: Center(child: SizedBox(width: 120, child: KMiddleText(name)))));
+    await tester.pumpWidget(
+      const KApp(
+        home: Center(child: SizedBox(width: 120, child: KMiddleText(name))),
+      ),
+    );
     expect(find.bySemanticsLabel(name), findsOneWidget);
     semantics.dispose();
   });

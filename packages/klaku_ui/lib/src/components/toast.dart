@@ -128,9 +128,14 @@ class KToastsState extends State<KToasts> {
               switchOutCurve: KMotion.exit,
               transitionBuilder: (child, animation) => FadeTransition(
                 opacity: animation,
-                child: SlideTransition(position: Tween(begin: const Offset(0, 0.25), end: Offset.zero).animate(animation), child: child),
+                child: SlideTransition(
+                  position: Tween(begin: const Offset(0, 0.25), end: Offset.zero).animate(animation),
+                  child: child,
+                ),
               ),
-              child: toast == null ? const SizedBox.shrink() : _Toast(key: ObjectKey(toast), toast: toast, onHold: _hold, onDone: dismiss),
+              child: toast == null
+                  ? const SizedBox.shrink()
+                  : _Toast(key: ObjectKey(toast), toast: toast, onHold: _hold, onDone: dismiss),
             ),
           ),
         ),
@@ -163,35 +168,42 @@ class _Toast extends StatelessWidget {
               skipTraversal: true,
               onFocusChange: onHold,
               child: KTone.inverse(
-                child: Builder(builder: (context) {
-                  final theme = KlakuTheme.of(context);
-                  return Semantics(
-                    container: true,
-                    liveRegion: true,
-                    identifier: 'toast',
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(KSpace.s16, KSpace.s8, KSpace.s8, KSpace.s8),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(child: Text(toast.message, style: theme.typography.body.copyWith(color: theme.colors.ink))),
-                          if (toast.action case final action?) ...[
-                            const SizedBox(width: KSpace.s16),
-                            KButton(
-                              label: action,
-                              variant: KButtonVariant.ghost,
-                              semanticIdentifier: 'toast.action',
-                              onPressed: () {
-                                toast.onAction?.call();
-                                onDone();
-                              },
+                child: Builder(
+                  builder: (context) {
+                    final theme = KlakuTheme.of(context);
+                    return Semantics(
+                      container: true,
+                      liveRegion: true,
+                      identifier: 'toast',
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(KSpace.s16, KSpace.s8, KSpace.s8, KSpace.s8),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                toast.message,
+                                style: theme.typography.body.copyWith(color: theme.colors.ink),
+                              ),
                             ),
+                            if (toast.action case final action?) ...[
+                              const SizedBox(width: KSpace.s16),
+                              KButton(
+                                label: action,
+                                variant: KButtonVariant.ghost,
+                                semanticIdentifier: 'toast.action',
+                                onPressed: () {
+                                  toast.onAction?.call();
+                                  onDone();
+                                },
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
-                  );
-                }),
+                    );
+                  },
+                ),
               ),
             ),
           ),

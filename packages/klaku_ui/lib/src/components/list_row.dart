@@ -2,10 +2,10 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/widgets.dart';
 
 import '../app/localizations.dart';
-import '../foundation/icons.g.dart';
-import '../foundation/grid.dart';
-import '../foundation/metrics.dart';
 import '../foundation/colors.dart';
+import '../foundation/grid.dart';
+import '../foundation/icons.g.dart';
+import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 import '../theme/tone.dart';
 import 'button.dart';
@@ -91,9 +91,9 @@ class KListRow extends StatelessWidget {
   // Coloured, it is set on its swatch, and everything in it drawn so.
   @override
   Widget build(BuildContext context) => switch (swatch) {
-        null => _row(context),
-        final swatch => KTone.swatch(swatch, fill: false, child: Builder(builder: _row)),
-      };
+    null => _row(context),
+    final swatch => KTone.swatch(swatch, fill: false, child: Builder(builder: _row)),
+  };
 
   Widget _row(BuildContext context) {
     final theme = KlakuTheme.of(context);
@@ -112,14 +112,14 @@ class KListRow extends StatelessWidget {
 
     final content = Row(
       children: [
-        if (checked case final checked?) ...[
-          Tick(checked: checked),
-          const SizedBox(width: KSpace.s12),
-        ],
+        if (checked case final checked?) ...[Tick(checked: checked), const SizedBox(width: KSpace.s12)],
         if (leading case final leading?) ...[
           // An icon grows with a large name, so the two keep in proportion;
           // centred on the name and its line, which it marks together.
-          IconTheme.merge(data: IconThemeData(size: density.iconSize + (oneLine ? KSpace.s4 : 0)), child: leading),
+          IconTheme.merge(
+            data: IconThemeData(size: density.iconSize + (oneLine ? KSpace.s4 : 0)),
+            child: leading,
+          ),
           const SizedBox(width: KSpace.s12),
         ],
         Expanded(
@@ -141,7 +141,11 @@ class KListRow extends StatelessWidget {
                   ),
                   if (meta case final meta?) ...[
                     const SizedBox(width: KSpace.s12),
-                    DefaultTextStyle(style: typography.caption.copyWith(color: inkMuted), maxLines: 1, child: meta),
+                    DefaultTextStyle(
+                      style: typography.caption.copyWith(color: inkMuted),
+                      maxLines: 1,
+                      child: meta,
+                    ),
                   ],
                 ],
               ),
@@ -156,36 +160,38 @@ class KListRow extends StatelessWidget {
             ],
           ),
         ),
-        if (trailing case final trailing?) ...[
-          const SizedBox(width: KSpace.s12),
-          trailing,
-        ],
+        if (trailing case final trailing?) ...[const SizedBox(width: KSpace.s12), trailing],
       ],
     );
 
     final grid = KLayoutGrid.of(context);
     final pressable = onPressed != null || onContextMenu != null;
-    Widget surface({required EdgeInsetsGeometry padding, Color? color, Color? selectedColor, KSurfaceDecoration? decoration}) => KSurface(
-          semanticIdentifier: semanticIdentifier,
-          pressable: pressable,
-          onPressed: onPressed,
-          onContextMenu: onContextMenu,
-          selected: selected,
-          focusNode: focusNode,
-          enlargeHitArea: false,
-          semanticsButton: semanticsToggled == null,
-          semanticsToggled: semanticsToggled,
-          semanticsChecked: checked,
-          color: color,
-          ink: ink,
-          selectedColor: selectedColor,
-          decoration: decoration,
-          focusInset: true,
-          fadeWhenDisabled: false,
-          constraints: BoxConstraints(minHeight: density.minHitSize),
-          padding: padding,
-          child: content,
-        );
+    Widget surface({
+      required EdgeInsetsGeometry padding,
+      Color? color,
+      Color? selectedColor,
+      KSurfaceDecoration? decoration,
+    }) => KSurface(
+      semanticIdentifier: semanticIdentifier,
+      pressable: pressable,
+      onPressed: onPressed,
+      onContextMenu: onContextMenu,
+      selected: selected,
+      focusNode: focusNode,
+      enlargeHitArea: false,
+      semanticsButton: semanticsToggled == null,
+      semanticsToggled: semanticsToggled,
+      semanticsChecked: checked,
+      color: color,
+      ink: ink,
+      selectedColor: selectedColor,
+      decoration: decoration,
+      focusInset: true,
+      fadeWhenDisabled: false,
+      constraints: BoxConstraints(minHeight: density.minHitSize),
+      padding: padding,
+      child: content,
+    );
 
     // Filled with colour, a row is a tile, its corners a tile's and its words
     // a margin in from its edges, as a window's are; a KList sets it on the
@@ -253,7 +259,14 @@ class KListRow extends StatelessWidget {
 /// The words let presses through, so what is behind them can be a strip
 /// that moves a window.
 class KPageTitle extends StatelessWidget {
-  const KPageTitle({required this.title, this.onBack, this.actions = const [], this.trail = const [], this.underBar = false, super.key});
+  const KPageTitle({
+    required this.title,
+    this.onBack,
+    this.actions = const [],
+    this.trail = const [],
+    this.underBar = false,
+    super.key,
+  });
 
   final String title;
 
@@ -287,7 +300,10 @@ class KPageTitle extends StatelessWidget {
       children: [
         Padding(
           padding: EdgeInsetsDirectional.fromSTEB(gutter - KSpace.s4, KSpace.s8, gutter, 0),
-          child: Align(alignment: AlignmentDirectional.centerStart, child: KTrail(crumbs: trail)),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: KTrail(crumbs: trail),
+          ),
         ),
         _header(context, under: true),
       ],
@@ -318,7 +334,12 @@ class KPageTitle extends StatelessWidget {
       child: Row(
         children: [
           if (onBack case final back?) ...[
-            KIconButton(icon: KIcons.chevronLeft, tooltip: KLocalizations.of(context).back, semanticIdentifier: 'back', onPressed: back),
+            KIconButton(
+              icon: KIcons.chevronLeft,
+              tooltip: KLocalizations.of(context).back,
+              semanticIdentifier: 'back',
+              onPressed: back,
+            ),
             const SizedBox(width: KSpace.s4),
           ],
           Expanded(
@@ -347,10 +368,7 @@ class KPageTitle extends StatelessWidget {
               ],
             ),
           ),
-          if (actions.isNotEmpty) ...[
-            const SizedBox(width: KSpace.s8),
-            ...actions,
-          ],
+          if (actions.isNotEmpty) ...[const SizedBox(width: KSpace.s8), ...actions],
         ],
       ),
     );
@@ -370,12 +388,18 @@ class KSectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
     return Padding(
-      padding: padding ?? EdgeInsets.fromLTRB(KLayoutGrid.of(context).margin, KSpace.s24, KLayoutGrid.of(context).margin, KSpace.s8),
+      padding:
+          padding ??
+          EdgeInsets.fromLTRB(KLayoutGrid.of(context).margin, KSpace.s24, KLayoutGrid.of(context).margin, KSpace.s8),
       child: Semantics(
         header: true,
         child: Text(
           text.toUpperCase(),
-          style: theme.typography.micro.copyWith(color: theme.colors.inkMuted, fontWeight: FontWeight.w600, letterSpacing: 0.9),
+          style: theme.typography.micro.copyWith(
+            color: theme.colors.inkMuted,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.9,
+          ),
         ),
       ),
     );
@@ -395,8 +419,16 @@ class KDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = KlakuTheme.of(context).colors.rule;
     return vertical
-        ? Container(width: 1, margin: EdgeInsets.symmetric(vertical: indent), color: color)
-        : Container(height: 1, margin: EdgeInsets.symmetric(horizontal: indent), color: color);
+        ? Container(
+            width: 1,
+            margin: EdgeInsets.symmetric(vertical: indent),
+            color: color,
+          )
+        : Container(
+            height: 1,
+            margin: EdgeInsets.symmetric(horizontal: indent),
+            color: color,
+          );
   }
 }
 
@@ -417,7 +449,11 @@ class _RowDecoration extends Decoration {
 
   @override
   bool operator ==(Object other) =>
-      other is _RowDecoration && other.color == color && other.accent == accent && other.rule == rule && other.radius == radius;
+      other is _RowDecoration &&
+      other.color == color &&
+      other.accent == accent &&
+      other.rule == rule &&
+      other.radius == radius;
 
   @override
   int get hashCode => Object.hash(color, accent, rule, radius);
@@ -452,7 +488,10 @@ class _RowPainter extends BoxPainter {
     }
     canvas.restore();
     if (decoration.rule case final rule?) {
-      canvas.drawRect(Rect.fromLTRB(rect.left, rect.bottom - KStroke.hairline, rect.right, rect.bottom), Paint()..color = rule);
+      canvas.drawRect(
+        Rect.fromLTRB(rect.left, rect.bottom - KStroke.hairline, rect.right, rect.bottom),
+        Paint()..color = rule,
+      );
     }
   }
 }

@@ -11,11 +11,13 @@ void main() {
   });
 
   test('arranged, a width keeps its places, and a new thing goes at the foot', () {
-    final arranged = const FolderLayout().arranged(KTileLayout(4, {
-      'c': const KTilePlace(KTileSize.small, 0, 0),
-      'a': const KTilePlace(KTileSize.medium, 2, 0),
-      'b': const KTilePlace(KTileSize.small, 0, 1),
-    }));
+    final arranged = const FolderLayout().arranged(
+      KTileLayout(4, {
+        'c': const KTilePlace(KTileSize.small, 0, 0),
+        'a': const KTilePlace(KTileSize.medium, 2, 0),
+        'b': const KTilePlace(KTileSize.small, 0, 1),
+      }),
+    );
     final layout = arranged.layoutFor(4, [...shown, ('d', KTileSize.small)]);
     expect(layout.places['c'], const KTilePlace(KTileSize.small, 0, 0));
     expect(layout.places['a'], const KTilePlace(KTileSize.medium, 2, 0));
@@ -23,11 +25,13 @@ void main() {
   });
 
   test('a width not arranged on is fitted from the nearest that was', () {
-    final arranged = const FolderLayout().arranged(KTileLayout(4, {
-      'c': const KTilePlace(KTileSize.small, 0, 0),
-      'a': const KTilePlace(KTileSize.medium, 1, 0),
-      'b': const KTilePlace(KTileSize.small, 3, 0),
-    }));
+    final arranged = const FolderLayout().arranged(
+      KTileLayout(4, {
+        'c': const KTilePlace(KTileSize.small, 0, 0),
+        'a': const KTilePlace(KTileSize.medium, 1, 0),
+        'b': const KTilePlace(KTileSize.small, 3, 0),
+      }),
+    );
     expect(arranged.layoutFor(6, shown).readingOrder, ['c', 'a', 'b']);
     expect(arranged.places.keys, [4]);
   });
@@ -53,11 +57,19 @@ void main() {
     final layout = FolderLayout.fromJson({
       'sizes': {'a': 'huge', 'b': 'small'},
       'swatches': {'a': 'teal'},
-      'places': {'4': {'a': [0, 0], 'b': 'here'}, 'many': {}},
+      'places': {
+        '4': {
+          'a': [0, 0],
+          'b': 'here',
+        },
+        'many': <String, Object?>{},
+      },
     });
     expect(layout.sizes, {'b': KTileSize.small});
     expect(layout.swatches, isEmpty);
-    expect(layout.places, {4: {'a': (0, 0)}});
+    expect(layout.places, {
+      4: {'a': (0, 0)},
+    });
     expect(FolderLayout.fromJson('nonsense').places, isEmpty);
   });
 }

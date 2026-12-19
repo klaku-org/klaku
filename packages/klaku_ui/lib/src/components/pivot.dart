@@ -94,7 +94,11 @@ class _KPivotState extends State<KPivot> {
           },
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: EdgeInsetsDirectional.only(start: grid.margin - KLayoutGrid.tight, end: grid.margin, top: grid.margin),
+            padding: EdgeInsetsDirectional.only(
+              start: grid.margin - KLayoutGrid.tight,
+              end: grid.margin,
+              top: grid.margin,
+            ),
             child: Semantics(
               role: SemanticsRole.tabBar,
               identifier: widget.semanticIdentifier,
@@ -140,7 +144,11 @@ class _KPivotState extends State<KPivot> {
             controller: _pages,
             onChanged: (i) => _show(i, move: false),
             children: [
-              for (final item in widget.items) Semantics(role: SemanticsRole.tabPanel, child: Builder(builder: item.builder)),
+              for (final item in widget.items)
+                Semantics(
+                  role: SemanticsRole.tabPanel,
+                  child: Builder(builder: item.builder),
+                ),
             ],
           ),
         ),

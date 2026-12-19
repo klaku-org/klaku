@@ -28,14 +28,21 @@ void main(List<String> args) {
       word = fields['word'];
       final frequency = int.parse(fields['f']!);
       final flags = fields['flags'] ?? '';
-      if (frequency < _least || fields['possibly_offensive'] == 'true' || flags == 'offensive' || flags == 'nonword') continue;
+      if (frequency < _least || fields['possibly_offensive'] == 'true' || flags == 'offensive' || flags == 'nonword') {
+        continue;
+      }
       if (!RegExp(r"^[\p{L}'-]+$", unicode: true).hasMatch(fields['word']!)) continue;
       words.add((word!, frequency));
     } else if (line.startsWith('  shortcut=') && word != null) {
       final target = fields['shortcut']!;
-      if (target.replaceAll("'", '').toLowerCase() == word.toLowerCase() && target != word) shortcuts.add((word, target));
+      if (target.replaceAll("'", '').toLowerCase() == word.toLowerCase() && target != word) {
+        shortcuts.add((word, target));
+      }
     }
   }
   words.sort((a, b) => b.$2.compareTo(a.$2));
-  stdout.writeAll([for (final (w, f) in words) '$w $f\n', for (final (typed, target) in shortcuts) '$typed =$target\n']);
+  stdout.writeAll([
+    for (final (w, f) in words) '$w $f\n',
+    for (final (typed, target) in shortcuts) '$typed =$target\n',
+  ]);
 }

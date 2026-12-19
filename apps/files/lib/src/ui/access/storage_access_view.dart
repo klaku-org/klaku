@@ -10,10 +10,11 @@ class StorageAccessView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => KAsk(
-        title: 'Your files, all of them',
-        reason: 'Klaku Files shows the files on your phone, and moves, renames and throws '
-            'them away as you ask, so it needs your leave to use your storage.',
-        action: 'Allow access',
-        onAction: onAllow,
-      );
+    title: 'Your files, all of them',
+    reason:
+        'Klaku Files shows the files on your phone, and moves, renames and throws '
+        'them away as you ask, so it needs your leave to use your storage.',
+    action: 'Allow access',
+    onAction: onAllow,
+  );
 }

@@ -18,10 +18,10 @@ enum KCaption {
 
   /// Its name, in the app's language.
   String labelIn(KLocalizations words) => switch (this) {
-        minimize => words.minimize,
-        maximize => words.maximize,
-        close => words.close,
-      };
+    minimize => words.minimize,
+    maximize => words.maximize,
+    close => words.close,
+  };
 }
 
 /// A window's minimize, maximize or close, for a window that draws its own
@@ -65,7 +65,8 @@ class KCaptionButton extends StatelessWidget {
     final colors = KlakuTheme.of(context).colors;
     final ink = colors.ink;
     final close = caption == KCaption.close;
-    bool lit(Set<WidgetState> states) => close && (states.contains(WidgetState.hovered) || states.contains(WidgetState.pressed));
+    bool lit(Set<WidgetState> states) =>
+        close && (states.contains(WidgetState.hovered) || states.contains(WidgetState.pressed));
     return KTooltip(
       message: caption.labelIn(KLocalizations.of(context)),
       child: KSurface(
@@ -80,8 +81,8 @@ class KCaptionButton extends StatelessWidget {
         fillFor: (states) => !lit(states)
             ? colors.stateLayer(states, on: ink)
             : states.contains(WidgetState.pressed)
-                ? Color.alphaBlend(colors.onDanger.withValues(alpha: 0.15), colors.danger)
-                : colors.danger,
+            ? Color.alphaBlend(colors.onDanger.withValues(alpha: 0.15), colors.danger)
+            : colors.danger,
         inkFor: (states) => lit(states) ? colors.onDanger : ink,
         borderRadius: BorderRadius.only(topRight: corner),
         width: width,

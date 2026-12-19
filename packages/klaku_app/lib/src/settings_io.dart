@@ -81,7 +81,10 @@ class FileSettings implements SettingsSource {
       try {
         await file.parent.create(recursive: true);
         if (cancelled) return;
-        changes = file.parent.watch().where((e) => e.path == file.path).listen((_) async => emit(KlakuSettings.fromJson(await _json(file))), onError: (_) {});
+        changes = file.parent
+            .watch()
+            .where((e) => e.path == file.path)
+            .listen((_) async => emit(KlakuSettings.fromJson(await _json(file))), onError: (_) {});
       } on FileSystemException {
         // A folder that cannot be watched: what this app writes still shows.
       }

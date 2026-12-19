@@ -26,9 +26,9 @@ KSwatchName swatchOf(Entry entry) =>
       FolderEntry() => KSwatchName.sky,
       TextEntry() => KSwatchName.butter,
       AppEntry(:final colourImage, :final image) => switch (colourImage ?? image) {
-          final picture? => KPictureSwatch.known(picture) ?? KSwatchName.stone,
-          null => KSwatchName.stone,
-        },
+        final picture? => KPictureSwatch.known(picture) ?? KSwatchName.stone,
+        null => KSwatchName.stone,
+      },
       PictureEntry() || DocumentEntry() => KSwatchName.stone,
     };
 
@@ -45,83 +45,90 @@ Widget entryTile(
   final id = 'entry.${entry.name}';
   return switch (entry) {
     FolderEntry(:final name, :final count, :final contents) => KFileTile.folder(
-        name: name,
-        count: count,
-        contents: [for (final mark in contents.take(KFileTile.shownContents)) markIcon(mark)],
-        swatch: swatch,
-        size: size,
-        checked: checked,
-        onPressed: onPressed,
-        onContextMenu: onContextMenu,
-        semanticIdentifier: id,
-      ),
+      name: name,
+      count: count,
+      contents: [for (final mark in contents.take(KFileTile.shownContents)) markIcon(mark)],
+      swatch: swatch,
+      size: size,
+      checked: checked,
+      onPressed: onPressed,
+      onContextMenu: onContextMenu,
+      semanticIdentifier: id,
+    ),
     TextEntry(:final name, :final title, :final excerpt) => KFileTile.text(
-        name: name,
-        title: title,
-        excerpt: excerpt,
-        swatch: swatch,
-        size: size,
-        checked: checked,
-        onPressed: onPressed,
-        onContextMenu: onContextMenu,
-        semanticIdentifier: id,
-      ),
+      name: name,
+      title: title,
+      excerpt: excerpt,
+      swatch: swatch,
+      size: size,
+      checked: checked,
+      onPressed: onPressed,
+      onContextMenu: onContextMenu,
+      semanticIdentifier: id,
+    ),
     PictureEntry(:final name, image: final image?) => KFileTile.picture(
-        name: name,
-        image: image,
-        size: size,
-        checked: checked,
-        onPressed: onPressed,
-        onContextMenu: onContextMenu,
-        semanticIdentifier: id,
-      ),
+      name: name,
+      image: image,
+      size: size,
+      checked: checked,
+      onPressed: onPressed,
+      onContextMenu: onContextMenu,
+      semanticIdentifier: id,
+    ),
     // A picture not yet drawn small is shown as a document of its type.
     PictureEntry() || DocumentEntry() => KFileTile.document(
-        name: entry.stem,
-        type: entry.extension.isEmpty ? '?' : entry.extension,
-        detail: entry is DocumentEntry ? entry.detail : null,
-        swatch: swatch,
-        size: size,
-        checked: checked,
-        onPressed: onPressed,
-        onContextMenu: onContextMenu,
-        semanticIdentifier: id,
-      ),
+      name: entry.stem,
+      type: entry.extension.isEmpty ? '?' : entry.extension,
+      detail: entry is DocumentEntry ? entry.detail : null,
+      swatch: swatch,
+      size: size,
+      checked: checked,
+      onPressed: onPressed,
+      onContextMenu: onContextMenu,
+      semanticIdentifier: id,
+    ),
     // Its icon's colour, once it is known, where none was chosen.
     AppEntry(:final label, :final icon, :final image, :final tinted, :final colourImage, :final count) => KAppTile(
-        label: label,
-        icon: icon,
-        image: image,
-        tintImage: tinted,
-        colourImage: colourImage,
-        count: count,
-        swatch: entry.swatch,
-        size: size,
-        checked: checked,
-        onPressed: onPressed,
-        onContextMenu: onContextMenu,
-        semanticIdentifier: id,
-      ),
+      label: label,
+      icon: icon,
+      image: image,
+      tintImage: tinted,
+      colourImage: colourImage,
+      count: count,
+      swatch: entry.swatch,
+      size: size,
+      checked: checked,
+      onPressed: onPressed,
+      onContextMenu: onContextMenu,
+      semanticIdentifier: id,
+    ),
   };
 }
 
 /// An entry's small mark, for a row.
 Widget entryIcon(Entry entry) => switch (entry) {
-      AppEntry(:final icon, :final image, :final tinted, :final colourImage) => KAppIcon(swatch: entry.swatch, icon: icon, image: image, tintImage: tinted, colourImage: colourImage),
-      PictureEntry(:final image?) => KFileIcon(image: image),
-      FolderEntry() => KFileIcon(swatch: swatchOf(entry), icon: KIcons.folder),
-      TextEntry() => KFileIcon(swatch: swatchOf(entry), icon: KIcons.stickyNote),
-      PictureEntry() || DocumentEntry() => entry.extension.isEmpty ? const KFileIcon(icon: KIcons.file) : KFileIcon(type: entry.extension),
-    };
+  AppEntry(:final icon, :final image, :final tinted, :final colourImage) => KAppIcon(
+    swatch: entry.swatch,
+    icon: icon,
+    image: image,
+    tintImage: tinted,
+    colourImage: colourImage,
+  ),
+  PictureEntry(:final image?) => KFileIcon(image: image),
+  FolderEntry() => KFileIcon(swatch: swatchOf(entry), icon: KIcons.folder),
+  TextEntry() => KFileIcon(swatch: swatchOf(entry), icon: KIcons.stickyNote),
+  PictureEntry() ||
+  DocumentEntry() => entry.extension.isEmpty ? const KFileIcon(icon: KIcons.file) : KFileIcon(type: entry.extension),
+};
 
 /// A folder tile's mark for one of the things in it.
 KFileIcon markIcon(EntryMark mark) => switch (mark) {
-      EntryMark.folder => const KFileIcon(swatch: KSwatchName.sky, icon: KIcons.folder),
-      EntryMark.text => const KFileIcon(swatch: KSwatchName.butter, icon: KIcons.stickyNote),
-      EntryMark.picture => const KFileIcon(swatch: KSwatchName.rose, icon: KIcons.image),
-      EntryMark.document => const KFileIcon(icon: KIcons.fileText),
-      EntryMark.app => const KFileIcon(swatch: KSwatchName.lilac, icon: KIcons.appWindow),
-    };
+  EntryMark.folder => const KFileIcon(swatch: KSwatchName.sky, icon: KIcons.folder),
+  EntryMark.text => const KFileIcon(swatch: KSwatchName.butter, icon: KIcons.stickyNote),
+  EntryMark.picture => const KFileIcon(swatch: KSwatchName.rose, icon: KIcons.image),
+  EntryMark.document => const KFileIcon(icon: KIcons.fileText),
+  EntryMark.app => const KFileIcon(swatch: KSwatchName.lilac, icon: KIcons.appWindow),
+};
 
 /// When [entry] last changed, as people say it: `2 days ago`.
 String? modifiedOf(BuildContext context, Entry entry) {
@@ -143,15 +150,21 @@ String entryDetail(BuildContext context, Entry entry) {
 
 /// An entry as a row of a list: its mark, its name cut in the middle where
 /// it is long, and what it is.
-KListRow entryRow(BuildContext context, Entry entry, {VoidCallback? onPressed, ValueChanged<Offset>? onContextMenu, bool? checked}) => KListRow(
-      leading: entryIcon(entry),
-      title: KMiddleText(entry is AppEntry ? entry.label : entry.name),
-      subtitle: Text(entryDetail(context, entry)),
-      checked: checked,
-      onPressed: onPressed,
-      onContextMenu: onContextMenu,
-      semanticIdentifier: 'entry.${entry.name}',
-    );
+KListRow entryRow(
+  BuildContext context,
+  Entry entry, {
+  VoidCallback? onPressed,
+  ValueChanged<Offset>? onContextMenu,
+  bool? checked,
+}) => KListRow(
+  leading: entryIcon(entry),
+  title: KMiddleText(entry is AppEntry ? entry.label : entry.name),
+  subtitle: Text(entryDetail(context, entry)),
+  checked: checked,
+  onPressed: onPressed,
+  onContextMenu: onContextMenu,
+  semanticIdentifier: 'entry.${entry.name}',
+);
 
 /// What is picked up and dropped elsewhere: things in the folder open, by
 /// name.

@@ -4,9 +4,9 @@ import '../app/localizations.dart';
 import '../components/button.dart';
 import '../components/page.dart';
 import '../foundation/grid.dart';
-import '../interaction/async_press.dart';
 import '../foundation/icons.g.dart';
 import '../foundation/metrics.dart';
+import '../interaction/async_press.dart';
 import '../theme/theme.dart';
 
 /// A setting whose control goes under its name, ruled off as a row is: a
@@ -28,14 +28,17 @@ class KSetting extends StatelessWidget {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
     return DecoratedBox(
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: colors.rule))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: colors.rule)),
+      ),
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: KLayoutGrid.of(context).margin, vertical: theme.density.rowPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(title, style: theme.typography.name.copyWith(color: colors.ink)),
-            if (description case final description?) Text(description, style: theme.typography.caption.copyWith(color: colors.inkMuted)),
+            if (description case final description?)
+              Text(description, style: theme.typography.caption.copyWith(color: colors.inkMuted)),
             const SizedBox(height: KSpace.s8),
             child,
           ],
@@ -50,7 +53,14 @@ class KSetting extends StatelessWidget {
 /// does it. [done] ticks it, and a screen reader hears so. The step to do
 /// now gives its action the primary button; the rest, secondary.
 class KStep extends StatelessWidget {
-  const KStep({required this.number, required this.title, required this.done, required this.action, this.body, super.key});
+  const KStep({
+    required this.number,
+    required this.title,
+    required this.done,
+    required this.action,
+    this.body,
+    super.key,
+  });
 
   final int number;
   final String title;
@@ -72,8 +82,14 @@ class KStep extends StatelessWidget {
               children: [
                 Text('$number', style: theme.typography.title.copyWith(color: colors.accentInk)),
                 const SizedBox(width: KSpace.s12),
-                Expanded(child: Text(title, style: theme.typography.title.copyWith(color: colors.ink))),
-                if (done) Semantics(label: KLocalizations.of(context).done, child: Icon(KIcons.check, color: colors.accentInk)),
+                Expanded(
+                  child: Text(title, style: theme.typography.title.copyWith(color: colors.ink)),
+                ),
+                if (done)
+                  Semantics(
+                    label: KLocalizations.of(context).done,
+                    child: Icon(KIcons.check, color: colors.accentInk),
+                  ),
               ],
             ),
           ),
@@ -111,6 +127,7 @@ class KConfirmInline extends StatelessWidget {
 
   /// Lower case, as chrome is: `forget`.
   final String confirmLabel;
+
   /// The way out; `keep`, in the app's language, when null.
   final String? cancelLabel;
 
@@ -131,7 +148,13 @@ class KConfirmInline extends StatelessWidget {
       liveRegion: true,
       child: Row(
         children: [
-          Expanded(child: Text(question, style: theme.typography.body.copyWith(color: theme.colors.ink), overflow: TextOverflow.ellipsis)),
+          Expanded(
+            child: Text(
+              question,
+              style: theme.typography.body.copyWith(color: theme.colors.ink),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
           KButton(
             label: cancelLabel ?? KLocalizations.of(context).keep,
             variant: KButtonVariant.ghost,
@@ -182,7 +205,10 @@ class KField extends StatelessWidget {
           const SizedBox(height: KSpace.s4),
           Semantics(
             liveRegion: error != null,
-            child: Text(under, style: theme.typography.bodySmall.copyWith(color: error != null ? colors.dangerInk : colors.inkMuted)),
+            child: Text(
+              under,
+              style: theme.typography.bodySmall.copyWith(color: error != null ? colors.dangerInk : colors.inkMuted),
+            ),
           ),
         ],
       ],
@@ -215,13 +241,21 @@ class KAsk extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Semantics(header: true, child: Text(title, style: theme.typography.title.copyWith(color: theme.colors.ink))),
+            Semantics(
+              header: true,
+              child: Text(title, style: theme.typography.title.copyWith(color: theme.colors.ink)),
+            ),
             const SizedBox(height: KSpace.s12),
             Text(reason, style: theme.typography.body.copyWith(color: theme.colors.inkMuted)),
             const SizedBox(height: KSpace.s24),
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: KButton(label: action, variant: KButtonVariant.primary, semanticIdentifier: 'ask.allow', onPressed: onAction),
+              child: KButton(
+                label: action,
+                variant: KButtonVariant.primary,
+                semanticIdentifier: 'ask.allow',
+                onPressed: onAction,
+              ),
             ),
           ],
         ),

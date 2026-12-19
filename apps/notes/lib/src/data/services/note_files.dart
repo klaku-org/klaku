@@ -16,7 +16,7 @@ import 'package:file/file.dart';
 /// keyed by file name.
 class NoteFiles {
   NoteFiles({required this.fs, required String folder, required this.layoutPath})
-      : folder = fs.directory(folder).absolute.path;
+    : folder = fs.directory(folder).absolute.path;
 
   final FileSystem fs;
 

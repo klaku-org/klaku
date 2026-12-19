@@ -2,13 +2,13 @@ import 'dart:io';
 
 import 'package:file/local.dart';
 import 'package:flutter/widgets.dart';
-import 'package:klaku_ui/klaku_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/data/repositories/note_store.dart';
 import 'package:klaku_notes/src/data/repositories/settings_store.dart';
 import 'package:klaku_notes/src/data/services/note_files.dart';
 import 'package:klaku_notes/src/ui/mobile/mobile_app.dart';
 import 'package:klaku_notes/src/ui/mobile/mobile_app_view_model.dart';
+import 'package:klaku_ui/klaku_ui.dart';
 
 void main() {
   late NoteStore store;
@@ -19,7 +19,11 @@ void main() {
       final root = await Directory.systemTemp.createTemp('klaku_mobile_app_widget_test');
       addTearDown(() => root.delete(recursive: true));
       store = await NoteStore.open(
-        NoteFiles(fs: const LocalFileSystem(), folder: '${root.path}/Notes', layoutPath: '${root.path}/state/notes.json'),
+        NoteFiles(
+          fs: const LocalFileSystem(),
+          folder: '${root.path}/Notes',
+          layoutPath: '${root.path}/state/notes.json',
+        ),
       );
     });
     addTearDown(() => store.dispose());

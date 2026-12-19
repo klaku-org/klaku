@@ -19,8 +19,8 @@ class DesktopWindow {
     Size? buffer,
     Rect? crop,
     this.parts = const [],
-  })  : buffer = buffer ?? Size.zero,
-        crop = crop ?? Rect.zero;
+  }) : buffer = buffer ?? Size.zero,
+       crop = crop ?? Rect.zero;
 
   /// The height of the title bar the desktop draws over a window that does
   /// not draw its own.
@@ -58,20 +58,20 @@ class DesktopWindow {
   final List<DesktopSurface> parts;
 
   DesktopWindow withParts(List<DesktopSurface> parts) => DesktopWindow(
-        id: id,
-        title: title,
-        frame: frame,
-        appId: appId,
-        decorated: decorated,
-        focused: focused,
-        maximized: maximized,
-        tiled: tiled,
-        minimized: minimized,
-        live: live,
-        buffer: buffer,
-        crop: crop,
-        parts: parts,
-      );
+    id: id,
+    title: title,
+    frame: frame,
+    appId: appId,
+    decorated: decorated,
+    focused: focused,
+    maximized: maximized,
+    tiled: tiled,
+    minimized: minimized,
+    live: live,
+    buffer: buffer,
+    crop: crop,
+    parts: parts,
+  );
 
   /// Where the program's window is, under the title bar if there is one.
   Rect get content => decorated ? Rect.fromLTRB(frame.left, frame.top + titleHeight, frame.right, frame.bottom) : frame;
@@ -94,14 +94,34 @@ class DesktopWindow {
       listEquals(other.parts, parts);
 
   @override
-  int get hashCode => Object.hash(id, title, appId, frame, decorated, focused, maximized, tiled, minimized, live, buffer, crop, Object.hashAll(parts));
+  int get hashCode => Object.hash(
+    id,
+    title,
+    appId,
+    frame,
+    decorated,
+    focused,
+    maximized,
+    tiled,
+    minimized,
+    live,
+    buffer,
+    crop,
+    Object.hashAll(parts),
+  );
 }
 
 /// A surface placed on the desk, in logical pixels: a menu or a tooltip, or
 /// a part of a window on a surface of its own.
 @immutable
 class DesktopSurface {
-  const DesktopSurface({required this.id, required this.rect, required this.buffer, required this.crop, this.live = true});
+  const DesktopSurface({
+    required this.id,
+    required this.rect,
+    required this.buffer,
+    required this.crop,
+    this.live = true,
+  });
 
   final int id;
   final Rect rect;
@@ -110,7 +130,13 @@ class DesktopSurface {
   final bool live;
 
   @override
-  bool operator ==(Object other) => other is DesktopSurface && other.id == id && other.rect == rect && other.buffer == buffer && other.crop == crop && other.live == live;
+  bool operator ==(Object other) =>
+      other is DesktopSurface &&
+      other.id == id &&
+      other.rect == rect &&
+      other.buffer == buffer &&
+      other.crop == crop &&
+      other.live == live;
 
   @override
   int get hashCode => Object.hash(id, rect, buffer, crop, live);
@@ -128,7 +154,11 @@ class DesktopState {
   final DateTime now;
 
   @override
-  bool operator ==(Object other) => other is DesktopState && listEquals(other.windows, windows) && listEquals(other.popups, popups) && other.now == now;
+  bool operator ==(Object other) =>
+      other is DesktopState &&
+      listEquals(other.windows, windows) &&
+      listEquals(other.popups, popups) &&
+      other.now == now;
 
   @override
   int get hashCode => Object.hash(Object.hashAll(windows), Object.hashAll(popups), now);

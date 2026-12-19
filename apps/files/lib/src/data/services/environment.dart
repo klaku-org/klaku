@@ -6,8 +6,8 @@ import 'ejector.dart';
 import 'folder_files.dart';
 import 'opener.dart';
 import 'places.dart';
-import 'settings_file.dart';
 import 'sample_home.dart';
+import 'settings_file.dart';
 import 'trash.dart';
 import 'wallpaper.dart';
 

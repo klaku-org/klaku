@@ -1,6 +1,0 @@
-analyzer:
-  exclude:
-    - build/**
-    - web/**
-    - linux/**
-include: package:flutter_lints/flutter.yaml

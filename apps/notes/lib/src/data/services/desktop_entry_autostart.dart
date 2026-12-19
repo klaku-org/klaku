@@ -21,8 +21,10 @@ class DesktopEntryAutostart implements Autostart {
   /// The program the entry starts: this one, wherever it is installed.
   final String executable;
 
-  static DesktopEntryAutostart locate() =>
-      DesktopEntryAutostart(File('${AppDirs.autostart.path}/org.klaku.Notes.desktop'), executable: Platform.resolvedExecutable);
+  static DesktopEntryAutostart locate() => DesktopEntryAutostart(
+    File('${AppDirs.autostart.path}/org.klaku.Notes.desktop'),
+    executable: Platform.resolvedExecutable,
+  );
 
   @override
   bool get isEnabled => entry.existsSync() || _oldEntry.existsSync();

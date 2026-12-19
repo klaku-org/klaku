@@ -38,7 +38,9 @@ class _RunningDotsState extends State<RunningDots> with SingleTickerProviderStat
       width: double.infinity,
       child: AnimatedBuilder(
         animation: _running,
-        builder: (context, _) => CustomPaint(painter: _Dots(_running.value, rtl: rtl, still: still, color: widget.color)),
+        builder: (context, _) => CustomPaint(
+          painter: _Dots(_running.value, rtl: rtl, still: still, color: widget.color),
+        ),
       ),
     );
   }
@@ -71,7 +73,7 @@ class _Dots extends CustomPainter {
     }
     for (var i = 0; i < count; i++) {
       // Each a little behind the one before.
-      final local = (t * 1.6 - i * 0.07);
+      final local = t * 1.6 - i * 0.07;
       if (local < 0 || local > 1) continue;
       // Fast, slow through the middle, fast again.
       final x = 0.5 + (local - 0.5) * (local - 0.5) * (local - 0.5) * 4 + (local - 0.5) * 0.3;
@@ -87,9 +89,9 @@ class _Dots extends CustomPainter {
 /// A button's [content] while what its press started runs: kept for its
 /// size, hidden, with dots running across it in [ink].
 Widget busyOver(Widget content, Color ink) => Stack(
-        alignment: Alignment.center,
-        children: [
-          Opacity(opacity: 0, child: content),
-          Positioned(left: 0, right: 0, child: RunningDots(color: ink)),
-        ],
-      );
+  alignment: Alignment.center,
+  children: [
+    Opacity(opacity: 0, child: content),
+    Positioned(left: 0, right: 0, child: RunningDots(color: ink)),
+  ],
+);

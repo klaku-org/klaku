@@ -19,10 +19,10 @@ class Settings {
   final TextSize textSize;
 
   Settings copyWith({String? notesDir, NoteColor? defaultColor, TextSize? textSize}) => Settings(
-        notesDir: notesDir ?? this.notesDir,
-        defaultColor: defaultColor ?? this.defaultColor,
-        textSize: textSize ?? this.textSize,
-      );
+    notesDir: notesDir ?? this.notesDir,
+    defaultColor: defaultColor ?? this.defaultColor,
+    textSize: textSize ?? this.textSize,
+  );
 
   @override
   bool operator ==(Object other) =>

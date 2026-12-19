@@ -17,7 +17,14 @@ void main() {
     'KCommandButton': KCommandButton(icon: KIcons.plus, label: 'new', semanticIdentifier: 'it', onPressed: () {}),
     'KCheckbox': KCheckbox(value: false, label: 'On', semanticIdentifier: 'it', onChanged: (_) {}),
     'KSwitch': KSwitch(value: false, semanticLabel: 'On', semanticIdentifier: 'it', onChanged: (_) {}),
-    'KSegmented': KSegmented<int>(segments: const [KSegment(value: 1, label: 'one', semanticIdentifier: 'it'), KSegment(value: 2, label: 'two')], selected: 2, onChanged: (_) {}),
+    'KSegmented': KSegmented<int>(
+      segments: const [
+        KSegment(value: 1, label: 'one', semanticIdentifier: 'it'),
+        KSegment(value: 2, label: 'two'),
+      ],
+      selected: 2,
+      onChanged: (_) {},
+    ),
     'KSwatchPicker': KSwatchPicker<KSwatchName>(
       values: KSwatchName.values,
       selected: KSwatchName.sky,
@@ -31,26 +38,81 @@ void main() {
     'KAppTile': KAppTile(label: 'Phone', swatch: KSwatchName.sky, semanticIdentifier: 'it', onPressed: () {}),
     'KMenuItem': KMenuItem(label: 'Settings…', semanticIdentifier: 'it', onPressed: () {}),
     'KTextField': const KTextField(placeholder: 'Search', semanticIdentifier: 'it'),
-    'KRadioGroup': KRadioGroup<int>(choices: const [KRadio(value: 1, label: 'one', semanticIdentifier: 'it'), KRadio(value: 2, label: 'two')], selected: 1, onChanged: (_) {}),
+    'KRadioGroup': KRadioGroup<int>(
+      choices: const [
+        KRadio(value: 1, label: 'one', semanticIdentifier: 'it'),
+        KRadio(value: 2, label: 'two'),
+      ],
+      selected: 1,
+      onChanged: (_) {},
+    ),
     'KSlider': KSlider(label: 'Size', value: 0.5, semanticIdentifier: 'it', onChanged: (_) {}),
-    'KSelect': KSelect<int>(label: 'Size', values: const [1, 2], selected: 1, labelOf: (v) => '$v', semanticIdentifier: 'it', onChanged: (_) {}),
+    'KSelect': KSelect<int>(
+      label: 'Size',
+      values: const [1, 2],
+      selected: 1,
+      labelOf: (v) => '$v',
+      semanticIdentifier: 'it',
+      onChanged: (_) {},
+    ),
     'KSearchField': const KSearchField(semanticIdentifier: 'it'),
     'KLink': KLink('klaku.org', semanticIdentifier: 'it', onPressed: () {}),
-    'KCrumb': KPageTitle(title: 'Lisbon', trail: [KCrumb(label: 'Trips', semanticIdentifier: 'it', onPressed: () {})]),
-    'KCrumb menu': KPageTitle(title: 'Lisbon', trail: [KCrumb(label: 'Trips', semanticIdentifier: 'trips', items: const [], onPressed: () {})]),
-    'KSidebarItem': KSidebar(label: 'Places', sections: [KSidebarSection(items: [KSidebarItem(label: 'Desktop', icon: KIcons.layoutGrid, semanticIdentifier: 'it', onPressed: () {})])]),
-    'KFileTile': SizedBox(width: 120, height: 120, child: KFileTile.folder(name: 'Trips', semanticIdentifier: 'it', onPressed: () {})),
-    'KTable': SizedBox(width: 400, height: 120, child: KTable<String>(columns: [KColumn(label: 'Name', cell: (_, r) => Text(r))], rows: const ['Taxes.ods'], identifierOf: (_) => 'it', onPressed: (_) {})),
-    'KSelectionBar': KSelectionBar(selection: KSelection<String>()..start('a'), semanticIdentifier: 'it', actions: const []),
+    'KCrumb': KPageTitle(
+      title: 'Lisbon',
+      trail: [KCrumb(label: 'Trips', semanticIdentifier: 'it', onPressed: () {})],
+    ),
+    'KCrumb menu': KPageTitle(
+      title: 'Lisbon',
+      trail: [KCrumb(label: 'Trips', semanticIdentifier: 'trips', items: const [], onPressed: () {})],
+    ),
+    'KSidebarItem': KSidebar(
+      label: 'Places',
+      sections: [
+        KSidebarSection(
+          items: [KSidebarItem(label: 'Desktop', icon: KIcons.layoutGrid, semanticIdentifier: 'it', onPressed: () {})],
+        ),
+      ],
+    ),
+    'KFileTile': SizedBox(
+      width: 120,
+      height: 120,
+      child: KFileTile.folder(name: 'Trips', semanticIdentifier: 'it', onPressed: () {}),
+    ),
+    'KTable': SizedBox(
+      width: 400,
+      height: 120,
+      child: KTable<String>(
+        columns: [KColumn(label: 'Name', cell: (_, r) => Text(r))],
+        rows: const ['Taxes.ods'],
+        identifierOf: (_) => 'it',
+        onPressed: (_) {},
+      ),
+    ),
+    'KSelectionBar': KSelectionBar(
+      selection: KSelection<String>()..start('a'),
+      semanticIdentifier: 'it',
+      actions: const [],
+    ),
   };
 
   for (final MapEntry(key: name, value: component) in components.entries) {
     testWidgets('$name is named on the node that is acted on', (tester) async {
       final semantics = tester.ensureSemantics();
-      await tester.pumpWidget(KApp(home: Center(child: SizedBox(width: 400, height: 200, child: Center(child: component)))));
+      await tester.pumpWidget(
+        KApp(
+          home: Center(
+            child: SizedBox(width: 400, height: 200, child: Center(child: component)),
+          ),
+        ),
+      );
       final node = tester.getSemantics(find.bySemanticsIdentifier(name == 'KCrumb menu' ? 'trips.menu' : 'it'));
       final data = node.getSemanticsData();
-      final acts = [SemanticsAction.tap, SemanticsAction.focus, SemanticsAction.increase, SemanticsAction.longPress].any(data.hasAction);
+      final acts = [
+        SemanticsAction.tap,
+        SemanticsAction.focus,
+        SemanticsAction.increase,
+        SemanticsAction.longPress,
+      ].any(data.hasAction);
       expect(acts, isTrue, reason: '$name: #it is on a node with nothing to do');
       semantics.dispose();
     });
@@ -58,11 +120,15 @@ void main() {
 
   test('every component that is pressed or changed takes a semanticIdentifier', () {
     final missing = <String>[];
-    for (final file in Directory('lib/src/components').listSync().whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+    for (final file in Directory(
+      'lib/src/components',
+    ).listSync().whereType<File>().where((f) => f.path.endsWith('.dart'))) {
       final source = file.readAsStringSync();
       for (final match in RegExp(r'^class (K\w+)[^{]*\{(.*?)^\}', multiLine: true, dotAll: true).allMatches(source)) {
         final (name, body) = (match[1]!, match[2]!);
-        final acts = RegExp(r'final (VoidCallback|KPressCallback|ValueChanged<[^>]+>)\?? (onPressed|onChanged|onSelected);').hasMatch(body);
+        final acts = RegExp(
+          r'final (VoidCallback|KPressCallback|ValueChanged<[^>]+>)\?? (onPressed|onChanged|onSelected);',
+        ).hasMatch(body);
         final named = body.contains('semanticIdentifier') || body.contains('identifierOf');
         if (acts && !named) missing.add('$name (${file.path})');
       }
@@ -73,18 +139,26 @@ void main() {
   group('a choice is one Tab stop, the arrows choosing', () {
     testWidgets('segments', (tester) async {
       var selected = 2;
-      await tester.pumpWidget(KApp(
-        home: StatefulBuilder(
-          builder: (context, setState) => Column(children: [
-            KSegmented<int>(
-              segments: const [KSegment(value: 1, label: 'one'), KSegment(value: 2, label: 'two'), KSegment(value: 3, label: 'three')],
-              selected: selected,
-              onChanged: (v) => setState(() => selected = v),
+      await tester.pumpWidget(
+        KApp(
+          home: StatefulBuilder(
+            builder: (context, setState) => Column(
+              children: [
+                KSegmented<int>(
+                  segments: const [
+                    KSegment(value: 1, label: 'one'),
+                    KSegment(value: 2, label: 'two'),
+                    KSegment(value: 3, label: 'three'),
+                  ],
+                  selected: selected,
+                  onChanged: (v) => setState(() => selected = v),
+                ),
+                KButton(label: 'after', onPressed: () {}),
+              ],
             ),
-            KButton(label: 'after', onPressed: () {}),
-          ]),
+          ),
         ),
-      ));
+      );
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
       expect(Focus.of(tester.element(find.text('two'))).hasFocus, isTrue, reason: 'Tab lands on the chosen one');
@@ -106,18 +180,23 @@ void main() {
 
     testWidgets('right to left, the arrows are mirrored', (tester) async {
       var selected = 1;
-      await tester.pumpWidget(KApp(
-        home: Directionality(
-          textDirection: TextDirection.rtl,
-          child: StatefulBuilder(
-            builder: (context, setState) => KSegmented<int>(
-              segments: const [KSegment(value: 1, label: 'one'), KSegment(value: 2, label: 'two')],
-              selected: selected,
-              onChanged: (v) => setState(() => selected = v),
+      await tester.pumpWidget(
+        KApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: StatefulBuilder(
+              builder: (context, setState) => KSegmented<int>(
+                segments: const [
+                  KSegment(value: 1, label: 'one'),
+                  KSegment(value: 2, label: 'two'),
+                ],
+                selected: selected,
+                onChanged: (v) => setState(() => selected = v),
+              ),
             ),
           ),
         ),
-      ));
+      );
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
       await tester.pump();
@@ -129,12 +208,16 @@ void main() {
     final field = FocusNode();
     addTearDown(field.dispose);
     var pressed = 0;
-    await tester.pumpWidget(KApp(
-      home: Column(children: [
-        KTextField(focusNode: field, placeholder: 'Type'),
-        KButton(label: 'hello', takesFocus: false, onPressed: () => pressed++),
-      ]),
-    ));
+    await tester.pumpWidget(
+      KApp(
+        home: Column(
+          children: [
+            KTextField(focusNode: field, placeholder: 'Type'),
+            KButton(label: 'hello', takesFocus: false, onPressed: () => pressed++),
+          ],
+        ),
+      ),
+    );
     field.requestFocus();
     await tester.pump();
     await tester.tap(find.text('hello'));

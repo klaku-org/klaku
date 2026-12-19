@@ -21,7 +21,13 @@ import 'keyboard_state.dart';
 /// to know where a sentence starts, and takes the platform's word for it
 /// whenever the cursor moves.
 class KeyboardViewModel extends ChangeNotifier {
-  KeyboardViewModel({required this.input, Future<Words>? words, Future<List<KEmojiGroup>>? emoji, this.personal, this.settings}) {
+  KeyboardViewModel({
+    required this.input,
+    Future<Words>? words,
+    Future<List<KEmojiGroup>>? emoji,
+    this.personal,
+    this.settings,
+  }) {
     _events = input.events.listen(_heard);
     personal?.addListener(_keptChanged);
     settings?.addListener(_keptChanged);
@@ -98,18 +104,21 @@ class KeyboardViewModel extends ChangeNotifier {
 
   /// What the keyboard shows now, for the view to draw.
   KeyboardState get state => KeyboardState(
-        field: _field,
-        page: _page,
-        shift: _shift,
-        suggestions: _suggestions,
-        typed: _typed,
-        correction: _correction,
-        own: {for (final word in _suggestions) if (isOwn(word)) word},
-        forgetting: _forgetting,
-        emoji: _emoji,
-        recent: _chosen.recent,
-        tones: _chosen.tones,
-      );
+    field: _field,
+    page: _page,
+    shift: _shift,
+    suggestions: _suggestions,
+    typed: _typed,
+    correction: _correction,
+    own: {
+      for (final word in _suggestions)
+        if (isOwn(word)) word,
+    },
+    forgetting: _forgetting,
+    emoji: _emoji,
+    recent: _chosen.recent,
+    tones: _chosen.tones,
+  );
 
   /// The text before the cursor, as last known.
   String _before = '';
@@ -265,7 +274,10 @@ class KeyboardViewModel extends ChangeNotifier {
     final now = clock.now();
     final last = _lastSpace;
     // Two spaces after a word end a sentence, in prose.
-    if (_field.kind == FieldKind.text && last != null && now.difference(last) < doublePress && _wordThenSpace.hasMatch(_before)) {
+    if (_field.kind == FieldKind.text &&
+        last != null &&
+        now.difference(last) < doublePress &&
+        _wordThenSpace.hasMatch(_before)) {
       _write('. ', replacing: 1);
       return;
     }

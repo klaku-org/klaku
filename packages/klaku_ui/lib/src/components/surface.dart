@@ -100,26 +100,26 @@ class KSurface extends StatelessWidget {
     this.focusInset = false,
     this.fadeWhenDisabled = true,
     super.key,
-  })  : onPressed = null,
-        onLongPress = null,
-        onContextMenu = null,
-        pressScale = null,
-        focusAsHighlight = false,
-        pressable = false,
-        selected = false,
-        focusNode = null,
-        autofocus = false,
-        takesFocus = true,
-        semanticLabel = null,
-        semanticIdentifier = null,
-        semanticsButton = false,
-        semanticsToggled = null,
-        semanticsChecked = null,
-        semanticsRole = null,
-        semanticsValue = null,
-        focusableWhenDisabled = false,
-        semanticsHint = null,
-        enlargeHitArea = false;
+  }) : onPressed = null,
+       onLongPress = null,
+       onContextMenu = null,
+       pressScale = null,
+       focusAsHighlight = false,
+       pressable = false,
+       selected = false,
+       focusNode = null,
+       autofocus = false,
+       takesFocus = true,
+       semanticLabel = null,
+       semanticIdentifier = null,
+       semanticsButton = false,
+       semanticsToggled = null,
+       semanticsChecked = null,
+       semanticsRole = null,
+       semanticsValue = null,
+       focusableWhenDisabled = false,
+       semanticsHint = null,
+       enlargeHitArea = false;
 
   final Widget child;
   final VoidCallback? onPressed;
@@ -214,7 +214,11 @@ class KSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     if (states case final states?) return _face(context, states);
     if (!pressable) {
-      return Semantics(container: true, selected: selected ? true : null, child: _face(context, {if (selected) WidgetState.selected}));
+      return Semantics(
+        container: true,
+        selected: selected ? true : null,
+        child: _face(context, {if (selected) WidgetState.selected}),
+      );
     }
     return KPressable(
       onPressed: onPressed,
@@ -241,7 +245,9 @@ class KSurface extends StatelessWidget {
   Widget _face(BuildContext context, Set<WidgetState> given) {
     final colors = KlakuTheme.of(context).colors;
     final motion = KMotion.of(context);
-    final states = focusAsHighlight && given.isFocused ? {...given.where((s) => s != WidgetState.focused), WidgetState.hovered} : given;
+    final states = focusAsHighlight && given.isFocused
+        ? {...given.where((s) => s != WidgetState.focused), WidgetState.hovered}
+        : given;
     final ink = inkFor?.call(states) ?? this.ink ?? colors.ink;
     final Color fill;
     if (fillFor case final fillFor?) {
@@ -259,10 +265,14 @@ class KSurface extends StatelessWidget {
       constraints: constraints,
       padding: padding,
       alignment: alignment,
-      decoration: decoration?.call(fill, states) ?? BoxDecoration(color: fill, borderRadius: borderRadius, border: border),
+      decoration:
+          decoration?.call(fill, states) ?? BoxDecoration(color: fill, borderRadius: borderRadius, border: border),
       child: DefaultTextStyle.merge(
         style: TextStyle(color: ink),
-        child: IconTheme.merge(data: IconThemeData(color: ink), child: child),
+        child: IconTheme.merge(
+          data: IconThemeData(color: ink),
+          child: child,
+        ),
       ),
     );
     if (fadeWhenDisabled) face = Opacity(opacity: states.isDisabled ? 0.4 : 1, child: face);
@@ -273,7 +283,12 @@ class KSurface extends StatelessWidget {
       child: face,
     );
     if (pressScale case final scale?) {
-      face = AnimatedScale(scale: states.contains(WidgetState.pressed) ? scale : 1, duration: motion.fast, curve: KMotion.enter, child: face);
+      face = AnimatedScale(
+        scale: states.contains(WidgetState.pressed) ? scale : 1,
+        duration: motion.fast,
+        curve: KMotion.enter,
+        child: face,
+      );
     }
     return face;
   }

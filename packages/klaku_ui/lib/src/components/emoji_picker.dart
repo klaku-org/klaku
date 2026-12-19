@@ -15,7 +15,13 @@ import 'surface.dart';
 ///
 /// Nothing in it takes the focus from the field typed into.
 class KEmojiPicker extends StatefulWidget {
-  const KEmojiPicker({required this.groups, required this.recent, required this.shown, required this.onEmoji, super.key});
+  const KEmojiPicker({
+    required this.groups,
+    required this.recent,
+    required this.shown,
+    required this.onEmoji,
+    super.key,
+  });
 
   /// Unicode's groups of emoji, those the system draws.
   final List<KEmojiGroup> groups;
@@ -65,7 +71,8 @@ class _KEmojiPickerState extends State<KEmojiPicker> {
   List<_Section> get _sections => [
     if (widget.recent.isNotEmpty) (name: 'recent', icon: KIcons.clock, emoji: widget.recent, recent: true),
     for (final group in widget.groups)
-      if (group.emoji.isNotEmpty) (name: group.name.toLowerCase(), icon: _icons[group.name] ?? KIcons.smile, emoji: group.emoji, recent: false),
+      if (group.emoji.isNotEmpty)
+        (name: group.name.toLowerCase(), icon: _icons[group.name] ?? KIcons.smile, emoji: group.emoji, recent: false),
   ];
 
   static const _icons = {
@@ -163,8 +170,14 @@ class _KEmojiPickerState extends State<KEmojiPicker> {
                         ),
                       ),
                       SliverGrid(
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: columns, mainAxisExtent: KEmojiPicker.cell),
-                        delegate: SliverChildBuilderDelegate((context, i) => cell(section.emoji[i], recent: section.recent), childCount: section.emoji.length),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: columns,
+                          mainAxisExtent: KEmojiPicker.cell,
+                        ),
+                        delegate: SliverChildBuilderDelegate(
+                          (context, i) => cell(section.emoji[i], recent: section.recent),
+                          childCount: section.emoji.length,
+                        ),
                       ),
                     ],
                   ],
@@ -205,7 +218,11 @@ class _KEmojiPickerState extends State<KEmojiPicker> {
                         ExcludeSemantics(excluding: _held != null, child: grid),
                         if (_held case (final emoji, final rect)) ...[
                           Positioned.fill(
-                            child: GestureDetector(behavior: HitTestBehavior.opaque, excludeFromSemantics: true, onTap: () => setState(() => _held = null)),
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              excludeFromSemantics: true,
+                              onTap: () => setState(() => _held = null),
+                            ),
                           ),
                           _Tones(
                             emoji: emoji,
@@ -235,7 +252,14 @@ class _KEmojiPickerState extends State<KEmojiPicker> {
 /// [emoji] and its five tones in a row that floats over where it was held,
 /// above it where there is room, and within the picker.
 class _Tones extends StatelessWidget {
-  const _Tones({required this.emoji, required this.over, required this.width, required this.room, required this.style, required this.onChosen});
+  const _Tones({
+    required this.emoji,
+    required this.over,
+    required this.width,
+    required this.room,
+    required this.style,
+    required this.onChosen,
+  });
 
   final KEmoji emoji;
   final Rect over;

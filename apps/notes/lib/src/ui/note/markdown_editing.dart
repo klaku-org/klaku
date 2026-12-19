@@ -65,7 +65,8 @@ class ContinueListsFormatter extends TextInputFormatter {
     final selection = oldValue.selection;
     if (!selection.isValid) return newValue;
     final caret = selection.start;
-    final typedNewline = newValue.text == oldValue.text.replaceRange(selection.start, selection.end, '\n') &&
+    final typedNewline =
+        newValue.text == oldValue.text.replaceRange(selection.start, selection.end, '\n') &&
         newValue.selection == TextSelection.collapsed(offset: caret + 1);
     if (!typedNewline) return newValue;
 
@@ -101,11 +102,13 @@ class ContinueListsFormatter extends TextInputFormatter {
   }
 
   bool _inCode(String text, int at) {
-    bool inCode(List<md.Block> blocks) => blocks.any((block) => switch (block) {
-          md.CodeBlock(:final start, :final end) => start < at && at <= end,
-          md.ListItem(:final children) || md.Quote(:final children) => inCode(children),
-          _ => false,
-        });
+    bool inCode(List<md.Block> blocks) => blocks.any(
+      (block) => switch (block) {
+        md.CodeBlock(:final start, :final end) => start < at && at <= end,
+        md.ListItem(:final children) || md.Quote(:final children) => inCode(children),
+        _ => false,
+      },
+    );
     return inCode(md.parseMarkdown(text));
   }
 }

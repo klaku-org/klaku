@@ -25,8 +25,8 @@ class NotesAppViewModel extends ChangeNotifier {
     this._autostart,
     this._relaunch,
     void Function(String message)? warn,
-  })  : settings = settings ?? SettingsStore.memory(),
-        _warn = warn ?? debugPrint {
+  }) : settings = settings ?? SettingsStore.memory(),
+       _warn = warn ?? debugPrint {
     _store.addListener(_closeVanished);
   }
 
@@ -96,7 +96,12 @@ class NotesAppViewModel extends ChangeNotifier {
       return;
     }
     _list = AppWindow(
-      _platform.createWindow(role: WindowRole.main, size: const Size(360, 520), title: 'Klaku Notes', onCloseRequested: closeList),
+      _platform.createWindow(
+        role: WindowRole.main,
+        size: const Size(360, 520),
+        title: 'Klaku Notes',
+        onCloseRequested: closeList,
+      ),
       NotesListViewModel(store: _store),
     );
     notifyListeners();
@@ -193,7 +198,12 @@ class NotesAppViewModel extends ChangeNotifier {
     _store.setOpen(note.id, open: true);
     _notes[note.id] = AppWindow(
       window,
-      NoteViewModel(book: _store, id: note.id, host: WindowNoteHost(window, frameless: _platform.frameless), autofocus: autofocus),
+      NoteViewModel(
+        book: _store,
+        id: note.id,
+        host: WindowNoteHost(window, frameless: _platform.frameless),
+        autofocus: autofocus,
+      ),
     );
     notifyListeners();
   }
@@ -226,12 +236,15 @@ class NotesAppViewModel extends ChangeNotifier {
       window.dispose();
     }
     await _store.delete(id);
-    _quitIfDone();
+    await _quitIfDone();
   }
 
   /// A note deleted outside the app takes its window with it.
   void _closeVanished() {
-    final gone = [for (final id in _notes.keys) if (_store[id] == null) id];
+    final gone = [
+      for (final id in _notes.keys)
+        if (_store[id] == null) id,
+    ];
     if (gone.isEmpty) return;
     final windows = [for (final id in gone) _notes.remove(id)!];
     notifyListeners();
@@ -260,4 +273,3 @@ class AppWindow<T extends ChangeNotifier> {
     viewModel.dispose();
   }
 }
-

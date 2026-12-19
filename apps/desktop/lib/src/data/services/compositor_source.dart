@@ -61,12 +61,12 @@ class CompositorSource implements WindowSource {
 
   @override
   void maximize(int id, {required bool maximized, required Size size}) => _requests.send({
-        'type': 'maximize',
-        'textureId': id,
-        'maximized': maximized,
-        'width': size.width.round(),
-        'height': size.height.round(),
-      });
+    'type': 'maximize',
+    'textureId': id,
+    'maximized': maximized,
+    'width': size.width.round(),
+    'height': size.height.round(),
+  });
 
   @override
   void showContent(List<(int, Rect)> content, {required int? focused}) {
@@ -74,7 +74,13 @@ class CompositorSource implements WindowSource {
     final message = {
       'windows': [
         for (final (id, rect) in content)
-          {'textureId': id, 'x': rect.left * ratio, 'y': rect.top * ratio, 'width': rect.width * ratio, 'height': rect.height * ratio},
+          {
+            'textureId': id,
+            'x': rect.left * ratio,
+            'y': rect.top * ratio,
+            'width': rect.width * ratio,
+            'height': rect.height * ratio,
+          },
       ],
       'focused': ?focused,
     };
@@ -99,13 +105,14 @@ class CompositorSource implements WindowSource {
 /// The compositor's report of its windows, popups and subsurfaces.
 @visibleForTesting
 Clients parseClients(Map<Object?, Object?> message) {
-  double number(Map<Object?, Object?> entry, String key, [double fallback = 0]) => (entry[key] as num?)?.toDouble() ?? fallback;
+  double number(Map<Object?, Object?> entry, String key, [double fallback = 0]) =>
+      (entry[key] as num?)?.toDouble() ?? fallback;
   Rect crop(Map<Object?, Object?> entry, Size buffer) => Rect.fromLTWH(
-        number(entry, 'cropX'),
-        number(entry, 'cropY'),
-        number(entry, 'cropWidth', buffer.width),
-        number(entry, 'cropHeight', buffer.height),
-      );
+    number(entry, 'cropX'),
+    number(entry, 'cropY'),
+    number(entry, 'cropWidth', buffer.width),
+    number(entry, 'cropHeight', buffer.height),
+  );
 
   return Clients(
     windows: [

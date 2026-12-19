@@ -18,28 +18,30 @@ Map<String, Rgb> _colours(KBrightness b, KContrast c) {
   final page = resolveRoles(brightness: b, contrast: c, tone: KToneSpec.page(b));
   return {
     for (final role in KRole.values) 'role.${role.name}': page[role]!,
-    for (final name in KSwatchName.values) ...() {
-      final paper = resolveRoles(brightness: b, contrast: c, tone: KToneSpec.swatch(name, b));
-      return {
-        'swatch.${name.name}.paper': paper[KRole.background]!,
-        'swatch.${name.name}.ink': paper[KRole.ink]!,
-        'swatch.${name.name}.inkMuted': paper[KRole.inkMuted]!,
-        'swatch.${name.name}.rule': paper[KRole.rule]!,
-        'swatch.${name.name}.mark': resolveMark(name, b, c, page[KRole.background]!),
-      };
-    }(),
+    for (final name in KSwatchName.values)
+      ...() {
+        final paper = resolveRoles(brightness: b, contrast: c, tone: KToneSpec.swatch(name, b));
+        return {
+          'swatch.${name.name}.paper': paper[KRole.background]!,
+          'swatch.${name.name}.ink': paper[KRole.ink]!,
+          'swatch.${name.name}.inkMuted': paper[KRole.inkMuted]!,
+          'swatch.${name.name}.rule': paper[KRole.rule]!,
+          'swatch.${name.name}.mark': resolveMark(name, b, c, page[KRole.background]!),
+        };
+      }(),
   };
 }
 
 /// Each scheme as a Design Tokens (DTCG 2025.10) file, by file name: for a
 /// design tool, or anything that is not Flutter.
 Map<String, String> designTokenFiles() => {
-      for (final MapEntry(key: name, value: (b, c)) in _schemes.entries) 'klaku.$name.tokens.json': _dtcg(_colours(b, c)),
-    };
+  for (final MapEntry(key: name, value: (b, c)) in _schemes.entries) 'klaku.$name.tokens.json': _dtcg(_colours(b, c)),
+};
 
 String _dtcg(Map<String, Rgb> colours) {
   final root = <String, Object?>{
-    r'$description': 'Klaku\'s colours and type, from klaku_ui (lib/src/tokens). Written by tool/tokens.dart; do not edit.',
+    r'$description':
+        'Klaku\'s colours and type, from klaku_ui (lib/src/tokens). Written by tool/tokens.dart; do not edit.',
     'typography': {
       for (final MapEntry(key: name, value: s) in kTypeScale.entries)
         name: {
@@ -81,9 +83,14 @@ String _px(double v) => '${v == v.roundToDouble() ? v.round() : v}px';
 /// light, and dark where the system prefers it, each with more contrast
 /// where it asks.
 String cssTokens() {
-  String kebab(String path) => path.replaceAllMapped(RegExp('[A-Z]'), (m) => '-${m[0]!.toLowerCase()}').replaceAll('.', '-').replaceFirst('role-', '');
+  String kebab(String path) => path
+      .replaceAllMapped(RegExp('[A-Z]'), (m) => '-${m[0]!.toLowerCase()}')
+      .replaceAll('.', '-')
+      .replaceFirst('role-', '');
   String block(String selector, String indent, KBrightness b, KContrast c) {
-    final lines = [for (final MapEntry(key: path, value: rgb) in _colours(b, c).entries) '$indent  --k-${kebab(path)}: ${rgb.css};'];
+    final lines = [
+      for (final MapEntry(key: path, value: rgb) in _colours(b, c).entries) '$indent  --k-${kebab(path)}: ${rgb.css};',
+    ];
     return '$indent$selector {\n${lines.join('\n')}\n$indent}';
   }
 

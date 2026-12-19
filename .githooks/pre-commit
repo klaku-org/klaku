@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Before a commit: analysis and tests, of what it touches. An app's own
+# Before a commit: the format of the Dart files staged, then analysis and
+# tests, of what it touches. An app's own
 # changes test that app and the Widgetbook, which shows its views; a shared
 # package's, the workspace's pubspec or lockfile, or the flake test
 # everything that could lean on them; the compositor's, or the flake's,
@@ -18,7 +19,7 @@ if ! command -v flutter >/dev/null; then
   exit 1
 fi
 
-all=(packages/klaku_agent packages/klaku_ui packages/klaku_ui/widgetbook packages/klaku_window apps/calculator apps/desktop apps/files apps/keyboard apps/notes)
+all=(packages/klaku_agent packages/klaku_app packages/klaku_ui packages/klaku_ui/widgetbook packages/klaku_window apps/calculator apps/desktop apps/files apps/keyboard apps/notes)
 compositor=0
 targets=()
 while IFS= read -r path; do
@@ -36,6 +37,13 @@ while IFS= read -r path; do
       ;;
   esac
 done < <(git diff --cached --name-only)
+
+mapfile -t dart_files < <(git diff --cached --name-only --diff-filter=ACMR -- '*.dart' ':!*.g.dart')
+if [ ${#dart_files[@]} -gt 0 ]; then
+  echo "pre-commit: checking the format of ${#dart_files[@]} Dart files"
+  dart format --output=none --set-exit-if-changed "${dart_files[@]}" >/dev/null ||
+    { echo "pre-commit: unformatted; run dart format on them" >&2; exit 1; }
+fi
 
 if [ "$compositor" = 1 ]; then
   echo "pre-commit: linting and testing compositor"

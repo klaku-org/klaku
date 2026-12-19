@@ -7,13 +7,20 @@ void main() {
 
   Future<List<String>> pump(WidgetTester tester, double width) async {
     final went = <String>[];
-    await tester.pumpWidget(KApp(
-      density: KDensity.compact,
-      home: Align(
-        alignment: Alignment.topLeft,
-        child: SizedBox(width: width, child: KTrail(crumbs: [for (final n in names) KCrumb(label: n, onPressed: () => went.add(n))])),
+    await tester.pumpWidget(
+      KApp(
+        density: KDensity.compact,
+        home: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: width,
+            child: KTrail(
+              crumbs: [for (final n in names) KCrumb(label: n, onPressed: () => went.add(n))],
+            ),
+          ),
+        ),
       ),
-    ));
+    );
     return went;
   }
 
@@ -43,18 +50,30 @@ void main() {
     expect(find.text('Home'), findsNothing);
   });
 
-  Future<void> pumpHere(WidgetTester tester, double width, {List<String> above = names}) => tester.pumpWidget(KApp(
-        density: KDensity.compact,
-        home: Align(
-          alignment: Alignment.topLeft,
-          child: SizedBox(width: width, child: KTrail(here: 'Porto', crumbs: [for (final n in above) KCrumb(label: n, onPressed: () {})])),
+  Future<void> pumpHere(WidgetTester tester, double width, {List<String> above = names}) => tester.pumpWidget(
+    KApp(
+      density: KDensity.compact,
+      home: Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: width,
+          child: KTrail(
+            here: 'Porto',
+            crumbs: [for (final n in above) KCrumb(label: n, onPressed: () {})],
+          ),
         ),
-      ));
+      ),
+    ),
+  );
 
   testWidgets('a trail can end in the place itself, words and not a button', (tester) async {
     await pumpHere(tester, 800);
     expect(find.text('Porto'), findsOneWidget);
-    expect(tester.getTopLeft(find.text('Porto')).dx, greaterThan(tester.getTopLeft(find.text('Lisbon')).dx), reason: 'after the steps');
+    expect(
+      tester.getTopLeft(find.text('Porto')).dx,
+      greaterThan(tester.getTopLeft(find.text('Lisbon')).dx),
+      reason: 'after the steps',
+    );
     final semantics = tester.getSemantics(find.text('Porto'));
     expect(semantics.flagsCollection.isButton, isFalse);
   });

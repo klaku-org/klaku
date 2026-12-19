@@ -19,7 +19,8 @@ class SystemAppearance {
   static const none = SystemAppearance();
 
   @override
-  bool operator ==(Object other) => other is SystemAppearance && other.accent == accent && other.highContrast == highContrast;
+  bool operator ==(Object other) =>
+      other is SystemAppearance && other.accent == accent && other.highContrast == highContrast;
 
   @override
   int get hashCode => Object.hash(accent, highContrast);

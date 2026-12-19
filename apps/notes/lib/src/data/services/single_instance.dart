@@ -11,11 +11,11 @@ import 'note_files.dart';
 class SingleInstance {
   SingleInstance._(this._server, this._socket) {
     _server?.listen((client) {
-      client.cast<List<int>>().transform(utf8.decoder).transform(const LineSplitter()).listen(
-            _requests.add,
-            onError: (Object _) {},
-            cancelOnError: true,
-          );
+      client
+          .cast<List<int>>()
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .listen(_requests.add, onError: (Object _) {}, cancelOnError: true);
     });
   }
 

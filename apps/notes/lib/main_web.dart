@@ -61,7 +61,8 @@ Size _pageSize() {
 }
 
 const _notes = {
-  'Welcome.md': '# Welcome\n'
+  'Welcome.md':
+      '# Welcome\n'
       'Each note is a window of its own. Drag one by its bar, resize it from an edge, '
       'and close it when you are done; the list keeps every note.\n\n'
       'Start a note with # and a space to give it a title. On your computer, each note '
@@ -76,6 +77,13 @@ const _layouts = <String, Object?>{
   'Welcome.md': {'color': 'yellow', 'open': true, 'width': 320.0, 'height': 280.0, 'x': 64.0, 'y': 56.0},
   'Groceries.md': {'color': 'green', 'open': true, 'width': 260.0, 'height': 240.0, 'x': 420.0, 'y': 150.0},
   'Markdown.md': {'color': 'pink', 'open': true, 'width': 280.0, 'height': 220.0, 'x': 140.0, 'y': 390.0},
-  'Untitled 2026-12-08 09.15.md': {'color': 'blue', 'open': true, 'width': 240.0, 'height': 160.0, 'x': 470.0, 'y': 440.0},
+  'Untitled 2026-12-08 09.15.md': {
+    'color': 'blue',
+    'open': true,
+    'width': 240.0,
+    'height': 160.0,
+    'x': 470.0,
+    'y': 440.0,
+  },
   'Book club.md': {'color': 'purple', 'open': false, 'width': 280.0, 'height': 280.0},
 };

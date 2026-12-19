@@ -29,17 +29,19 @@ class ResizeFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!enabled) return outside > 0 ? Padding(padding: EdgeInsets.all(outside), child: child) : child;
     Widget grip(WindowEdge edge, MouseCursor cursor) => Listener(
-          behavior: HitTestBehavior.opaque,
-          onPointerDown: (event) {
-            if (event.buttons == kPrimaryButton) onResize(edge);
-          },
-          child: MouseRegion(cursor: cursor),
-        );
+      behavior: HitTestBehavior.opaque,
+      onPointerDown: (event) {
+        if (event.buttons == kPrimaryButton) onResize(edge);
+      },
+      child: MouseRegion(cursor: cursor),
+    );
     final edge = outside > 0 ? outside : _edge;
     final corner = outside > 0 ? outside + _corner - _edge : _corner;
     return Stack(
       children: [
-        Positioned.fill(child: Padding(padding: EdgeInsets.all(outside), child: child)),
+        Positioned.fill(
+          child: Padding(padding: EdgeInsets.all(outside), child: child),
+        ),
         // The rule of the ground the window is on, a note's on its paper: it
         // parts two windows of one colour, dark ones too.
         Positioned.fill(
@@ -48,25 +50,69 @@ class ResizeFrame extends StatelessWidget {
           right: outside,
           bottom: outside,
           child: IgnorePointer(
-            child: DecoratedBox(decoration: BoxDecoration(border: Border.fromBorderSide(BorderSide(color: KlakuTheme.of(context).colors.rule)))),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border.fromBorderSide(BorderSide(color: KlakuTheme.of(context).colors.rule)),
+              ),
+            ),
           ),
         ),
-        Positioned(left: corner, right: corner, top: 0, height: edge,
-            child: grip(WindowEdge.north, SystemMouseCursors.resizeUp)),
-        Positioned(left: corner, right: corner, bottom: 0, height: edge,
-            child: grip(WindowEdge.south, SystemMouseCursors.resizeDown)),
-        Positioned(top: corner, bottom: corner, left: 0, width: edge,
-            child: grip(WindowEdge.west, SystemMouseCursors.resizeLeft)),
-        Positioned(top: corner, bottom: corner, right: 0, width: edge,
-            child: grip(WindowEdge.east, SystemMouseCursors.resizeRight)),
-        Positioned(left: 0, top: 0, width: corner, height: edge,
-            child: grip(WindowEdge.northWest, SystemMouseCursors.resizeUpLeft)),
-        Positioned(right: 0, top: 0, width: corner, height: edge,
-            child: grip(WindowEdge.northEast, SystemMouseCursors.resizeUpRight)),
-        Positioned(left: 0, bottom: 0, width: corner, height: corner,
-            child: grip(WindowEdge.southWest, SystemMouseCursors.resizeDownLeft)),
-        Positioned(right: 0, bottom: 0, width: corner, height: corner,
-            child: grip(WindowEdge.southEast, SystemMouseCursors.resizeDownRight)),
+        Positioned(
+          left: corner,
+          right: corner,
+          top: 0,
+          height: edge,
+          child: grip(WindowEdge.north, SystemMouseCursors.resizeUp),
+        ),
+        Positioned(
+          left: corner,
+          right: corner,
+          bottom: 0,
+          height: edge,
+          child: grip(WindowEdge.south, SystemMouseCursors.resizeDown),
+        ),
+        Positioned(
+          top: corner,
+          bottom: corner,
+          left: 0,
+          width: edge,
+          child: grip(WindowEdge.west, SystemMouseCursors.resizeLeft),
+        ),
+        Positioned(
+          top: corner,
+          bottom: corner,
+          right: 0,
+          width: edge,
+          child: grip(WindowEdge.east, SystemMouseCursors.resizeRight),
+        ),
+        Positioned(
+          left: 0,
+          top: 0,
+          width: corner,
+          height: edge,
+          child: grip(WindowEdge.northWest, SystemMouseCursors.resizeUpLeft),
+        ),
+        Positioned(
+          right: 0,
+          top: 0,
+          width: corner,
+          height: edge,
+          child: grip(WindowEdge.northEast, SystemMouseCursors.resizeUpRight),
+        ),
+        Positioned(
+          left: 0,
+          bottom: 0,
+          width: corner,
+          height: corner,
+          child: grip(WindowEdge.southWest, SystemMouseCursors.resizeDownLeft),
+        ),
+        Positioned(
+          right: 0,
+          bottom: 0,
+          width: corner,
+          height: corner,
+          child: grip(WindowEdge.southEast, SystemMouseCursors.resizeDownRight),
+        ),
       ],
     );
   }

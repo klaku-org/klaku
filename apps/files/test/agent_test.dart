@@ -20,17 +20,17 @@ void main() {
   }
 
   FolderView folder(FolderState state) => FolderView(
-        state: state,
-        onOpen: (_) {},
-        onGo: (_) {},
-        onSearch: (_) {},
-        onLook: (_) {},
-        onArrange: (_) {},
-        onAdd: (_, _) async {},
-        onRename: (_) {},
-        onMove: (_) {},
-        onTrash: (_) {},
-      );
+    state: state,
+    onOpen: (_) {},
+    onGo: (_) {},
+    onSearch: (_) {},
+    onLook: (_) {},
+    onArrange: (_) {},
+    onAdd: (_, _) async {},
+    onRename: (_) {},
+    onMove: (_) {},
+    onTrash: (_) {},
+  );
 
   testWidgets('a folder, its menu, and things chosen', (tester) async {
     await show(tester, folder(trips()));
@@ -50,7 +50,21 @@ void main() {
   testWidgets('the desktop as home', (tester) async {
     await show(
       tester,
-      HomeView(state: home(), onOpen: (_) {}, onLaunch: (_) {}, onSearch: (_) {}, onPin: (_) {}, onArrange: (_) {}, onResize: (_, _) {}, onRecolour: (_, _) {}, onRename: (_) {}, onMove: (_) {}, onTrash: (_) {}, onAdd: (_, _) async {}, onSettings: () {}),
+      HomeView(
+        state: home(),
+        onOpen: (_) {},
+        onLaunch: (_) {},
+        onSearch: (_) {},
+        onPin: (_) {},
+        onArrange: (_) {},
+        onResize: (_, _) {},
+        onRecolour: (_, _) {},
+        onRename: (_) {},
+        onMove: (_) {},
+        onTrash: (_) {},
+        onAdd: (_, _) async {},
+        onSettings: () {},
+      ),
     );
     await expectAgentReady(tester);
     await tester.tap(find.bySemanticsIdentifier('apps'));
@@ -64,7 +78,10 @@ void main() {
   });
 
   testWidgets('what can be added', (tester) async {
-    await show(tester, AddHereView(folder: 'Documents/Desktop', onNote: () {}, onFolder: () {}, onApp: () {}, onFile: () {}));
+    await show(
+      tester,
+      AddHereView(folder: 'Documents/Desktop', onNote: () {}, onFolder: () {}, onApp: () {}, onFile: () {}),
+    );
     await expectAgentReady(tester);
   });
 
@@ -72,7 +89,18 @@ void main() {
     for (final look in FolderLook.values) {
       await show(
         tester,
-        FilesWindowView(folder: trips(look: look), places: places, onOpen: (_) {}, onGo: (_) {}, onSearch: (_) {}, onLook: (_) {}, onSort: (_, _) {}, onTrash: (_) {}, onEject: (_) {}, onClose: () {}),
+        FilesWindowView(
+          folder: trips(look: look),
+          places: places,
+          onOpen: (_) {},
+          onGo: (_) {},
+          onSearch: (_) {},
+          onLook: (_) {},
+          onSort: (_, _) {},
+          onTrash: (_) {},
+          onEject: (_) {},
+          onClose: () {},
+        ),
         size: const Size(1024, 680),
       );
       await expectAgentReady(tester);

@@ -24,7 +24,13 @@ class InstalledApp {
   final ImageProvider? colourImage;
 
   @override
-  bool operator ==(Object other) => other is InstalledApp && other.id == id && other.label == label && other.image == image && other.tinted == tinted && other.colourImage == colourImage;
+  bool operator ==(Object other) =>
+      other is InstalledApp &&
+      other.id == id &&
+      other.label == label &&
+      other.image == image &&
+      other.tinted == tinted &&
+      other.colourImage == colourImage;
 
   @override
   int get hashCode => Object.hash(id, label, image, tinted, colourImage);

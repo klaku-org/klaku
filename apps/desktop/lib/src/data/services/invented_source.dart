@@ -15,8 +15,22 @@ class InventedSource implements WindowSource {
 
   /// A note, a folder and a terminal, the terminal drawing its own frame.
   static final invented = [
-    Client(id: 1, title: 'Groceries', appId: 'org.klaku.Notes', buffer: Size(480, 560), serverDecorated: true, live: false),
-    Client(id: 2, title: 'Documents', appId: 'org.klaku.Files', buffer: Size(960, 640), serverDecorated: true, live: false),
+    Client(
+      id: 1,
+      title: 'Groceries',
+      appId: 'org.klaku.Notes',
+      buffer: Size(480, 560),
+      serverDecorated: true,
+      live: false,
+    ),
+    Client(
+      id: 2,
+      title: 'Documents',
+      appId: 'org.klaku.Files',
+      buffer: Size(960, 640),
+      serverDecorated: true,
+      live: false,
+    ),
     Client(id: 3, title: 'Terminal', appId: 'foot', buffer: Size(860, 540), live: false),
   ];
 
@@ -35,12 +49,21 @@ class InventedSource implements WindowSource {
   void close(int id) => _change((windows) => windows.where((w) => w.id != id).toList());
 
   @override
-  void resize(int id, Size size) => _change((windows) => [
-        for (final w in windows)
-          w.id == id
-              ? Client(id: w.id, title: w.title, appId: w.appId, buffer: size, serverDecorated: w.serverDecorated, live: false)
-              : w,
-      ]);
+  void resize(int id, Size size) => _change(
+    (windows) => [
+      for (final w in windows)
+        w.id == id
+            ? Client(
+                id: w.id,
+                title: w.title,
+                appId: w.appId,
+                buffer: size,
+                serverDecorated: w.serverDecorated,
+                live: false,
+              )
+            : w,
+    ],
+  );
 
   @override
   void maximize(int id, {required bool maximized, required Size size}) => resize(id, size);
@@ -48,7 +71,8 @@ class InventedSource implements WindowSource {
   @override
   void showContent(List<(int, Rect)> content, {required int? focused}) {}
 
-  void _change(List<Client> Function(List<Client>) change) => _clients.value = Clients(windows: change(_clients.value.windows));
+  void _change(List<Client> Function(List<Client>) change) =>
+      _clients.value = Clients(windows: change(_clients.value.windows));
 
   @override
   void dispose() => _clients.dispose();

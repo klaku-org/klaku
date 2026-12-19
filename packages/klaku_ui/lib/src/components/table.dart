@@ -7,9 +7,9 @@ import '../app/localizations.dart';
 import '../foundation/grid.dart';
 import '../foundation/icons.g.dart';
 import '../foundation/metrics.dart';
+import '../interaction/pressable.dart';
 import '../interaction/roving.dart';
 import '../theme/theme.dart';
-import '../interaction/pressable.dart';
 import 'drag.dart';
 import 'feedback.dart';
 import 'surface.dart';
@@ -19,7 +19,15 @@ import 'tick.dart';
 /// is drawn.
 @immutable
 class KColumn<T> {
-  const KColumn({required this.label, required this.cell, this.width, this.flex = 1, this.muted = false, this.alignEnd = false, this.sortable = true});
+  const KColumn({
+    required this.label,
+    required this.cell,
+    this.width,
+    this.flex = 1,
+    this.muted = false,
+    this.alignEnd = false,
+    this.sortable = true,
+  });
 
   final String label;
   final Widget Function(BuildContext context, T row) cell;
@@ -145,7 +153,10 @@ class _KTableState<T> extends State<KTable<T>> {
     final columns = widget.columns;
     final fixed = [for (final (i, c) in columns.indexed) _dragged[i] ?? c.width];
     final used = fixed.whereType<double>().fold(0.0, (a, b) => a + b) + KSpace.s16 * (columns.length - 1);
-    final shares = [for (final (i, c) in columns.indexed) if (fixed[i] == null) c.flex].fold(0, (a, b) => a + b);
+    final shares = [
+      for (final (i, c) in columns.indexed)
+        if (fixed[i] == null) c.flex,
+    ].fold(0, (a, b) => a + b);
     final left = math.max(0.0, room - used);
     return [for (final (i, c) in columns.indexed) fixed[i] ?? (shares == 0 ? 0 : left * c.flex / shares)];
   }
@@ -158,36 +169,42 @@ class _KTableState<T> extends State<KTable<T>> {
     final theme = KlakuTheme.of(context);
     final grid = KLayoutGrid.of(context);
     final ticking = widget.rows.any((r) => widget.checkedOf?.call(r) != null);
-    return LayoutBuilder(builder: (context, constraints) {
-      final box = ticking ? theme.density.iconSize + KSpace.s12 : 0.0;
-      final widths = _widths(constraints.maxWidth - grid.margin * 2 - box);
-      // One scroll: the lead going up out of it, the header pinned at the
-      // top, on the ground so rows scrolling under it do not show through.
-      final header = ColoredBox(color: theme.colors.background, child: _Header<T>(table: widget, widths: widths, box: box, onResize: _resize));
-      return KRovingGroup(
-        length: widget.rows.length,
-        builder: (context, focusNodeFor) => CustomScrollView(
-          slivers: [
-            if (widget.lead case final lead?) SliverToBoxAdapter(child: lead),
-            PinnedHeaderSliver(child: header),
-            if (widget.loading)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: grid.margin, vertical: KSpace.s16),
-                  child: KProgress(label: KLocalizations.of(context).loading),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final box = ticking ? theme.density.iconSize + KSpace.s12 : 0.0;
+        final widths = _widths(constraints.maxWidth - grid.margin * 2 - box);
+        // One scroll: the lead going up out of it, the header pinned at the
+        // top, on the ground so rows scrolling under it do not show through.
+        final header = ColoredBox(
+          color: theme.colors.background,
+          child: _Header<T>(table: widget, widths: widths, box: box, onResize: _resize),
+        );
+        return KRovingGroup(
+          length: widget.rows.length,
+          builder: (context, focusNodeFor) => CustomScrollView(
+            slivers: [
+              if (widget.lead case final lead?) SliverToBoxAdapter(child: lead),
+              PinnedHeaderSliver(child: header),
+              if (widget.loading)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: grid.margin, vertical: KSpace.s16),
+                    child: KProgress(label: KLocalizations.of(context).loading),
+                  ),
+                )
+              else if (widget.rows.isEmpty && widget.empty != null)
+                SliverToBoxAdapter(child: widget.empty!)
+              else
+                SliverList.builder(
+                  itemCount: widget.rows.length,
+                  itemBuilder: (context, i) =>
+                      _Row<T>(table: widget, row: widget.rows[i], widths: widths, focusNode: focusNodeFor(i)),
                 ),
-              )
-            else if (widget.rows.isEmpty && widget.empty != null)
-              SliverToBoxAdapter(child: widget.empty!)
-            else
-              SliverList.builder(
-                itemCount: widget.rows.length,
-                itemBuilder: (context, i) => _Row<T>(table: widget, row: widget.rows[i], widths: widths, focusNode: focusNodeFor(i)),
-              ),
-          ],
-        ),
-      );
-    });
+            ],
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -206,24 +223,45 @@ class _Header<T> extends StatelessWidget {
     final words = KLocalizations.of(context);
     final grid = KLayoutGrid.of(context);
     return DecoratedBox(
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: colors.rule))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: colors.rule)),
+      ),
       child: Padding(
-        padding: EdgeInsetsDirectional.only(start: grid.margin + (box > 0 && table.onCheckAll != null ? 0 : box), end: grid.margin),
-        child: Row(children: [
-          if (box > 0 && table.onCheckAll != null) SizedBox(width: box, child: Align(alignment: AlignmentDirectional.centerStart, child: _TickAll<T>(table: table))),
-          for (final (i, column) in table.columns.indexed) ...[
-            SizedBox(
-              width: widths[i],
-              child: _HeaderCell(
-                column: column,
-                sorted: table.sortColumn == i ? table.ascending : null,
-                label: words.sortBy(column.label),
-                onPressed: table.onSort == null || !column.sortable ? null : () => table.onSort!(i, table.sortColumn == i ? !table.ascending : true),
+        padding: EdgeInsetsDirectional.only(
+          start: grid.margin + (box > 0 && table.onCheckAll != null ? 0 : box),
+          end: grid.margin,
+        ),
+        child: Row(
+          children: [
+            if (box > 0 && table.onCheckAll != null)
+              SizedBox(
+                width: box,
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _TickAll<T>(table: table),
+                ),
               ),
-            ),
-            if (i < table.columns.length - 1) _ResizeHandle(label: words.widthOf(column.label), width: widths[i], onResize: (from, by) => onResize(i, from, by)),
+            for (final (i, column) in table.columns.indexed) ...[
+              SizedBox(
+                width: widths[i],
+                child: _HeaderCell(
+                  column: column,
+                  sorted: table.sortColumn == i ? table.ascending : null,
+                  label: words.sortBy(column.label),
+                  onPressed: table.onSort == null || !column.sortable
+                      ? null
+                      : () => table.onSort!(i, table.sortColumn == i ? !table.ascending : true),
+                ),
+              ),
+              if (i < table.columns.length - 1)
+                _ResizeHandle(
+                  label: words.widthOf(column.label),
+                  width: widths[i],
+                  onResize: (from, by) => onResize(i, from, by),
+                ),
+            ],
           ],
-        ]),
+        ),
       ),
     );
   }
@@ -242,9 +280,18 @@ class _HeaderCell extends StatelessWidget {
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
     final words = KLocalizations.of(context);
-    final text = Text(column.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.typography.caption.copyWith(color: sorted == null ? colors.inkMuted : colors.ink));
+    final text = Text(
+      column.label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: theme.typography.caption.copyWith(color: sorted == null ? colors.inkMuted : colors.ink),
+    );
     return Semantics(
-      value: switch (sorted) { null => null, true => words.ascending, false => words.descending },
+      value: switch (sorted) {
+        null => null,
+        true => words.ascending,
+        false => words.descending,
+      },
       child: KSurface(
         onPressed: onPressed,
         semanticLabel: '${column.label}, $label',
@@ -258,7 +305,11 @@ class _HeaderCell extends StatelessWidget {
             Flexible(child: text),
             if (sorted case final ascending?) ...[
               const SizedBox(width: KSpace.s4),
-              Icon(ascending ? KIcons.arrowUp : KIcons.arrowDown, size: theme.density.iconSize - KSpace.s4, color: colors.ink),
+              Icon(
+                ascending ? KIcons.arrowUp : KIcons.arrowDown,
+                size: theme.density.iconSize - KSpace.s4,
+                color: colors.ink,
+              ),
             ],
           ],
         ),
@@ -310,7 +361,12 @@ class _ResizeHandleState extends State<_ResizeHandle> {
           child: SizedBox(
             width: KSpace.s16,
             height: KSpace.s24,
-            child: Center(child: Container(width: _lit ? KStroke.focus : KStroke.hairline, color: _lit ? colors.focus : colors.rule)),
+            child: Center(
+              child: Container(
+                width: _lit ? KStroke.focus : KStroke.hairline,
+                color: _lit ? colors.focus : colors.rule,
+              ),
+            ),
           ),
         ),
       ),
@@ -350,38 +406,45 @@ class _Row<T> extends StatelessWidget {
       enlargeHitArea: false,
       height: density == KDensity.compact ? KSpace.s32 : KSpace.s48,
       padding: EdgeInsetsDirectional.symmetric(horizontal: grid.margin - inset),
-      child: Row(children: [
-        if (checked != null) ...[Tick(checked: checked), const SizedBox(width: KSpace.s12)],
-        for (final (i, column) in table.columns.indexed) ...[
-          SizedBox(
-            width: widths[i],
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: KSpace.s4),
-              child: Align(
-                alignment: column.alignEnd ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-                child: DefaultTextStyle(
-                  style: (i == 0 ? theme.typography.item : theme.typography.bodySmall).copyWith(color: column.muted && i > 0 ? colors.inkMuted : colors.ink),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  child: Builder(builder: (context) => column.cell(context, row)),
+      child: Row(
+        children: [
+          if (checked != null) ...[Tick(checked: checked), const SizedBox(width: KSpace.s12)],
+          for (final (i, column) in table.columns.indexed) ...[
+            SizedBox(
+              width: widths[i],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: KSpace.s4),
+                child: Align(
+                  alignment: column.alignEnd ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+                  child: DefaultTextStyle(
+                    style: (i == 0 ? theme.typography.item : theme.typography.bodySmall).copyWith(
+                      color: column.muted && i > 0 ? colors.inkMuted : colors.ink,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    child: Builder(builder: (context) => column.cell(context, row)),
+                  ),
                 ),
               ),
             ),
-          ),
-          if (i < table.columns.length - 1) const SizedBox(width: KSpace.s16),
+            if (i < table.columns.length - 1) const SizedBox(width: KSpace.s16),
+          ],
         ],
-      ]),
+      ),
     );
     if (table.onDropOn case final onDrop?) {
-      surface = KDropTarget<Object>(onAccept: (data) => onDrop(row, data), canAccept: (data) => table.canDropOn?.call(row, data) ?? true, child: surface);
+      surface = KDropTarget<Object>(
+        onAccept: (data) => onDrop(row, data),
+        canAccept: (data) => table.canDropOn?.call(row, data) ?? true,
+        child: surface,
+      );
     }
     if (table.dragDataOf case final dragDataOf?) surface = KDraggable<Object>(data: dragDataOf(row), child: surface);
     return DecoratedBox(
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: colors.rule))),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(inset, 0, inset, KStroke.hairline),
-        child: surface,
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: colors.rule)),
       ),
+      child: Padding(padding: const EdgeInsets.fromLTRB(inset, 0, inset, KStroke.hairline), child: surface),
     );
   }
 }
@@ -403,7 +466,10 @@ class _TickAll<T> extends StatelessWidget {
       semanticsButton: false,
       semanticsChecked: all,
       semanticLabel: KLocalizations.of(context).selectAll,
-      builder: (context, states) => KFocusRing(visible: states.isFocused, child: Tick(checked: all ? true : (some ? null : false))),
+      builder: (context, states) => KFocusRing(
+        visible: states.isFocused,
+        child: Tick(checked: all ? true : (some ? null : false)),
+      ),
     );
   }
 }

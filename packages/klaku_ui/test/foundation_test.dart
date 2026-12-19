@@ -7,11 +7,17 @@ import 'package:klaku_ui/klaku_ui.dart';
 void main() {
   test('nothing in the design system imports Material or Cupertino', () {
     final offenders = [
-      for (final file in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart')))
+      for (final file in Directory(
+        'lib',
+      ).listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart')))
         for (final line in file.readAsLinesSync())
           if (line.startsWith('import ') &&
-              ['package:flutter/material.dart', 'package:flutter/cupertino.dart', 'package:material_ui', 'package:cupertino_ui']
-                  .any(line.contains))
+              [
+                'package:flutter/material.dart',
+                'package:flutter/cupertino.dart',
+                'package:material_ui',
+                'package:cupertino_ui',
+              ].any(line.contains))
             '${file.path}: $line',
     ];
     expect(offenders, isEmpty);
@@ -39,7 +45,15 @@ void main() {
       expect(line % KLayoutGrid.baseline, moreOrLessEquals(0, epsilon: 1e-9), reason: '$name is $line');
     }
     for (final density in [KDensity.compact, KDensity.comfortable]) {
-      for (final size in [density.controlHeight, density.iconButtonSize, density.rowPadding, KMenuSizes.itemHeight(density), KCommandSizes.height(density), KCommandSizes.minWidth(density), density.minHitSize]) {
+      for (final size in [
+        density.controlHeight,
+        density.iconButtonSize,
+        density.rowPadding,
+        KMenuSizes.itemHeight(density),
+        KCommandSizes.height(density),
+        KCommandSizes.minWidth(density),
+        density.minHitSize,
+      ]) {
         expect(size % KLayoutGrid.baseline, 0, reason: '$density');
       }
     }
@@ -60,10 +74,16 @@ void main() {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     late KlakuThemeData theme;
-    await tester.pumpWidget(KApp(home: Builder(builder: (context) {
-      theme = KlakuTheme.of(context);
-      return const SizedBox();
-    })));
+    await tester.pumpWidget(
+      KApp(
+        home: Builder(
+          builder: (context) {
+            theme = KlakuTheme.of(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(theme.brightness, Brightness.dark);
     expect(theme.density, KDensity.compact, reason: 'tests run as Android unless told; KApp was given none');
@@ -73,14 +93,18 @@ void main() {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     late KlakuThemeData theme;
-    await tester.pumpWidget(KApp(
-      themeMode: KThemeMode.light,
-      density: KDensity.comfortable,
-      home: Builder(builder: (context) {
-        theme = KlakuTheme.of(context);
-        return const SizedBox();
-      }),
-    ));
+    await tester.pumpWidget(
+      KApp(
+        themeMode: KThemeMode.light,
+        density: KDensity.comfortable,
+        home: Builder(
+          builder: (context) {
+            theme = KlakuTheme.of(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
     expect(theme.brightness, Brightness.light);
     expect(theme.density, KDensity.comfortable);
   });

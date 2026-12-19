@@ -42,17 +42,27 @@ class PortalAppearance implements AppearanceSource {
     var current = SystemAppearance.none;
 
     void update({Color? accent, bool? highContrast, bool clearAccent = false}) {
-      current = SystemAppearance(accent: clearAccent ? null : accent ?? current.accent, highContrast: highContrast ?? current.highContrast);
+      current = SystemAppearance(
+        accent: clearAccent ? null : accent ?? current.accent,
+        highContrast: highContrast ?? current.highContrast,
+      );
       if (!out.isClosed) out.add(current);
     }
 
     Future<void> start() async {
       try {
         client = _connect();
-        final portal = DBusRemoteObject(client!, name: 'org.freedesktop.portal.Desktop', path: DBusObjectPath('/org/freedesktop/portal/desktop'));
+        final portal = DBusRemoteObject(
+          client!,
+          name: 'org.freedesktop.portal.Desktop',
+          path: DBusObjectPath('/org/freedesktop/portal/desktop'),
+        );
         Future<DBusValue?> read(String key) async {
           try {
-            final reply = await portal.callMethod(_settings, 'ReadOne', [const DBusString(_namespace), DBusString(key)]);
+            final reply = await portal.callMethod(_settings, 'ReadOne', [
+              const DBusString(_namespace),
+              DBusString(key),
+            ]);
             return reply.values.first.asVariant();
           } on DBusMethodResponseException {
             return null;
@@ -64,7 +74,9 @@ class PortalAppearance implements AppearanceSource {
         current = SystemAppearance(accent: accent, highContrast: highContrastOf(contrast));
         if (!out.isClosed) out.add(current);
 
-        changes = DBusRemoteObjectSignalStream(object: portal, interface: _settings, name: 'SettingChanged').listen((signal) {
+        changes = DBusRemoteObjectSignalStream(object: portal, interface: _settings, name: 'SettingChanged').listen((
+          signal,
+        ) {
           if (signal.values.length < 3 || signal.values[0].asString() != _namespace) return;
           final value = signal.values[2].asVariant();
           switch (signal.values[1].asString()) {

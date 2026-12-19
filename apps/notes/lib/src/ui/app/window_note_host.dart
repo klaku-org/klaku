@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
+import 'package:klaku_window/klaku_window.dart';
 
 import '../../data/services/window_platform.dart';
-import 'package:klaku_window/klaku_window.dart';
 import '../core/note_host.dart';
 
 /// A note shown in a window of its own.

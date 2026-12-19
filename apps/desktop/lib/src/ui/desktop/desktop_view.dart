@@ -141,11 +141,7 @@ class _DesktopViewState extends State<DesktopView> {
   Widget build(BuildContext context) {
     final state = widget.state;
     final colors = KlakuTheme.of(context).colors;
-    return Focus(
-      autofocus: true,
-      onKeyEvent: _key,
-      child: _desktop(state, colors),
-    );
+    return Focus(autofocus: true, onKeyEvent: _key, child: _desktop(state, colors));
   }
 
   /// The desktop's own keys, which the compositor sends it with Super held,
@@ -189,40 +185,42 @@ class _DesktopViewState extends State<DesktopView> {
         child: Column(
           children: [
             Expanded(
-              child: LayoutBuilder(builder: (context, constraints) {
-                final size = constraints.biggest;
-                if (size != _deskSize) {
-                  _deskSize = size;
-                  WidgetsBinding.instance.addPostFrameCallback((_) => widget.onDeskSize?.call(size));
-                }
-                return Stack(
-                  clipBehavior: Clip.hardEdge,
-                  children: [
-                    for (final window in state.windows)
-                      if (!window.minimized) ...[
-                        Positioned.fromRect(
-                          key: ValueKey(window.id),
-                          // The grips' band around the frame: the window's
-                          // edges are its program's, the band the desktop's.
-                          rect: window.frame.inflate(DesktopView.grips),
-                          child: _Window(
-                            window: window,
-                            onFocus: widget.onFocus,
-                            onClose: widget.onClose,
-                            onMinimize: widget.onMinimize,
-                            onMaximize: widget.onMaximize,
-                            onMoveStart: widget.onMoveStart,
-                            onResizeStart: widget.onResizeStart,
-                            onPainted: _paintedAt,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final size = constraints.biggest;
+                  if (size != _deskSize) {
+                    _deskSize = size;
+                    WidgetsBinding.instance.addPostFrameCallback((_) => widget.onDeskSize?.call(size));
+                  }
+                  return Stack(
+                    clipBehavior: Clip.hardEdge,
+                    children: [
+                      for (final window in state.windows)
+                        if (!window.minimized) ...[
+                          Positioned.fromRect(
+                            key: ValueKey(window.id),
+                            // The grips' band around the frame: the window's
+                            // edges are its program's, the band the desktop's.
+                            rect: window.frame.inflate(DesktopView.grips),
+                            child: _Window(
+                              window: window,
+                              onFocus: widget.onFocus,
+                              onClose: widget.onClose,
+                              onMinimize: widget.onMinimize,
+                              onMaximize: widget.onMaximize,
+                              onMoveStart: widget.onMoveStart,
+                              onResizeStart: widget.onResizeStart,
+                              onPainted: _paintedAt,
+                            ),
                           ),
-                        ),
-                        // Just above their window, under any window above it.
-                        for (final part in window.parts) _surface(part),
-                      ],
-                    for (final popup in state.popups) _surface(popup),
-                  ],
-                );
-              }),
+                          // Just above their window, under any window above it.
+                          for (final part in window.parts) _surface(part),
+                        ],
+                      for (final popup in state.popups) _surface(popup),
+                    ],
+                  );
+                },
+              ),
             ),
             _Panel(windows: state.windows, now: state.now, onPressed: widget.onPanelPressed),
           ],
@@ -235,14 +233,14 @@ class _DesktopViewState extends State<DesktopView> {
 extension on _DesktopViewState {
   /// A popup or a part of a window, where it was placed.
   Widget _surface(DesktopSurface surface) => Positioned.fromRect(
-        key: ValueKey('surface ${surface.id}'),
-        rect: surface.rect,
-        child: _Painted(
-          id: surface.id,
-          onPainted: _paintedAt,
-          child: _Content(id: surface.id, live: surface.live, buffer: surface.buffer, crop: surface.crop, title: ''),
-        ),
-      );
+    key: ValueKey('surface ${surface.id}'),
+    rect: surface.rect,
+    child: _Painted(
+      id: surface.id,
+      onPainted: _paintedAt,
+      child: _Content(id: surface.id, live: surface.live, buffer: surface.buffer, crop: surface.crop, title: ''),
+    ),
+  );
 }
 
 /// One window: a title bar where the program draws none, its content, and
@@ -298,7 +296,13 @@ class _Window extends StatelessWidget {
               child: _Painted(
                 id: id,
                 onPainted: onPainted,
-                child: _Content(id: id, live: window.live, buffer: window.buffer, crop: window.crop, title: window.title),
+                child: _Content(
+                  id: id,
+                  live: window.live,
+                  buffer: window.buffer,
+                  crop: window.crop,
+                  title: window.title,
+                ),
               ),
             ),
           ],
@@ -350,11 +354,23 @@ class _TitleBar extends StatelessWidget {
               ),
             ),
             if (onMinimize case final minimize?)
-              KCaptionButton(caption: KCaption.minimize, onPressed: minimize, semanticIdentifier: 'window.${window.id}.minimize'),
+              KCaptionButton(
+                caption: KCaption.minimize,
+                onPressed: minimize,
+                semanticIdentifier: 'window.${window.id}.minimize',
+              ),
             if (onMaximize case final maximize?)
-              KCaptionButton(caption: KCaption.maximize, onPressed: maximize, semanticIdentifier: 'window.${window.id}.maximize'),
+              KCaptionButton(
+                caption: KCaption.maximize,
+                onPressed: maximize,
+                semanticIdentifier: 'window.${window.id}.maximize',
+              ),
             if (onClose case final close?)
-              KCaptionButton(caption: KCaption.close, onPressed: close, semanticIdentifier: 'window.${window.id}.close'),
+              KCaptionButton(
+                caption: KCaption.close,
+                onPressed: close,
+                semanticIdentifier: 'window.${window.id}.close',
+              ),
           ],
         ),
       ),
@@ -379,7 +395,9 @@ class _Content extends StatelessWidget {
     if (!live) {
       return ColoredBox(
         color: theme.colors.background,
-        child: Center(child: Text(title, style: theme.typography.title.copyWith(color: theme.colors.inkFaint))),
+        child: Center(
+          child: Text(title, style: theme.typography.title.copyWith(color: theme.colors.inkFaint)),
+        ),
       );
     }
     return ClipRect(
@@ -389,7 +407,10 @@ class _Content extends StatelessWidget {
         maxWidth: buffer.width,
         minHeight: buffer.height,
         maxHeight: buffer.height,
-        child: Transform.translate(offset: -crop.topLeft, child: Texture(textureId: id)),
+        child: Transform.translate(
+          offset: -crop.topLeft,
+          child: Texture(textureId: id),
+        ),
       ),
     );
   }
@@ -409,7 +430,10 @@ class _Panel extends StatelessWidget {
     final colors = theme.colors;
     final time = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
     return DecoratedBox(
-      decoration: BoxDecoration(color: colors.background, border: Border(top: BorderSide(color: colors.rule))),
+      decoration: BoxDecoration(
+        color: colors.background,
+        border: Border(top: BorderSide(color: colors.rule)),
+      ),
       child: SizedBox(
         height: DesktopView.panelHeight,
         child: Row(

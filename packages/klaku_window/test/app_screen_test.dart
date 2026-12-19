@@ -10,27 +10,44 @@ void main() {
   var closed = 0;
 
   Widget screen({required KDensity density, bool sidebar = false}) => KApp(
-        density: density,
-        home: KPage(
-          child: AppScreen(
-            title: 'Trips',
-            history: true,
-            onBack: () {},
-            onForward: null,
-            trail: [KCrumb(label: 'Desktop', onPressed: () {}, semanticIdentifier: 'trail.Desktop')],
-            search: AppSearch(placeholder: 'Search Trips', onChanged: searched.add),
-            primary: KIconButton(icon: KIcons.plus, tooltip: 'Add here', primary: true, semanticIdentifier: 'add', onPressed: () {}),
-            actions: [KIconButton(icon: KIcons.ellipsis, tooltip: 'More', onPressed: () {})],
-            sidebar: !sidebar
-                ? null
-                : (header) => KSidebar(label: 'Places', header: header, sections: [
-                      KSidebarSection(items: [KSidebarItem(label: 'Documents', icon: KIcons.folder, onPressed: () {})]),
-                    ]),
-            onClose: () => closed++,
-            body: (context, heading) => Column(children: [?heading, const Expanded(child: Text('the folder'))]),
-          ),
+    density: density,
+    home: KPage(
+      child: AppScreen(
+        title: 'Trips',
+        history: true,
+        onBack: () {},
+        onForward: null,
+        trail: [KCrumb(label: 'Desktop', onPressed: () {}, semanticIdentifier: 'trail.Desktop')],
+        search: AppSearch(placeholder: 'Search Trips', onChanged: searched.add),
+        primary: KIconButton(
+          icon: KIcons.plus,
+          tooltip: 'Add here',
+          primary: true,
+          semanticIdentifier: 'add',
+          onPressed: () {},
         ),
-      );
+        actions: [KIconButton(icon: KIcons.ellipsis, tooltip: 'More', onPressed: () {})],
+        sidebar: !sidebar
+            ? null
+            : (header) => KSidebar(
+                label: 'Places',
+                header: header,
+                sections: [
+                  KSidebarSection(
+                    items: [KSidebarItem(label: 'Documents', icon: KIcons.folder, onPressed: () {})],
+                  ),
+                ],
+              ),
+        onClose: () => closed++,
+        body: (context, heading) => Column(
+          children: [
+            ?heading,
+            const Expanded(child: Text('the folder')),
+          ],
+        ),
+      ),
+    ),
+  );
 
   Future<void> at(WidgetTester tester, double width, Widget app) async {
     tester.view.physicalSize = Size(width, 700);
@@ -40,7 +57,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder id(String identifier) => find.byWidgetPredicate((w) => w is Semantics && w.properties.identifier == identifier);
+  Finder id(String identifier) =>
+      find.byWidgetPredicate((w) => w is Semantics && w.properties.identifier == identifier);
 
   setUp(() {
     searched.clear();
@@ -60,7 +78,9 @@ void main() {
     expect(add.center.dy, closeTo(field.center.dy, 1), reason: 'beside what the screen makes');
   });
 
-  testWidgets('a small window: one bar, the trail a menu, search a button, the sidebar over the content', (tester) async {
+  testWidgets('a small window: one bar, the trail a menu, search a button, the sidebar over the content', (
+    tester,
+  ) async {
     await at(tester, 480, screen(density: KDensity.compact, sidebar: true));
     expect(id('back'), findsOneWidget);
     expect(id('forward'), findsOneWidget);
@@ -91,7 +111,9 @@ void main() {
     expect(find.text('Documents'), findsOneWidget);
   });
 
-  testWidgets('a medium window: the trail whole, search a field, the title heading the content, places shut', (tester) async {
+  testWidgets('a medium window: the trail whole, search a field, the title heading the content, places shut', (
+    tester,
+  ) async {
     await at(tester, 820, screen(density: KDensity.compact, sidebar: true));
     expect(find.byType(KTrail), findsOneWidget);
     expect(find.byType(KSearchField), findsOneWidget);

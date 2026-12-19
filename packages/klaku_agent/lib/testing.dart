@@ -30,10 +30,16 @@ List<String> agentProblems() {
       final data = node.getSemanticsData();
       if (node.isInvisible || data.flagsCollection.isHidden) return;
       final says = data.label.isNotEmpty || data.value.isNotEmpty || data.tooltip.isNotEmpty;
-      final actions = [for (final a in SemanticsAction.values) if (data.hasAction(a)) a.name];
-      final what = 'node ${node.id}${data.identifier.isEmpty ? '' : ' #${data.identifier}'} [${actions.join(', ')}], ${data.rect.size}';
+      final actions = [
+        for (final a in SemanticsAction.values)
+          if (data.hasAction(a)) a.name,
+      ];
+      final what =
+          'node ${node.id}${data.identifier.isEmpty ? '' : ' #${data.identifier}'} [${actions.join(', ')}], ${data.rect.size}';
       if (data.flagsCollection.isTextField) {
-        if (!says && data.hint.isEmpty) problems.add('$what: a field that says nothing; give it a semanticLabel or a placeholder');
+        if (!says && data.hint.isEmpty) {
+          problems.add('$what: a field that says nothing; give it a semanticLabel or a placeholder');
+        }
         if (!data.hasAction(SemanticsAction.tap) && !data.hasAction(SemanticsAction.focus)) {
           problems.add('$what: a field nothing can focus but a finger');
         }

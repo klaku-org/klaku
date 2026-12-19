@@ -3,12 +3,12 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
+import 'package:klaku_window/klaku_window.dart';
 
 import '../../domain/note.dart';
 import '../../domain/note_color.dart';
 import '../core/confirm_delete.dart';
 import '../core/notes_theme.dart';
-import 'package:klaku_window/klaku_window.dart';
 import 'markdown_controller.dart';
 import 'markdown_editing.dart';
 
@@ -83,7 +83,8 @@ class _NoteViewState extends State<NoteView> {
   @override
   void initState() {
     super.initState();
-    _text = MarkdownController(focusNode: _focus, titleStyle: _titleStyle, text: widget.note.text)..addListener(() => widget.onTextChanged(_text.text));
+    _text = MarkdownController(focusNode: _focus, titleStyle: _titleStyle, text: widget.note.text)
+      ..addListener(() => widget.onTextChanged(_text.text));
   }
 
   @override
@@ -148,7 +149,12 @@ class _NoteViewState extends State<NoteView> {
                   // Under a finger a note is a page, left by back where the thumb
                   // finds it; in a window it is closed, last.
                   if (touch && widget.onClose != null)
-                    KIconButton(icon: KIcons.chevronLeft, tooltip: 'Back', semanticIdentifier: 'back', onPressed: widget.onClose),
+                    KIconButton(
+                      icon: KIcons.chevronLeft,
+                      tooltip: 'Back',
+                      semanticIdentifier: 'back',
+                      onPressed: widget.onClose,
+                    ),
                   if (widget.onNew case final onNew?)
                     KIconButton(icon: KIcons.plus, tooltip: 'New note', onPressed: onNew),
                   const Spacer(),
@@ -157,7 +163,9 @@ class _NoteViewState extends State<NoteView> {
                     onOpen: () => setState(() => _menuOpen = true),
                     onClose: () => setState(() => _menuOpen = false),
                     items: [
-                      KMenuSection(child: NoteColorPicker(selected: color, onSelected: widget.onColorChanged)),
+                      KMenuSection(
+                        child: NoteColorPicker(selected: color, onSelected: widget.onColorChanged),
+                      ),
                       const KMenuDivider(),
                       if (widget.onShowList case final onShowList?)
                         KMenuItem(icon: KIcons.list, label: 'Notes list', onPressed: onShowList),
@@ -172,7 +180,8 @@ class _NoteViewState extends State<NoteView> {
                       onPressed: () => menu.isOpen ? menu.close() : menu.open(),
                     ),
                   ),
-                  if (!touch && widget.onClose != null) KIconButton(icon: KIcons.x, tooltip: 'Close', onPressed: widget.onClose),
+                  if (!touch && widget.onClose != null)
+                    KIconButton(icon: KIcons.x, tooltip: 'Close', onPressed: widget.onClose),
                 ],
               ),
               Expanded(

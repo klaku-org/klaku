@@ -12,8 +12,8 @@ import 'list_row.dart';
 import 'menu.dart';
 import 'page.dart';
 import 'surface.dart';
-import 'wallpaper.dart';
 import 'tooltip.dart';
+import 'wallpaper.dart';
 
 /// A place in a [KSidebar]: a folder, a drive, somewhere to go.
 @immutable
@@ -130,10 +130,22 @@ class KSidebar extends StatelessWidget {
                   children: [
                     for (final (i, section) in sections.indexed) ...[
                       if (section.title case final title? when !iconsOnly)
-                        KSectionLabel(title, padding: EdgeInsets.fromLTRB(KSpace.s12, i == 0 ? KSpace.s8 : KSpace.s20, KSpace.s12, KSpace.s4))
+                        KSectionLabel(
+                          title,
+                          padding: EdgeInsets.fromLTRB(
+                            KSpace.s12,
+                            i == 0 ? KSpace.s8 : KSpace.s20,
+                            KSpace.s12,
+                            KSpace.s4,
+                          ),
+                        )
                       else if (i > 0)
-                        const Padding(padding: EdgeInsets.symmetric(vertical: KSpace.s8), child: KDivider(indent: KSpace.s8)),
-                      for (final item in section.items) _Place(item: item, iconsOnly: iconsOnly, focusNode: focusNodeFor(index++)),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: KSpace.s8),
+                          child: KDivider(indent: KSpace.s8),
+                        ),
+                      for (final item in section.items)
+                        _Place(item: item, iconsOnly: iconsOnly, focusNode: focusNodeFor(index++)),
                     ],
                   ],
                 ),
@@ -149,7 +161,13 @@ class KSidebar extends StatelessWidget {
       child: KFrosted(
         child: header == null
             ? places
-            : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [header, Expanded(child: places)]),
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  header,
+                  Expanded(child: places),
+                ],
+              ),
       ),
     );
   }
@@ -221,7 +239,10 @@ class _Place extends StatelessWidget {
               ),
             ),
             if (item.trailing case final trailing?)
-              DefaultTextStyle(style: theme.typography.caption.copyWith(color: colors.inkMuted), child: trailing),
+              DefaultTextStyle(
+                style: theme.typography.caption.copyWith(color: colors.inkMuted),
+                child: trailing,
+              ),
           ],
         ],
       ),
@@ -250,7 +271,13 @@ class _Place extends StatelessWidget {
 /// bar and scrolls away with what it heads ([KPageTitle.underBar],
 /// [KTable.lead]), set in a [KMeasure].
 class KSidebarPage extends StatelessWidget {
-  const KSidebarPage({required this.sidebar, required this.child, this.width = defaultWidth, this.open = true, super.key});
+  const KSidebarPage({
+    required this.sidebar,
+    required this.child,
+    this.width = defaultWidth,
+    this.open = true,
+    super.key,
+  });
 
   final Widget sidebar;
   final Widget child;
@@ -264,26 +291,38 @@ class KSidebarPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => KPage(
-        background: const Color(0x00000000),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TweenAnimationBuilder<double>(
-              tween: Tween(end: open ? width : 0),
-              duration: KMotion.of(context).standard,
-              curve: open ? KMotion.enter : KMotion.exit,
-              // Kept at its width and clipped as it goes, not squeezed into
-              // its column of icons on the way.
-              builder: (context, shown, sidebar) => SizedBox(
-                width: shown,
-                child: shown == 0
-                    ? null
-                    : ClipRect(child: OverflowBox(alignment: AlignmentDirectional.centerEnd, minWidth: width, maxWidth: width, child: sidebar)),
-              ),
-              child: ExcludeFocus(excluding: !open, child: ExcludeSemantics(excluding: !open, child: sidebar)),
-            ),
-            Expanded(child: ColoredBox(color: KlakuTheme.of(context).colors.background, child: child)),
-          ],
+    background: const Color(0x00000000),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TweenAnimationBuilder<double>(
+          tween: Tween(end: open ? width : 0),
+          duration: KMotion.of(context).standard,
+          curve: open ? KMotion.enter : KMotion.exit,
+          // Kept at its width and clipped as it goes, not squeezed into
+          // its column of icons on the way.
+          builder: (context, shown, sidebar) => SizedBox(
+            width: shown,
+            child: shown == 0
+                ? null
+                : ClipRect(
+                    child: OverflowBox(
+                      alignment: AlignmentDirectional.centerEnd,
+                      minWidth: width,
+                      maxWidth: width,
+                      child: sidebar,
+                    ),
+                  ),
+          ),
+          child: ExcludeFocus(
+            excluding: !open,
+            child: ExcludeSemantics(excluding: !open, child: sidebar),
+          ),
         ),
-      );
+        Expanded(
+          child: ColoredBox(color: KlakuTheme.of(context).colors.background, child: child),
+        ),
+      ],
+    ),
+  );
 }

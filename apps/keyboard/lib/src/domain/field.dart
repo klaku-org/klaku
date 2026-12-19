@@ -26,7 +26,8 @@ class Field {
   bool get numeric => kind == FieldKind.number || kind == FieldKind.phone;
 
   @override
-  bool operator ==(Object other) => other is Field && other.kind == kind && other.caps == caps && other.enter == enter && other.suggests == suggests;
+  bool operator ==(Object other) =>
+      other is Field && other.kind == kind && other.caps == caps && other.enter == enter && other.suggests == suggests;
 
   @override
   int get hashCode => Object.hash(kind, caps, enter, suggests);

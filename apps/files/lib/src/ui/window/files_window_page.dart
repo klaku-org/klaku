@@ -47,29 +47,30 @@ class _FilesWindowPageState extends State<FilesWindowPage> {
   }
 
   Future<void> _add(BuildContext anchor, (int, int)? cell) => showKSheet<void>(
-        context: anchor,
-        title: 'add here',
-        builder: (sheet) => AddHereView(
-          folder: _shortened(vm.store.path ?? ''),
-          onNote: () {
-            Navigator.of(sheet).pop();
-            vm.newNote();
-          },
-          onFolder: () {
-            Navigator.of(sheet).pop();
-            _newFolder();
-          },
-        ),
-      );
+    context: anchor,
+    title: 'add here',
+    builder: (sheet) => AddHereView(
+      folder: _shortened(vm.store.path ?? ''),
+      onNote: () {
+        Navigator.of(sheet).pop();
+        vm.newNote();
+      },
+      onFolder: () {
+        Navigator.of(sheet).pop();
+        _newFolder();
+      },
+    ),
+  );
 
   Future<void> _move(Set<String> names) => showMoveDialog(
-        context,
-        what: names.length == 1 ? names.single : '${names.length} items',
-        destinations: vm.destinationsFor(names),
-        onMove: (path) => vm.moveTo(names, path),
-      );
+    context,
+    what: names.length == 1 ? names.single : '${names.length} items',
+    destinations: vm.destinationsFor(names),
+    onMove: (path) => vm.moveTo(names, path),
+  );
 
-  Future<void> _newFolder() => showNameDialog(context, title: 'New folder', action: 'Make', initial: 'New folder', onName: vm.newFolder);
+  Future<void> _newFolder() =>
+      showNameDialog(context, title: 'New folder', action: 'Make', initial: 'New folder', onName: vm.newFolder);
 
   /// `~/Desktop` rather than `/home/someone/Desktop`, as it reads.
   String _shortened(String path) {
@@ -105,7 +106,13 @@ class _FilesWindowPageState extends State<FilesWindowPage> {
             onArrange: vm.arrange,
             onResize: vm.resize,
             onAdd: _add,
-            onRename: (entry) => showNameDialog(context, title: 'Rename', action: 'Rename', initial: entry.name, onName: (name) => vm.rename(entry, name)),
+            onRename: (entry) => showNameDialog(
+              context,
+              title: 'Rename',
+              action: 'Rename',
+              initial: entry.name,
+              onName: (name) => vm.rename(entry, name),
+            ),
             onMove: _move,
             onMoveTo: vm.moveTo,
             onMoveInto: vm.moveInto,

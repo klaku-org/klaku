@@ -18,11 +18,11 @@ class FsFileImage extends ImageProvider<FsFileImage> {
 
   @override
   ImageStreamCompleter loadImage(FsFileImage key, ImageDecoderCallback decode) => MultiFrameImageStreamCompleter(
-        codec: _load(decode),
-        scale: 1,
-        debugLabel: file.path,
-        informationCollector: () => [ErrorDescription('Path: ${file.path}')],
-      );
+    codec: _load(decode),
+    scale: 1,
+    debugLabel: file.path,
+    informationCollector: () => [ErrorDescription('Path: ${file.path}')],
+  );
 
   Future<ui.Codec> _load(ImageDecoderCallback decode) async {
     final bytes = await file.readAsBytes();
@@ -34,7 +34,8 @@ class FsFileImage extends ImageProvider<FsFileImage> {
   }
 
   @override
-  bool operator ==(Object other) => other is FsFileImage && other.file.path == file.path && other.file.fileSystem == file.fileSystem;
+  bool operator ==(Object other) =>
+      other is FsFileImage && other.file.path == file.path && other.file.fileSystem == file.fileSystem;
 
   @override
   int get hashCode => Object.hash(file.path, file.fileSystem);

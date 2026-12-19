@@ -16,11 +16,25 @@ import 'list_row.dart';
 /// does; [shrinkWrap] sets them in a column of their own height instead,
 /// for a short list inside another layout.
 class KList extends StatelessWidget {
-  const KList({required this.itemCount, required this.itemBuilder, this.lead, this.shrinkWrap = false, this.controller, super.key});
+  const KList({
+    required this.itemCount,
+    required this.itemBuilder,
+    this.lead,
+    this.shrinkWrap = false,
+    this.controller,
+    super.key,
+  });
 
   /// [rows] at once, for a short list.
   KList.of(List<KListRow> rows, {Widget? lead, bool shrinkWrap = false, ScrollController? controller, Key? key})
-      : this(itemCount: rows.length, itemBuilder: (_, i) => rows[i], lead: lead, shrinkWrap: shrinkWrap, controller: controller, key: key);
+    : this(
+        itemCount: rows.length,
+        itemBuilder: (_, i) => rows[i],
+        lead: lead,
+        shrinkWrap: shrinkWrap,
+        controller: controller,
+        key: key,
+      );
 
   final int itemCount;
   final KListRow Function(BuildContext context, int index) itemBuilder;
@@ -40,18 +54,31 @@ class KList extends StatelessWidget {
       final row = itemBuilder(context, i);
       if (!tile(row)) {
         // The rule under the header is the list's, above its first plain row.
-        return i == 0 ? Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [const KDivider(), row]) : row;
+        return i == 0
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [const KDivider(), row],
+              )
+            : row;
       }
       final after = i > 0 && tile(itemBuilder(context, i - 1));
       final last = i == itemCount - 1 || !tile(itemBuilder(context, i + 1));
       return Padding(
-        padding: EdgeInsets.fromLTRB(grid.margin, after ? grid.gutter : grid.margin, grid.margin, last ? grid.margin : 0),
+        padding: EdgeInsets.fromLTRB(
+          grid.margin,
+          after ? grid.gutter : grid.margin,
+          grid.margin,
+          last ? grid.margin : 0,
+        ),
         child: row,
       );
     }
 
     final lead = this.lead;
-    if (lead == null) return ListView.builder(controller: controller, shrinkWrap: shrinkWrap, itemCount: itemCount, itemBuilder: item);
+    if (lead == null) {
+      return ListView.builder(controller: controller, shrinkWrap: shrinkWrap, itemCount: itemCount, itemBuilder: item);
+    }
     return ListView.builder(
       controller: controller,
       shrinkWrap: shrinkWrap,

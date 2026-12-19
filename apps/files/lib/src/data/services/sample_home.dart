@@ -15,11 +15,17 @@ Future<void> writeSampleHome(FileSystem fs, String home) async {
   await write('Desktop/Trips/Tickets.pdf', '%PDF-1.7\n');
   await write('Desktop/Trips/Lisbon/Places to eat.md', 'Taberna da Rua das Flores; O Velho Eurico, book ahead\n');
   await write('Desktop/Lease 2026.pdf', '%PDF-1.7\n');
-  await write('Desktop/Notes.desktop', '[Desktop Entry]\nType=Application\nName=Notes\nExec=klaku-notes\nIcon=org.klaku.Notes\n');
+  await write(
+    'Desktop/Notes.desktop',
+    '[Desktop Entry]\nType=Application\nName=Notes\nExec=klaku-notes\nIcon=org.klaku.Notes\n',
+  );
   await write('Documents/Letters/To the council.md', '# To the council\n\nAbout the bins on Leith Walk.\n');
   await write('Documents/Taxes 2025.ods', 'PK');
   await write('Downloads/manual.pdf', '%PDF-1.7\n');
   await fs.directory(fs.path.join(home, 'Pictures')).create(recursive: true);
   await fs.directory(fs.path.join(home, 'Music')).create(recursive: true);
-  await write('.config/user-dirs.dirs', 'XDG_DESKTOP_DIR="\$HOME/Desktop"\nXDG_DOCUMENTS_DIR="\$HOME/Documents"\nXDG_DOWNLOAD_DIR="\$HOME/Downloads"\nXDG_MUSIC_DIR="\$HOME/Music"\nXDG_PICTURES_DIR="\$HOME/Pictures"\nXDG_VIDEOS_DIR="\$HOME/Videos"\n');
+  await write(
+    '.config/user-dirs.dirs',
+    'XDG_DESKTOP_DIR="\$HOME/Desktop"\nXDG_DOCUMENTS_DIR="\$HOME/Documents"\nXDG_DOWNLOAD_DIR="\$HOME/Downloads"\nXDG_MUSIC_DIR="\$HOME/Music"\nXDG_PICTURES_DIR="\$HOME/Pictures"\nXDG_VIDEOS_DIR="\$HOME/Videos"\n',
+  );
 }

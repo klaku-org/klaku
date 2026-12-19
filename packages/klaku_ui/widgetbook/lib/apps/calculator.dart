@@ -6,33 +6,41 @@ import 'frame.dart';
 
 /// Klaku Calculator's one screen: as it opens, a sum being written, sums
 /// done on the tape, and a sum with no answer.
-final calculator = WidgetbookFolder(name: 'Calculator', children: [
-  WidgetbookComponent(name: 'CalculatorView', useCases: [
-    WidgetbookUseCase(name: 'as it opens', builder: (context) => _calculator(context, const CalculatorState())),
-    WidgetbookUseCase(name: 'a sum being written', builder: (context) => _calculator(context, _writing('12 × 3 + 1/4'))),
-    WidgetbookUseCase(
-      name: 'sums done on the tape',
-      builder: (context) => _calculator(
-        context,
-        CalculatorState(tape: _tape, answer: _tape.last.value, settled: true),
-      ),
+final calculator = WidgetbookFolder(
+  name: 'Calculator',
+  children: [
+    WidgetbookComponent(
+      name: 'CalculatorView',
+      useCases: [
+        WidgetbookUseCase(name: 'as it opens', builder: (context) => _calculator(context, const CalculatorState())),
+        WidgetbookUseCase(
+          name: 'a sum being written',
+          builder: (context) => _calculator(context, _writing('12 × 3 + 1/4')),
+        ),
+        WidgetbookUseCase(
+          name: 'sums done on the tape',
+          builder: (context) =>
+              _calculator(context, CalculatorState(tape: _tape, answer: _tape.last.value, settled: true)),
+        ),
+        WidgetbookUseCase(
+          name: 'a sum with no answer',
+          builder: (context) =>
+              _calculator(context, const CalculatorState(sum: '1 ÷ 0', error: Invalid.divisionByZero)),
+        ),
+      ],
     ),
-    WidgetbookUseCase(
-      name: 'a sum with no answer',
-      builder: (context) => _calculator(context, const CalculatorState(sum: '1 ÷ 0', error: Invalid.divisionByZero)),
-    ),
-  ]),
-]);
+  ],
+);
 
 /// [sum] as it is being written, with its answer as it goes.
 CalculatorState _writing(String sum) => CalculatorState(
-      sum: sum,
-      tape: _tape,
-      answer: switch (evaluate(sum)) {
-        Value(:final value, worked: true) => value,
-        _ => null,
-      },
-    );
+  sum: sum,
+  tape: _tape,
+  answer: switch (evaluate(sum)) {
+    Value(:final value, worked: true) => value,
+    _ => null,
+  },
+);
 
 final _tape = [
   for (final sum in ['0.1 + 0.2', '1/3 + 1/6', '2400 × 1.2', '15% × 80'])
@@ -79,19 +87,19 @@ class _CalculatorState extends State<_Calculator> {
 
   @override
   Widget build(BuildContext context) => CalculatorView(
-        state: widget.state,
-        input: _input,
-        onInsert: ignore,
-        onBracket: ignore,
-        onToggleSign: ignore,
-        onBackspace: ignore,
-        onClear: ignore,
-        onEquals: ignore,
-        onReuse: ignore,
-        onCopy: ignore,
-        onClearTape: ignore,
-        onClose: widget.frameless ? ignore : null,
-        onBeginMove: widget.frameless ? ignore : null,
-        onBeginResize: widget.frameless ? ignore : null,
-      );
+    state: widget.state,
+    input: _input,
+    onInsert: ignore,
+    onBracket: ignore,
+    onToggleSign: ignore,
+    onBackspace: ignore,
+    onClear: ignore,
+    onEquals: ignore,
+    onReuse: ignore,
+    onCopy: ignore,
+    onClearTape: ignore,
+    onClose: widget.frameless ? ignore : null,
+    onBeginMove: widget.frameless ? ignore : null,
+    onBeginResize: widget.frameless ? ignore : null,
+  );
 }

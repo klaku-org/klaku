@@ -147,7 +147,11 @@ class _KSelectionBarState extends State<KSelectionBar> {
       } else {
         HardwareKeyboard.instance.removeHandler(_key);
         // Gone from the screen: heard going, as nothing else says so.
-        SemanticsService.sendAnnouncement(View.of(context), KLocalizations.of(context).selectionCleared, Directionality.of(context));
+        SemanticsService.sendAnnouncement(
+          View.of(context),
+          KLocalizations.of(context).selectionCleared,
+          Directionality.of(context),
+        );
         final back = _back;
         _back = null;
         if (_out.hasFocus && back != null && back.context != null) back.requestFocus();
@@ -159,7 +163,9 @@ class _KSelectionBarState extends State<KSelectionBar> {
 
   bool _key(KeyEvent event) {
     if (event is! KeyDownEvent || !KSelectionBar.jump.accepts(event, HardwareKeyboard.instance)) return false;
-    final inside = _out.hasFocus || (FocusManager.instance.primaryFocus?.context?.findAncestorStateOfType<_KSelectionBarState>() == this);
+    final inside =
+        _out.hasFocus ||
+        (FocusManager.instance.primaryFocus?.context?.findAncestorStateOfType<_KSelectionBarState>() == this);
     if (inside) {
       final back = _back;
       _back = null;
@@ -173,33 +179,46 @@ class _KSelectionBarState extends State<KSelectionBar> {
 
   @override
   Widget build(BuildContext context) => Builder(
-        builder: (context) {
-          if (!selection.active) return const SizedBox.shrink();
-          final theme = KlakuTheme.of(context);
-          final words = KLocalizations.of(context);
-          return DecoratedBox(
-            decoration: BoxDecoration(border: Border(top: BorderSide(color: theme.colors.rule))),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: KSpace.s8, vertical: KSpace.s4),
-              child: Row(children: [
-                KIconButton(icon: KIcons.x, tooltip: words.clearSelection, focusNode: _out, semanticIdentifier: widget.semanticIdentifier, onPressed: selection.clear),
-                const SizedBox(width: KSpace.s8),
-                Semantics(
-                  liveRegion: true,
-                  child: Text(words.selectedCount(selection.length), style: theme.typography.label.copyWith(color: theme.colors.ink)),
+    builder: (context) {
+      if (!selection.active) return const SizedBox.shrink();
+      final theme = KlakuTheme.of(context);
+      final words = KLocalizations.of(context);
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: theme.colors.rule)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: KSpace.s8, vertical: KSpace.s4),
+          child: Row(
+            children: [
+              KIconButton(
+                icon: KIcons.x,
+                tooltip: words.clearSelection,
+                focusNode: _out,
+                semanticIdentifier: widget.semanticIdentifier,
+                onPressed: selection.clear,
+              ),
+              const SizedBox(width: KSpace.s8),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  words.selectedCount(selection.length),
+                  style: theme.typography.label.copyWith(color: theme.colors.ink),
                 ),
-                // What does not fit folds into a menu.
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: foldCommands(context, widget.actions, constraints.maxWidth),
-                    ),
+              ),
+              // What does not fit folds into a menu.
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) => Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: foldCommands(context, widget.actions, constraints.maxWidth),
                   ),
                 ),
-              ]),
-            ),
-          );
-        },
+              ),
+            ],
+          ),
+        ),
       );
+    },
+  );
 }

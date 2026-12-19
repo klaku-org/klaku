@@ -18,7 +18,7 @@ import 'tile.dart';
 /// Its side is twice the icon size it is set at, as [KAppIcon]'s is.
 class KFileIcon extends StatelessWidget {
   const KFileIcon({this.swatch, this.icon, this.type, this.image, super.key})
-      : assert(icon != null || type != null || image != null, 'A file icon needs an icon, a type or a picture.');
+    : assert(icon != null || type != null || image != null, 'A file icon needs an icon, a type or a picture.');
 
   final KSwatchName? swatch;
 
@@ -37,7 +37,9 @@ class KFileIcon extends StatelessWidget {
     final side = glyph * 2;
     Widget face(BuildContext context) {
       final theme = KlakuTheme.of(context);
-      if (image case final image?) return Image(image: image, width: side, height: side, fit: BoxFit.cover, excludeFromSemantics: true);
+      if (image case final image?) {
+        return Image(image: image, width: side, height: side, fit: BoxFit.cover, excludeFromSemantics: true);
+      }
       if (icon case final icon?) return Icon(icon, size: glyph, color: theme.colors.ink);
       return Text(
         type!,
@@ -47,7 +49,11 @@ class KFileIcon extends StatelessWidget {
       );
     }
 
-    final body = SizedBox(width: side, height: side, child: Center(child: Builder(builder: face)));
+    final body = SizedBox(
+      width: side,
+      height: side,
+      child: Center(child: Builder(builder: face)),
+    );
     return ClipRect(
       child: switch (swatch) {
         null => KTone.sunken(child: body),
@@ -86,14 +92,14 @@ class KFileTile extends StatelessWidget implements KGridItem {
     this.focusNode,
     this.semanticIdentifier,
     super.key,
-  })  : _kind = _Kind.picture,
-        swatch = KSwatchName.stone,
-        title = null,
-        excerpt = null,
-        count = null,
-        contents = const [],
-        type = null,
-        detail = null;
+  }) : _kind = _Kind.picture,
+       swatch = KSwatchName.stone,
+       title = null,
+       excerpt = null,
+       count = null,
+       contents = const [],
+       type = null,
+       detail = null;
 
   /// Words: a note, a text.
   const KFileTile.text({
@@ -109,12 +115,12 @@ class KFileTile extends StatelessWidget implements KGridItem {
     this.focusNode,
     this.semanticIdentifier,
     super.key,
-  })  : _kind = _Kind.text,
-        image = null,
-        count = null,
-        contents = const [],
-        type = null,
-        detail = null;
+  }) : _kind = _Kind.text,
+       image = null,
+       count = null,
+       contents = const [],
+       type = null,
+       detail = null;
 
   /// A folder.
   const KFileTile.folder({
@@ -130,12 +136,12 @@ class KFileTile extends StatelessWidget implements KGridItem {
     this.focusNode,
     this.semanticIdentifier,
     super.key,
-  })  : _kind = _Kind.folder,
-        image = null,
-        title = null,
-        excerpt = null,
-        type = null,
-        detail = null;
+  }) : _kind = _Kind.folder,
+       image = null,
+       title = null,
+       excerpt = null,
+       type = null,
+       detail = null;
 
   /// A document of pages: a PDF, a sheet, a letter.
   const KFileTile.document({
@@ -151,12 +157,12 @@ class KFileTile extends StatelessWidget implements KGridItem {
     this.focusNode,
     this.semanticIdentifier,
     super.key,
-  })  : _kind = _Kind.document,
-        image = null,
-        title = null,
-        excerpt = null,
-        count = null,
-        contents = const [];
+  }) : _kind = _Kind.document,
+       image = null,
+       title = null,
+       excerpt = null,
+       count = null,
+       contents = const [];
 
   final _Kind _kind;
 
@@ -230,23 +236,31 @@ class KFileTile extends StatelessWidget implements KGridItem {
   }
 
   IconData get _glyph => switch (_kind) {
-        _Kind.folder => KIcons.folder,
-        _Kind.text => KIcons.stickyNote,
-        _Kind.picture => KIcons.image,
-        _Kind.document => KIcons.fileText,
-      };
+    _Kind.folder => KIcons.folder,
+    _Kind.text => KIcons.stickyNote,
+    _Kind.picture => KIcons.image,
+    _Kind.document => KIcons.fileText,
+  };
 
   /// A mark at its top start and its name at its foot, as a small app tile.
   Widget _small(BuildContext context) {
     final theme = KlakuTheme.of(context);
-    return Stack(children: [
-      PositionedDirectional(top: 0, start: 0, child: Icon(_glyph, size: KAppTile.iconSizeFor(KTileSize.small))),
-      PositionedDirectional(start: 0, end: 0, bottom: 0, child: _name(theme, style: KAppTile.smallName(theme.typography).copyWith(color: theme.colors.ink))),
-    ]);
+    return Stack(
+      children: [
+        PositionedDirectional(top: 0, start: 0, child: Icon(_glyph, size: KAppTile.iconSizeFor(KTileSize.small))),
+        PositionedDirectional(
+          start: 0,
+          end: 0,
+          bottom: 0,
+          child: _name(theme, style: KAppTile.smallName(theme.typography).copyWith(color: theme.colors.ink)),
+        ),
+      ],
+    );
   }
 
   /// Its name, cut in the middle where it is long, so its end shows.
-  Widget _name(KlakuThemeData theme, {TextStyle? style}) => KMiddleText(name, style: style ?? theme.typography.label.copyWith(color: theme.colors.ink));
+  Widget _name(KlakuThemeData theme, {TextStyle? style}) =>
+      KMiddleText(name, style: style ?? theme.typography.label.copyWith(color: theme.colors.ink));
 
   Widget _face(BuildContext context) {
     final theme = KlakuTheme.of(context);
@@ -254,74 +268,113 @@ class KFileTile extends StatelessWidget implements KGridItem {
     final typography = theme.typography;
     switch (_kind) {
       case _Kind.picture:
-        return Stack(fit: StackFit.expand, children: [
-          Image(image: image!, fit: BoxFit.cover, excludeFromSemantics: true),
-          // A band of the inverse ground: the name reads on any picture.
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: KTone.inverse(
-              child: Builder(
-                builder: (context) => Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: KSpace.s12, vertical: KSpace.s4),
-                  child: _name(KlakuTheme.of(context)),
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            Image(image: image!, fit: BoxFit.cover, excludeFromSemantics: true),
+            // A band of the inverse ground: the name reads on any picture.
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: KTone.inverse(
+                child: Builder(
+                  builder: (context) => Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: KSpace.s12, vertical: KSpace.s4),
+                    child: _name(KlakuTheme.of(context)),
+                  ),
                 ),
               ),
             ),
-          ),
-        ]);
-      case _Kind.text:
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title ?? name, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.strong.copyWith(color: colors.ink)),
-          const SizedBox(height: KSpace.s4),
-          Expanded(
-            child: ClipRect(
-              child: Text(excerpt!, overflow: TextOverflow.fade, style: typography.bodySmall.copyWith(color: colors.ink)),
-            ),
-          ),
-          if (title != null) ...[
-            const SizedBox(height: KSpace.s4),
-            _name(theme, style: typography.caption.copyWith(color: colors.inkMuted)),
           ],
-        ]);
-      case _Kind.folder:
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (contents.isEmpty)
-            Icon(KIcons.folder, size: KAppTile.iconSizeFor(size))
-          else
-            IconTheme.merge(
-              data: const IconThemeData(size: KSpace.s12),
-              child: Wrap(spacing: KSpace.s4, runSpacing: KSpace.s4, children: contents.take(shownContents).toList()),
+        );
+      case _Kind.text:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title ?? name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: typography.strong.copyWith(color: colors.ink),
             ),
-          const Spacer(),
-          Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-            Expanded(child: _name(theme, style: typography.strong.copyWith(color: colors.ink))),
-            if (count case final count?) ...[
-              const SizedBox(width: KSpace.s8),
-              Text('$count', style: typography.title.copyWith(color: colors.ink, height: 1)),
-            ],
-          ]),
-        ]);
-      case _Kind.document:
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // A page: the raised ground, its type at its foot.
-          KTone.raised(
-            child: Builder(
-              builder: (context) => Container(
-                width: KSpace.s32,
-                height: KSpace.s40,
-                alignment: Alignment.bottomCenter,
-                padding: const EdgeInsets.only(bottom: KSpace.s4),
-                child: Text(type!, maxLines: 1, style: typography.micro.copyWith(color: KlakuTheme.of(context).colors.ink, fontWeight: FontWeight.w600)),
+            const SizedBox(height: KSpace.s4),
+            Expanded(
+              child: ClipRect(
+                child: Text(
+                  excerpt!,
+                  overflow: TextOverflow.fade,
+                  style: typography.bodySmall.copyWith(color: colors.ink),
+                ),
               ),
             ),
-          ),
-          const Spacer(),
-          _name(theme, style: typography.strong.copyWith(color: colors.ink)),
-          if (detail case final detail?)
-            Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis, style: typography.caption.copyWith(color: colors.inkMuted)),
-        ]);
+            if (title != null) ...[
+              const SizedBox(height: KSpace.s4),
+              _name(theme, style: typography.caption.copyWith(color: colors.inkMuted)),
+            ],
+          ],
+        );
+      case _Kind.folder:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (contents.isEmpty)
+              Icon(KIcons.folder, size: KAppTile.iconSizeFor(size))
+            else
+              IconTheme.merge(
+                data: const IconThemeData(size: KSpace.s12),
+                child: Wrap(spacing: KSpace.s4, runSpacing: KSpace.s4, children: contents.take(shownContents).toList()),
+              ),
+            const Spacer(),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Expanded(
+                  child: _name(theme, style: typography.strong.copyWith(color: colors.ink)),
+                ),
+                if (count case final count?) ...[
+                  const SizedBox(width: KSpace.s8),
+                  Text('$count', style: typography.title.copyWith(color: colors.ink, height: 1)),
+                ],
+              ],
+            ),
+          ],
+        );
+      case _Kind.document:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // A page: the raised ground, its type at its foot.
+            KTone.raised(
+              child: Builder(
+                builder: (context) => Container(
+                  width: KSpace.s32,
+                  height: KSpace.s40,
+                  alignment: Alignment.bottomCenter,
+                  padding: const EdgeInsets.only(bottom: KSpace.s4),
+                  child: Text(
+                    type!,
+                    maxLines: 1,
+                    style: typography.micro.copyWith(
+                      color: KlakuTheme.of(context).colors.ink,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const Spacer(),
+            _name(theme, style: typography.strong.copyWith(color: colors.ink)),
+            if (detail case final detail?)
+              Text(
+                detail,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: typography.caption.copyWith(color: colors.inkMuted),
+              ),
+          ],
+        );
     }
   }
 }

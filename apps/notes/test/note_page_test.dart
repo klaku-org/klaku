@@ -1,16 +1,16 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
-import 'package:klaku_app/klaku_app.dart';
-import 'package:klaku_ui/klaku_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_notes/src/data/repositories/note_book.dart';
 import 'package:klaku_notes/src/domain/note.dart';
 import 'package:klaku_notes/src/domain/note_color.dart';
-import 'package:klaku_window/klaku_window.dart';
 import 'package:klaku_notes/src/ui/core/note_host.dart';
 import 'package:klaku_notes/src/ui/note/note_page.dart';
 import 'package:klaku_notes/src/ui/note/note_view_model.dart';
+import 'package:klaku_ui/klaku_ui.dart';
+import 'package:klaku_window/klaku_window.dart';
 
 class _Book extends NoteBook {
   _Book([String text = 'hello']) : note = Note(id: 'n', text: text);
@@ -52,7 +52,15 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(KlakuApp(id: 'test', home: NotePage(viewModel: NoteViewModel(book: book = _Book(text), id: 'n', host: host), onDelete: () {})));
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        home: NotePage(
+          viewModel: NoteViewModel(book: book = _Book(text), id: 'n', host: host),
+          onDelete: () {},
+        ),
+      ),
+    );
   }
 
   Future<void> press(WidgetTester tester, Offset at) async {
@@ -75,10 +83,18 @@ void main() {
     tester.view.physicalSize = const Size(280, 280);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(KlakuApp(id: 'test',
-      density: KDensity.compact,
-      home: NotePage(viewModel: NoteViewModel(book: _Book('# Hi'), id: 'n', host: host), onNew: () {}, onClose: () {}, onDelete: () {}),
-    ));
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        density: KDensity.compact,
+        home: NotePage(
+          viewModel: NoteViewModel(book: _Book('# Hi'), id: 'n', host: host),
+          onNew: () {},
+          onClose: () {},
+          onDelete: () {},
+        ),
+      ),
+    );
     final icons = find.byType(Icon);
     // Each glyph is 16px, centred in the box an Icon is given.
     final margin = KLayoutGrid.forWidth(280).margin;
@@ -96,7 +112,8 @@ void main() {
   });
 
   testWidgets('the caret keeps to its line, through markers, code, headings and lists', (tester) async {
-    const text = '# Big **bold**\nsome **bold** and `code` and *it* here\n- [ ] task\n- [x] done\n- item\n```\nx\n```\nend';
+    const text =
+        '# Big **bold**\nsome **bold** and `code` and *it* here\n- [ ] task\n- [x] done\n- item\n```\nx\n```\nend';
     // Wide enough that no line wraps.
     await pumpNote(tester, text: text, size: const Size(1000, 400));
     await tester.showKeyboard(find.byType(KTextField));

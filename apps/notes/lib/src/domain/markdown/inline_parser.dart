@@ -5,14 +5,14 @@ import 'nodes.dart';
 /// read, so where a character is in [text] is not where it is in the note.
 class InlineSource {
   InlineSource(String source, List<({int start, int end})> lines)
-      : text = [for (final line in lines) source.substring(line.start, line.end)].join('\n'),
-        _offsets = [
-          for (final (i, line) in lines.indexed) ...[
-            for (var at = line.start; at < line.end; at++) at,
-            // The newline joining two lines is the one ending the first.
-            if (i < lines.length - 1) line.end,
-          ],
-        ];
+    : text = [for (final line in lines) source.substring(line.start, line.end)].join('\n'),
+      _offsets = [
+        for (final (i, line) in lines.indexed) ...[
+          for (var at = line.start; at < line.end; at++) at,
+          // The newline joining two lines is the one ending the first.
+          if (i < lines.length - 1) line.end,
+        ],
+      ];
 
   final String text;
   final List<int> _offsets;
@@ -87,8 +87,14 @@ class _InlineParser {
       final closing = _runLength(j, to, _backtick);
       if (closing == length) {
         return (
-          _Node(Code(source._start(i), source._end(j + length),
-              codeStart: source._start(i + length), codeEnd: source._end(j))),
+          _Node(
+            Code(
+              source._start(i),
+              source._end(j + length),
+              codeStart: source._start(i + length),
+              codeEnd: source._end(j),
+            ),
+          ),
           j + length,
         );
       }
@@ -108,7 +114,15 @@ class _InlineParser {
     final (:url, :end) = destination;
     if (image) {
       return (
-        _Node(Image(source._start(i), source._end(end), altStart: source._start(open + 1), altEnd: source._end(close), url: url)),
+        _Node(
+          Image(
+            source._start(i),
+            source._end(end),
+            altStart: source._start(open + 1),
+            altEnd: source._end(close),
+            url: url,
+          ),
+        ),
         end,
       );
     }
@@ -116,8 +130,16 @@ class _InlineParser {
     // Links do not hold links.
     if (_holdsLink(children)) return (null, open + 1);
     return (
-      _Node(Link(source._start(i), source._end(end),
-          contentStart: source._start(open + 1), contentEnd: source._end(close), children: children, url: url)),
+      _Node(
+        Link(
+          source._start(i),
+          source._end(end),
+          contentStart: source._start(open + 1),
+          contentEnd: source._end(close),
+          children: children,
+          url: url,
+        ),
+      ),
       end,
     );
   }
@@ -195,11 +217,16 @@ class _InlineParser {
     final contentStart = source._start(i + 1);
     final contentEnd = source._end(close);
     return (
-      _Node(Link(source._start(i), source._end(close + 1),
+      _Node(
+        Link(
+          source._start(i),
+          source._end(close + 1),
           contentStart: contentStart,
           contentEnd: contentEnd,
           children: [Plain(contentStart, contentEnd)],
-          url: isEmail ? 'mailto:$inside' : inside)),
+          url: isEmail ? 'mailto:$inside' : inside,
+        ),
+      ),
       close + 1,
     );
   }
@@ -209,7 +236,7 @@ class _InlineParser {
   /// A url typed without brackets, at the start of a word.
   bool _bareUrlAt(int i, int from) {
     final c = text.codeUnitAt(i);
-    if (c != 0x68 /* h */ && c != 0x77 /* w */) return false;
+    if (c != 0x68 /* h */ && c != 0x77 /* w */ ) return false;
     if (i > from && !_isSpace(text.codeUnitAt(i - 1)) && !'(*_~'.contains(text[i - 1])) return false;
     return text.startsWith(_bareUrlStart, i);
   }
@@ -225,7 +252,8 @@ class _InlineParser {
       final last = text[j - 1];
       if ('?!.,:*_~\'"'.contains(last)) {
         j--;
-      } else if (last == ')' && '('.allMatches(text.substring(i, j)).length < ')'.allMatches(text.substring(i, j)).length) {
+      } else if (last == ')' &&
+          '('.allMatches(text.substring(i, j)).length < ')'.allMatches(text.substring(i, j)).length) {
         j--;
       } else {
         break;
@@ -236,11 +264,16 @@ class _InlineParser {
     final start = source._start(i);
     final end = source._end(j);
     return (
-      _Node(Link(start, end,
+      _Node(
+        Link(
+          start,
+          end,
           contentStart: start,
           contentEnd: end,
           children: [Plain(start, end)],
-          url: url.startsWith('www.') ? 'https://$url' : url)),
+          url: url.startsWith('www.') ? 'https://$url' : url,
+        ),
+      ),
       j,
     );
   }
@@ -299,7 +332,12 @@ class _InlineParser {
       final start = opener.end - use;
       final end = closer.start + use;
       final children = _toInlines(pieces.sublist(openerAt + 1, closerAt));
-      final (s, e, cs, ce) = (source._start(start), source._end(end), source._start(opener.end), source._end(closer.start));
+      final (s, e, cs, ce) = (
+        source._start(start),
+        source._end(end),
+        source._start(opener.end),
+        source._end(closer.start),
+      );
       final node = switch ((closer.char, use)) {
         (_tilde, _) => Strikethrough(s, e, contentStart: cs, contentEnd: ce, children: children),
         (_, 2) => Strong(s, e, contentStart: cs, contentEnd: ce, children: children),
@@ -363,7 +401,7 @@ final class _Node extends _Piece {
 /// the gathered text, and shrink as openers and closers are used up.
 final class _Delimiter extends _Piece {
   _Delimiter(this.char, this.start, this.end, {required this.canOpen, required this.canClose})
-      : originalLength = end - start;
+    : originalLength = end - start;
 
   final int char;
   int start;

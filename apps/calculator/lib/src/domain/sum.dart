@@ -119,16 +119,7 @@ class _Token {
 
 final _number = RegExp(r'(\d[\d,]*)?(\.\d*)?([eE][+\-−]?\d+)?');
 
-const _operators = {
-  '+': '+',
-  '-': minus,
-  minus: minus,
-  '*': '×',
-  '×': '×',
-  'x': '×',
-  '/': '÷',
-  '÷': '÷',
-};
+const _operators = {'+': '+', '-': minus, minus: minus, '*': '×', '×': '×', 'x': '×', '/': '÷', '÷': '÷'};
 
 /// [source] in tokens; null if something in it is not a sum's.
 List<_Token>? _tokenize(String source) {

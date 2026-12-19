@@ -108,8 +108,7 @@ bool besideKey(String a, String b) {
 
 /// Each letter's row, and the column its key is centred over.
 final Map<String, (int, int)> _letterCentres = {
-  for (final (row, keys) in rowsOf(KeyPage.letters, Field.prose).indexed)
-    ..._centres(row, keys),
+  for (final (row, keys) in rowsOf(KeyPage.letters, Field.prose).indexed) ..._centres(row, keys),
 };
 
 Map<String, (int, int)> _centres(int row, List<Keycap> keys) {

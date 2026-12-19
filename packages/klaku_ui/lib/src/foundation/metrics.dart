@@ -130,9 +130,9 @@ class KDensity {
 
   /// Compact on the desktop and the web, comfortable on a phone or tablet.
   static KDensity forPlatform(TargetPlatform platform) => switch (platform) {
-        TargetPlatform.android || TargetPlatform.iOS || TargetPlatform.fuchsia => comfortable,
-        TargetPlatform.linux || TargetPlatform.macOS || TargetPlatform.windows => compact,
-      };
+    TargetPlatform.android || TargetPlatform.iOS || TargetPlatform.fuchsia => comfortable,
+    TargetPlatform.linux || TargetPlatform.macOS || TargetPlatform.windows => compact,
+  };
 
   final String name;
 
@@ -190,12 +190,13 @@ class KShadows {
   final List<BoxShadow> window;
 
   static KShadows lerp(KShadows a, KShadows b, double t) => KShadows(
-        overlay: BoxShadow.lerpList(a.overlay, b.overlay, t)!,
-        window: BoxShadow.lerpList(a.window, b.window, t)!,
-      );
+    overlay: BoxShadow.lerpList(a.overlay, b.overlay, t)!,
+    window: BoxShadow.lerpList(a.window, b.window, t)!,
+  );
 
   @override
-  bool operator ==(Object other) => other is KShadows && listEquals(other.overlay, overlay) && listEquals(other.window, window);
+  bool operator ==(Object other) =>
+      other is KShadows && listEquals(other.overlay, overlay) && listEquals(other.window, window);
 
   @override
   int get hashCode => Object.hash(Object.hashAll(overlay), Object.hashAll(window));

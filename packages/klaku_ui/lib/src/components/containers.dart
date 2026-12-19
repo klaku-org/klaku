@@ -11,7 +11,14 @@ import 'button.dart';
 /// One button of a [KToolbar].
 @immutable
 class KTool {
-  const KTool({required this.icon, required this.tooltip, required this.onPressed, this.shortcut, this.selected = false, this.semanticIdentifier});
+  const KTool({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.shortcut,
+    this.selected = false,
+    this.semanticIdentifier,
+  });
 
   final IconData icon;
   final String tooltip;
@@ -38,29 +45,29 @@ class KToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        container: true,
-        explicitChildNodes: true,
-        label: label,
-        identifier: semanticIdentifier,
-        child: KRovingGroup(
-          length: tools.length,
-          builder: (context, focusNodeFor) => Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final (i, tool) in tools.indexed)
-                KIconButton(
-                  icon: tool.icon,
-                  tooltip: tool.tooltip,
-                  shortcut: tool.shortcut,
-                  selected: tool.selected,
-                  focusNode: focusNodeFor(i),
-                  semanticIdentifier: tool.semanticIdentifier,
-                  onPressed: tool.onPressed,
-                ),
-            ],
-          ),
-        ),
-      );
+    container: true,
+    explicitChildNodes: true,
+    label: label,
+    identifier: semanticIdentifier,
+    child: KRovingGroup(
+      length: tools.length,
+      builder: (context, focusNodeFor) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (i, tool) in tools.indexed)
+            KIconButton(
+              icon: tool.icon,
+              tooltip: tool.tooltip,
+              shortcut: tool.shortcut,
+              selected: tool.selected,
+              focusNode: focusNodeFor(i),
+              semanticIdentifier: tool.semanticIdentifier,
+              onPressed: tool.onPressed,
+            ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Two panes side by side, [start] and [end], and a rule between them that
@@ -102,38 +109,38 @@ class KSplitView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          final rtl = Directionality.of(context) == TextDirection.rtl;
-          // In the room the panes share: the width less the handle.
-          final room = width - handleWidth;
-          double clamp(double f) {
-            if (room <= 0) return f;
-            final least = minStart / room, most = 1 - minEnd / room;
-            return least > most ? 0.5 : f.clamp(least, most);
-          }
+    builder: (context, constraints) {
+      final width = constraints.maxWidth;
+      final rtl = Directionality.of(context) == TextDirection.rtl;
+      // In the room the panes share: the width less the handle.
+      final room = width - handleWidth;
+      double clamp(double f) {
+        if (room <= 0) return f;
+        final least = minStart / room, most = 1 - minEnd / room;
+        return least > most ? 0.5 : f.clamp(least, most);
+      }
 
-          final f = clamp(fraction);
-          final first = room * f;
-          return Row(
-            children: [
-              SizedBox(width: first, child: start),
-              _Handle(
-                label: label ?? KLocalizations.of(context).divider,
-                semanticIdentifier: semanticIdentifier,
-                fraction: f,
-                onChanged: onChanged == null ? null : (to) => onChanged!(clamp(to)),
-                // A gutter a press, in the room there is.
-                step: width <= 0 ? 0.05 : KSpace.s16 / width,
-                dragBy: (dx) => (rtl ? -dx : dx) / room,
-                least: clamp(0),
-                most: clamp(1),
-              ),
-              Expanded(child: end),
-            ],
-          );
-        },
+      final f = clamp(fraction);
+      final first = room * f;
+      return Row(
+        children: [
+          SizedBox(width: first, child: start),
+          _Handle(
+            label: label ?? KLocalizations.of(context).divider,
+            semanticIdentifier: semanticIdentifier,
+            fraction: f,
+            onChanged: onChanged == null ? null : (to) => onChanged!(clamp(to)),
+            // A gutter a press, in the room there is.
+            step: width <= 0 ? 0.05 : KSpace.s16 / width,
+            dragBy: (dx) => (rtl ? -dx : dx) / room,
+            least: clamp(0),
+            most: clamp(1),
+          ),
+          Expanded(child: end),
+        ],
       );
+    },
+  );
 }
 
 class _Handle extends StatefulWidget {
@@ -229,19 +236,24 @@ class _HandleState extends State<_Handle> {
             excludeFromSemantics: true,
             onHorizontalDragStart: enabled
                 ? (d) => setState(() {
-                      _dragging = true;
-                      _fromX = d.globalPosition.dx;
-                      _fromFraction = widget.fraction;
-                    })
+                    _dragging = true;
+                    _fromX = d.globalPosition.dx;
+                    _fromFraction = widget.fraction;
+                  })
                 : null,
-            onHorizontalDragUpdate: enabled ? (d) => _to(_fromFraction + widget.dragBy(d.globalPosition.dx - _fromX)) : null,
+            onHorizontalDragUpdate: enabled
+                ? (d) => _to(_fromFraction + widget.dragBy(d.globalPosition.dx - _fromX))
+                : null,
             onHorizontalDragEnd: enabled ? (_) => setState(() => _dragging = false) : null,
             child: SizedBox(
               width: KSplitView.handleWidth,
               child: Center(
                 // A hairline at rest; the focus colour, and thicker, when it
                 // is to be moved.
-                child: Container(width: lit ? KStroke.focus : KStroke.hairline, color: lit ? colors.focus : colors.rule),
+                child: Container(
+                  width: lit ? KStroke.focus : KStroke.hairline,
+                  color: lit ? colors.focus : colors.rule,
+                ),
               ),
             ),
           ),

@@ -10,9 +10,12 @@ void main() {
   // the GTK calls stay behind `gtk.dart` and `app_window_native.dart`.
   test('the widgets import no platform', () {
     final offenders = [
-      for (final file in Directory('lib/src').listSync().whereType<File>().where((f) => !f.path.endsWith('gtk.dart') && !f.path.endsWith('_native.dart')))
+      for (final file in Directory(
+        'lib/src',
+      ).listSync().whereType<File>().where((f) => !f.path.endsWith('gtk.dart') && !f.path.endsWith('_native.dart')))
         for (final line in file.readAsLinesSync())
-          if (line.startsWith('import ') && ["'dart:io'", "'dart:ffi'", 'package:ffi/'].any(line.contains)) '${file.path}: $line',
+          if (line.startsWith('import ') && ["'dart:io'", "'dart:ffi'", 'package:ffi/'].any(line.contains))
+            '${file.path}: $line',
     ];
     expect(offenders, isEmpty);
   });
@@ -21,14 +24,20 @@ void main() {
 
   testWidgets('a window title moves the window from its band and closes last', (tester) async {
     var drags = 0, closes = 0;
-    await tester.pumpWidget(app(Column(children: [
-      WindowTitle(
-        title: 'calculator',
-        actions: [KIconButton(icon: KIcons.copy, tooltip: 'Copy', onPressed: () {})],
-        onDragStart: () => drags++,
-        onClose: () => closes++,
+    await tester.pumpWidget(
+      app(
+        Column(
+          children: [
+            WindowTitle(
+              title: 'calculator',
+              actions: [KIconButton(icon: KIcons.copy, tooltip: 'Copy', onPressed: () {})],
+              onDragStart: () => drags++,
+              onClose: () => closes++,
+            ),
+          ],
+        ),
       ),
-    ])));
+    );
 
     await tester.tap(find.text('calculator'));
     expect(drags, 1);

@@ -3,14 +3,14 @@ import 'dart:io';
 import 'package:file/local.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
-import 'package:klaku_app/klaku_app.dart';
-import 'package:klaku_ui/klaku_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_notes/src/data/repositories/note_store.dart';
 import 'package:klaku_notes/src/data/services/note_files.dart';
 import 'package:klaku_notes/src/ui/notes_list/notes_list_page.dart';
 import 'package:klaku_notes/src/ui/notes_list/notes_list_view.dart';
 import 'package:klaku_notes/src/ui/notes_list/notes_list_view_model.dart';
+import 'package:klaku_ui/klaku_ui.dart';
 
 void main() {
   /// A store holding notes titled [titles], the last newest; each has
@@ -31,17 +31,23 @@ void main() {
     return store;
   }
 
-  Widget listOf(NoteStore store, {ValueChanged<String>? onOpen, ValueChanged<String>? onDelete, VoidCallback? onNew, VoidCallback? onShowSettings}) =>
-      KlakuApp(id: 'test',
-        themeMode: KThemeMode.light,
-        home: NotesListPage(
-          viewModel: NotesListViewModel(store: store),
-          onNew: onNew ?? () {},
-          onOpen: onOpen ?? (_) {},
-          onDelete: onDelete ?? (_) {},
-          onShowSettings: onShowSettings,
-        ),
-      );
+  Widget listOf(
+    NoteStore store, {
+    ValueChanged<String>? onOpen,
+    ValueChanged<String>? onDelete,
+    VoidCallback? onNew,
+    VoidCallback? onShowSettings,
+  }) => KlakuApp(
+    id: 'test',
+    themeMode: KThemeMode.light,
+    home: NotesListPage(
+      viewModel: NotesListViewModel(store: store),
+      onNew: onNew ?? () {},
+      onOpen: onOpen ?? (_) {},
+      onDelete: onDelete ?? (_) {},
+      onShowSettings: onShowSettings,
+    ),
+  );
 
   testWidgets('a row a note, newest first, each opened by a click', (tester) async {
     final store = await storeOf(tester, ['One', 'Two', 'Three'], body: '- [ ] **milk**\nbread');
@@ -58,7 +64,7 @@ void main() {
     expect(opened, [store.notes[1].id]);
   });
 
-  testWidgets("a right click offers to open or delete that note", (tester) async {
+  testWidgets('a right click offers to open or delete that note', (tester) async {
     final store = await storeOf(tester, ['One', 'Two']);
     final opened = <String>[];
     await tester.pumpWidget(listOf(store, onOpen: opened.add));
@@ -75,18 +81,25 @@ void main() {
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(KlakuApp(id: 'test',
-      home: NotesListPage(
-        viewModel: NotesListViewModel(store: store),
-        onNew: () {},
-        onOpen: (_) {},
-        onDelete: (_) {},
-        onClose: () => calls.add('close'),
-        onBeginMove: () => calls.add('move'),
-        onBeginResize: (edge) => calls.add(edge.name),
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        home: NotesListPage(
+          viewModel: NotesListViewModel(store: store),
+          onNew: () {},
+          onOpen: (_) {},
+          onDelete: (_) {},
+          onClose: () => calls.add('close'),
+          onBeginMove: () => calls.add('move'),
+          onBeginResize: (edge) => calls.add(edge.name),
+        ),
       ),
-    ));
-    expect(tester.getCenter(find.byTooltip('Close')).dy, moreOrLessEquals(tester.getCenter(find.text('notes')).dy, epsilon: 0.5), reason: 'on the title\'s line, as a dialog header has it');
+    );
+    expect(
+      tester.getCenter(find.byTooltip('Close')).dy,
+      moreOrLessEquals(tester.getCenter(find.text('notes')).dy, epsilon: 0.5),
+      reason: 'on the title\'s line, as a dialog header has it',
+    );
     expect(tester.getRect(find.text('notes')).top, lessThan(40), reason: 'no bar above the title');
 
     await tester.tap(find.byTooltip('Close'));
@@ -102,7 +115,11 @@ void main() {
     final store = await storeOf(tester, ['Groceries', 'Plumber']);
     await tester.pumpWidget(listOf(store));
     final field = find.byType(KSearchField);
-    expect(tester.getRect(field).top, greaterThan(tester.getRect(find.text('Groceries')).bottom), reason: 'under the notes, by the thumb');
+    expect(
+      tester.getRect(field).top,
+      greaterThan(tester.getRect(find.text('Groceries')).bottom),
+      reason: 'under the notes, by the thumb',
+    );
 
     await tester.enterText(find.descendant(of: field, matching: find.byType(EditableText)), 'groc');
     await tester.pump();
@@ -142,7 +159,10 @@ void main() {
   });
 
   test('a preview is the body, its marks taken out', () {
-    expect(previewOf('Groceries\n- [x] oat milk\n- **bread**\n\n# Later\n`code` and *it*'), 'oat milk · bread · Later · code and it');
+    expect(
+      previewOf('Groceries\n- [x] oat milk\n- **bread**\n\n# Later\n`code` and *it*'),
+      'oat milk · bread · Later · code and it',
+    );
     expect(previewOf('Only a title'), '');
   });
 }

@@ -22,7 +22,18 @@ void main() {
         },
       ],
       'popups': [
-        {'textureId': 4, 'parentTextureId': 3, 'x': 10, 'y': 20, 'width': 120, 'height': 80, 'cropX': 0, 'cropY': 0, 'cropWidth': 120, 'cropHeight': 80},
+        {
+          'textureId': 4,
+          'parentTextureId': 3,
+          'x': 10,
+          'y': 20,
+          'width': 120,
+          'height': 80,
+          'cropX': 0,
+          'cropY': 0,
+          'cropWidth': 120,
+          'cropHeight': 80,
+        },
       ],
       'subsurfaces': [
         {'textureId': 5, 'parentTextureId': 3, 'x': 600, 'y': 60, 'width': 200, 'height': 300},

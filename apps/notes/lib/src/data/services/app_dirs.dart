@@ -17,9 +17,9 @@ abstract final class AppDirs {
   /// which only they can reach, or a folder of their own in the temporary
   /// one where there is none.
   static Directory get runtime => switch (_env['XDG_RUNTIME_DIR']) {
-        final dir? => Directory('$dir/klaku'),
-        null => Directory('${Directory.systemTemp.path}/klaku-${_env['USER'] ?? 'user'}'),
-      };
+    final dir? => Directory('$dir/klaku'),
+    null => Directory('${Directory.systemTemp.path}/klaku-${_env['USER'] ?? 'user'}'),
+  };
 
   /// The desktop's autostart entries, which are named by app id, not kept here.
   static Directory get autostart => Directory('$configHome/autostart');

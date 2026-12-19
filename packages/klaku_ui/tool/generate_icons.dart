@@ -14,9 +14,9 @@ void main() {
   // Lucide's list keeps names whose glyphs have left the font, such as
   // retired brand icons; only what the font draws is kept.
   final inFont = _codepointsIn(File('assets/icons/lucide.ttf').readAsBytesSync());
-  final codepoints = (jsonDecode(File('tool/lucide_codepoints.json').readAsStringSync()) as Map<String, dynamic>)
-      .cast<String, int>()
-    ..removeWhere((name, codepoint) => !inFont.contains(codepoint));
+  final codepoints =
+      (jsonDecode(File('tool/lucide_codepoints.json').readAsStringSync()) as Map<String, dynamic>).cast<String, int>()
+        ..removeWhere((name, codepoint) => !inFont.contains(codepoint));
   final version = File('tool/lucide_version.txt').readAsStringSync().trim();
   final names = codepoints.keys.toList()..sort();
 
@@ -38,14 +38,50 @@ void main() {
   for (final name in names) {
     if (!seen.add(_identifier(name))) continue;
     final hex = codepoints[name]!.toRadixString(16);
-    out.writeln("  static const IconData ${_identifier(name)} = IconData(0x$hex, fontFamily: 'Lucide', fontPackage: 'klaku_ui');");
+    out.writeln(
+      "  static const IconData ${_identifier(name)} = IconData(0x$hex, fontFamily: 'Lucide', fontPackage: 'klaku_ui');",
+    );
   }
   out.writeln('}');
   File('lib/src/foundation/icons.g.dart').writeAsStringSync(out.toString());
   stdout.writeln('${seen.length} icons from Lucide $version.');
 }
 
-const _reserved = {'switch', 'case', 'class', 'default', 'import', 'new', 'null', 'return', 'this', 'try', 'var', 'void', 'with', 'in', 'is', 'do', 'if', 'else', 'for', 'while', 'final', 'const', 'true', 'false', 'super', 'enum', 'throw', 'catch', 'break', 'continue', 'assert', 'extends', 'rethrow'};
+const _reserved = {
+  'switch',
+  'case',
+  'class',
+  'default',
+  'import',
+  'new',
+  'null',
+  'return',
+  'this',
+  'try',
+  'var',
+  'void',
+  'with',
+  'in',
+  'is',
+  'do',
+  'if',
+  'else',
+  'for',
+  'while',
+  'final',
+  'const',
+  'true',
+  'false',
+  'super',
+  'enum',
+  'throw',
+  'catch',
+  'break',
+  'continue',
+  'assert',
+  'extends',
+  'rethrow',
+};
 
 String _identifier(String name) {
   final parts = name.split('-');
@@ -83,9 +119,7 @@ Set<int> _codepointsIn(List<int> bytes) {
           final delta = u16(deltas + s * 2);
           final offset = u16(offsets + s * 2);
           for (var c = start; c <= end && c != 0xFFFF; c++) {
-            final glyph = offset == 0
-                ? (c + delta) & 0xFFFF
-                : u16(offsets + s * 2 + offset + (c - start) * 2);
+            final glyph = offset == 0 ? (c + delta) & 0xFFFF : u16(offsets + s * 2 + offset + (c - start) * 2);
             if (glyph != 0) found.add(c);
           }
         }

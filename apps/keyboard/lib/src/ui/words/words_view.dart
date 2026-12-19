@@ -79,7 +79,11 @@ class _WordsViewState extends State<WordsView> {
                       itemCount: words.length,
                       itemBuilder: (context, i) => KListRow(
                         title: Text(words[i]),
-                        trailing: KIconButton(icon: KIcons.trash, tooltip: 'Delete ${words[i]}', onPressed: () => widget.onForget(words[i])),
+                        trailing: KIconButton(
+                          icon: KIcons.trash,
+                          tooltip: 'Delete ${words[i]}',
+                          onPressed: () => widget.onForget(words[i]),
+                        ),
                       ),
                     ),
             ),

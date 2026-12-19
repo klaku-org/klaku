@@ -68,7 +68,12 @@ class KEmojiGroup {
   KEmojiGroup upTo(double version) => KEmojiGroup(name, [
     for (final e in emoji)
       if (e.version <= version)
-        KEmoji(e.text, e.name, version: e.version, tones: e.tones.every((t) => t.version <= version) ? e.tones : const []),
+        KEmoji(
+          e.text,
+          e.name,
+          version: e.version,
+          tones: e.tones.every((t) => t.version <= version) ? e.tones : const [],
+        ),
   ]);
 
   /// The groups in a list as `tool/emoji.dart` writes it.
@@ -79,18 +84,31 @@ class KEmojiGroup {
       if (fields case ['#', final name]) {
         groups.add(KEmojiGroup(name, []));
       } else if (fields case [final text, final version, final name, ...final rest] when groups.isNotEmpty) {
-        groups.last.emoji.add(KEmoji(text, name, version: double.parse(version), tones: [
-          if (rest case [final tones])
-            for (final (i, tone) in tones.split(',').indexed)
-              if (tone.split(' ') case [final toneText, final toneVersion])
-                KEmoji(toneText, '$name, ${_toneNames[i]}', version: double.parse(toneVersion)),
-        ]));
+        groups.last.emoji.add(
+          KEmoji(
+            text,
+            name,
+            version: double.parse(version),
+            tones: [
+              if (rest case [final tones])
+                for (final (i, tone) in tones.split(',').indexed)
+                  if (tone.split(' ') case [final toneText, final toneVersion])
+                    KEmoji(toneText, '$name, ${_toneNames[i]}', version: double.parse(toneVersion)),
+            ],
+          ),
+        );
       }
     }
     return groups;
   }
 
-  static const _toneNames = ['light skin tone', 'medium-light skin tone', 'medium skin tone', 'medium-dark skin tone', 'dark skin tone'];
+  static const _toneNames = [
+    'light skin tone',
+    'medium-light skin tone',
+    'medium skin tone',
+    'medium-dark skin tone',
+    'dark skin tone',
+  ];
 }
 
 /// The emoji chosen last, and the skin tone last chosen for each emoji that

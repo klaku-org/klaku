@@ -88,10 +88,13 @@ class _BlockParser {
   Block _headingAt(_Line line) {
     final match = _heading.firstMatch(_text(line))!;
     final markerEnd = line.start + match.end;
-    return Heading(line.start, line.end,
-        level: match[1]!.length,
-        markerEnd: markerEnd,
-        content: parseInlines(InlineSource(source, [(start: markerEnd, end: line.end)])));
+    return Heading(
+      line.start,
+      line.end,
+      level: match[1]!.length,
+      markerEnd: markerEnd,
+      content: parseInlines(InlineSource(source, [(start: markerEnd, end: line.end)])),
+    );
   }
 
   (Block, int) _paragraph(List<_Line> lines, int i) {
@@ -127,7 +130,10 @@ class _BlockParser {
     final lastCode = closed ? close - 1 : lines.length - 1;
     final codeEnd = lastCode > i ? lines[lastCode].end : codeStart;
     final end = closed ? lines[close].end : lines.last.end;
-    return (CodeBlock(lines[i].start, end, info: info, codeStart: codeStart, codeEnd: codeEnd), closed ? close + 1 : lines.length);
+    return (
+      CodeBlock(lines[i].start, end, info: info, codeStart: codeStart, codeEnd: codeEnd),
+      closed ? close + 1 : lines.length,
+    );
   }
 
   (Block, int) _quoteAt(List<_Line> lines, int i) {
@@ -199,12 +205,15 @@ class _BlockParser {
       j++;
     }
     return (
-      ListItem(line.start, lines[last].end,
-          markerStart: markerStart,
-          markerEnd: markerEnd,
-          ordered: !const ['-', '*', '+'].contains(marker),
-          checkbox: checkbox,
-          children: parse(inner)),
+      ListItem(
+        line.start,
+        lines[last].end,
+        markerStart: markerStart,
+        markerEnd: markerEnd,
+        ordered: !const ['-', '*', '+'].contains(marker),
+        checkbox: checkbox,
+        children: parse(inner),
+      ),
       last + 1,
     );
   }
@@ -234,19 +243,26 @@ class _BlockParser {
       j++;
     }
     return (
-      Table(lines[i].start, lines[j - 1].end,
-          header: _row(lines[i]),
-          delimiter: lines[i + 1],
-          alignments: alignments,
-          rows: [for (var row = i + 2; row < j; row++) _row(lines[row])]),
+      Table(
+        lines[i].start,
+        lines[j - 1].end,
+        header: _row(lines[i]),
+        delimiter: lines[i + 1],
+        alignments: alignments,
+        rows: [for (var row = i + 2; row < j; row++) _row(lines[row])],
+      ),
       j,
     );
   }
 
-  TableRow _row(_Line line) => TableRow(line.start, line.end, cells: [
-        for (final cell in _cells(line))
-          TableCell(cell.start, cell.end, content: parseInlines(InlineSource(source, [cell]))),
-      ]);
+  TableRow _row(_Line line) => TableRow(
+    line.start,
+    line.end,
+    cells: [
+      for (final cell in _cells(line))
+        TableCell(cell.start, cell.end, content: parseInlines(InlineSource(source, [cell]))),
+    ],
+  );
 
   /// The cells of a table row, each trimmed of spaces, split at every pipe
   /// that is not escaped; the pipes at either end are optional.

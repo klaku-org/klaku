@@ -8,7 +8,13 @@ import '../folder/folder_state.dart';
 /// installed that the search finds.
 @immutable
 class HomeState {
-  const HomeState({required this.desktop, this.apps = const [], this.query = '', this.wallpaper, this.transparency = true});
+  const HomeState({
+    required this.desktop,
+    this.apps = const [],
+    this.query = '',
+    this.wallpaper,
+    this.transparency = true,
+  });
 
   /// The desktop folder: what is on it and where.
   final FolderState desktop;

@@ -2,8 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import '../app/localizations.dart';
 import '../foundation/metrics.dart';
-import '../theme/theme.dart';
 import '../interaction/async_press.dart';
+import '../theme/theme.dart';
 import 'button.dart';
 import 'disabled.dart';
 import 'fold.dart';
@@ -29,12 +29,15 @@ class KCommandBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
     return DecoratedBox(
-      decoration: BoxDecoration(border: Border(top: BorderSide(color: theme.colors.rule))),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: theme.colors.rule)),
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: KSpace.s8, vertical: KSpace.s4),
         // Where they do not all fit, the last fold into a menu: foldCommands.
         child: LayoutBuilder(
-          builder: (context, constraints) => Row(mainAxisAlignment: alignment, children: foldCommands(context, children, constraints.maxWidth)),
+          builder: (context, constraints) =>
+              Row(mainAxisAlignment: alignment, children: foldCommands(context, children, constraints.maxWidth)),
         ),
       ),
     );

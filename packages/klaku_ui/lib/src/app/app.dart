@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../components/toast.dart';
 import '../foundation/colors.dart';
 import '../foundation/grid.dart';
 import '../foundation/metrics.dart';
@@ -8,7 +9,6 @@ import '../foundation/typography.dart';
 import '../theme/clear_window.dart';
 import '../theme/theme.dart';
 import '../theme/transparency.dart';
-import '../components/toast.dart';
 import 'localizations.dart';
 import 'page_route.dart';
 import 'scroll_behavior.dart';
@@ -94,11 +94,16 @@ class KApp extends StatelessWidget {
       color: accent ?? KColors.light.accent,
       navigatorKey: navigatorKey,
       onGenerateRoute: onGenerateRoute,
-      pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) => KPageRoute<T>(settings: settings, builder: builder),
+      pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>
+          KPageRoute<T>(settings: settings, builder: builder),
       locale: locale,
       // The design system's words, and Flutter's, in every language there
       // are words for; then the app's own.
-      localizationsDelegates: [KLocalizations.delegate, const KWidgetsLocalizationsDelegate(), ...?localizationsDelegates],
+      localizationsDelegates: [
+        KLocalizations.delegate,
+        const KWidgetsLocalizationsDelegate(),
+        ...?localizationsDelegates,
+      ],
       supportedLocales: supportedLocales,
       debugShowCheckedModeBanner: debugShowCheckedModeBanner,
       // Inside the app's MediaQuery, which says what the system's brightness
@@ -156,14 +161,20 @@ class KlakuDefaults extends StatelessWidget {
         child: DefaultSelectionStyle(
           cursorColor: colors.accentInk,
           selectionColor: colors.selection,
-          child: ScrollConfiguration(behavior: const KScrollBehavior(), child: KLayoutScope(child: child)),
+          child: ScrollConfiguration(
+            behavior: const KScrollBehavior(),
+            child: KLayoutScope(child: child),
+          ),
         ),
       ),
     );
     if (fill) result = ColoredBox(color: colors.background, child: result);
     final media = MediaQuery.maybeOf(context);
     if (media != null && media.textScaler is! KTextScaler) {
-      result = MediaQuery(data: media.copyWith(textScaler: KTextScaler(media.textScaler)), child: result);
+      result = MediaQuery(
+        data: media.copyWith(textScaler: KTextScaler(media.textScaler)),
+        child: result,
+      );
     }
     return result;
   }

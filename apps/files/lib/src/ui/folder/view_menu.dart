@@ -19,10 +19,10 @@ class FolderViewMenu extends StatelessWidget {
   final void Function(EntrySort by, bool ascending)? onSort;
 
   static String _sortName(EntrySort by) => switch (by) {
-        EntrySort.name => 'Name',
-        EntrySort.kind => 'Kind',
-        EntrySort.modified => 'Last changed',
-      };
+    EntrySort.name => 'Name',
+    EntrySort.kind => 'Kind',
+    EntrySort.modified => 'Last changed',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -32,17 +32,42 @@ class FolderViewMenu extends StatelessWidget {
       items: [
         if (onLook != null) ...[
           const KMenuHeading('Show as'),
-          KMenuItem(label: 'Tiles', checked: state.look == FolderLook.tiles, semanticIdentifier: 'look.tiles', onPressed: () => onLook(FolderLook.tiles)),
-          KMenuItem(label: 'List', checked: state.look == FolderLook.list, semanticIdentifier: 'look.list', onPressed: () => onLook(FolderLook.list)),
+          KMenuItem(
+            label: 'Tiles',
+            checked: state.look == FolderLook.tiles,
+            semanticIdentifier: 'look.tiles',
+            onPressed: () => onLook(FolderLook.tiles),
+          ),
+          KMenuItem(
+            label: 'List',
+            checked: state.look == FolderLook.list,
+            semanticIdentifier: 'look.list',
+            onPressed: () => onLook(FolderLook.list),
+          ),
         ],
         if (onLook != null && onSort != null) const KMenuDivider(),
         if (onSort != null) ...[
           const KMenuHeading('Sort by'),
           for (final by in EntrySort.values)
-            KMenuItem(label: _sortName(by), checked: state.sortBy == by, semanticIdentifier: 'sort.${by.name}', onPressed: () => onSort(by, state.ascending)),
+            KMenuItem(
+              label: _sortName(by),
+              checked: state.sortBy == by,
+              semanticIdentifier: 'sort.${by.name}',
+              onPressed: () => onSort(by, state.ascending),
+            ),
           const KMenuDivider(),
-          KMenuItem(label: 'Ascending', checked: state.ascending, semanticIdentifier: 'sort.ascending', onPressed: () => onSort(state.sortBy, true)),
-          KMenuItem(label: 'Descending', checked: !state.ascending, semanticIdentifier: 'sort.descending', onPressed: () => onSort(state.sortBy, false)),
+          KMenuItem(
+            label: 'Ascending',
+            checked: state.ascending,
+            semanticIdentifier: 'sort.ascending',
+            onPressed: () => onSort(state.sortBy, true),
+          ),
+          KMenuItem(
+            label: 'Descending',
+            checked: !state.ascending,
+            semanticIdentifier: 'sort.descending',
+            onPressed: () => onSort(state.sortBy, false),
+          ),
         ],
       ],
       builder: (context, menu, _) => KIconButton(

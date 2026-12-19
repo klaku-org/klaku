@@ -75,6 +75,7 @@ class HomeView extends StatefulWidget {
   /// An event each time home should show the desktop again, with its search
   /// put away: the Home button pressed while home is showing.
   final Stream<void>? toDesktop;
+
   /// The page shown first: the desktop, 0, or every app, [appsPage].
   final int initialPage;
 
@@ -163,7 +164,17 @@ class HomeViewState extends State<HomeView> {
               ),
               // The picture frosted behind every app, to read; solid where
               // the person turned transparency off.
-              KFrosted(child: KPivot(items: [KPivotItem(label: 'apps', semanticIdentifier: 'pivot.apps', builder: (_) => _Apps(view: widget, search: _search))])),
+              KFrosted(
+                child: KPivot(
+                  items: [
+                    KPivotItem(
+                      label: 'apps',
+                      semanticIdentifier: 'pivot.apps',
+                      builder: (_) => _Apps(view: widget, search: _search),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -198,7 +209,8 @@ class _DesktopState extends State<_Desktop> {
 
   // Arranging redraws the desktop alone, not the pages beside it.
   @override
-  Widget build(BuildContext context) => ListenableBuilder(listenable: widget.board, builder: (context, _) => _desktop(context));
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: widget.board, builder: (context, _) => _desktop(context));
 
   Widget _desktop(BuildContext context) {
     final view = widget.view;
@@ -246,8 +258,19 @@ class _DesktopState extends State<_Desktop> {
             ),
             KFootBar(
               actions: [
-                if (view.onSettings case final onSettings?) KIconButton(icon: KIcons.settings, tooltip: 'Settings', semanticIdentifier: 'settings', onPressed: onSettings),
-                KIconButton(icon: KIcons.layoutGrid, tooltip: 'All apps', semanticIdentifier: 'apps', onPressed: widget.onAllApps),
+                if (view.onSettings case final onSettings?)
+                  KIconButton(
+                    icon: KIcons.settings,
+                    tooltip: 'Settings',
+                    semanticIdentifier: 'settings',
+                    onPressed: onSettings,
+                  ),
+                KIconButton(
+                  icon: KIcons.layoutGrid,
+                  tooltip: 'All apps',
+                  semanticIdentifier: 'apps',
+                  onPressed: widget.onAllApps,
+                ),
               ],
               search: _SearchButton(onPressed: widget.onSearch),
             ),
@@ -275,11 +298,13 @@ class _SearchButton extends StatelessWidget {
       ink: theme.colors.inkMuted,
       height: height,
       padding: const EdgeInsets.symmetric(horizontal: KLayoutGrid.tight),
-      child: Row(children: [
-        const Icon(KIcons.search),
-        const SizedBox(width: KSpace.s8),
-        Text(KLocalizations.of(context).search, style: theme.typography.body),
-      ]),
+      child: Row(
+        children: [
+          const Icon(KIcons.search),
+          const SizedBox(width: KSpace.s8),
+          Text(KLocalizations.of(context).search, style: theme.typography.body),
+        ],
+      ),
     );
   }
 }
@@ -353,16 +378,28 @@ class _AppsState extends State<_Apps> {
             controller: _menu,
             items: [
               if ((menuFor, view.onPin) case (final app?, final onPin?))
-                KMenuItem(label: 'Pin to home', icon: KIcons.pin, semanticIdentifier: 'menu.pin', onPressed: () => onPin(app)),
+                KMenuItem(
+                  label: 'Pin to home',
+                  icon: KIcons.pin,
+                  semanticIdentifier: 'menu.pin',
+                  onPressed: () => onPin(app),
+                ),
             ],
             child: apps.isEmpty
-                ? (view.state.query.isEmpty ? const SizedBox.shrink() : KEmpty(title: 'nothing found', message: 'No app is called “${view.state.query}”.'))
+                ? (view.state.query.isEmpty
+                      ? const SizedBox.shrink()
+                      : KEmpty(title: 'nothing found', message: 'No app is called “${view.state.query}”.'))
                 : KList(
                     itemCount: apps.length,
                     itemBuilder: (context, i) {
                       final app = apps[i];
                       return KListRow(
-                        leading: KAppIcon(icon: app.image == null ? KIcons.appWindow : null, image: app.image, tintImage: app.tinted, colourImage: app.colourImage),
+                        leading: KAppIcon(
+                          icon: app.image == null ? KIcons.appWindow : null,
+                          image: app.image,
+                          tintImage: app.tinted,
+                          colourImage: app.colourImage,
+                        ),
                         title: Text(app.label),
                         divider: false,
                         semanticIdentifier: 'app.${app.label}',

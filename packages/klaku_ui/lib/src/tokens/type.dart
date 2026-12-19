@@ -1,7 +1,14 @@
 /// One style of the type scale, as numbers: plain Dart, so it can be
 /// written out for the site and a design tool as the colours are.
 class KTypeSpec {
-  const KTypeSpec({required this.size, required this.weight, required this.line, this.tracking = 0, this.tabular = false, this.mono = false});
+  const KTypeSpec({
+    required this.size,
+    required this.weight,
+    required this.line,
+    this.tracking = 0,
+    this.tabular = false,
+    this.mono = false,
+  });
 
   /// In logical pixels, before the text scale.
   final double size;

@@ -174,18 +174,29 @@ class _FilesWindowViewState extends State<FilesWindowView> {
                         if (data is Dragged) view.onMoveTo!(data.names, crumb.path);
                       },
                 semanticIdentifier: 'trail.${crumb.name}',
-                items: [for (final name in crumb.folders) KMenuItem(label: name, icon: KIcons.folder, onPressed: () => view.onGo('${crumb.path}/$name'))],
+                items: [
+                  for (final name in crumb.folders)
+                    KMenuItem(label: name, icon: KIcons.folder, onPressed: () => view.onGo('${crumb.path}/$name')),
+                ],
               ),
           ],
-          search: view.onSearch == null ? null : AppSearch(placeholder: 'Search ${folder.name}', onChanged: view.onSearch!),
+          search: view.onSearch == null
+              ? null
+              : AppSearch(placeholder: 'Search ${folder.name}', onChanged: view.onSearch!),
           primary: view.onAdd == null
               ? null
               : Builder(
-                  builder: (context) =>
-                      KIconButton(icon: KIcons.plus, tooltip: 'Add here', semanticIdentifier: 'add', primary: true, onPressed: () => view.onAdd!(context, null)),
+                  builder: (context) => KIconButton(
+                    icon: KIcons.plus,
+                    tooltip: 'Add here',
+                    semanticIdentifier: 'add',
+                    primary: true,
+                    onPressed: () => view.onAdd!(context, null),
+                  ),
                 ),
           actions: [
-            if (view.onLook != null || view.onSort != null) FolderViewMenu(state: folder, onLook: view.onLook, onSort: view.onSort),
+            if (view.onLook != null || view.onSort != null)
+              FolderViewMenu(state: folder, onLook: view.onLook, onSort: view.onSort),
           ],
           sidebar: _places,
           sidebarOpen: view.sidebarOpen,
@@ -200,7 +211,9 @@ class _FilesWindowViewState extends State<FilesWindowView> {
                   entry: _menuFor == null ? null : folder.entry(_menuFor!),
                   onOpen: view.onOpen,
                   onChoose: (entry) => _selection.toggle(entry.name),
-                  onArrange: folder.look == FolderLook.tiles && view.onArrange != null ? (entry) => _board.edit(entry.name) : null,
+                  onArrange: folder.look == FolderLook.tiles && view.onArrange != null
+                      ? (entry) => _board.edit(entry.name)
+                      : null,
                   onRename: view.onRename,
                   onMove: view.onMove == null ? null : (entry) => view.onMove!({entry.name}),
                   onKeep: view.onKeep,
@@ -210,10 +223,26 @@ class _FilesWindowViewState extends State<FilesWindowView> {
                   child: KMeasure(child: Builder(builder: (context) => _body(context, heading))),
                 ),
               ),
-              KSelectionBar(selection: _selection, semanticIdentifier: 'selection.clear', actions: [
-                if (view.onMove case final onMove?) KCommandButton(icon: KIcons.folderInput, label: 'move', semanticIdentifier: 'selection.move', onPressed: () => onMove(_selection.chosen)),
-                if (view.onTrash case final onTrash?) KCommandButton(icon: KIcons.trash2, label: 'trash', semanticIdentifier: 'selection.trash', onPressed: () => onTrash(_selection.chosen)),
-              ]),
+              KSelectionBar(
+                selection: _selection,
+                semanticIdentifier: 'selection.clear',
+                actions: [
+                  if (view.onMove case final onMove?)
+                    KCommandButton(
+                      icon: KIcons.folderInput,
+                      label: 'move',
+                      semanticIdentifier: 'selection.move',
+                      onPressed: () => onMove(_selection.chosen),
+                    ),
+                  if (view.onTrash case final onTrash?)
+                    KCommandButton(
+                      icon: KIcons.trash2,
+                      label: 'trash',
+                      semanticIdentifier: 'selection.trash',
+                      onPressed: () => onTrash(_selection.chosen),
+                    ),
+                ],
+              ),
             ],
           ),
         ),
@@ -224,26 +253,28 @@ class _FilesWindowViewState extends State<FilesWindowView> {
   Widget _places(Widget header) {
     final view = widget;
     KSidebarItem item(Place place) => KSidebarItem(
-          label: place.name,
-          icon: _iconOf(place.kind),
-          selected: _isOpen(place),
-          trailing: place.removable && view.onEject != null
-              ? KIconButton(icon: KIcons.eject, tooltip: 'Eject ${place.name}', onPressed: () => view.onEject!(place))
-              : place.count == null
-                  ? null
-                  : Text('${place.count}'),
-          semanticIdentifier: 'place.${place.name}',
-          onContextMenu: place.isKept && view.onUnkeep != null
-              ? (at) {
-                  setState(() => _placeMenuFor = place);
-                  _placeMenu.openAt(at);
-                }
-              : null,
-          onPressed: () => view.onGo(place.path),
-          onDrop: view.onMoveTo == null ? null : (data) {
-            if (data is Dragged) view.onMoveTo!(data.names, place.path);
-          },
-        );
+      label: place.name,
+      icon: _iconOf(place.kind),
+      selected: _isOpen(place),
+      trailing: place.removable && view.onEject != null
+          ? KIconButton(icon: KIcons.eject, tooltip: 'Eject ${place.name}', onPressed: () => view.onEject!(place))
+          : place.count == null
+          ? null
+          : Text('${place.count}'),
+      semanticIdentifier: 'place.${place.name}',
+      onContextMenu: place.isKept && view.onUnkeep != null
+          ? (at) {
+              setState(() => _placeMenuFor = place);
+              _placeMenu.openAt(at);
+            }
+          : null,
+      onPressed: () => view.onGo(place.path),
+      onDrop: view.onMoveTo == null
+          ? null
+          : (data) {
+              if (data is Dragged) view.onMoveTo!(data.names, place.path);
+            },
+    );
     final places = view.places;
     final unkeep = view.onUnkeep;
     final placeMenuFor = _placeMenuFor;
@@ -251,7 +282,12 @@ class _FilesWindowViewState extends State<FilesWindowView> {
       controller: _placeMenu,
       items: [
         if (placeMenuFor != null && unkeep != null)
-          KMenuItem(label: 'Remove from the sidebar', icon: KIcons.pinOff, semanticIdentifier: 'menu.unkeep', onPressed: () => unkeep(placeMenuFor)),
+          KMenuItem(
+            label: 'Remove from the sidebar',
+            icon: KIcons.pinOff,
+            semanticIdentifier: 'menu.unkeep',
+            onPressed: () => unkeep(placeMenuFor),
+          ),
       ],
       child: KSidebar(
         label: 'Places',
@@ -260,8 +296,13 @@ class _FilesWindowViewState extends State<FilesWindowView> {
         header: header,
         sections: [
           KSidebarSection(items: [for (final place in places.where((p) => !p.isKept && !p.isDevice)) item(place)]),
-          if (places.any((p) => p.isKept)) KSidebarSection(title: 'kept', items: [for (final place in places.where((p) => p.isKept)) item(place)]),
-          if (places.any((p) => p.isDevice)) KSidebarSection(title: 'devices', items: [for (final place in places.where((p) => p.isDevice)) item(place)]),
+          if (places.any((p) => p.isKept))
+            KSidebarSection(title: 'kept', items: [for (final place in places.where((p) => p.isKept)) item(place)]),
+          if (places.any((p) => p.isDevice))
+            KSidebarSection(
+              title: 'devices',
+              items: [for (final place in places.where((p) => p.isDevice)) item(place)],
+            ),
         ],
       ),
     );
@@ -359,15 +400,30 @@ class _FilesWindowViewState extends State<FilesWindowView> {
             for (final sort in sorts)
               switch (sort) {
                 EntrySort.name => KColumn(
-                    label: 'Name',
-                    cell: (context, entry) => Row(children: [
-                      IconTheme.merge(data: const IconThemeData(size: KSpace.s12), child: entryIcon(entry)),
+                  label: 'Name',
+                  cell: (context, entry) => Row(
+                    children: [
+                      IconTheme.merge(
+                        data: const IconThemeData(size: KSpace.s12),
+                        child: entryIcon(entry),
+                      ),
                       const SizedBox(width: KSpace.s12),
                       Expanded(child: KMiddleText(entry is AppEntry ? entry.label : entry.name)),
-                    ]),
+                    ],
                   ),
-                EntrySort.kind => KColumn(label: 'Kind', width: 120, muted: true, cell: (context, entry) => Text(_kindOf(entry))),
-                EntrySort.modified => KColumn(label: 'Modified', width: 140, muted: true, cell: (context, entry) => Text(modifiedOf(context, entry) ?? '')),
+                ),
+                EntrySort.kind => KColumn(
+                  label: 'Kind',
+                  width: 120,
+                  muted: true,
+                  cell: (context, entry) => Text(_kindOf(entry)),
+                ),
+                EntrySort.modified => KColumn(
+                  label: 'Modified',
+                  width: 140,
+                  muted: true,
+                  cell: (context, entry) => Text(modifiedOf(context, entry) ?? ''),
+                ),
               },
           ],
           rows: folder.entries,
@@ -379,27 +435,31 @@ class _FilesWindowViewState extends State<FilesWindowView> {
           checkedOf: (entry) => _selection.checkedOf(entry.name),
           onCheckAll: (all) => all ? _selection.addAll(folder.entries.map((e) => e.name)) : _selection.clear(),
           identifierOf: (entry) => 'entry.${entry.name}',
-          dragDataOf: view.onMoveTo == null && view.onMoveInto == null ? null : (entry) => Dragged.of(entry, _selection),
-          onDropOn: view.onMoveInto == null ? null : (folder, data) => view.onMoveInto!((data as Dragged).names, folder.name),
+          dragDataOf: view.onMoveTo == null && view.onMoveInto == null
+              ? null
+              : (entry) => Dragged.of(entry, _selection),
+          onDropOn: view.onMoveInto == null
+              ? null
+              : (folder, data) => view.onMoveInto!((data as Dragged).names, folder.name),
           canDropOn: (folder, data) => data is Dragged && data.canGoInto(folder),
         );
     }
   }
 
   static String _kindOf(Entry entry) => switch (entry) {
-        FolderEntry(count: final count?) => '${entry.kind} · $count',
-        _ => entry.kind,
-      };
+    FolderEntry(count: final count?) => '${entry.kind} · $count',
+    _ => entry.kind,
+  };
 
   static IconData _iconOf(PlaceKind kind) => switch (kind) {
-        PlaceKind.desktop => KIcons.layoutGrid,
-        PlaceKind.documents => KIcons.fileText,
-        PlaceKind.pictures => KIcons.image,
-        PlaceKind.music => KIcons.music,
-        PlaceKind.videos => KIcons.film,
-        PlaceKind.downloads => KIcons.download,
-        PlaceKind.trash => KIcons.trash2,
-        PlaceKind.folder => KIcons.folder,
-        PlaceKind.device => KIcons.usb,
-      };
+    PlaceKind.desktop => KIcons.layoutGrid,
+    PlaceKind.documents => KIcons.fileText,
+    PlaceKind.pictures => KIcons.image,
+    PlaceKind.music => KIcons.music,
+    PlaceKind.videos => KIcons.film,
+    PlaceKind.downloads => KIcons.download,
+    PlaceKind.trash => KIcons.trash2,
+    PlaceKind.folder => KIcons.folder,
+    PlaceKind.device => KIcons.usb,
+  };
 }

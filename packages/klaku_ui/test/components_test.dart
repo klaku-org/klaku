@@ -7,8 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 Future<void> pumpK(WidgetTester tester, Widget child, {KDensity density = KDensity.compact}) => tester.pumpWidget(
-      KApp(themeMode: KThemeMode.light, density: density, home: Center(child: child)),
-    );
+  KApp(
+    themeMode: KThemeMode.light,
+    density: density,
+    home: Center(child: child),
+  ),
+);
 
 bool ringShown(WidgetTester tester, Finder within) =>
     tester.widgetList<KFocusRing>(find.descendant(of: within, matching: find.byType(KFocusRing))).any((r) => r.visible);
@@ -50,7 +54,15 @@ void main() {
       await pumpK(tester, KButton(label: 'Save', onPressed: () {}));
       expect(
         tester.getSemantics(find.byType(KButton)),
-        isSemantics(label: 'Save', isButton: true, isEnabled: true, hasEnabledState: true, isFocusable: true, hasTapAction: true, hasFocusAction: true),
+        isSemantics(
+          label: 'Save',
+          isButton: true,
+          isEnabled: true,
+          hasEnabledState: true,
+          isFocusable: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+        ),
       );
       semantics.dispose();
     });
@@ -87,14 +99,22 @@ void main() {
   });
 
   testWidgets('a tooltip with no room under what it names goes over it', (tester) async {
-    await tester.pumpWidget(KApp(
-      home: Align(alignment: Alignment.bottomCenter, child: KIconButton(icon: KIcons.plus, tooltip: 'New note', onPressed: () {})),
-    ));
+    await tester.pumpWidget(
+      KApp(
+        home: Align(
+          alignment: Alignment.bottomCenter,
+          child: KIconButton(icon: KIcons.plus, tooltip: 'New note', onPressed: () {}),
+        ),
+      ),
+    );
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: tester.getCenter(find.byType(KIconButton)));
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
-    expect(tester.getRect(find.text('New note')).bottom, lessThanOrEqualTo(tester.getRect(find.byType(KIconButton)).top - KTooltip.gap));
+    expect(
+      tester.getRect(find.text('New note')).bottom,
+      lessThanOrEqualTo(tester.getRect(find.byType(KIconButton)).top - KTooltip.gap),
+    );
   });
 
   testWidgets('a touch target is 48px on a phone, whatever it draws', (tester) async {
@@ -123,8 +143,32 @@ void main() {
       await tester.tap(find.byType(KSwitch));
       await tester.pumpAndSettle();
       expect((checked, on), (true, true));
-      expect(tester.getSemantics(find.byType(KCheckbox)), isSemantics(label: 'Bold', hasCheckedState: true, isChecked: true, isEnabled: true, hasEnabledState: true, isFocusable: true, hasTapAction: true, hasFocusAction: true));
-      expect(tester.getSemantics(find.byType(KSwitch)), isSemantics(label: 'Wrap', hasToggledState: true, isToggled: true, isEnabled: true, hasEnabledState: true, isFocusable: true, hasTapAction: true, hasFocusAction: true));
+      expect(
+        tester.getSemantics(find.byType(KCheckbox)),
+        isSemantics(
+          label: 'Bold',
+          hasCheckedState: true,
+          isChecked: true,
+          isEnabled: true,
+          hasEnabledState: true,
+          isFocusable: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(find.byType(KSwitch)),
+        isSemantics(
+          label: 'Wrap',
+          hasToggledState: true,
+          isToggled: true,
+          isEnabled: true,
+          hasEnabledState: true,
+          isFocusable: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+        ),
+      );
       semantics.dispose();
     });
 
@@ -134,7 +178,11 @@ void main() {
         tester,
         StatefulBuilder(
           builder: (context, setState) => KSegmented<String>(
-            segments: const [KSegment(value: 's', label: 'Small'), KSegment(value: 'm', label: 'Medium'), KSegment(value: 'l', label: 'Large')],
+            segments: const [
+              KSegment(value: 's', label: 'Small'),
+              KSegment(value: 'm', label: 'Medium'),
+              KSegment(value: 'l', label: 'Large'),
+            ],
             selected: size,
             onChanged: (v) => setState(() => size = v),
           ),
@@ -159,33 +207,58 @@ void main() {
       );
       await tester.tap(find.bySemanticsLabel('sky'));
       expect(chosen, KSwatchName.sky);
-      expect(tester.getSemantics(find.bySemanticsLabel('butter')), isSemantics(label: 'butter', isSelected: true, isButton: true, isEnabled: true, hasEnabledState: true, isFocusable: true, hasTapAction: true, hasFocusAction: true, hasSelectedState: true));
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('butter')),
+        isSemantics(
+          label: 'butter',
+          isSelected: true,
+          isButton: true,
+          isEnabled: true,
+          hasEnabledState: true,
+          isFocusable: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+          hasSelectedState: true,
+        ),
+      );
       semantics.dispose();
     });
   });
 
   group('KPageTitle', () {
     for (final density in [KDensity.compact, KDensity.comfortable]) {
-      testWidgets('one header line: the actions centred on the title, the last icon on the gutter, $density', (tester) async {
-        await tester.pumpWidget(KApp(
-          themeMode: KThemeMode.light,
-          density: density,
-          home: Align(
-            alignment: Alignment.topLeft,
-            child: SizedBox(
-              width: 360,
-              child: KPageTitle(title: 'notes', actions: [
-                KIconButton(icon: KIcons.search, tooltip: 'Search', onPressed: () {}),
-                KIconButton(icon: KIcons.x, tooltip: 'Close', onPressed: () {}),
-              ]),
+      testWidgets('one header line: the actions centred on the title, the last icon on the gutter, $density', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          KApp(
+            themeMode: KThemeMode.light,
+            density: density,
+            home: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 360,
+                child: KPageTitle(
+                  title: 'notes',
+                  actions: [
+                    KIconButton(icon: KIcons.search, tooltip: 'Search', onPressed: () {}),
+                    KIconButton(icon: KIcons.x, tooltip: 'Close', onPressed: () {}),
+                  ],
+                ),
+              ),
             ),
           ),
-        ));
+        );
         final title = tester.getRect(find.text('notes'));
         final margin = KLayoutGrid.of(tester.element(find.text('notes'))).margin;
         expect(title.left, margin);
-        expect(tester.getRect(find.byType(KIconButton).first).top, moreOrLessEquals(density == KDensity.compact ? 8 : 4, epsilon: 1), reason: 'a header band padded as tightly as Primer\'s dialog header');
-        for (final icon in find.byType(Icon).evaluate().map((e) => tester.getRect(find.byElementPredicate((x) => x == e)))) {
+        expect(
+          tester.getRect(find.byType(KIconButton).first).top,
+          moreOrLessEquals(density == KDensity.compact ? 8 : 4, epsilon: 1),
+          reason: 'a header band padded as tightly as Primer\'s dialog header',
+        );
+        for (final icon
+            in find.byType(Icon).evaluate().map((e) => tester.getRect(find.byElementPredicate((x) => x == e)))) {
           expect(icon.center.dy, moreOrLessEquals(title.center.dy, epsilon: 0.5));
         }
         final last = tester.getRect(find.byType(Icon).last);
@@ -224,7 +297,13 @@ void main() {
     testWidgets('types, submits, and shows its placeholder only while empty', (tester) async {
       String? submitted;
       final controller = TextEditingController();
-      await pumpK(tester, SizedBox(width: 240, child: KTextField(controller: controller, placeholder: 'Search', onSubmitted: (v) => submitted = v)));
+      await pumpK(
+        tester,
+        SizedBox(
+          width: 240,
+          child: KTextField(controller: controller, placeholder: 'Search', onSubmitted: (v) => submitted = v),
+        ),
+      );
       expect(find.text('Search'), findsOneWidget);
       await tester.enterText(find.byType(KTextField), 'groc');
       await tester.pump();
@@ -240,18 +319,38 @@ void main() {
       await tester.pump();
       controller.selection = const TextSelection(baseOffset: 0, extentOffset: 3);
       await tester.pump();
-      await tester.tapAt(tester.getCenter(find.byType(EditableText)), buttons: kSecondaryButton, kind: PointerDeviceKind.mouse);
+      await tester.tapAt(
+        tester.getCenter(find.byType(EditableText)),
+        buttons: kSecondaryButton,
+        kind: PointerDeviceKind.mouse,
+      );
       await tester.pumpAndSettle();
       expect(find.byType(KTextContextMenu), findsOneWidget);
       expect(find.text('Copy'), findsOneWidget);
       expect(find.text('Cut'), findsOneWidget);
-      final menu = tester.getSize(find.descendant(of: find.byType(KTextContextMenu), matching: find.byType(IntrinsicWidth)));
-      expect(menu.height, lessThan(5 * KMenuSizes.itemHeight(KDensity.compact) + KSpace.s16), reason: 'as tall as its items, not the window');
+      final menu = tester.getSize(
+        find.descendant(of: find.byType(KTextContextMenu), matching: find.byType(IntrinsicWidth)),
+      );
+      expect(
+        menu.height,
+        lessThan(5 * KMenuSizes.itemHeight(KDensity.compact) + KSpace.s16),
+        reason: 'as tall as its items, not the window',
+      );
     }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
     testWidgets('a right click into it shows no handles, which are for a finger', (tester) async {
-      await pumpK(tester, SizedBox(width: 240, child: KTextField(controller: TextEditingController(text: 'lisbon'))));
-      await tester.tapAt(tester.getCenter(find.byType(EditableText)), buttons: kSecondaryButton, kind: PointerDeviceKind.mouse);
+      await pumpK(
+        tester,
+        SizedBox(
+          width: 240,
+          child: KTextField(controller: TextEditingController(text: 'lisbon')),
+        ),
+      );
+      await tester.tapAt(
+        tester.getCenter(find.byType(EditableText)),
+        buttons: kSecondaryButton,
+        kind: PointerDeviceKind.mouse,
+      );
       await tester.pumpAndSettle();
       expect(find.byType(KTextContextMenu), findsOneWidget);
       final editable = tester.state<EditableTextState>(find.byType(EditableText));
@@ -266,18 +365,18 @@ void main() {
 
   group('KMenuAnchor', () {
     Widget menu({required void Function(String) did}) => KMenuAnchor(
-          alignEnd: true,
-          items: [
-            KMenuItem(label: 'Notes list', onPressed: () => did('list')),
-            const KMenuDivider(),
-            KMenuItem(label: 'Delete note', danger: true, onPressed: () => did('delete')),
-          ],
-          builder: (context, controller, _) => KIconButton(
-            icon: KIcons.ellipsis,
-            tooltip: 'Menu',
-            onPressed: () => controller.isOpen ? controller.close() : controller.open(),
-          ),
-        );
+      alignEnd: true,
+      items: [
+        KMenuItem(label: 'Notes list', onPressed: () => did('list')),
+        const KMenuDivider(),
+        KMenuItem(label: 'Delete note', danger: true, onPressed: () => did('delete')),
+      ],
+      builder: (context, controller, _) => KIconButton(
+        icon: KIcons.ellipsis,
+        tooltip: 'Menu',
+        onPressed: () => controller.isOpen ? controller.close() : controller.open(),
+      ),
+    );
 
     testWidgets('an item closes the menu and does its thing', (tester) async {
       final done = <String>[];
@@ -316,7 +415,11 @@ void main() {
       final controller = KMenuController();
       await pumpK(
         tester,
-        KMenuAnchor(controller: controller, items: [KMenuItem(label: 'Open', onPressed: () {})], child: const SizedBox(width: 300, height: 300)),
+        KMenuAnchor(
+          controller: controller,
+          items: [KMenuItem(label: 'Open', onPressed: () {})],
+          child: const SizedBox(width: 300, height: 300),
+        ),
       );
       controller.openAt(const Offset(100, 120));
       await tester.pumpAndSettle();
@@ -328,9 +431,15 @@ void main() {
       final controller = KMenuController();
       final navigator = GlobalKey<NavigatorState>();
       await tester.pumpWidget(KApp(navigatorKey: navigator, home: const Text('first')));
-      navigator.currentState!.push(KPageRoute<void>(
-        builder: (_) => KMenuAnchor(controller: controller, items: [KMenuItem(label: 'Open', onPressed: () {})], child: const Text('second')),
-      ));
+      navigator.currentState!.push(
+        KPageRoute<void>(
+          builder: (_) => KMenuAnchor(
+            controller: controller,
+            items: [KMenuItem(label: 'Open', onPressed: () {})],
+            child: const Text('second'),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       controller.openAt(const Offset(100, 120));
       await tester.pumpAndSettle();
@@ -354,7 +463,15 @@ void main() {
         Builder(
           builder: (context) => KButton(
             label: 'Delete',
-            onPressed: () async => answers.add(await showKConfirm(context, title: 'Delete this note?', confirmLabel: 'Delete', cancelLabel: 'Keep', danger: true)),
+            onPressed: () async => answers.add(
+              await showKConfirm(
+                context,
+                title: 'Delete this note?',
+                confirmLabel: 'Delete',
+                cancelLabel: 'Keep',
+                danger: true,
+              ),
+            ),
           ),
         ),
       );
@@ -416,8 +533,22 @@ void main() {
       );
       await tester.tap(find.text('7'));
       expect(pressed, 1);
-      expect(tester.getSemantics(find.byType(KTile)), isSemantics(label: '7', isButton: true, hasTapAction: true, isEnabled: true, hasEnabledState: true, isFocusable: true, hasFocusAction: true));
-      expect(DefaultTextStyle.of(tester.element(find.text('7'))).style.color, KSwatches.light[KSwatchName.graphite].ink);
+      expect(
+        tester.getSemantics(find.byType(KTile)),
+        isSemantics(
+          label: '7',
+          isButton: true,
+          hasTapAction: true,
+          isEnabled: true,
+          hasEnabledState: true,
+          isFocusable: true,
+          hasFocusAction: true,
+        ),
+      );
+      expect(
+        DefaultTextStyle.of(tester.element(find.text('7'))).style.color,
+        KSwatches.light[KSwatchName.graphite].ink,
+      );
       semantics.dispose();
     });
 
@@ -427,7 +558,11 @@ void main() {
         tester,
         SizedBox.square(
           dimension: 64,
-          child: KTile(onPressed: () => done.add('tap'), onLongPress: () => done.add('held'), child: const Center(child: Text('⌫'))),
+          child: KTile(
+            onPressed: () => done.add('tap'),
+            onLongPress: () => done.add('held'),
+            child: const Center(child: Text('⌫')),
+          ),
         ),
       );
       await tester.longPress(find.text('⌫'));
@@ -471,10 +606,20 @@ void main() {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox.square(dimension: 160, child: KAppTile(label: 'Calendar', icon: KIcons.calendar, swatch: KSwatchName.sage, onPressed: () {})),
+            SizedBox.square(
+              dimension: 160,
+              child: KAppTile(label: 'Calendar', icon: KIcons.calendar, swatch: KSwatchName.sage, onPressed: () {}),
+            ),
             SizedBox.square(
               dimension: 76,
-              child: KAppTile(label: 'Messages', icon: KIcons.messageSquare, count: 2, size: KTileSize.small, swatch: KSwatchName.sky, onPressed: () {}),
+              child: KAppTile(
+                label: 'Messages',
+                icon: KIcons.messageSquare,
+                count: 2,
+                size: KTileSize.small,
+                swatch: KSwatchName.sky,
+                onPressed: () {},
+              ),
             ),
           ],
         ),
@@ -496,7 +641,14 @@ void main() {
     // wide backspace that repeats.
     Future<List<String>> pumpKeys(WidgetTester tester, {VoidCallback? onHeld}) async {
       final typed = <String>[];
-      KKey letter(String l) => KKey(label: l, semanticIdentifier: 'key.$l', span: 2, onPressed: () => typed.add(l), onHeld: l == 'a' ? onHeld : null, child: Text(l));
+      KKey letter(String l) => KKey(
+        label: l,
+        semanticIdentifier: 'key.$l',
+        span: 2,
+        onPressed: () => typed.add(l),
+        onHeld: l == 'a' ? onHeld : null,
+        child: Text(l),
+      );
       await pumpK(
         tester,
         SizedBox(
@@ -506,7 +658,19 @@ void main() {
             rowHeight: 40,
             rows: [
               [letter('a'), letter('b'), letter('c'), letter('d')],
-              [const KKey.gap(), letter('e'), letter('f'), KKey(label: 'Backspace', span: 3, kind: KKeyKind.function, repeats: true, onPressed: () => typed.add('⌫'), child: const Text('⌫'))],
+              [
+                const KKey.gap(),
+                letter('e'),
+                letter('f'),
+                KKey(
+                  label: 'Backspace',
+                  span: 3,
+                  kind: KKeyKind.function,
+                  repeats: true,
+                  onPressed: () => typed.add('⌫'),
+                  child: const Text('⌫'),
+                ),
+              ],
             ],
           ),
         ),
@@ -551,7 +715,8 @@ void main() {
       addTearDown(mouse.removePointer);
       await mouse.moveTo(tester.getCenter(find.text('c')));
       await tester.pump();
-      KSurface surfaceOf(String text) => tester.widget<KSurface>(find.ancestor(of: find.text(text), matching: find.byType(KSurface)));
+      KSurface surfaceOf(String text) =>
+          tester.widget<KSurface>(find.ancestor(of: find.text(text), matching: find.byType(KSurface)));
       expect(surfaceOf('c').states, {WidgetState.hovered});
       expect(surfaceOf('b').states, isEmpty);
       await mouse.down(tester.getCenter(find.text('c')));
@@ -599,13 +764,26 @@ void main() {
     test('it packs each item in the first place it fits', () {
       (int, int) span(KTileSize size) => (size.columns, size.rows);
       expect(
-        KGrid.place([for (final s in [KTileSize.medium, KTileSize.small, KTileSize.small, KTileSize.small, KTileSize.small, KTileSize.wide, KTileSize.small]) span(s)], columns: 4),
+        KGrid.place([
+          for (final s in [
+            KTileSize.medium,
+            KTileSize.small,
+            KTileSize.small,
+            KTileSize.small,
+            KTileSize.small,
+            KTileSize.wide,
+            KTileSize.small,
+          ])
+            span(s),
+        ], columns: 4),
         [(0, 0), (2, 0), (3, 0), (2, 1), (3, 1), (0, 2), (0, 4)],
       );
       // A medium tile with no room beside the one before goes under it, and
       // a small tile after it fills the gap it left.
       expect(
-        KGrid.place([for (final s in [KTileSize.small, KTileSize.medium, KTileSize.medium, KTileSize.small]) span(s)], columns: 4),
+        KGrid.place([
+          for (final s in [KTileSize.small, KTileSize.medium, KTileSize.medium, KTileSize.small]) span(s),
+        ], columns: 4),
         [(0, 0), (1, 0), (0, 2), (3, 0)],
       );
     });
@@ -628,10 +806,15 @@ void main() {
       // Four columns, the layout grid's 8px gutter: cells of (348 - 3 × 8) / 4 = 81.
       expect(tester.getSize(find.byType(KGrid)), const Size(348, 81 * 4 + 8 * 3));
       expect(tester.getSize(find.widgetWithText(KTile, 'Calendar')), const Size(170, 170));
-      expect(tester.getTopLeft(find.widgetWithText(KTile, 'Music')) - tester.getTopLeft(find.byType(KGrid)), const Offset(0, 178));
+      expect(
+        tester.getTopLeft(find.widgetWithText(KTile, 'Music')) - tester.getTopLeft(find.byType(KGrid)),
+        const Offset(0, 178),
+      );
     });
 
-    testWidgets('rows that fill share the height; rows of an extent are that tall; a cell spans what it says', (tester) async {
+    testWidgets('rows that fill share the height; rows of an extent are that tall; a cell spans what it says', (
+      tester,
+    ) async {
       await pumpK(
         tester,
         SizedBox(
@@ -641,13 +824,19 @@ void main() {
             columns: 4,
             gap: KLayoutGrid.tight,
             rows: KGridRows.fill,
-            children: [for (final key in ['7', '8', '9', '÷', '4', '5', '6', '×']) KTile(size: KTileSize.small, child: Text(key))],
+            children: [
+              for (final key in ['7', '8', '9', '÷', '4', '5', '6', '×'])
+                KTile(size: KTileSize.small, child: Text(key)),
+            ],
           ),
         ),
       );
       // Four columns of (204 - 3 × 4) / 4 = 48, two rows of (152 - 4) / 2 = 74.
       expect(tester.getSize(find.widgetWithText(KTile, '7')), const Size(48, 74));
-      expect(tester.getTopLeft(find.widgetWithText(KTile, '×')) - tester.getTopLeft(find.byType(KGrid)), const Offset(156, 78));
+      expect(
+        tester.getTopLeft(find.widgetWithText(KTile, '×')) - tester.getTopLeft(find.byType(KGrid)),
+        const Offset(156, 78),
+      );
 
       await pumpK(
         tester,
@@ -657,7 +846,11 @@ void main() {
             columns: 4,
             gap: KLayoutGrid.tight,
             rows: KGridRows.extent(40),
-            children: [KGridCell(columns: 3, child: Text('wide')), Text('one'), KGridCell(columns: 4, rows: 2, child: Text('block'))],
+            children: [
+              KGridCell(columns: 3, child: Text('wide')),
+              Text('one'),
+              KGridCell(columns: 4, rows: 2, child: Text('block')),
+            ],
           ),
         ),
       );
@@ -685,8 +878,14 @@ void main() {
         ),
       );
       expect(tester.getSize(find.byType(KGrid)).height, 60 + 4 + 0);
-      expect(tester.getSize(find.ancestor(of: find.text('short'), matching: find.byType(KGridCell))), const Size(100, 60));
-      expect(tester.getTopLeft(find.byKey(const Key('next'))) - tester.getTopLeft(find.byType(KGrid)), const Offset(0, 64));
+      expect(
+        tester.getSize(find.ancestor(of: find.text('short'), matching: find.byType(KGridCell))),
+        const Size(100, 60),
+      );
+      expect(
+        tester.getTopLeft(find.byKey(const Key('next'))) - tester.getTopLeft(find.byType(KGrid)),
+        const Offset(0, 64),
+      );
     });
 
     testWidgets('items with a least width span the columns it takes', (tester) async {
@@ -695,7 +894,13 @@ void main() {
         density: KDensity.comfortable,
         SizedBox(
           width: 348,
-          child: KGrid(rows: KGridRows.content, itemWidth: 120, children: [for (final n in ['a', 'b', 'c']) SizedBox(height: 20, child: Text(n))]),
+          child: KGrid(
+            rows: KGridRows.content,
+            itemWidth: 120,
+            children: [
+              for (final n in ['a', 'b', 'c']) SizedBox(height: 20, child: Text(n)),
+            ],
+          ),
         ),
       );
       // Columns of 81: 120 takes two, so two to a row.
@@ -704,26 +909,47 @@ void main() {
     });
 
     testWidgets('a span is as wide as its columns; the narrowest keeps a screen from squeezing', (tester) async {
-      await pumpK(tester, density: KDensity.comfortable, const SizedBox(width: 568, child: KSpan(columns: 4, child: SizedBox(height: 10, child: Text('four')))));
+      await pumpK(
+        tester,
+        density: KDensity.comfortable,
+        const SizedBox(
+          width: 568,
+          child: KSpan(columns: 4, child: SizedBox(height: 10, child: Text('four'))),
+        ),
+      );
       // 568 inside 16px margins is 600 wide: eight columns of (568 - 7 × 16) / 8 = 57.
       expect(tester.getSize(find.text('four')).width, 57 * 4 + 16 * 3);
 
-      await pumpK(tester, const SizedBox(width: 120, height: 40, child: KNarrowest(child: SizedBox.expand(child: Text('wide')))));
+      await pumpK(
+        tester,
+        const SizedBox(
+          width: 120,
+          height: 40,
+          child: KNarrowest(child: SizedBox.expand(child: Text('wide'))),
+        ),
+      );
       expect(tester.getSize(find.text('wide')).width, KLayoutGrid.narrowest);
     });
   });
 
   group('KList', () {
-    testWidgets('tiles a gutter apart inside a margin all round; plain rows ruled from the header down', (tester) async {
+    testWidgets('tiles a gutter apart inside a margin all round; plain rows ruled from the header down', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(360, 640);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       const butter = KSwatchName.butter;
-      await tester.pumpWidget(KApp(
-        themeMode: KThemeMode.light,
-        density: KDensity.comfortable,
-        home: KList.of([KListRow(swatch: butter, title: const Text('one')), KListRow(swatch: butter, title: const Text('two'))]),
-      ));
+      await tester.pumpWidget(
+        KApp(
+          themeMode: KThemeMode.light,
+          density: KDensity.comfortable,
+          home: KList.of([
+            KListRow(swatch: butter, title: const Text('one')),
+            KListRow(swatch: butter, title: const Text('two')),
+          ]),
+        ),
+      );
       // A phone: a gutter of 8, a margin of 16.
       final one = tester.getRect(find.widgetWithText(KSurface, 'one'));
       final two = tester.getRect(find.widgetWithText(KSurface, 'two'));
@@ -732,10 +958,12 @@ void main() {
       expect(one.top, 16);
       expect(two.top - one.bottom, 8);
 
-      await tester.pumpWidget(KApp(
-        themeMode: KThemeMode.light,
-        home: KList.of([KListRow(title: const Text('plain'))]),
-      ));
+      await tester.pumpWidget(
+        KApp(
+          themeMode: KThemeMode.light,
+          home: KList.of([KListRow(title: const Text('plain'))]),
+        ),
+      );
       expect(find.byType(KDivider), findsOneWidget);
     });
   });
@@ -744,11 +972,20 @@ void main() {
     final built = <String>[];
     final pager = KPagerController();
     final scroll = ScrollController();
-    Widget page(String name) => Builder(builder: (context) {
-          built.add(name);
-          return ListView(controller: name == 'one' ? scroll : null, children: [for (var i = 0; i < 40; i++) SizedBox(height: 50, child: Text('$name $i'))]);
-        });
-    await tester.pumpWidget(KApp(home: KPager(controller: pager, children: [page('one'), page('two'), page('three')])));
+    Widget page(String name) => Builder(
+      builder: (context) {
+        built.add(name);
+        return ListView(
+          controller: name == 'one' ? scroll : null,
+          children: [for (var i = 0; i < 40; i++) SizedBox(height: 50, child: Text('$name $i'))],
+        );
+      },
+    );
+    await tester.pumpWidget(
+      KApp(
+        home: KPager(controller: pager, children: [page('one'), page('two'), page('three')]),
+      ),
+    );
     expect(built, ['one', 'two'], reason: 'the page beside the shown one is ready');
 
     scroll.jumpTo(300);
@@ -764,7 +1001,11 @@ void main() {
   testWidgets('a pager is scrolled a page by an agent, by its name', (tester) async {
     final semantics = tester.ensureSemantics();
     final shown = <int>[];
-    await tester.pumpWidget(KApp(home: KPager(semanticIdentifier: 'pages', onChanged: shown.add, children: const [Text('one'), Text('two')])));
+    await tester.pumpWidget(
+      KApp(
+        home: KPager(semanticIdentifier: 'pages', onChanged: shown.add, children: const [Text('one'), Text('two')]),
+      ),
+    );
     final pages = tester.getSemantics(find.bySemanticsIdentifier('pages'));
     pages.owner!.performAction(pages.id, SemanticsAction.scrollLeft);
     await tester.pumpAndSettle();
@@ -780,11 +1021,16 @@ void main() {
   testWidgets('a frosted surface blurs a picture behind it, and is solid where transparency is off', (tester) async {
     final picture = MemoryImage(Uint8List(1));
     Future<bool> frosted({ImageProvider? image, bool transparency = true, KContrast? contrast}) async {
-      await tester.pumpWidget(KApp(
-        transparency: transparency,
-        contrast: contrast,
-        home: KWallpaper(image: image, child: const KFrosted(child: Text('every app'))),
-      ));
+      await tester.pumpWidget(
+        KApp(
+          transparency: transparency,
+          contrast: contrast,
+          home: KWallpaper(
+            image: image,
+            child: const KFrosted(child: Text('every app')),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       return find.byType(BackdropFilter).evaluate().isNotEmpty;
     }
@@ -792,56 +1038,94 @@ void main() {
     expect(await frosted(image: picture), isTrue);
     expect(await frosted(), isFalse, reason: 'no picture to frost');
     expect(await frosted(image: picture, transparency: false), isFalse, reason: 'the person turned it off');
-    expect(await frosted(image: picture, contrast: KContrast.high), isFalse, reason: 'high contrast is solid');
+    expect(
+      await frosted(image: picture, contrast: KContrast.high),
+      isFalse,
+      reason: 'high contrast is solid',
+    );
     await tester.pumpWidget(const KApp(home: KFrosted(child: Text('every app'))));
     expect(find.byType(BackdropFilter), findsNothing, reason: 'no wallpaper at all');
   });
 
-  testWidgets('in a see-through window a frosted surface lets the desktop through, and the window is not filled', (tester) async {
+  testWidgets('in a see-through window a frosted surface lets the desktop through, and the window is not filled', (
+    tester,
+  ) async {
     Future<List<Color>> fills({bool seeThrough = true, bool transparency = true}) async {
-      await tester.pumpWidget(KApp(seeThrough: seeThrough, transparency: transparency, home: const KFrosted(child: Text('places'))));
+      await tester.pumpWidget(
+        KApp(
+          seeThrough: seeThrough,
+          transparency: transparency,
+          home: const KFrosted(child: Text('places')),
+        ),
+      );
       await tester.pumpAndSettle();
-      return [for (final box in tester.widgetList<ColoredBox>(find.ancestor(of: find.text('places'), matching: find.byType(ColoredBox)))) box.color];
+      return [
+        for (final box in tester.widgetList<ColoredBox>(
+          find.ancestor(of: find.text('places'), matching: find.byType(ColoredBox)),
+        ))
+          box.color,
+      ];
     }
 
-    expect((await fills()).map((c) => c.a), [closeTo(KFrosted.windowTint, 0.01)], reason: 'the tint alone, nothing under it');
+    expect((await fills()).map((c) => c.a), [
+      closeTo(KFrosted.windowTint, 0.01),
+    ], reason: 'the tint alone, nothing under it');
     expect(find.byType(BackdropFilter), findsNothing, reason: 'the compositor blurs, if it does');
     expect((await fills(transparency: false)).map((c) => c.a), [1.0], reason: 'solid where transparency is off');
     expect((await fills(seeThrough: false)).map((c) => c.a), [1.0, 1.0], reason: 'a window filled, and solid on it');
   });
 
   testWidgets('a sidebar page in a see-through window is clear behind the sidebar alone', (tester) async {
-    await tester.pumpWidget(KApp(
-      seeThrough: true,
-      home: KSidebarPage(
-        sidebar: KSidebar(label: 'Places', sections: [KSidebarSection(items: [KSidebarItem(label: 'Desktop', icon: KIcons.layoutGrid, onPressed: () {})])]),
-        child: const Text('folder'),
+    await tester.pumpWidget(
+      KApp(
+        seeThrough: true,
+        home: KSidebarPage(
+          sidebar: KSidebar(
+            label: 'Places',
+            sections: [
+              KSidebarSection(
+                items: [KSidebarItem(label: 'Desktop', icon: KIcons.layoutGrid, onPressed: () {})],
+              ),
+            ],
+          ),
+          child: const Text('folder'),
+        ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
-    double alphaUnder(String text) => tester.widget<ColoredBox>(find.ancestor(of: find.text(text), matching: find.byType(ColoredBox)).first).color.a;
+    double alphaUnder(String text) =>
+        tester.widget<ColoredBox>(find.ancestor(of: find.text(text), matching: find.byType(ColoredBox)).first).color.a;
     expect(alphaUnder('Desktop'), closeTo(KFrosted.windowTint, 0.01), reason: 'the sidebar frosted');
     expect(alphaUnder('folder'), 1.0, reason: 'what is beside it solid');
   });
 
   testWidgets('a sidebar shuts by its toggle, and shut it is out of the way', (tester) async {
     var open = true;
-    await tester.pumpWidget(StatefulBuilder(
-      builder: (context, setState) => KApp(
-        home: KSidebarPage(
-          open: open,
-          sidebar: KSidebar(
-            label: 'Places',
-            header: KSidebarToggle(open: true, onPressed: () => setState(() => open = false)),
-            sections: [KSidebarSection(items: [KSidebarItem(label: 'Desktop', icon: KIcons.layoutGrid, onPressed: () {})])],
+    await tester.pumpWidget(
+      StatefulBuilder(
+        builder: (context, setState) => KApp(
+          home: KSidebarPage(
+            open: open,
+            sidebar: KSidebar(
+              label: 'Places',
+              header: KSidebarToggle(open: true, onPressed: () => setState(() => open = false)),
+              sections: [
+                KSidebarSection(
+                  items: [KSidebarItem(label: 'Desktop', icon: KIcons.layoutGrid, onPressed: () {})],
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (!open) KSidebarToggle(open: false, onPressed: () => setState(() => open = true)),
+                const Text('folder'),
+              ],
+            ),
           ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (!open) KSidebarToggle(open: false, onPressed: () => setState(() => open = true)),
-            const Text('folder'),
-          ]),
         ),
       ),
-    ));
+    );
     expect(find.text('Desktop'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Hide the sidebar'));
     await tester.pumpAndSettle();
@@ -871,7 +1155,11 @@ void main() {
     await tester.drag(find.text('File 3'), const Offset(0, -600));
     await tester.pumpAndSettle();
     expect(find.text('Trips'), findsNothing, reason: 'scrolled away with the rows');
-    expect(tester.getTopLeft(find.text('Name')).dy - tester.getTopLeft(find.byType(KTable<int>)).dy, lessThan(KSpace.s16), reason: 'the header pinned at the top');
+    expect(
+      tester.getTopLeft(find.text('Name')).dy - tester.getTopLeft(find.byType(KTable<int>)).dy,
+      lessThan(KSpace.s16),
+      reason: 'the header pinned at the top',
+    );
   });
 
   testWidgets('a measure centres content on a wide window and leaves a narrow one be', (tester) async {
@@ -879,25 +1167,52 @@ void main() {
     late KLayoutGrid narrow;
     await pumpK(
       tester,
-      Column(children: [
-        SizedBox(width: 760, child: KMeasure(maxWidth: 400, child: Builder(builder: (context) => Text('${wide = KLayoutGrid.of(context)}')))),
-        SizedBox(width: 300, child: KMeasure(maxWidth: 400, child: Builder(builder: (context) => Text('${narrow = KLayoutGrid.of(context)}')))),
-      ]),
+      Column(
+        children: [
+          SizedBox(
+            width: 760,
+            child: KMeasure(
+              maxWidth: 400,
+              child: Builder(builder: (context) => Text('${wide = KLayoutGrid.of(context)}')),
+            ),
+          ),
+          SizedBox(
+            width: 300,
+            child: KMeasure(
+              maxWidth: 400,
+              child: Builder(builder: (context) => Text('${narrow = KLayoutGrid.of(context)}')),
+            ),
+          ),
+        ],
+      ),
     );
     expect(wide.margin, 180, reason: 'the room beside the measure is margin');
-    expect(narrow.margin, KLayoutGrid.forWidth(300).margin, reason: 'narrower than the measure, the margin is the grid\'s');
+    expect(
+      narrow.margin,
+      KLayoutGrid.forWidth(300).margin,
+      reason: 'narrower than the measure, the margin is the grid\'s',
+    );
   });
 
-  testWidgets('a tile over a picture is stained glass, and its swatch, solid, where transparency is off', (tester) async {
+  testWidgets('a tile over a picture is stained glass, and its swatch, solid, where transparency is off', (
+    tester,
+  ) async {
     final picture = MemoryImage(Uint8List(1));
     Future<bool> glass({ImageProvider? image, bool transparency = true}) async {
-      await tester.pumpWidget(KApp(
-        transparency: transparency,
-        home: KWallpaper(
-          image: image,
-          child: Center(child: SizedBox.square(dimension: 120, child: KAppTile(label: 'Camera', swatch: KSwatchName.sky, icon: KIcons.camera, onPressed: () {}))),
+      await tester.pumpWidget(
+        KApp(
+          transparency: transparency,
+          home: KWallpaper(
+            image: image,
+            child: Center(
+              child: SizedBox.square(
+                dimension: 120,
+                child: KAppTile(label: 'Camera', swatch: KSwatchName.sky, icon: KIcons.camera, onPressed: () {}),
+              ),
+            ),
+          ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
       return find.descendant(of: find.byType(KAppTile), matching: find.byType(BackdropFilter)).evaluate().isNotEmpty;
     }
@@ -908,24 +1223,47 @@ void main() {
   });
 
   group('KPivot', () {
-    Future<void> pumpPivot(WidgetTester tester, {ValueChanged<int>? onChanged}) => tester.pumpWidget(KApp(
-          themeMode: KThemeMode.light,
-          home: KPivot(
-            onChanged: onChanged,
-            items: [
-              KPivotItem(label: 'start', builder: (_) => const Center(child: Text('start view'))),
-              KPivotItem(label: 'apps', builder: (_) => const Center(child: Text('apps view'))),
-              KPivotItem(label: 'people', builder: (_) => const Center(child: Text('people view'))),
-            ],
-          ),
-        ));
+    Future<void> pumpPivot(WidgetTester tester, {ValueChanged<int>? onChanged}) => tester.pumpWidget(
+      KApp(
+        themeMode: KThemeMode.light,
+        home: KPivot(
+          onChanged: onChanged,
+          items: [
+            KPivotItem(
+              label: 'start',
+              builder: (_) => const Center(child: Text('start view')),
+            ),
+            KPivotItem(
+              label: 'apps',
+              builder: (_) => const Center(child: Text('apps view')),
+            ),
+            KPivotItem(
+              label: 'people',
+              builder: (_) => const Center(child: Text('people view')),
+            ),
+          ],
+        ),
+      ),
+    );
 
     testWidgets('a header pressed shows its view; a swipe moves on, and a screen reader hears tabs', (tester) async {
       final semantics = tester.ensureSemantics();
       final shown = <int>[];
       await pumpPivot(tester, onChanged: shown.add);
       expect(find.text('start view'), findsOneWidget);
-      expect(tester.getSemantics(find.bySemanticsLabel('start')), isSemantics(label: 'start', isSelected: true, isButton: true, hasTapAction: true, isEnabled: true, hasEnabledState: true, isFocusable: true, hasFocusAction: true));
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('start')),
+        isSemantics(
+          label: 'start',
+          isSelected: true,
+          isButton: true,
+          hasTapAction: true,
+          isEnabled: true,
+          hasEnabledState: true,
+          isFocusable: true,
+          hasFocusAction: true,
+        ),
+      );
       expect(tester.getSemantics(find.bySemanticsLabel('apps')).flagsCollection.isSelected, Tristate.isFalse);
 
       await tester.tap(find.text('people'));
@@ -942,22 +1280,120 @@ void main() {
 
   testWidgets('an app tile shows a picture icon in its ink, or as it ships', (tester) async {
     // A one-pixel PNG.
-    final pixel = MemoryImage(Uint8List.fromList(const [
-      137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 31, 21, 196, 137, 0, 0, 0, 13, 73, 68, 65, 84, 120, 156, 99, 248, 15, 4, 0, 9, 251, 3, 253, 227, 85, 242, 156, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130,
-    ]));
+    final pixel = MemoryImage(
+      Uint8List.fromList(const [
+        137,
+        80,
+        78,
+        71,
+        13,
+        10,
+        26,
+        10,
+        0,
+        0,
+        0,
+        13,
+        73,
+        72,
+        68,
+        82,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        8,
+        6,
+        0,
+        0,
+        0,
+        31,
+        21,
+        196,
+        137,
+        0,
+        0,
+        0,
+        13,
+        73,
+        68,
+        65,
+        84,
+        120,
+        156,
+        99,
+        248,
+        15,
+        4,
+        0,
+        9,
+        251,
+        3,
+        253,
+        227,
+        85,
+        242,
+        156,
+        0,
+        0,
+        0,
+        0,
+        73,
+        69,
+        78,
+        68,
+        174,
+        66,
+        96,
+        130,
+      ]),
+    );
     const sky = KSwatchName.sky;
-    await pumpK(tester, SizedBox.square(dimension: 160, child: KAppTile(label: 'Maps', swatch: sky, image: pixel, onPressed: () {})));
-    expect(tester.widget<ColorFiltered>(find.byType(ColorFiltered)).colorFilter, ColorFilter.mode(KSwatches.light[sky].ink, BlendMode.srcIn));
-    await pumpK(tester, SizedBox.square(dimension: 160, child: KAppTile(label: 'Bank', swatch: sky, image: pixel, tintImage: false, onPressed: () {})));
+    await pumpK(
+      tester,
+      SizedBox.square(
+        dimension: 160,
+        child: KAppTile(label: 'Maps', swatch: sky, image: pixel, onPressed: () {}),
+      ),
+    );
+    expect(
+      tester.widget<ColorFiltered>(find.byType(ColorFiltered)).colorFilter,
+      ColorFilter.mode(KSwatches.light[sky].ink, BlendMode.srcIn),
+    );
+    await pumpK(
+      tester,
+      SizedBox.square(
+        dimension: 160,
+        child: KAppTile(label: 'Bank', swatch: sky, image: pixel, tintImage: false, onPressed: () {}),
+      ),
+    );
     expect(find.byType(ColorFiltered), findsNothing);
     expect(find.byType(Image), findsOneWidget);
   });
 
   testWidgets('a reach scroll sets few children at its foot, and scrolls many', (tester) async {
-    await pumpK(tester, const SizedBox(width: 200, height: 300, child: KReachScroll(children: [SizedBox(height: 50, child: Text('low'))])));
+    await pumpK(
+      tester,
+      const SizedBox(
+        width: 200,
+        height: 300,
+        child: KReachScroll(children: [SizedBox(height: 50, child: Text('low'))]),
+      ),
+    );
     expect(tester.getBottomLeft(find.text('low')).dy, tester.getBottomLeft(find.byType(KReachScroll)).dy);
 
-    await pumpK(tester, SizedBox(width: 200, height: 300, child: KReachScroll(children: [for (var i = 0; i < 10; i++) SizedBox(height: 50, child: Text('$i'))])));
+    await pumpK(
+      tester,
+      SizedBox(
+        width: 200,
+        height: 300,
+        child: KReachScroll(children: [for (var i = 0; i < 10; i++) SizedBox(height: 50, child: Text('$i'))]),
+      ),
+    );
     expect(tester.getTopLeft(find.text('0')).dy, tester.getTopLeft(find.byType(KReachScroll)).dy);
     expect(find.byType(Scrollable), findsOneWidget);
   });

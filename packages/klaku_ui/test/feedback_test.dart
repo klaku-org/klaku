@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,10 +9,16 @@ void main() {
   group('a toast', () {
     Future<BuildContext> pumpApp(WidgetTester tester) async {
       late BuildContext context;
-      await tester.pumpWidget(KApp(home: Builder(builder: (c) {
-        context = c;
-        return const SizedBox.expand();
-      })));
+      await tester.pumpWidget(
+        KApp(
+          home: Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox.expand();
+            },
+          ),
+        ),
+      );
       return context;
     }
 
@@ -66,7 +74,12 @@ void main() {
 
     testWidgets('is over a dialog, and can be pressed there', (tester) async {
       final context = await pumpApp(tester);
-      showKDialog<void>(context: context, builder: (_) => const KDialog(title: 'Notes folder'));
+      unawaited(
+        showKDialog<void>(
+          context: context,
+          builder: (_) => const KDialog(title: 'Notes folder'),
+        ),
+      );
       await tester.pumpAndSettle();
       var undone = 0;
       showKToast(context, KToast(message: 'Moved', action: 'undo', onAction: () => undone++));
@@ -78,32 +91,52 @@ void main() {
 
   testWidgets('progress says how far, and what', (tester) async {
     final semantics = tester.ensureSemantics();
-    await tester.pumpWidget(const KApp(home: Column(children: [KProgress(label: 'Copying notes', value: 0.4)])));
+    await tester.pumpWidget(
+      const KApp(
+        home: Column(children: [KProgress(label: 'Copying notes', value: 0.4)]),
+      ),
+    );
     expect(tester.getSemantics(find.byType(KProgress)), isSemantics(label: 'Copying notes', value: '40%'));
     semantics.dispose();
   });
 
   testWidgets('progress not known runs, and stands still where motion is reduced', (tester) async {
-    await tester.pumpWidget(const KApp(home: Column(children: [KProgress(label: 'Reading')])));
+    await tester.pumpWidget(
+      const KApp(
+        home: Column(children: [KProgress(label: 'Reading')]),
+      ),
+    );
     await tester.pump(KMotion.waitDelay + const Duration(milliseconds: 500));
     expect(tester.hasRunningAnimations, isTrue);
   });
 
   testWidgets('progress not known shows only once a moment has passed, unless told not to wait', (tester) async {
     final semantics = tester.ensureSemantics();
-    await tester.pumpWidget(const KApp(home: Column(children: [KProgress(label: 'Reading')])));
+    await tester.pumpWidget(
+      const KApp(
+        home: Column(children: [KProgress(label: 'Reading')]),
+      ),
+    );
     await tester.pump(KMotion.waitDelay ~/ 2);
     expect(find.bySemanticsLabel('Reading'), findsNothing, reason: 'what loads quickly never flashes');
     await tester.pump(KMotion.waitDelay);
     expect(find.bySemanticsLabel('Reading'), findsOneWidget);
-    await tester.pumpWidget(const KApp(home: Column(children: [KProgress(label: 'Copying', delay: false)])));
+    await tester.pumpWidget(
+      const KApp(
+        home: Column(children: [KProgress(label: 'Copying', delay: false)]),
+      ),
+    );
     expect(find.bySemanticsLabel('Copying'), findsOneWidget);
     semantics.dispose();
   });
 
   testWidgets('a badge says what it counts', (tester) async {
     final semantics = tester.ensureSemantics();
-    await tester.pumpWidget(KApp(home: Center(child: KBadge.count(3, semanticLabel: '3 unread'))));
+    await tester.pumpWidget(
+      KApp(
+        home: Center(child: KBadge.count(3, semanticLabel: '3 unread')),
+      ),
+    );
     expect(find.bySemanticsLabel('3 unread'), findsOneWidget);
     await tester.pumpWidget(KApp(home: Center(child: KBadge.count(0))));
     expect(find.byType(KBadge), findsNothing, reason: 'nothing to count, nothing shown');
@@ -115,36 +148,52 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(560, 640));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       late BuildContext context;
-      await tester.pumpWidget(KApp(
-        themeMode: mode,
-        home: Builder(builder: (c) {
-          context = c;
-          return Padding(
-            padding: const EdgeInsets.all(KSpace.s16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const KMessage(message: 'Notes changed outside the app have been read again.'),
-                const SizedBox(height: KSpace.s8),
-                KMessage(title: 'A new version', message: 'Klaku Notes 1.2 is ready.', intent: KIntent.accent, action: KButton(label: 'restart', onPressed: () {})),
-                const SizedBox(height: KSpace.s8),
-                KMessage(title: 'Could not read the folder', message: '~/Notes is not there.', intent: KIntent.danger, action: KButton(label: 'choose another', onPressed: () {})),
-                const SizedBox(height: KSpace.s16),
-                const KProgress(label: 'Copying', value: 0.35),
-                const SizedBox(height: KSpace.s16),
-                const Row(children: [
-                  KBadge('new'),
-                  SizedBox(width: KSpace.s8),
-                  KBadge('3', intent: KIntent.accent),
-                  SizedBox(width: KSpace.s8),
-                  KBadge('12', intent: KIntent.danger),
-                ]),
-                const KEmpty(title: 'no notes yet', message: 'A note is kept as you type it.'),
-              ],
-            ),
-          );
-        }),
-      ));
+      await tester.pumpWidget(
+        KApp(
+          themeMode: mode,
+          home: Builder(
+            builder: (c) {
+              context = c;
+              return Padding(
+                padding: const EdgeInsets.all(KSpace.s16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const KMessage(message: 'Notes changed outside the app have been read again.'),
+                    const SizedBox(height: KSpace.s8),
+                    KMessage(
+                      title: 'A new version',
+                      message: 'Klaku Notes 1.2 is ready.',
+                      intent: KIntent.accent,
+                      action: KButton(label: 'restart', onPressed: () {}),
+                    ),
+                    const SizedBox(height: KSpace.s8),
+                    KMessage(
+                      title: 'Could not read the folder',
+                      message: '~/Notes is not there.',
+                      intent: KIntent.danger,
+                      action: KButton(label: 'choose another', onPressed: () {}),
+                    ),
+                    const SizedBox(height: KSpace.s16),
+                    const KProgress(label: 'Copying', value: 0.35),
+                    const SizedBox(height: KSpace.s16),
+                    const Row(
+                      children: [
+                        KBadge('new'),
+                        SizedBox(width: KSpace.s8),
+                        KBadge('3', intent: KIntent.accent),
+                        SizedBox(width: KSpace.s8),
+                        KBadge('12', intent: KIntent.danger),
+                      ],
+                    ),
+                    const KEmpty(title: 'no notes yet', message: 'A note is kept as you type it.'),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      );
       showKToast(context, KToast(message: 'Note deleted', action: 'undo', onAction: () {}));
       await tester.pumpAndSettle();
       await expectLater(find.byType(KApp), matchesGoldenFile('goldens/feedback_$name.png'));

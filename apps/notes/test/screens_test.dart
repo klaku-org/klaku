@@ -1,6 +1,7 @@
 import 'package:file/memory.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_notes/src/data/repositories/note_book.dart';
 import 'package:klaku_notes/src/data/repositories/note_store.dart';
 import 'package:klaku_notes/src/data/repositories/settings_store.dart';
@@ -12,7 +13,6 @@ import 'package:klaku_notes/src/ui/mobile/mobile_app.dart';
 import 'package:klaku_notes/src/ui/mobile/mobile_app_view_model.dart';
 import 'package:klaku_notes/src/ui/note/note_page.dart';
 import 'package:klaku_notes/src/ui/note/note_view_model.dart';
-import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_ui/testing.dart';
 import 'package:klaku_window/klaku_window.dart';
@@ -26,7 +26,11 @@ void main() {
     late NoteStore store;
     await tester.runAsync(() async {
       store = await NoteStore.open(
-        NoteFiles(fs: MemoryFileSystem(), folder: '/home/you/Notes', layoutPath: '/home/you/.local/state/klaku/notes/notes.json'),
+        NoteFiles(
+          fs: MemoryFileSystem(),
+          folder: '/home/you/Notes',
+          layoutPath: '/home/you/.local/state/klaku/notes/notes.json',
+        ),
       );
     });
     addTearDown(() => store.dispose());
@@ -60,10 +64,15 @@ void main() {
       tester.view.physicalSize = const Size(320, 360);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(KlakuApp(
-        id: 'test',
-        home: NotePage(viewModel: NoteViewModel(book: _Book(text, color), id: 'n', host: _Host()), onDelete: () {}),
-      ));
+      await tester.pumpWidget(
+        KlakuApp(
+          id: 'test',
+          home: NotePage(
+            viewModel: NoteViewModel(book: _Book(text, color), id: 'n', host: _Host()),
+            onDelete: () {},
+          ),
+        ),
+      );
       await expectScreen(tester, 'desktop_note_${color.name}', scheme);
     });
   }

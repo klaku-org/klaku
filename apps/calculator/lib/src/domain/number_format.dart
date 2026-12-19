@@ -27,9 +27,7 @@ String formatNumber(Exact value, {bool grouped = true, String sign = minus}) {
   } else {
     // The first _roundedDigits digits, rounded half away from zero.
     final shift = _roundedDigits - 1 - e;
-    final scaled = shift >= 0
-        ? magnitude * Exact(_ten.pow(shift))
-        : magnitude / Exact(_ten.pow(-shift));
+    final scaled = shift >= 0 ? magnitude * Exact(_ten.pow(shift)) : magnitude / Exact(_ten.pow(-shift));
     var rounded = (scaled.numerator * BigInt.two + scaled.denominator) ~/ (scaled.denominator * BigInt.two);
     if (rounded >= _ten.pow(_roundedDigits)) {
       rounded ~/= _ten;

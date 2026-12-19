@@ -211,7 +211,9 @@ class _KTextFieldState extends State<KTextField> implements TextSelectionGesture
     final editable = editableTextKey.currentState?.renderEditable;
     if (editable == null || !editable.attached) return field;
     final selection = _controller.selection;
-    final local = editable.getLocalRectForCaret(TextPosition(offset: selection.isValid ? selection.extentOffset : _controller.text.length));
+    final local = editable.getLocalRectForCaret(
+      TextPosition(offset: selection.isValid ? selection.extentOffset : _controller.text.length),
+    );
     final caret = MatrixUtils.transformRect(editable.getTransformTo(overlay), local);
     return widget.maxLines == 1 ? Rect.fromLTRB(caret.left, field.top, caret.right, field.bottom) : caret;
   }
@@ -251,14 +253,14 @@ class _KTextFieldState extends State<KTextField> implements TextSelectionGesture
           initialData: KEmoji.drawableNow,
           builder: (context, groups) => switch (groups.data) {
             final groups? => ListenableBuilder(
-                listenable: KEmojiMemory.instance,
-                builder: (context, _) => KEmojiPicker(
-                  groups: groups,
-                  recent: KEmojiMemory.instance.recent,
-                  shown: KEmojiMemory.instance.shown,
-                  onEmoji: _typeEmoji,
-                ),
+              listenable: KEmojiMemory.instance,
+              builder: (context, _) => KEmojiPicker(
+                groups: groups,
+                recent: KEmojiMemory.instance.recent,
+                shown: KEmojiMemory.instance.shown,
+                onEmoji: _typeEmoji,
               ),
+            ),
             null => Center(child: KProgress(label: KLocalizations.of(context).loading)),
           },
         ),
@@ -268,12 +270,16 @@ class _KTextFieldState extends State<KTextField> implements TextSelectionGesture
 
   /// Eight emoji across, and five rows of them under the groups, inside a
   /// hairline.
-  static const _emojiPanelSize = Size(8 * KEmojiPicker.cell + 2, KEmojiPicker.barHeight + KEmojiPicker.headerHeight + 5 * KEmojiPicker.cell + 2);
+  static const _emojiPanelSize = Size(
+    8 * KEmojiPicker.cell + 2,
+    KEmojiPicker.barHeight + KEmojiPicker.headerHeight + 5 * KEmojiPicker.cell + 2,
+  );
 
   /// Handles show where the selection was made by touch, and not for an
   /// empty field's caret unless asked for by a long press.
   void _handleSelectionChanged(TextSelection selection, SelectionChangedCause? cause) {
-    final show = cause != SelectionChangedCause.keyboard &&
+    final show =
+        cause != SelectionChangedCause.keyboard &&
         _selectionGestures.shouldShowSelectionToolbar &&
         // Not under a mouse: a right click opens the menu, with no handles.
         _selectionGestures.shouldShowSelectionHandles &&
@@ -405,17 +411,17 @@ class _KTextFieldState extends State<KTextField> implements TextSelectionGesture
     final edge = error != null
         ? colors.dangerInk
         : focused
-            ? colors.focus
-            : !high
-                ? colors.ruleStrong.withValues(alpha: 0)
-                : _hovered
-                    ? colors.ink.withValues(alpha: 0.6)
-                    : colors.ruleStrong;
+        ? colors.focus
+        : !high
+        ? colors.ruleStrong.withValues(alpha: 0)
+        : _hovered
+        ? colors.ink.withValues(alpha: 0.6)
+        : colors.ruleStrong;
     final fill = focused
         ? colors.surfaceRaised
         : _hovered
-            ? Color.alphaBlend(colors.stateLayer(const {WidgetState.hovered}, on: colors.ink), colors.surfaceSunken)
-            : colors.surfaceSunken;
+        ? Color.alphaBlend(colors.stateLayer(const {WidgetState.hovered}, on: colors.ink), colors.surfaceSunken)
+        : colors.surfaceSunken;
     final box = AnimatedContainer(
       duration: KMotion.of(context).fast,
       constraints: BoxConstraints(minHeight: theme.density.controlHeight),
@@ -437,13 +443,19 @@ class _KTextFieldState extends State<KTextField> implements TextSelectionGesture
           crossAxisAlignment: multiline ? CrossAxisAlignment.start : CrossAxisAlignment.center,
           children: [
             if (widget.leading case final leading?) ...[
-              IconTheme.merge(data: IconThemeData(color: colors.inkMuted, size: theme.density.iconSize), child: leading),
+              IconTheme.merge(
+                data: IconThemeData(color: colors.inkMuted, size: theme.density.iconSize),
+                child: leading,
+              ),
               const SizedBox(width: KSpace.s8),
             ],
             Expanded(child: field),
             if (widget.trailing case final trailing?) ...[
               const SizedBox(width: KSpace.s8),
-              IconTheme.merge(data: IconThemeData(color: colors.inkMuted, size: theme.density.iconSize), child: trailing),
+              IconTheme.merge(
+                data: IconThemeData(color: colors.inkMuted, size: theme.density.iconSize),
+                child: trailing,
+              ),
             ],
           ],
         ),
@@ -473,12 +485,15 @@ class _UnderCaret extends SingleChildLayoutDelegate {
   static const _margin = KSpace.s8;
 
   @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) => constraints.deflate(const EdgeInsets.all(_margin)).loosen();
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.deflate(const EdgeInsets.all(_margin)).loosen();
 
   @override
   Offset getPositionForChild(Size size, Size child) {
     var y = caret.bottom + _gap;
-    if (y + child.height > size.height - _margin && caret.top - _gap - child.height >= _margin) y = caret.top - _gap - child.height;
+    if (y + child.height > size.height - _margin && caret.top - _gap - child.height >= _margin) {
+      y = caret.top - _gap - child.height;
+    }
     return Offset(
       caret.left.clamp(_margin, math.max(_margin, size.width - _margin - child.width)),
       y.clamp(_margin, math.max(_margin, size.height - _margin - child.height)),

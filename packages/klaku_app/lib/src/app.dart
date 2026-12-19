@@ -134,20 +134,20 @@ class _KlakuAppState extends State<KlakuApp> {
 
   @override
   Widget build(BuildContext context) => KApp(
-        home: widget.home,
-        title: widget.title,
-        themeMode: widget.themeMode,
-        density: widget.density,
-        accent: widget.accent ?? _system.accent,
-        // High where the portal asks; otherwise KApp asks Flutter.
-        contrast: _system.highContrast ? KContrast.high : null,
-        transparency: _settings.transparency,
-        seeThrough: _seeThrough,
-        builder: widget.builder,
-        navigatorKey: widget.navigatorKey,
-        onGenerateRoute: widget.onGenerateRoute,
-        locale: widget.locale,
-        localizationsDelegates: widget.localizationsDelegates,
-        supportedLocales: widget.supportedLocales,
-      );
+    home: widget.home,
+    title: widget.title,
+    themeMode: widget.themeMode,
+    density: widget.density,
+    accent: widget.accent ?? _system.accent,
+    // High where the portal asks; otherwise KApp asks Flutter.
+    contrast: _system.highContrast ? KContrast.high : null,
+    transparency: _settings.transparency,
+    seeThrough: _seeThrough,
+    builder: widget.builder,
+    navigatorKey: widget.navigatorKey,
+    onGenerateRoute: widget.onGenerateRoute,
+    locale: widget.locale,
+    localizationsDelegates: widget.localizationsDelegates,
+    supportedLocales: widget.supportedLocales,
+  );
 }

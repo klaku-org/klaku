@@ -24,7 +24,11 @@ class PersonalWords {
     if (words is! Map) return const PersonalWords();
     return PersonalWords({
       for (final MapEntry(:key, :value) in words.entries)
-        if (key is String && value is Map && value['spelling'] is String && value['uses'] is int && (value['uses'] as int) >= least)
+        if (key is String &&
+            value is Map &&
+            value['spelling'] is String &&
+            value['uses'] is int &&
+            (value['uses'] as int) >= least)
           key: PersonalWord(value['spelling'] as String, value['uses'] as int),
     });
   }
@@ -32,7 +36,8 @@ class PersonalWords {
   final Map<String, PersonalWord> _words;
 
   /// The words learned, A to Z.
-  List<String> get learned => [for (final word in _words.values) word.spelling]..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+  List<String> get learned =>
+      [for (final word in _words.values) word.spelling]..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
 
   bool knows(String word) => _words.containsKey(word.toLowerCase());
 

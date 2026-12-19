@@ -23,12 +23,12 @@ void main() {
   });
   tearDown(() => root.delete(recursive: true));
 
-  Future<NoteStore> open() => NoteStore.open(NoteFiles(fs: const LocalFileSystem(), folder: notesDir.path, layoutPath: layoutFile.path));
+  Future<NoteStore> open() =>
+      NoteStore.open(NoteFiles(fs: const LocalFileSystem(), folder: notesDir.path, layoutPath: layoutFile.path));
 
   /// The files in the notes folder, hidden ones aside.
-  List<String> files() => [
-        for (final f in notesDir.listSync()) f.uri.pathSegments.last,
-      ].where((n) => !n.startsWith('.')).toList()..sort();
+  List<String> files() =>
+      [for (final f in notesDir.listSync()) f.uri.pathSegments.last].where((n) => !n.startsWith('.')).toList()..sort();
 
   Note withText(NoteStore store, String text) => store.notes.firstWhere((n) => n.text == text);
 

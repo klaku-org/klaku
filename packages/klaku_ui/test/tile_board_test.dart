@@ -21,58 +21,61 @@ class _Board {
   final into = <(String, String)>[];
 
   Future<void> pump(WidgetTester tester) => tester.pumpWidget(
-        KApp(
-          themeMode: KThemeMode.light,
-          density: KDensity.comfortable,
-          home: Align(
-            alignment: Alignment.topLeft,
-            child: SizedBox(
-              width: 348,
-              child: StatefulBuilder(
-                builder: (context, setState) => KTileBoard(
-                  controller: controller,
-                  layoutOf: (columns) => layout.columns == columns ? layout : layout.fitted(columns),
-                  onArranged: (l) => setState(() => layout = l),
-                  onRemove: (id) {
-                    removed.add(id);
-                    setState(() => layout = layout.removed(id));
-                  },
-                  onResize: (id, size) {
-                    resized.add((id, size));
-                    setState(() => layout = layout.resized(id, size));
-                  },
-                  onMenu: (id, _) => menus.add(id),
-                  onDropInto: cTakes ? (id, other) => into.add((id, other)) : null,
-                  canDropInto: (id, other) => other == 'C',
-                  tileBuilder: (context, id) => KAppTile(
-                    label: id,
-                    size: layout.places[id]!.size,
-                    swatch: KSwatchName.sky,
-                    onPressed: () => opened.add(id),
-                  ),
-                ),
+    KApp(
+      themeMode: KThemeMode.light,
+      density: KDensity.comfortable,
+      home: Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: 348,
+          child: StatefulBuilder(
+            builder: (context, setState) => KTileBoard(
+              controller: controller,
+              layoutOf: (columns) => layout.columns == columns ? layout : layout.fitted(columns),
+              onArranged: (l) => setState(() => layout = l),
+              onRemove: (id) {
+                removed.add(id);
+                setState(() => layout = layout.removed(id));
+              },
+              onResize: (id, size) {
+                resized.add((id, size));
+                setState(() => layout = layout.resized(id, size));
+              },
+              onMenu: (id, _) => menus.add(id),
+              onDropInto: cTakes ? (id, other) => into.add((id, other)) : null,
+              canDropInto: (id, other) => other == 'C',
+              tileBuilder: (context, id) => KAppTile(
+                label: id,
+                size: layout.places[id]!.size,
+                swatch: KSwatchName.sky,
+                onPressed: () => opened.add(id),
               ),
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 Finder tile(String id) => find.widgetWithText(KAppTile, id);
 
 /// Where [id]'s cell is on the board, whatever scale the tile is drawn at.
 Offset at(WidgetTester tester, String id) =>
-    tester.getTopLeft(find.ancestor(of: tile(id), matching: find.byType(MergeSemantics)).first) - tester.getTopLeft(find.byType(KTileBoard));
+    tester.getTopLeft(find.ancestor(of: tile(id), matching: find.byType(MergeSemantics)).first) -
+    tester.getTopLeft(find.byType(KTileBoard));
 
 void main() {
   late _Board board;
 
   setUp(() {
-    board = _Board(KTileLayout(4, {
-      'a': const KTilePlace(KTileSize.small, 0, 0),
-      'b': const KTilePlace(KTileSize.small, 1, 0),
-      'C': const KTilePlace(KTileSize.medium, 2, 1),
-    }));
+    board = _Board(
+      KTileLayout(4, {
+        'a': const KTilePlace(KTileSize.small, 0, 0),
+        'b': const KTilePlace(KTileSize.small, 1, 0),
+        'C': const KTilePlace(KTileSize.medium, 2, 1),
+      }),
+    );
   });
 
   test('a wider board has more columns, not smaller cells: an even count, and four at least', () {
@@ -92,7 +95,9 @@ void main() {
     expect(board.controller.editing, isFalse);
   });
 
-  testWidgets('held, a tile lifts and follows the finger; let go, it is set down, pushing what it lands on', (tester) async {
+  testWidgets('held, a tile lifts and follows the finger; let go, it is set down, pushing what it lands on', (
+    tester,
+  ) async {
     await board.pump(tester);
     final gesture = await tester.startGesture(tester.getCenter(tile('a')));
     await tester.pump(KTileBoard.hold + const Duration(milliseconds: 50));
@@ -161,7 +166,9 @@ void main() {
     expect(board.layout.places['b'], const KTilePlace(KTileSize.small, 1, 0));
   });
 
-  testWidgets('arranging: a tap picks a tile, a tap on it asks for its menu, a tap outside the tiles is done', (tester) async {
+  testWidgets('arranging: a tap picks a tile, a tap on it asks for its menu, a tap outside the tiles is done', (
+    tester,
+  ) async {
     await board.pump(tester);
     board.controller.edit('a');
     await tester.pumpAndSettle();

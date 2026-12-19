@@ -26,10 +26,16 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       late TextScaler inApp;
-      await tester.pumpWidget(KApp(home: Builder(builder: (context) {
-        inApp = MediaQuery.textScalerOf(context);
-        return const SizedBox();
-      })));
+      await tester.pumpWidget(
+        KApp(
+          home: Builder(
+            builder: (context) {
+              inApp = MediaQuery.textScalerOf(context);
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
       expect(inApp, isA<KTextScaler>());
       expect(inApp.scale(15), 30);
     });
@@ -40,21 +46,33 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     late KLayoutGrid page, pane;
-    await tester.pumpWidget(KApp(
-      home: Row(children: [
-        Expanded(child: Builder(builder: (context) {
-          page = KLayoutGrid.of(context);
-          return const SizedBox();
-        })),
-        SizedBox(
-          width: 320,
-          child: KLayoutScope(child: Builder(builder: (context) {
-            pane = KLayoutGrid.of(context);
-            return const SizedBox();
-          })),
+    await tester.pumpWidget(
+      KApp(
+        home: Row(
+          children: [
+            Expanded(
+              child: Builder(
+                builder: (context) {
+                  page = KLayoutGrid.of(context);
+                  return const SizedBox();
+                },
+              ),
+            ),
+            SizedBox(
+              width: 320,
+              child: KLayoutScope(
+                child: Builder(
+                  builder: (context) {
+                    pane = KLayoutGrid.of(context);
+                    return const SizedBox();
+                  },
+                ),
+              ),
+            ),
+          ],
         ),
-      ]),
-    ));
+      ),
+    );
     expect(page.columns, 12);
     expect(pane.columns, 4);
     expect(pane.gutter, KSpace.s8);
@@ -62,16 +80,20 @@ void main() {
 
   testWidgets('a subtree can be set at another density', (tester) async {
     late KDensity inside;
-    await tester.pumpWidget(KApp(
-      density: KDensity.comfortable,
-      home: KDensityScope(
-        density: KDensity.compact,
-        child: Builder(builder: (context) {
-          inside = KlakuTheme.of(context).density;
-          return const SizedBox();
-        }),
+    await tester.pumpWidget(
+      KApp(
+        density: KDensity.comfortable,
+        home: KDensityScope(
+          density: KDensity.compact,
+          child: Builder(
+            builder: (context) {
+              inside = KlakuTheme.of(context).density;
+              return const SizedBox();
+            },
+          ),
+        ),
       ),
-    ));
+    );
     expect(inside, KDensity.compact);
   });
 

@@ -25,8 +25,10 @@ class FolderPage extends StatefulWidget {
 
   /// The page of the folder at [path], named by it, so a step of the trail
   /// finds it.
-  static Route<void> route(FilesEnvironment environment, String path) =>
-      KPageRoute<void>(settings: RouteSettings(name: path, arguments: _folder), builder: (_) => FolderPage(environment: environment, path: path));
+  static Route<void> route(FilesEnvironment environment, String path) => KPageRoute<void>(
+    settings: RouteSettings(name: path, arguments: _folder),
+    builder: (_) => FolderPage(environment: environment, path: path),
+  );
 
   /// What marks a route as a folder's page, from what is under them.
   static const _folder = #folder;
@@ -78,27 +80,27 @@ class _FolderPageState extends State<FolderPage> {
   }
 
   Future<void> _add(BuildContext anchor, (int, int)? cell) => showKSheet<void>(
-        context: anchor,
-        title: 'add here',
-        builder: (sheet) => AddHereView(
-          folder: _shortened(_vm.store.path ?? ''),
-          onNote: () {
-            Navigator.of(sheet).pop();
-            _vm.newNote();
-          },
-          onFolder: () {
-            Navigator.of(sheet).pop();
-            showNameDialog(context, title: 'New folder', action: 'Make', initial: 'New folder', onName: _vm.newFolder);
-          },
-        ),
-      );
+    context: anchor,
+    title: 'add here',
+    builder: (sheet) => AddHereView(
+      folder: _shortened(_vm.store.path ?? ''),
+      onNote: () {
+        Navigator.of(sheet).pop();
+        _vm.newNote();
+      },
+      onFolder: () {
+        Navigator.of(sheet).pop();
+        showNameDialog(context, title: 'New folder', action: 'Make', initial: 'New folder', onName: _vm.newFolder);
+      },
+    ),
+  );
 
   Future<void> _move(Set<String> names) => showMoveDialog(
-        context,
-        what: names.length == 1 ? names.single : '${names.length} items',
-        destinations: _vm.destinationsFor(names),
-        onMove: (path) => _vm.moveTo(names, path),
-      );
+    context,
+    what: names.length == 1 ? names.single : '${names.length} items',
+    destinations: _vm.destinationsFor(names),
+    onMove: (path) => _vm.moveTo(names, path),
+  );
 
   /// `Documents/Desktop` rather than the whole of the path, as it reads.
   String _shortened(String path) {
@@ -108,23 +110,29 @@ class _FolderPageState extends State<FolderPage> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: _vm,
-        builder: (context, _) => FolderView(
-          state: _vm.state,
-          onOpen: _open,
-          onGo: _go,
-          onSearch: _vm.search,
-          onLook: _vm.showAs,
-          onSort: _vm.sort,
-          onArrange: _vm.arrange,
-          onResize: _vm.resize,
-          onRecolour: _vm.recolour,
-          onAdd: _add,
-          onRename: (entry) => showNameDialog(context, title: 'Rename', action: 'Rename', initial: entry.name, onName: (name) => _vm.rename(entry, name)),
-          onMove: _move,
-          onMoveTo: _vm.moveTo,
-          onMoveInto: _vm.moveInto,
-          onTrash: _vm.trash,
-        ),
-      );
+    listenable: _vm,
+    builder: (context, _) => FolderView(
+      state: _vm.state,
+      onOpen: _open,
+      onGo: _go,
+      onSearch: _vm.search,
+      onLook: _vm.showAs,
+      onSort: _vm.sort,
+      onArrange: _vm.arrange,
+      onResize: _vm.resize,
+      onRecolour: _vm.recolour,
+      onAdd: _add,
+      onRename: (entry) => showNameDialog(
+        context,
+        title: 'Rename',
+        action: 'Rename',
+        initial: entry.name,
+        onName: (name) => _vm.rename(entry, name),
+      ),
+      onMove: _move,
+      onMoveTo: _vm.moveTo,
+      onMoveInto: _vm.moveInto,
+      onTrash: _vm.trash,
+    ),
+  );
 }

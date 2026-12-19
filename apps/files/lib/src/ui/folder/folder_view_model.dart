@@ -31,11 +31,7 @@ class FilesNotice {
 /// at the home.
 class FolderViewModel extends ChangeNotifier {
   FolderViewModel(this.environment)
-      : store = FolderStore(
-          files: environment.files,
-          home: environment.home,
-          named: {environment.trash.files: 'Trash'},
-        ) {
+    : store = FolderStore(files: environment.files, home: environment.home, named: {environment.trash.files: 'Trash'}) {
     store.addListener(notifyListeners);
   }
 
@@ -87,10 +83,10 @@ class FolderViewModel extends ChangeNotifier {
   }
 
   static Iterable<String> _words(Entry entry) => [
-        entry.name,
-        if (entry is AppEntry) entry.label,
-        if (entry case TextEntry(:final title?)) title,
-      ];
+    entry.name,
+    if (entry is AppEntry) entry.label,
+    if (entry case TextEntry(:final title?)) title,
+  ];
 
   int _compare(Entry a, Entry b) {
     // Folders first, whichever way: they are where to go, not what to open.
@@ -135,7 +131,9 @@ class FolderViewModel extends ChangeNotifier {
   /// opens first, so nothing of it is in use.
   Future<void> eject(Place place) async {
     final p = environment.files.fs.path;
-    if (store.path case final here? when p.equals(here, place.path) || p.isWithin(place.path, here)) await go(environment.home);
+    if (store.path case final here? when p.equals(here, place.path) || p.isWithin(place.path, here)) {
+      await go(environment.home);
+    }
     try {
       await environment.ejector.eject(place.path);
       _tell(FilesNotice('${place.name} can be taken out'));
@@ -158,7 +156,14 @@ class FolderViewModel extends ChangeNotifier {
 
   /// Takes [place] out of the sidebar; the folder stays where it is.
   Future<void> unkeep(Place place) async {
-    await _saveSettings(_settings.copyWith(kept: [for (final p in _settings.kept) if (p != place.path) p]));
+    await _saveSettings(
+      _settings.copyWith(
+        kept: [
+          for (final p in _settings.kept)
+            if (p != place.path) p,
+        ],
+      ),
+    );
     await _readPlaces();
   }
 
@@ -220,7 +225,8 @@ class FolderViewModel extends ChangeNotifier {
   Future<void> arrange(KTileLayout layout) => store.arrange(layout);
 
   /// Makes [name]'s tile [size], the rest making way.
-  Future<void> resize(String name, KTileSize size) => store.resize(name, size, [for (final e in state.entries) (e.name, FolderState.sizeOf(e))]);
+  Future<void> resize(String name, KTileSize size) =>
+      store.resize(name, size, [for (final e in state.entries) (e.name, FolderState.sizeOf(e))]);
 
   /// [name] coloured [swatch]; its own colour again where null.
   Future<void> recolour(String name, KSwatchName? swatch) => store.recolour(name, swatch);
@@ -247,9 +253,9 @@ class FolderViewModel extends ChangeNotifier {
 
   /// Makes an empty note here, and opens it.
   Future<void> newNote() => _try(() async {
-        final name = await store.newNote();
-        await environment.opener.open(store.pathOf(name));
-      });
+    final name = await store.newNote();
+    await environment.opener.open(store.pathOf(name));
+  });
 
   /// Renames [entry] to [to]; fails with the reason in words, for the
   /// dialog that asked to say.
@@ -313,7 +319,8 @@ class FolderViewModel extends ChangeNotifier {
       for (final crumb in store.trail.reversed)
         if (seen.add(crumb.path)) (name: crumb.name, path: crumb.path),
       for (final entry in state.entries)
-        if (entry is FolderEntry && !names.contains(entry.name) && seen.add(store.pathOf(entry.name))) (name: entry.name, path: store.pathOf(entry.name)),
+        if (entry is FolderEntry && !names.contains(entry.name) && seen.add(store.pathOf(entry.name)))
+          (name: entry.name, path: store.pathOf(entry.name)),
       for (final place in _places)
         if (place.kind != PlaceKind.trash && seen.add(place.path)) (name: place.name, path: place.path),
     ];

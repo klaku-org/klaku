@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
+import 'package:klaku_window/klaku_window.dart';
 
 import '../../domain/note.dart';
-import 'package:klaku_window/klaku_window.dart';
 import '../core/confirm_delete.dart';
 import '../core/notes_theme.dart';
 
@@ -71,12 +71,25 @@ class _NotesListViewState extends State<NotesListView> {
     Widget list = AppScreen(
       title: 'notes',
       search: AppSearch(placeholder: 'Search notes', onChanged: widget.onSearch),
-      primary: KIconButton(icon: KIcons.plus, tooltip: 'New note', semanticIdentifier: 'new', primary: true, onPressed: widget.onNew),
+      primary: KIconButton(
+        icon: KIcons.plus,
+        tooltip: 'New note',
+        semanticIdentifier: 'new',
+        primary: true,
+        onPressed: widget.onNew,
+      ),
       actions: [
         if (widget.onShowSettings case final showSettings?)
           KMenuAnchor(
             alignEnd: true,
-            items: [KMenuItem(icon: KIcons.settings2, label: 'Settings', semanticIdentifier: 'settings', onPressed: showSettings)],
+            items: [
+              KMenuItem(
+                icon: KIcons.settings2,
+                label: 'Settings',
+                semanticIdentifier: 'settings',
+                onPressed: showSettings,
+              ),
+            ],
             builder: (context, menu, _) => KIconButton(
               icon: KIcons.ellipsis,
               tooltip: 'More',
@@ -140,7 +153,12 @@ class _NotesListViewState extends State<NotesListView> {
       child: KList(
         lead: heading,
         itemCount: notes.length,
-        itemBuilder: (context, i) => _noteRow(context, notes[i], onOpen: () => widget.onOpen(notes[i].id), onContextMenu: (at) => _openMenu(notes[i].id, at)),
+        itemBuilder: (context, i) => _noteRow(
+          context,
+          notes[i],
+          onOpen: () => widget.onOpen(notes[i].id),
+          onContextMenu: (at) => _openMenu(notes[i].id, at),
+        ),
       ),
     );
   }
@@ -148,7 +166,12 @@ class _NotesListViewState extends State<NotesListView> {
 
 /// A note as a row of the list: its colour, as the note is; the date leads
 /// the second line, so the words have the full width.
-KListRow _noteRow(BuildContext context, Note note, {required VoidCallback onOpen, required ValueChanged<Offset> onContextMenu}) {
+KListRow _noteRow(
+  BuildContext context,
+  Note note, {
+  required VoidCallback onOpen,
+  required ValueChanged<Offset> onContextMenu,
+}) {
   final preview = previewOf(note.text);
   return KListRow(
     swatch: note.color.swatchName,

@@ -55,7 +55,11 @@ void main() {
 
   test('another notes folder is another instance', () async {
     final first = await SingleInstance.claim(notes, requests: const ['show'], socketDir: root);
-    final other = await SingleInstance.claim(Directory('${root.path}/Other'), requests: const ['show'], socketDir: root);
+    final other = await SingleInstance.claim(
+      Directory('${root.path}/Other'),
+      requests: const ['show'],
+      socketDir: root,
+    );
     expect(other, isNotNull);
     await first!.close();
     await other!.close();

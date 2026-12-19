@@ -23,9 +23,11 @@ KAgo agoOf(DateTime then, DateTime now) {
   final day = then.toLocal();
   final today = now.toLocal();
   // In UTC, so a day lost or gained to daylight saving does not count.
-  final days = DateTime.utc(today.year, today.month, today.day)
-      .difference(DateTime.utc(day.year, day.month, day.day))
-      .inDays;
+  final days = DateTime.utc(
+    today.year,
+    today.month,
+    today.day,
+  ).difference(DateTime.utc(day.year, day.month, day.day)).inDays;
   if (days <= 1) return const KYesterday();
   if (days < 7) return KAgoCount(days, KAgoUnit.day);
   var months = (today.year - day.year) * 12 + today.month - day.month;
@@ -56,12 +58,12 @@ class KTimeAgo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
-        valueListenable: _clock,
-        builder: (context, now, _) {
-          final ago = KLocalizations.of(context).ago(agoOf(time, now));
-          return builder?.call(context, ago) ?? Text(ago);
-        },
-      );
+    valueListenable: _clock,
+    builder: (context, now, _) {
+      final ago = KLocalizations.of(context).ago(agoOf(time, now));
+      return builder?.call(context, ago) ?? Text(ago);
+    },
+  );
 }
 
 final _clock = _MinuteClock();

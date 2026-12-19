@@ -4,6 +4,7 @@ import 'package:file/local.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_agent/testing.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_notes/src/data/repositories/note_book.dart';
 import 'package:klaku_notes/src/data/repositories/note_store.dart';
 import 'package:klaku_notes/src/data/repositories/settings_store.dart';
@@ -15,7 +16,6 @@ import 'package:klaku_notes/src/ui/mobile/mobile_app.dart';
 import 'package:klaku_notes/src/ui/mobile/mobile_app_view_model.dart';
 import 'package:klaku_notes/src/ui/note/note_page.dart';
 import 'package:klaku_notes/src/ui/note/note_view_model.dart';
-import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
@@ -30,7 +30,11 @@ void main() {
       final root = await Directory.systemTemp.createTemp('klaku_notes_agent_test');
       addTearDown(() => root.delete(recursive: true));
       store = await NoteStore.open(
-        NoteFiles(fs: const LocalFileSystem(), folder: '${root.path}/Notes', layoutPath: '${root.path}/state/notes.json'),
+        NoteFiles(
+          fs: const LocalFileSystem(),
+          folder: '${root.path}/Notes',
+          layoutPath: '${root.path}/state/notes.json',
+        ),
       );
     });
     addTearDown(() => store.dispose());
@@ -73,7 +77,13 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      KlakuApp(id: 'test', home: NotePage(viewModel: NoteViewModel(book: _Book(text), id: 'n', host: _Host()), onDelete: () {})),
+      KlakuApp(
+        id: 'test',
+        home: NotePage(
+          viewModel: NoteViewModel(book: _Book(text), id: 'n', host: _Host()),
+          onDelete: () {},
+        ),
+      ),
     );
     await expectAgentReady(tester);
 

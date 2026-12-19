@@ -50,61 +50,74 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _add(BuildContext anchor, (int, int)? cell) => showKSheet<void>(
-        context: anchor,
-        title: 'add here',
-        builder: (sheet) => AddHereView(
-          folder: 'Documents/Desktop',
-          onNote: () {
-            Navigator.of(sheet).pop();
-            _vm.desktop.newNote();
-          },
-          onFolder: () {
-            Navigator.of(sheet).pop();
-            showNameDialog(context, title: 'New folder', action: 'Make', initial: 'New folder', onName: _vm.desktop.newFolder);
-          },
-          onApp: () {
-            Navigator.of(sheet).pop();
-            _view.currentState?.show(HomeView.appsPage);
-          },
-        ),
-      );
+    context: anchor,
+    title: 'add here',
+    builder: (sheet) => AddHereView(
+      folder: 'Documents/Desktop',
+      onNote: () {
+        Navigator.of(sheet).pop();
+        _vm.desktop.newNote();
+      },
+      onFolder: () {
+        Navigator.of(sheet).pop();
+        showNameDialog(
+          context,
+          title: 'New folder',
+          action: 'Make',
+          initial: 'New folder',
+          onName: _vm.desktop.newFolder,
+        );
+      },
+      onApp: () {
+        Navigator.of(sheet).pop();
+        _view.currentState?.show(HomeView.appsPage);
+      },
+    ),
+  );
 
   // Read again as the setting changes, from here or another app.
   Future<void> _settings() => showKSheet<void>(
-        context: context,
-        title: 'settings',
-        builder: (sheet) => ListenableBuilder(
-          listenable: _vm,
-          builder: (context, _) => HomeSettingsView(transparency: _vm.state.transparency, onTransparency: _vm.setTransparency),
-        ),
-      );
+    context: context,
+    title: 'settings',
+    builder: (sheet) => ListenableBuilder(
+      listenable: _vm,
+      builder: (context, _) =>
+          HomeSettingsView(transparency: _vm.state.transparency, onTransparency: _vm.setTransparency),
+    ),
+  );
 
   Future<void> _move(Entry entry) => showMoveDialog(
-        context,
-        what: entry.name,
-        destinations: _vm.desktop.destinationsFor({entry.name}),
-        onMove: (path) => _vm.desktop.moveTo({entry.name}, path),
-      );
+    context,
+    what: entry.name,
+    destinations: _vm.desktop.destinationsFor({entry.name}),
+    onMove: (path) => _vm.desktop.moveTo({entry.name}, path),
+  );
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: _vm,
-        builder: (context, _) => HomeView(
-          key: _view,
-          state: _vm.state,
-          onOpen: _vm.open,
-          onLaunch: _vm.launch,
-          onSearch: _vm.search,
-          onPin: _vm.pin,
-          onArrange: _vm.desktop.arrange,
-          onResize: _vm.desktop.resize,
-          onRecolour: _vm.desktop.recolour,
-          onRename: (entry) => showNameDialog(context, title: 'Rename', action: 'Rename', initial: entry.name, onName: (name) => _vm.desktop.rename(entry, name)),
-          onMove: _move,
-          onTrash: (entry) => _vm.desktop.trash({entry.name}),
-          onAdd: _add,
-          onSettings: _settings,
-          toDesktop: _vm.toDesktop,
-        ),
-      );
+    listenable: _vm,
+    builder: (context, _) => HomeView(
+      key: _view,
+      state: _vm.state,
+      onOpen: _vm.open,
+      onLaunch: _vm.launch,
+      onSearch: _vm.search,
+      onPin: _vm.pin,
+      onArrange: _vm.desktop.arrange,
+      onResize: _vm.desktop.resize,
+      onRecolour: _vm.desktop.recolour,
+      onRename: (entry) => showNameDialog(
+        context,
+        title: 'Rename',
+        action: 'Rename',
+        initial: entry.name,
+        onName: (name) => _vm.desktop.rename(entry, name),
+      ),
+      onMove: _move,
+      onTrash: (entry) => _vm.desktop.trash({entry.name}),
+      onAdd: _add,
+      onSettings: _settings,
+      toDesktop: _vm.toDesktop,
+    ),
+  );
 }

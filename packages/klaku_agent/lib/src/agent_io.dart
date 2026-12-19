@@ -54,7 +54,7 @@ Future<(ServerSocket, String)> _bindFile(String app) async {
 /// it up), so the second takes the next name, `….4242.2`.
 Future<(ServerSocket, String)> _bindAbstract(String app) async {
   final name = 'klaku-agent.$app.$pid';
-  for (var n = 1;; n++) {
+  for (var n = 1; ; n++) {
     final address = n == 1 ? name : '$name.$n';
     try {
       return (await ServerSocket.bind(InternetAddress('@$address', type: InternetAddressType.unix), 0), '@$address');
@@ -103,7 +103,11 @@ Future<Map<String, Object?>> _answer(String app, String line) async {
         shots = await _series(request);
       case {'op': 'screenshot'}:
         await SemanticsTree.settled();
-        return {'app': app, 'pid': pid, 'shots': await _series(request) ?? await Screenshots.windows(longest: _longest(request) ?? 1600)};
+        return {
+          'app': app,
+          'pid': pid,
+          'shots': await _series(request) ?? await Screenshots.windows(longest: _longest(request) ?? 1600),
+        };
       default:
         throw AgentError('Not a request: $line');
     }
@@ -117,17 +121,18 @@ Future<Map<String, Object?>> _answer(String app, String line) async {
 }
 
 int? _longest(Map<Object?, Object?> request) => switch (request['longest']) {
-      final int n when n > 0 => n,
-      _ => null,
-    };
+  final int n when n > 0 => n,
+  _ => null,
+};
 
 /// The series [request] asks for, with `"every"` and `"for"`, or null.
-Future<List<Map<String, Object?>>?> _series(Map<Object?, Object?> request) async => switch ((request['every'], request['for'])) {
+Future<List<Map<String, Object?>>?> _series(Map<Object?, Object?> request) async =>
+    switch ((request['every'], request['for'])) {
       (final int every, final int during) when every > 0 && during >= 0 => await Screenshots.series(
-          every: Duration(milliseconds: every),
-          during: Duration(milliseconds: during),
-          longest: _longest(request) ?? 800,
-        ),
+        every: Duration(milliseconds: every),
+        during: Duration(milliseconds: during),
+        longest: _longest(request) ?? 800,
+      ),
       (null, null) => null,
       _ => throw AgentError('A series takes "every" and "for", both in milliseconds'),
     };

@@ -33,10 +33,10 @@ class CalculatorViewModel extends ChangeNotifier {
   /// The answer to show: the sum's as it is written, or the last one done
   /// while nothing new is.
   Exact? get answer => switch (_live) {
-        Value(:final value, worked: true) => value,
-        _ when _text.trim().isEmpty => _done,
-        _ => null,
-      };
+    Value(:final value, worked: true) => value,
+    _ when _text.trim().isEmpty => _done,
+    _ => null,
+  };
 
   /// Whether [answer] is a sum done, not one still being written.
   bool get settled => _done != null && _text.trim().isEmpty;
@@ -49,9 +49,9 @@ class CalculatorViewModel extends ChangeNotifier {
 
   /// [answer] as other apps should get it: no commas, a hyphen for minus.
   String? get copyText => switch (answer) {
-        final answer? => formatNumber(answer, grouped: false, sign: '-'),
-        null => null,
-      };
+    final answer? => formatNumber(answer, grouped: false, sign: '-'),
+    null => null,
+  };
 
   static const unfinished = Invalid('Not finished');
 
@@ -66,7 +66,11 @@ class CalculatorViewModel extends ChangeNotifier {
       final before = value.text.substring(0, selection.start).trimRight();
       final last = before.isEmpty ? null : before[before.length - 1];
       final replaces = _binary.contains(last) && !(key == minus && (last == '×' || last == '÷'));
-      if (replaces) value = value.copyWith(selection: TextSelection(baseOffset: before.length - 1, extentOffset: selection.start));
+      if (replaces) {
+        value = value.copyWith(
+          selection: TextSelection(baseOffset: before.length - 1, extentOffset: selection.start),
+        );
+      }
     }
     _replaceSelection(value, key);
   }
@@ -106,7 +110,12 @@ class CalculatorViewModel extends ChangeNotifier {
       _ => ('${text.substring(0, start)}$minus${text.substring(start)}', 1),
     };
     final end = value.selection.end + shift;
-    _set(TextEditingValue(text: edited, selection: TextSelection.collapsed(offset: end)));
+    _set(
+      TextEditingValue(
+        text: edited,
+        selection: TextSelection.collapsed(offset: end),
+      ),
+    );
   }
 
   /// Takes back the character before the cursor, or the selection.
@@ -115,10 +124,12 @@ class CalculatorViewModel extends ChangeNotifier {
     final selection = value.selection;
     if (selection.isCollapsed && selection.start == 0) return;
     final from = selection.isCollapsed ? selection.start - 1 : selection.start;
-    _set(TextEditingValue(
-      text: value.text.replaceRange(from, selection.end, ''),
-      selection: TextSelection.collapsed(offset: from),
-    ));
+    _set(
+      TextEditingValue(
+        text: value.text.replaceRange(from, selection.end, ''),
+        selection: TextSelection.collapsed(offset: from),
+      ),
+    );
   }
 
   /// Clears the sum; with nothing written, the answer left up too.
@@ -177,10 +188,12 @@ class CalculatorViewModel extends ChangeNotifier {
 
   void _replaceSelection(TextEditingValue value, String text) {
     final selection = value.selection;
-    _set(TextEditingValue(
-      text: value.text.replaceRange(selection.start, selection.end, text),
-      selection: TextSelection.collapsed(offset: selection.start + text.length),
-    ));
+    _set(
+      TextEditingValue(
+        text: value.text.replaceRange(selection.start, selection.end, text),
+        selection: TextSelection.collapsed(offset: selection.start + text.length),
+      ),
+    );
   }
 
   void _set(TextEditingValue proposed) => input.value = _format(input.value, proposed);
@@ -223,7 +236,9 @@ class CalculatorViewModel extends ChangeNotifier {
     }
     return TextEditingValue(
       text: text,
-      selection: proposed.selection.isValid ? TextSelection(baseOffset: base, extentOffset: extent) : const TextSelection.collapsed(offset: -1),
+      selection: proposed.selection.isValid
+          ? TextSelection(baseOffset: base, extentOffset: extent)
+          : const TextSelection.collapsed(offset: -1),
     );
   }
 

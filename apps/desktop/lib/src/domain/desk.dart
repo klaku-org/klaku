@@ -10,7 +10,13 @@ enum Tile { none, full, left, right }
 /// A window on the desk: the client, and what the shell decides about it.
 @immutable
 class Placed {
-  const Placed({required this.client, required this.position, this.minimized = false, this.restore, this.tile = Tile.none});
+  const Placed({
+    required this.client,
+    required this.position,
+    this.minimized = false,
+    this.restore,
+    this.tile = Tile.none,
+  });
 
   final Client client;
 
@@ -31,12 +37,12 @@ class Placed {
   bool get tiled => tile != Tile.none;
 
   Placed copyWith({Client? client, Offset? position, bool? minimized, Rect? Function()? restore, Tile? tile}) => Placed(
-        client: client ?? this.client,
-        position: position ?? this.position,
-        minimized: minimized ?? this.minimized,
-        restore: restore == null ? this.restore : restore(),
-        tile: tile ?? this.tile,
-      );
+    client: client ?? this.client,
+    position: position ?? this.position,
+    minimized: minimized ?? this.minimized,
+    restore: restore == null ? this.restore : restore(),
+    tile: tile ?? this.tile,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -125,7 +131,8 @@ class Desk {
       _update(id, (w) => w.copyWith(position: at, tile: tile, restore: () => w.restore ?? from));
 
   /// [id] back where it was before it was tiled.
-  Desk restore(int id) => _update(id, (w) => w.copyWith(position: w.restore?.topLeft, restore: () => null, tile: Tile.none));
+  Desk restore(int id) =>
+      _update(id, (w) => w.copyWith(position: w.restore?.topLeft, restore: () => null, tile: Tile.none));
 
   Desk _update(int id, Placed Function(Placed) change) =>
       Desk(windows: [for (final w in windows) w.client.id == id ? change(w) : w], focused: focused, opened: opened);
@@ -136,7 +143,8 @@ class Desk {
   }
 
   @override
-  bool operator ==(Object other) => other is Desk && listEquals(other.windows, windows) && other.focused == focused && other.opened == opened;
+  bool operator ==(Object other) =>
+      other is Desk && listEquals(other.windows, windows) && other.focused == focused && other.opened == opened;
 
   @override
   int get hashCode => Object.hash(Object.hashAll(windows), focused, opened);

@@ -33,7 +33,11 @@ class SetupView extends StatelessWidget {
                   title: 'turn it on',
                   body: 'Android will warn that a keyboard can see what you type. This one has no internet access.',
                   done: on,
-                  action: KButton(label: 'Turn on', variant: on ? KButtonVariant.secondary : KButtonVariant.primary, onPressed: onTurnOn),
+                  action: KButton(
+                    label: 'Turn on',
+                    variant: on ? KButtonVariant.secondary : KButtonVariant.primary,
+                    onPressed: onTurnOn,
+                  ),
                 ),
                 KStep(
                   number: 2,

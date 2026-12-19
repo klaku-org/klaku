@@ -11,8 +11,10 @@ Future<void> showNameDialog(
   required String action,
   required String initial,
   required Future<void> Function(String name) onName,
-}) =>
-    showKDialog<void>(context: context, builder: (context) => _NameDialog(title: title, action: action, initial: initial, onName: onName));
+}) => showKDialog<void>(
+  context: context,
+  builder: (context) => _NameDialog(title: title, action: action, initial: initial, onName: onName),
+);
 
 class _NameDialog extends StatefulWidget {
   const _NameDialog({required this.title, required this.action, required this.initial, required this.onName});
@@ -53,11 +55,17 @@ class _NameDialogState extends State<_NameDialog> {
 
   @override
   Widget build(BuildContext context) => KDialog(
-        title: widget.title,
-        body: KTextField(controller: _name, autofocus: true, semanticLabel: 'Name', errorText: _error, onSubmitted: (_) => _done()),
-        actions: [
-          KButton(label: 'Cancel', variant: KButtonVariant.ghost, onPressed: () => Navigator.of(context).pop()),
-          KButton(label: widget.action, variant: KButtonVariant.primary, semanticIdentifier: 'name.done', onPressed: _done),
-        ],
-      );
+    title: widget.title,
+    body: KTextField(
+      controller: _name,
+      autofocus: true,
+      semanticLabel: 'Name',
+      errorText: _error,
+      onSubmitted: (_) => _done(),
+    ),
+    actions: [
+      KButton(label: 'Cancel', variant: KButtonVariant.ghost, onPressed: () => Navigator.of(context).pop()),
+      KButton(label: widget.action, variant: KButtonVariant.primary, semanticIdentifier: 'name.done', onPressed: _done),
+    ],
+  );
 }

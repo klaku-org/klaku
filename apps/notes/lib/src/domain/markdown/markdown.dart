@@ -46,8 +46,9 @@ String? markdownTitle(String source) {
         Heading(:final content) || Paragraph(:final content) => firstLine(plainText(source, content)),
         ListItem(:final children) || Quote(:final children) => fromBlocks(children),
         CodeBlock(:final codeStart, :final codeEnd) => firstLine(source.substring(codeStart, codeEnd)),
-        Table(:final header) =>
-          firstLine([for (final cell in header.cells) plainText(source, cell.content)].where((c) => c.isNotEmpty).join(' · ')),
+        Table(:final header) => firstLine(
+          [for (final cell in header.cells) plainText(source, cell.content)].where((c) => c.isNotEmpty).join(' · '),
+        ),
         Rule() => null,
       };
       if (title != null) return title;

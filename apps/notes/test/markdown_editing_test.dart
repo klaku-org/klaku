@@ -7,7 +7,10 @@ import 'package:klaku_notes/src/ui/note/markdown_editing.dart';
 TextEditingValue v(String marked) {
   if (marked.contains('|')) {
     final at = marked.indexOf('|');
-    return TextEditingValue(text: marked.replaceFirst('|', ''), selection: TextSelection.collapsed(offset: at));
+    return TextEditingValue(
+      text: marked.replaceFirst('|', ''),
+      selection: TextSelection.collapsed(offset: at),
+    );
   }
   final start = marked.indexOf('[');
   final end = marked.indexOf(']') - 1;

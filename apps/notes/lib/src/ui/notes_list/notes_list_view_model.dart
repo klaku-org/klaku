@@ -16,9 +16,9 @@ class NotesListViewModel extends ChangeNotifier {
   bool get isSearching => _query.isNotEmpty;
 
   List<Note> get notes => [
-        for (final note in _store.notes)
-          if (!note.isEmpty && (_query.isEmpty || note.text.toLowerCase().contains(_query))) note,
-      ];
+    for (final note in _store.notes)
+      if (!note.isEmpty && (_query.isEmpty || note.text.toLowerCase().contains(_query))) note,
+  ];
 
   void search(String query) {
     final normalized = query.trim().toLowerCase();

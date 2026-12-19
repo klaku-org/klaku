@@ -2,8 +2,8 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/widgets.dart';
 
-import '../foundation/metrics.dart';
 import '../app/app.dart';
+import '../foundation/metrics.dart';
 import '../theme/clear_window.dart';
 import '../theme/theme.dart';
 import '../theme/transparency.dart';
@@ -41,7 +41,8 @@ class KWallpaper extends StatelessWidget {
 
   /// Whether a surface here may let the picture show through: there is one
   /// behind it, and transparency is on ([KTransparency]).
-  static bool showsThrough(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_Picture>() != null && KTransparency.of(context);
+  static bool showsThrough(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_Picture>() != null && KTransparency.of(context);
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +83,12 @@ class KWallpaper extends StatelessWidget {
                         errorBuilder: (context, error, stack) => const SizedBox.shrink(),
                         frameBuilder: (context, child, frame, sync) => sync
                             ? child
-                            : AnimatedOpacity(opacity: frame == null ? 0 : 1, duration: motion.standard, curve: KMotion.enter, child: child),
+                            : AnimatedOpacity(
+                                opacity: frame == null ? 0 : 1,
+                                duration: motion.standard,
+                                curve: KMotion.enter,
+                                child: child,
+                              ),
                       ),
                     ),
                   ),
@@ -152,8 +158,20 @@ class KFrosted extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final background = KlakuTheme.of(context).colors.background;
-    if (KWallpaper.showsThrough(context)) return glass(child: ColoredBox(color: background.withValues(alpha: tint), child: child));
-    if (ClearWindow.of(context) && KTransparency.of(context)) return ColoredBox(color: background.withValues(alpha: windowTint), child: child);
+    if (KWallpaper.showsThrough(context)) {
+      return glass(
+        child: ColoredBox(
+          color: background.withValues(alpha: tint),
+          child: child,
+        ),
+      );
+    }
+    if (ClearWindow.of(context) && KTransparency.of(context)) {
+      return ColoredBox(
+        color: background.withValues(alpha: windowTint),
+        child: child,
+      );
+    }
     return ColoredBox(color: background, child: child);
   }
 
@@ -161,7 +179,10 @@ class KFrosted extends StatelessWidget {
   /// it blurred, within [borderRadius]: for a surface of its own that lets
   /// the picture through, as a tile does, where [KWallpaper.showsThrough].
   static Widget glass({required Widget child, BorderRadius borderRadius = BorderRadius.zero}) => ClipRRect(
-        borderRadius: borderRadius,
-        child: BackdropFilter.grouped(filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur), child: child),
-      );
+    borderRadius: borderRadius,
+    child: BackdropFilter.grouped(
+      filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+      child: child,
+    ),
+  );
 }

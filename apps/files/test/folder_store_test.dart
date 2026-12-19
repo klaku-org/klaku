@@ -73,16 +73,24 @@ void main() {
 
   test('the places are the home\'s own folders, the trash and what is mounted', () async {
     await fs.directory('/run/media/you/Sandisk').create(recursive: true);
-    final places = await XdgPlaces(fs: fs, home: home, trash: '$home/.local/share/Trash/files', media: '/run/media/you').read();
-    expect([for (final p in places) (p.name, p.kind)], [
-      ('Desktop', PlaceKind.desktop),
-      ('Documents', PlaceKind.documents),
-      ('Pictures', PlaceKind.pictures),
-      ('Music', PlaceKind.music),
-      ('Downloads', PlaceKind.downloads),
-      ('Trash', PlaceKind.trash),
-      ('Sandisk', PlaceKind.device),
-    ]);
+    final places = await XdgPlaces(
+      fs: fs,
+      home: home,
+      trash: '$home/.local/share/Trash/files',
+      media: '/run/media/you',
+    ).read();
+    expect(
+      [for (final p in places) (p.name, p.kind)],
+      [
+        ('Desktop', PlaceKind.desktop),
+        ('Documents', PlaceKind.documents),
+        ('Pictures', PlaceKind.pictures),
+        ('Music', PlaceKind.music),
+        ('Downloads', PlaceKind.downloads),
+        ('Trash', PlaceKind.trash),
+        ('Sandisk', PlaceKind.device),
+      ],
+    );
   });
 
   test('a change made by anything else shows a moment after', () async {

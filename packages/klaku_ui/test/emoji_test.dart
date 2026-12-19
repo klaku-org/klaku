@@ -11,7 +11,15 @@ void main() {
 
     test("Unicode's groups, in its order, but its parts of emoji", () {
       expect(groups.map((g) => g.name), [
-        'Smileys & Emotion', 'People & Body', 'Animals & Nature', 'Food & Drink', 'Travel & Places', 'Activities', 'Objects', 'Symbols', 'Flags',
+        'Smileys & Emotion',
+        'People & Body',
+        'Animals & Nature',
+        'Food & Drink',
+        'Travel & Places',
+        'Activities',
+        'Objects',
+        'Symbols',
+        'Flags',
       ]);
       expect(groups.first.emoji.first.text, '😀');
       expect(groups.expand((g) => g.emoji).length, greaterThan(1800));
@@ -49,21 +57,37 @@ void main() {
   });
 
   group('a field', () {
-    Future<TextEditingController> pumpField(WidgetTester tester, {bool readOnly = false, bool obscure = false, ValueChanged<String>? onChanged}) async {
+    Future<TextEditingController> pumpField(
+      WidgetTester tester, {
+      bool readOnly = false,
+      bool obscure = false,
+      ValueChanged<String>? onChanged,
+    }) async {
       // Read from the assets for real, once, outside the test's clock.
       await tester.runAsync(KEmoji.drawable);
       final controller = TextEditingController(text: 'hi ');
       addTearDown(controller.dispose);
-      await tester.pumpWidget(KApp(
-        density: KDensity.compact,
-        home: Align(
-          alignment: Alignment.topLeft,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: SizedBox(width: 240, child: KTextField(controller: controller, readOnly: readOnly, obscureText: obscure, onChanged: onChanged, autofocus: true)),
+      await tester.pumpWidget(
+        KApp(
+          density: KDensity.compact,
+          home: Align(
+            alignment: Alignment.topLeft,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: SizedBox(
+                width: 240,
+                child: KTextField(
+                  controller: controller,
+                  readOnly: readOnly,
+                  obscureText: obscure,
+                  onChanged: onChanged,
+                  autofocus: true,
+                ),
+              ),
+            ),
           ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
       return controller;
     }
@@ -81,15 +105,27 @@ void main() {
       expect(find.byType(KEmojiPicker), findsNothing);
       await ctrl(tester, LogicalKeyboardKey.period);
       expect(find.byType(KEmojiPicker), findsOneWidget);
-      expect(tester.getTopLeft(find.byType(KEmojiPicker)).dy, greaterThan(tester.getBottomLeft(find.byType(EditableText)).dy), reason: 'under the line typed on');
+      expect(
+        tester.getTopLeft(find.byType(KEmojiPicker)).dy,
+        greaterThan(tester.getBottomLeft(find.byType(EditableText)).dy),
+        reason: 'under the line typed on',
+      );
 
       await tester.tap(find.text('😀'));
       await tester.pumpAndSettle();
       expect(controller.text, 'hi 😀');
-      expect(controller.selection, const TextSelection.collapsed(offset: 'hi 😀'.length), reason: 'the caret after it, to go on typing');
+      expect(
+        controller.selection,
+        const TextSelection.collapsed(offset: 'hi 😀'.length),
+        reason: 'the caret after it, to go on typing',
+      );
       expect(changes, ['hi 😀']);
       expect(find.byType(KEmojiPicker), findsNothing, reason: 'put away once one is chosen');
-      expect(FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<KTextField>(), isNotNull, reason: 'the field keeps the focus');
+      expect(
+        FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<KTextField>(),
+        isNotNull,
+        reason: 'the field keeps the focus',
+      );
       expect(KEmojiMemory.instance.recent.first.text, '😀');
     });
 

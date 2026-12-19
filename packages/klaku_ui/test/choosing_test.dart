@@ -1,4 +1,5 @@
 import 'dart:ui' show CheckedState;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,21 +7,26 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 void main() {
   group('a table while choosing', () {
-    Widget table(Set<String> ticked, {ValueChanged<bool>? onCheckAll, List<String> rows = const ['a', 'b', 'c'], bool loading = false}) => KApp(
-          density: KDensity.compact,
-          home: SizedBox(
-            width: 500,
-            height: 300,
-            child: KTable<String>(
-              columns: [KColumn(label: 'Name', cell: (_, r) => Text(r))],
-              rows: rows,
-              checkedOf: (r) => ticked.contains(r),
-              onCheckAll: onCheckAll,
-              loading: loading,
-              empty: const KEmpty(title: 'nothing here'),
-            ),
-          ),
-        );
+    Widget table(
+      Set<String> ticked, {
+      ValueChanged<bool>? onCheckAll,
+      List<String> rows = const ['a', 'b', 'c'],
+      bool loading = false,
+    }) => KApp(
+      density: KDensity.compact,
+      home: SizedBox(
+        width: 500,
+        height: 300,
+        child: KTable<String>(
+          columns: [KColumn(label: 'Name', cell: (_, r) => Text(r))],
+          rows: rows,
+          checkedOf: (r) => ticked.contains(r),
+          onCheckAll: onCheckAll,
+          loading: loading,
+          empty: const KEmpty(title: 'nothing here'),
+        ),
+      ),
+    );
 
     testWidgets('its header box ticks all, a dash when some are, and none when all are', (tester) async {
       final semantics = tester.ensureSemantics();
@@ -48,14 +54,21 @@ void main() {
   group('a selection bar', () {
     Future<KSelection<String>> pump(WidgetTester tester) async {
       final selection = KSelection<String>();
-      await tester.pumpWidget(KApp(
-        density: KDensity.compact,
-        home: Column(children: [
-          KButton(label: 'elsewhere', onPressed: () {}),
-          const Spacer(),
-          KSelectionBar(selection: selection, actions: [KCommandButton(icon: KIcons.trash2, label: 'delete', onPressed: () {})]),
-        ]),
-      ));
+      await tester.pumpWidget(
+        KApp(
+          density: KDensity.compact,
+          home: Column(
+            children: [
+              KButton(label: 'elsewhere', onPressed: () {}),
+              const Spacer(),
+              KSelectionBar(
+                selection: selection,
+                actions: [KCommandButton(icon: KIcons.trash2, label: 'delete', onPressed: () {})],
+              ),
+            ],
+          ),
+        ),
+      );
       return selection;
     }
 

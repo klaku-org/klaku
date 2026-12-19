@@ -25,19 +25,30 @@ Future<void> main() async {
       // home after takes the place of the pages open.
       final first = await storage.folder() ?? environment.home;
       final navigator = GlobalKey<NavigatorState>();
-      storage.folders.listen((path) => navigator.currentState?.pushAndRemoveUntil(FolderPage.route(environment, path), (_) => false));
-      runApp(KlakuApp(
-        id: 'files',
-        title: 'Klaku Files',
-        density: KDensity.comfortable,
-        navigatorKey: navigator,
-        // A folder's page first, as each after it is, so the trail finds it.
-        onGenerateRoute: (_) => FolderPage.route(environment, first),
-      ));
+      storage.folders.listen(
+        (path) => navigator.currentState?.pushAndRemoveUntil(FolderPage.route(environment, path), (_) => false),
+      );
+      runApp(
+        KlakuApp(
+          id: 'files',
+          title: 'Klaku Files',
+          density: KDensity.comfortable,
+          navigatorKey: navigator,
+          // A folder's page first, as each after it is, so the trail finds it.
+          onGenerateRoute: (_) => FolderPage.route(environment, first),
+        ),
+      );
     });
   }
   final viewModel = FolderViewModel(desktopEnvironment());
-  runApp(KlakuApp(id: 'files', title: 'Klaku Files', seeThrough: true, home: FilesWindowPage(viewModel: viewModel, window: AppWindow.current)));
+  runApp(
+    KlakuApp(
+      id: 'files',
+      title: 'Klaku Files',
+      seeThrough: true,
+      home: FilesWindowPage(viewModel: viewModel, window: AppWindow.current),
+    ),
+  );
   await viewModel.start();
 }
 
@@ -48,7 +59,14 @@ Future<void> homeMain() async {
   WidgetsFlutterBinding.ensureInitialized();
   await _runAndroid((environment, _) async {
     final home = HomeViewModel(environment);
-    runApp(KlakuApp(id: 'files', title: 'Klaku Files', density: KDensity.comfortable, home: HomePage(viewModel: home)));
+    runApp(
+      KlakuApp(
+        id: 'files',
+        title: 'Klaku Files',
+        density: KDensity.comfortable,
+        home: HomePage(viewModel: home),
+      ),
+    );
     await home.start();
   });
 }
@@ -58,5 +76,15 @@ Future<void> _runAndroid(Future<void> Function(FilesEnvironment environment, And
   final storage = await AndroidStorage.connect();
   final environment = androidEnvironment(storage);
   if (await storage.hasAccess()) return run(environment, storage);
-  runApp(KlakuApp(id: 'files', title: 'Klaku Files', home: StorageAccessPage(hasAccess: storage.hasAccess, askForAccess: storage.askForAccess, onGranted: () => run(environment, storage))));
+  runApp(
+    KlakuApp(
+      id: 'files',
+      title: 'Klaku Files',
+      home: StorageAccessPage(
+        hasAccess: storage.hasAccess,
+        askForAccess: storage.askForAccess,
+        onGranted: () => run(environment, storage),
+      ),
+    ),
+  );
 }

@@ -14,7 +14,14 @@ Future<void> main() async {
   // Right-click is a thing's menu, not the browser's.
   await BrowserContextMenu.disableContextMenu();
   final viewModel = FolderViewModel(await FilesEnvironment.sample());
-  runApp(KlakuApp(id: 'files', title: 'Klaku Files', density: KDensity.compact, home: FilesWindowPage(viewModel: viewModel)));
+  runApp(
+    KlakuApp(
+      id: 'files',
+      title: 'Klaku Files',
+      density: KDensity.compact,
+      home: FilesWindowPage(viewModel: viewModel),
+    ),
+  );
   await viewModel.start();
   await viewModel.go('${viewModel.environment.home}/Desktop');
 }

@@ -139,15 +139,23 @@ class _FolderViewState extends State<FolderView> {
           child: AppScreen(
             title: state.name,
             onBack: state.trail.isEmpty ? null : () => view.onGo(state.trail.last.path),
-            search: _selection.active || view.onSearch == null ? null : AppSearch(placeholder: 'Search ${state.name}', onChanged: view.onSearch!),
+            search: _selection.active || view.onSearch == null
+                ? null
+                : AppSearch(placeholder: 'Search ${state.name}', onChanged: view.onSearch!),
             primary: _selection.active || view.onAdd == null
                 ? null
                 : Builder(
-                    builder: (context) =>
-                        KIconButton(icon: KIcons.plus, tooltip: 'Add here', semanticIdentifier: 'add', primary: true, onPressed: () => view.onAdd!(context, null)),
+                    builder: (context) => KIconButton(
+                      icon: KIcons.plus,
+                      tooltip: 'Add here',
+                      semanticIdentifier: 'add',
+                      primary: true,
+                      onPressed: () => view.onAdd!(context, null),
+                    ),
                   ),
             actions: [
-              if (view.onLook != null || view.onSort != null) FolderViewMenu(state: state, onLook: view.onLook, onSort: view.onSort),
+              if (view.onLook != null || view.onSort != null)
+                FolderViewMenu(state: state, onLook: view.onLook, onSort: view.onSort),
             ],
             body: (context, heading) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -161,7 +169,9 @@ class _FolderViewState extends State<FolderView> {
                     size: _menuFor == null ? null : _layout?.places[_menuFor]?.size,
                     onResize: state.look == FolderLook.tiles ? view.onResize : null,
                     onRecolour: state.look == FolderLook.tiles ? view.onRecolour : null,
-                    onArrange: state.look == FolderLook.tiles && view.onArrange != null ? (entry) => _board.edit(entry.name) : null,
+                    onArrange: state.look == FolderLook.tiles && view.onArrange != null
+                        ? (entry) => _board.edit(entry.name)
+                        : null,
                     onRename: view.onRename,
                     onMove: view.onMove == null ? null : (entry) => view.onMove!({entry.name}),
                     onTrash: view.onTrash == null ? null : (entry) => view.onTrash!({entry.name}),
@@ -169,10 +179,26 @@ class _FolderViewState extends State<FolderView> {
                   ),
                 ),
                 if (_selection.active)
-                  KSelectionBar(selection: _selection, semanticIdentifier: 'selection.clear', actions: [
-                    if (view.onMove case final onMove?) KCommandButton(icon: KIcons.folderInput, label: 'move', semanticIdentifier: 'selection.move', onPressed: () => onMove(_selection.chosen)),
-                    if (view.onTrash case final onTrash?) KCommandButton(icon: KIcons.trash2, label: 'trash', semanticIdentifier: 'selection.trash', onPressed: () => onTrash(_selection.chosen)),
-                  ]),
+                  KSelectionBar(
+                    selection: _selection,
+                    semanticIdentifier: 'selection.clear',
+                    actions: [
+                      if (view.onMove case final onMove?)
+                        KCommandButton(
+                          icon: KIcons.folderInput,
+                          label: 'move',
+                          semanticIdentifier: 'selection.move',
+                          onPressed: () => onMove(_selection.chosen),
+                        ),
+                      if (view.onTrash case final onTrash?)
+                        KCommandButton(
+                          icon: KIcons.trash2,
+                          label: 'trash',
+                          semanticIdentifier: 'selection.trash',
+                          onPressed: () => onTrash(_selection.chosen),
+                        ),
+                    ],
+                  ),
               ],
             ),
           ),
@@ -351,12 +377,28 @@ class EntryMenu extends StatelessWidget {
       controller: controller,
       items: [
         if (entry != null) ...[
-          KMenuItem(label: 'Open', icon: KIcons.externalLink, semanticIdentifier: 'menu.open', onPressed: () => onOpen(entry)),
-          if (onChoose case final onChoose?) KMenuItem(label: 'Choose', icon: KIcons.squareCheck, semanticIdentifier: 'menu.choose', onPressed: () => onChoose(entry)),
+          KMenuItem(
+            label: 'Open',
+            icon: KIcons.externalLink,
+            semanticIdentifier: 'menu.open',
+            onPressed: () => onOpen(entry),
+          ),
+          if (onChoose case final onChoose?)
+            KMenuItem(
+              label: 'Choose',
+              icon: KIcons.squareCheck,
+              semanticIdentifier: 'menu.choose',
+              onPressed: () => onChoose(entry),
+            ),
           if (onResize != null || onRecolour != null) const KMenuDivider(),
           if (onResize case final onResize?)
             for (final (size, label) in sizes)
-              KMenuItem(label: label, icon: this.size == size ? KIcons.check : null, semanticIdentifier: 'menu.size.${size.name}', onPressed: () => onResize(entry.name, size)),
+              KMenuItem(
+                label: label,
+                icon: this.size == size ? KIcons.check : null,
+                semanticIdentifier: 'menu.size.${size.name}',
+                onPressed: () => onResize(entry.name, size),
+              ),
           if (onResize != null && onRecolour != null) const KMenuDivider(),
           // An app's tile is its icon's colour till one is chosen, and can
           // be again.
@@ -379,13 +421,43 @@ class EntryMenu extends StatelessWidget {
               ),
             ),
           if (onResize != null || onRecolour != null) const KMenuDivider(),
-          if (onArrange case final onArrange?) KMenuItem(label: 'Arrange', icon: KIcons.move, semanticIdentifier: 'menu.arrange', onPressed: () => onArrange(entry)),
-          if (onRename case final onRename?) KMenuItem(label: 'Rename', icon: KIcons.pencil, semanticIdentifier: 'menu.rename', onPressed: () => onRename(entry)),
-          if (onMove case final onMove?) KMenuItem(label: 'Move to…', icon: KIcons.folderInput, semanticIdentifier: 'menu.move', onPressed: () => onMove(entry)),
-          if (onKeep case final onKeep? when entry is FolderEntry) KMenuItem(label: 'Keep in the sidebar', icon: KIcons.pin, semanticIdentifier: 'menu.keep', onPressed: () => onKeep(entry)),
+          if (onArrange case final onArrange?)
+            KMenuItem(
+              label: 'Arrange',
+              icon: KIcons.move,
+              semanticIdentifier: 'menu.arrange',
+              onPressed: () => onArrange(entry),
+            ),
+          if (onRename case final onRename?)
+            KMenuItem(
+              label: 'Rename',
+              icon: KIcons.pencil,
+              semanticIdentifier: 'menu.rename',
+              onPressed: () => onRename(entry),
+            ),
+          if (onMove case final onMove?)
+            KMenuItem(
+              label: 'Move to…',
+              icon: KIcons.folderInput,
+              semanticIdentifier: 'menu.move',
+              onPressed: () => onMove(entry),
+            ),
+          if (onKeep case final onKeep? when entry is FolderEntry)
+            KMenuItem(
+              label: 'Keep in the sidebar',
+              icon: KIcons.pin,
+              semanticIdentifier: 'menu.keep',
+              onPressed: () => onKeep(entry),
+            ),
           if (onTrash case final onTrash?) ...[
             const KMenuDivider(),
-            KMenuItem(label: 'Move to trash', icon: KIcons.trash2, danger: true, semanticIdentifier: 'menu.trash', onPressed: () => onTrash(entry)),
+            KMenuItem(
+              label: 'Move to trash',
+              icon: KIcons.trash2,
+              danger: true,
+              semanticIdentifier: 'menu.trash',
+              onPressed: () => onTrash(entry),
+            ),
           ],
         ],
       ],
@@ -393,7 +465,6 @@ class EntryMenu extends StatelessWidget {
     );
   }
 }
-
 
 /// A search that finds nothing. A folder with nothing in it shows nothing:
 /// it is empty, as its count says, and that is all.

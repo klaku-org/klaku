@@ -45,18 +45,18 @@ class KNarrowest extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) {
-          if (constraints.maxWidth >= KLayoutGrid.narrowest) return child;
-          return ClipRect(
-            child: OverflowBox(
-              alignment: AlignmentDirectional.topStart,
-              minWidth: KLayoutGrid.narrowest,
-              maxWidth: KLayoutGrid.narrowest,
-              child: child,
-            ),
-          );
-        },
+    builder: (context, constraints) {
+      if (constraints.maxWidth >= KLayoutGrid.narrowest) return child;
+      return ClipRect(
+        child: OverflowBox(
+          alignment: AlignmentDirectional.topStart,
+          minWidth: KLayoutGrid.narrowest,
+          maxWidth: KLayoutGrid.narrowest,
+          child: child,
+        ),
       );
+    },
+  );
 }
 
 /// A scroll view whose [children] sit at its foot, within a thumb's reach,
@@ -72,18 +72,22 @@ class KReachScroll extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        // At least as tall as the room, and the children at its foot; taller,
-        // it scrolls. No intrinsic sizes asked of them, which a grid laid
-        // out by its width cannot give.
-        builder: (context, room) => SingleChildScrollView(
-          padding: padding,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: room.maxHeight - padding.vertical),
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-            ),
+    // At least as tall as the room, and the children at its foot; taller,
+    // it scrolls. No intrinsic sizes asked of them, which a grid laid
+    // out by its width cannot give.
+    builder: (context, room) => SingleChildScrollView(
+      padding: padding,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: room.maxHeight - padding.vertical),
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

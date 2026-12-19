@@ -23,7 +23,8 @@ class KTone extends StatelessWidget {
   const KTone.inverse({required this.child, this.fill = true, super.key}) : _tone = _Tone.inverse, swatch = null;
 
   /// On a swatch's paper: a coloured note, a tile.
-  const KTone.swatch(KSwatchName this.swatch, {required this.child, this.fill = true, super.key}) : _tone = _Tone.swatch;
+  const KTone.swatch(KSwatchName this.swatch, {required this.child, this.fill = true, super.key})
+    : _tone = _Tone.swatch;
 
   final Widget child;
   final bool fill;
@@ -32,11 +33,11 @@ class KTone extends StatelessWidget {
 
   /// The colours of this tone, in [scheme].
   KColors colorsIn(KScheme scheme) => scheme.colorsFor(switch (_tone) {
-        _Tone.sunken => scheme.sunken,
-        _Tone.raised => scheme.raised,
-        _Tone.inverse => scheme.inverse,
-        _Tone.swatch => scheme.swatchTone(swatch!),
-      });
+    _Tone.sunken => scheme.sunken,
+    _Tone.raised => scheme.raised,
+    _Tone.inverse => scheme.inverse,
+    _Tone.swatch => scheme.swatchTone(swatch!),
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -44,11 +45,18 @@ class KTone extends StatelessWidget {
     final colors = colorsIn(theme.scheme);
     Widget result = DefaultTextStyle.merge(
       style: TextStyle(color: colors.ink),
-      child: IconTheme.merge(data: IconThemeData(color: colors.ink), child: child),
+      child: IconTheme.merge(
+        data: IconThemeData(color: colors.ink),
+        child: child,
+      ),
     );
     if (fill) result = ColoredBox(color: colors.background, child: result);
     // Eased as the page is, when the scheme changes under it.
-    return AnimatedKlakuTheme(data: theme.copyWith(colors: colors), duration: KMotion.of(context).slow, child: result);
+    return AnimatedKlakuTheme(
+      data: theme.copyWith(colors: colors),
+      duration: KMotion.of(context).slow,
+      child: result,
+    );
   }
 }
 

@@ -48,8 +48,8 @@ TextSpan markdownSpans(
 /// wins where they disagree, so a block's style goes in before its words'.
 class _Marks {
   _Marks(this.source, TextStyle style, this.colors, this.reveal, this.onToggleTask, this.titleStyle)
-      : fontSize = style.fontSize ?? 15,
-        prose = KTypography.standard.prose(style.fontSize ?? 15);
+    : fontSize = style.fontSize ?? 15,
+      prose = KTypography.standard.prose(style.fontSize ?? 15);
 
   final String source;
   final TextSelection? reveal;
@@ -103,7 +103,11 @@ class _Marks {
           block.end,
           level == 1 && titleStyle != null
               ? titleStyle!
-              : switch (level) { 1 => prose.heading1, 2 => prose.heading2, _ => prose.heading3 },
+              : switch (level) {
+                  1 => prose.heading1,
+                  2 => prose.heading2,
+                  _ => prose.heading3,
+                },
         );
         marker(block.start, markerEnd, start: block.start, end: block.end);
         inlines(content);
@@ -128,16 +132,17 @@ class _Marks {
             // Named for the task, so a screen reader, or an agent, can say
             // which box it is.
             final task = switch (children.firstOrNull) {
-              md.Paragraph(:final start, :final end) => source.substring(start, end).replaceAll(RegExp(r'[*_`~]'), '').trim(),
+              md.Paragraph(:final start, :final end) =>
+                source.substring(start, end).replaceAll(RegExp(r'[*_`~]'), '').trim(),
               _ => '',
             };
             _widgets[checkbox.start] = (style) => MarkerSpan.checkbox(
-                  fontSize,
-                  colors,
-                  label: task.isEmpty ? 'Task' : task,
-                  checked: checkbox.checked,
-                  onTap: onToggleTask == null ? null : () => onToggleTask!(checkbox.start),
-                );
+              fontSize,
+              colors,
+              label: task.isEmpty ? 'Task' : task,
+              checked: checkbox.checked,
+              onTap: onToggleTask == null ? null : () => onToggleTask!(checkbox.start),
+            );
           }
           // Done is the task's own words, not the items nested under it.
           if (children.firstOrNull case md.Paragraph(:final start, :final end) when checkbox.checked) {
@@ -157,7 +162,12 @@ class _Marks {
         // every line keeps the field's strut, or the caret would not sit
         // level along a line. An unclosed block has no fence after.
         final fenceEnd = source.indexOf('\n', block.start);
-        marker(block.start, fenceEnd < 0 || fenceEnd > block.end ? block.end : fenceEnd, start: block.start, end: block.end);
+        marker(
+          block.start,
+          fenceEnd < 0 || fenceEnd > block.end ? block.end : fenceEnd,
+          start: block.start,
+          end: block.end,
+        );
         if (codeEnd < block.end && codeEnd > block.start) {
           final closing = source.lastIndexOf('\n', block.end - 1) + 1;
           if (closing > block.start) marker(closing, block.end, start: block.start, end: block.end);
@@ -215,8 +225,7 @@ class _Marks {
       source.length,
       for (final (start, end, _) in _marks) ...[start, end],
       for (final at in _widgets.keys) ...[at, at + 1],
-    }.toList()
-      ..sort();
+    }.toList()..sort();
     final spans = <InlineSpan>[];
     for (var i = 0; i < cuts.length - 1; i++) {
       final (from, to) = (cuts[i], cuts[i + 1]);
@@ -225,7 +234,9 @@ class _Marks {
         if (start <= from && to <= end) style = style == null ? mark : _merge(style, mark);
       }
       final widget = _widgets[from];
-      spans.add(widget != null ? widget(style ?? const TextStyle()) : TextSpan(text: source.substring(from, to), style: style));
+      spans.add(
+        widget != null ? widget(style ?? const TextStyle()) : TextSpan(text: source.substring(from, to), style: style),
+      );
     }
     return spans;
   }
@@ -242,7 +253,7 @@ class _Marks {
 /// before layout, so a [TextPainter] measuring the spans can be told it.
 class MarkerSpan extends WidgetSpan {
   const MarkerSpan._({required this.size, required super.child, super.style})
-      : super(alignment: PlaceholderAlignment.middle);
+    : super(alignment: PlaceholderAlignment.middle);
 
   /// A bullet's dot in [color], a little narrower than the `-` it stands for.
   factory MarkerSpan.bullet(double fontSize, Color color, {TextStyle? style}) {

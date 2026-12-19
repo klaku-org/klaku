@@ -42,23 +42,30 @@ class FakePortal extends DBusObject {
     return DBusMethodErrorResponse.unknownMethod();
   }
 
-  Future<void> change(String key, DBusValue value) =>
-      emitSignal('org.freedesktop.portal.Settings', 'SettingChanged', [const DBusString('org.freedesktop.appearance'), DBusString(key), DBusVariant(value)]);
+  Future<void> change(String key, DBusValue value) => emitSignal('org.freedesktop.portal.Settings', 'SettingChanged', [
+    const DBusString('org.freedesktop.appearance'),
+    DBusString(key),
+    DBusVariant(value),
+  ]);
 }
 
 void main() {
   testWidgets('the system\'s accent and contrast reach the theme, and follow it', (tester) async {
     final system = FakeAppearance();
     late KlakuThemeData theme;
-    await tester.pumpWidget(KlakuApp(
-      id: 'test',
-      themeMode: KThemeMode.light,
-      appearance: system,
-      home: Builder(builder: (context) {
-        theme = KlakuTheme.of(context);
-        return const SizedBox();
-      }),
-    ));
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        themeMode: KThemeMode.light,
+        appearance: system,
+        home: Builder(
+          builder: (context) {
+            theme = KlakuTheme.of(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
     expect(theme.scheme.accent, isNull, reason: 'Klaku blue until the system says otherwise');
 
     system.set(const SystemAppearance(accent: Color(0xFF9141AC), highContrast: true));
@@ -71,15 +78,19 @@ void main() {
   testWidgets('an accent the app was given is over the system\'s', (tester) async {
     final system = FakeAppearance();
     late KlakuThemeData theme;
-    await tester.pumpWidget(KlakuApp(
-      id: 'test',
-      accent: const Color(0xFF2E7D32),
-      appearance: system,
-      home: Builder(builder: (context) {
-        theme = KlakuTheme.of(context);
-        return const SizedBox();
-      }),
-    ));
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        accent: const Color(0xFF2E7D32),
+        appearance: system,
+        home: Builder(
+          builder: (context) {
+            theme = KlakuTheme.of(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
     system.set(const SystemAppearance(accent: Color(0xFF9141AC)));
     await tester.pumpAndSettle();
     expect(theme.scheme.accent, const Color(0xFF2E7D32));
@@ -140,14 +151,18 @@ void main() {
   testWidgets('Klaku\'s settings say whether surfaces may be frosted, followed as they change', (tester) async {
     final settings = MemorySettings();
     late bool transparency;
-    await tester.pumpWidget(KlakuApp(
-      id: 'test',
-      settings: settings,
-      home: Builder(builder: (context) {
-        transparency = KTransparency.of(context);
-        return const SizedBox();
-      }),
-    ));
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        settings: settings,
+        home: Builder(
+          builder: (context) {
+            transparency = KTransparency.of(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
     await tester.pump();
     expect(transparency, isTrue, reason: 'on until the person turns it off');
 

@@ -23,17 +23,19 @@ class KlakuThemeData {
 
   /// The theme of [scheme], at [density].
   factory KlakuThemeData.from(KScheme scheme, {KDensity density = KDensity.compact}) => KlakuThemeData(
-        scheme: scheme,
-        colors: scheme.colors,
-        swatches: scheme.swatches,
-        typography: KTypography.standard,
-        density: density,
-        shadows: scheme.brightness == Brightness.light ? KShadows.light : KShadows.dark,
-      );
+    scheme: scheme,
+    colors: scheme.colors,
+    swatches: scheme.swatches,
+    typography: KTypography.standard,
+    density: density,
+    shadows: scheme.brightness == Brightness.light ? KShadows.light : KShadows.dark,
+  );
 
-  factory KlakuThemeData.light({KDensity density = KDensity.compact}) => KlakuThemeData.from(KScheme.light, density: density);
+  factory KlakuThemeData.light({KDensity density = KDensity.compact}) =>
+      KlakuThemeData.from(KScheme.light, density: density);
 
-  factory KlakuThemeData.dark({KDensity density = KDensity.compact}) => KlakuThemeData.from(KScheme.dark, density: density);
+  factory KlakuThemeData.dark({KDensity density = KDensity.compact}) =>
+      KlakuThemeData.from(KScheme.dark, density: density);
 
   /// What [colors] and [swatches] were worked out from, and what a tone
   /// set on part of the page is worked out from.
@@ -49,15 +51,21 @@ class KlakuThemeData {
   /// Whether the ground is light or dark.
   Brightness get brightness => colors.brightness;
 
-  KlakuThemeData copyWith({KScheme? scheme, KColors? colors, KSwatches? swatches, KTypography? typography, KDensity? density, KShadows? shadows}) =>
-      KlakuThemeData(
-        scheme: scheme ?? this.scheme,
-        colors: colors ?? this.colors,
-        swatches: swatches ?? this.swatches,
-        typography: typography ?? this.typography,
-        density: density ?? this.density,
-        shadows: shadows ?? this.shadows,
-      );
+  KlakuThemeData copyWith({
+    KScheme? scheme,
+    KColors? colors,
+    KSwatches? swatches,
+    KTypography? typography,
+    KDensity? density,
+    KShadows? shadows,
+  }) => KlakuThemeData(
+    scheme: scheme ?? this.scheme,
+    colors: colors ?? this.colors,
+    swatches: swatches ?? this.swatches,
+    typography: typography ?? this.typography,
+    density: density ?? this.density,
+    shadows: shadows ?? this.shadows,
+  );
 
   /// Between two themes, as a change of brightness animates. The scheme is
   /// the one being eased to from the first frame, so a tone set on part of
@@ -140,7 +148,11 @@ class _AnimatedKlakuThemeState extends AnimatedWidgetBaseState<AnimatedKlakuThem
 
   @override
   void forEachTween(TweenVisitor<dynamic> visitor) {
-    _data = visitor(_data, widget.data, (value) => _KlakuThemeDataTween(begin: value as KlakuThemeData)) as _KlakuThemeDataTween?;
+    _data = visitor(
+      _data,
+      widget.data,
+      (value) => _KlakuThemeDataTween(begin: value as KlakuThemeData),
+    ) as _KlakuThemeDataTween?;
   }
 
   @override
@@ -158,6 +170,9 @@ class KDensityScope extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
-    return KlakuTheme(data: theme.copyWith(density: density), child: child);
+    return KlakuTheme(
+      data: theme.copyWith(density: density),
+      child: child,
+    );
   }
 }

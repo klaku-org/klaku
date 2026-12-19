@@ -37,49 +37,61 @@ void main() {
       final text = high ? 7.0 : 4.5;
       final edge = high ? 4.5 : 3.0;
 
-      test('every role reads where it is drawn: ${brightness.name}, ${level.name} contrast, every accent, every tone', () {
-        final failures = <String>[];
-        void need(String what, double ratio, double least) {
-          if (ratio < least - 1e-9) failures.add('$what: ${ratio.toStringAsFixed(2)} < $least');
-        }
+      test(
+        'every role reads where it is drawn: ${brightness.name}, ${level.name} contrast, every accent, every tone',
+        () {
+          final failures = <String>[];
+          void need(String what, double ratio, double least) {
+            if (ratio < least - 1e-9) failures.add('$what: ${ratio.toStringAsFixed(2)} < $least');
+          }
 
-        for (final MapEntry(key: accentName, value: accent) in accents.entries) {
-          final scheme = KScheme(brightness: brightness, contrast: level, accent: accent);
-          final tones = {
-            'page': scheme.page,
-            'sunken': scheme.sunken,
-            'raised': scheme.raised,
-            'inverse': scheme.inverse,
-            for (final name in KSwatchName.values) name.name: scheme.swatchTone(name),
-          };
-          for (final MapEntry(key: toneName, value: tone) in tones.entries) {
-            final c = scheme.colorsFor(tone);
-            final where = '$accentName, $toneName';
-            final grounds = {'background': c.background, 'sunken': c.surfaceSunken, 'raised': c.surfaceRaised, 'canvas': c.canvas};
-            for (final MapEntry(key: groundName, value: ground) in grounds.entries) {
-              need('$where: ink on $groundName', contrast(c.ink, ground), 7);
-              need('$where: inkMuted on $groundName', contrast(c.inkMuted, ground), text);
-              need('$where: accentInk on $groundName', contrast(c.accentInk, ground), text);
-              need('$where: dangerInk on $groundName', contrast(c.dangerInk, ground), text);
-              need('$where: ruleStrong on $groundName', contrast(c.ruleStrong, ground), edge);
-              need('$where: focus on $groundName', contrast(c.focus, ground), edge);
+          for (final MapEntry(key: accentName, value: accent) in accents.entries) {
+            final scheme = KScheme(brightness: brightness, contrast: level, accent: accent);
+            final tones = {
+              'page': scheme.page,
+              'sunken': scheme.sunken,
+              'raised': scheme.raised,
+              'inverse': scheme.inverse,
+              for (final name in KSwatchName.values) name.name: scheme.swatchTone(name),
+            };
+            for (final MapEntry(key: toneName, value: tone) in tones.entries) {
+              final c = scheme.colorsFor(tone);
+              final where = '$accentName, $toneName';
+              final grounds = {
+                'background': c.background,
+                'sunken': c.surfaceSunken,
+                'raised': c.surfaceRaised,
+                'canvas': c.canvas,
+              };
+              for (final MapEntry(key: groundName, value: ground) in grounds.entries) {
+                need('$where: ink on $groundName', contrast(c.ink, ground), 7);
+                need('$where: inkMuted on $groundName', contrast(c.inkMuted, ground), text);
+                need('$where: accentInk on $groundName', contrast(c.accentInk, ground), text);
+                need('$where: dangerInk on $groundName', contrast(c.dangerInk, ground), text);
+                need('$where: ruleStrong on $groundName', contrast(c.ruleStrong, ground), edge);
+                need('$where: focus on $groundName', contrast(c.focus, ground), edge);
+              }
+              need('$where: ink on accentSubtle', contrast(c.ink, c.accentSubtle), text);
+              need('$where: inkMuted on accentSubtle', contrast(c.inkMuted, c.accentSubtle), text);
+              need('$where: accentInk on accentSubtle', contrast(c.accentInk, c.accentSubtle), text);
+              need('$where: dangerInk on dangerSubtle', contrast(c.dangerInk, c.dangerSubtle), text);
+              need('$where: onAccent on accent', contrast(c.onAccent, c.accent), text);
+              need('$where: onDanger on danger', contrast(c.onDanger, c.danger), text);
+              need('$where: onInverse on inverse', contrast(c.onInverse, c.inverse), 7);
+              need('$where: accent shows on the background', contrast(c.accent, c.background), 3);
+              need('$where: danger shows on the background', contrast(c.danger, c.background), 3);
             }
-            need('$where: ink on accentSubtle', contrast(c.ink, c.accentSubtle), text);
-            need('$where: inkMuted on accentSubtle', contrast(c.inkMuted, c.accentSubtle), text);
-            need('$where: accentInk on accentSubtle', contrast(c.accentInk, c.accentSubtle), text);
-            need('$where: dangerInk on dangerSubtle', contrast(c.dangerInk, c.dangerSubtle), text);
-            need('$where: onAccent on accent', contrast(c.onAccent, c.accent), text);
-            need('$where: onDanger on danger', contrast(c.onDanger, c.danger), text);
-            need('$where: onInverse on inverse', contrast(c.onInverse, c.inverse), 7);
-            need('$where: accent shows on the background', contrast(c.accent, c.background), 3);
-            need('$where: danger shows on the background', contrast(c.danger, c.background), 3);
+            for (final swatch in scheme.swatches.all) {
+              need(
+                '$accentName: ${swatch.name.name} mark on the page',
+                contrast(swatch.mark, scheme.colors.background),
+                high ? 3 : 2,
+              );
+            }
           }
-          for (final swatch in scheme.swatches.all) {
-            need('$accentName: ${swatch.name.name} mark on the page', contrast(swatch.mark, scheme.colors.background), high ? 3 : 2);
-          }
-        }
-        expect(failures, isEmpty, reason: failures.take(40).join('\n'));
-      });
+          expect(failures, isEmpty, reason: failures.take(40).join('\n'));
+        },
+      );
     }
   }
 
@@ -116,18 +128,23 @@ void main() {
     expect(KlakuThemeData.lerp(a, b, 1), b);
     final middle = KlakuThemeData.lerp(a, b, 0.5);
     expect(middle.colors.background, Color.lerp(a.colors.background, b.colors.background, 0.5));
-    expect(middle.swatches[KSwatchName.butter].paper, Color.lerp(a.swatches[KSwatchName.butter].paper, b.swatches[KSwatchName.butter].paper, 0.5));
+    expect(
+      middle.swatches[KSwatchName.butter].paper,
+      Color.lerp(a.swatches[KSwatchName.butter].paper, b.swatches[KSwatchName.butter].paper, 0.5),
+    );
     // The scheme a tone is worked out from is the one being eased to.
     expect(KlakuThemeData.lerp(a, b, 0.1).scheme, KScheme.dark);
   });
 
   testWidgets('a theme built again with nothing changed rebuilds nothing under it', (tester) async {
     var builds = 0;
-    final child = Builder(builder: (context) {
-      KlakuTheme.of(context);
-      builds++;
-      return const SizedBox();
-    });
+    final child = Builder(
+      builder: (context) {
+        KlakuTheme.of(context);
+        builds++;
+        return const SizedBox();
+      },
+    );
     await tester.pumpWidget(KApp(home: child));
     await tester.pumpAndSettle();
     final before = builds;
@@ -138,13 +155,20 @@ void main() {
 
   testWidgets('a tone sets everything in it on its ground', (tester) async {
     late KColors inside;
-    await tester.pumpWidget(KApp(
-      themeMode: KThemeMode.light,
-      home: KTone.swatch(KSwatchName.graphite, child: Builder(builder: (context) {
-        inside = KlakuTheme.of(context).colors;
-        return const SizedBox();
-      })),
-    ));
+    await tester.pumpWidget(
+      KApp(
+        themeMode: KThemeMode.light,
+        home: KTone.swatch(
+          KSwatchName.graphite,
+          child: Builder(
+            builder: (context) {
+              inside = KlakuTheme.of(context).colors;
+              return const SizedBox();
+            },
+          ),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     final graphite = KScheme.light.swatches[KSwatchName.graphite];
     expect(inside.background, graphite.paper);
@@ -156,10 +180,17 @@ void main() {
     tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(highContrast: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     late KlakuThemeData theme;
-    await tester.pumpWidget(KApp(themeMode: KThemeMode.light, home: Builder(builder: (context) {
-      theme = KlakuTheme.of(context);
-      return const SizedBox();
-    })));
+    await tester.pumpWidget(
+      KApp(
+        themeMode: KThemeMode.light,
+        home: Builder(
+          builder: (context) {
+            theme = KlakuTheme.of(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(theme.scheme.contrast, KContrast.high);
     expect(contrast(theme.colors.inkMuted, theme.colors.background), greaterThanOrEqualTo(7));

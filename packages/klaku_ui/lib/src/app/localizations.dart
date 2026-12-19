@@ -47,7 +47,8 @@ abstract class KLocalizations {
 
   /// The words for the app [context] is in; English where there are none,
   /// as in a test with no app.
-  static KLocalizations of(BuildContext context) => Localizations.of<KLocalizations>(context, KLocalizations) ?? const KLocalizationsEn();
+  static KLocalizations of(BuildContext context) =>
+      Localizations.of<KLocalizations>(context, KLocalizations) ?? const KLocalizationsEn();
 
   /// A button whose action is under way, as a screen reader hears it.
   String get working;
@@ -193,7 +194,9 @@ abstract class KLocalizations {
       LogicalKeyboardKey.pageDown => keyPageDown,
       LogicalKeyboardKey.insert => keyInsert,
       // A key that types a character is named by it.
-      _ when key.keyId & LogicalKeyboardKey.planeMask == 0 => String.fromCharCode(key.keyId & LogicalKeyboardKey.valueMask).toUpperCase(),
+      _ when key.keyId & LogicalKeyboardKey.planeMask == 0 => String.fromCharCode(
+        key.keyId & LogicalKeyboardKey.valueMask,
+      ).toUpperCase(),
       _ => key.keyLabel,
     };
     if (mac) {
@@ -350,10 +353,10 @@ class KLocalizationsEn extends KLocalizations {
 
   @override
   String ago(KAgo ago) => switch (ago) {
-        KJustNow() => 'Just now',
-        KYesterday() => 'Yesterday',
-        KAgoCount(:final count, :final unit) => count == 1 ? '1 ${unit.name} ago' : '$count ${unit.name}s ago',
-      };
+    KJustNow() => 'Just now',
+    KYesterday() => 'Yesterday',
+    KAgoCount(:final count, :final unit) => count == 1 ? '1 ${unit.name} ago' : '$count ${unit.name}s ago',
+  };
 
   @override
   String day(DateTime day) => '${_weekdays[day.weekday - 1]} ${day.day} ${_months[day.month - 1]}';
@@ -490,10 +493,10 @@ class KLocalizationsDe extends KLocalizations {
 
   @override
   String ago(KAgo ago) => switch (ago) {
-        KJustNow() => 'Gerade eben',
-        KYesterday() => 'Gestern',
-        KAgoCount(:final count, :final unit) => 'vor $count ${_unit(unit, count == 1)}',
-      };
+    KJustNow() => 'Gerade eben',
+    KYesterday() => 'Gestern',
+    KAgoCount(:final count, :final unit) => 'vor $count ${_unit(unit, count == 1)}',
+  };
 
   // Weekdays and months are nouns, written with a capital.
   @override
@@ -507,13 +510,13 @@ class KLocalizationsDe extends KLocalizations {
 
   // In the dative, after "vor".
   static String _unit(KAgoUnit unit, bool one) => switch (unit) {
-        KAgoUnit.minute => one ? 'Minute' : 'Minuten',
-        KAgoUnit.hour => one ? 'Stunde' : 'Stunden',
-        KAgoUnit.day => one ? 'Tag' : 'Tagen',
-        KAgoUnit.week => one ? 'Woche' : 'Wochen',
-        KAgoUnit.month => one ? 'Monat' : 'Monaten',
-        KAgoUnit.year => one ? 'Jahr' : 'Jahren',
-      };
+    KAgoUnit.minute => one ? 'Minute' : 'Minuten',
+    KAgoUnit.hour => one ? 'Stunde' : 'Stunden',
+    KAgoUnit.day => one ? 'Tag' : 'Tagen',
+    KAgoUnit.week => one ? 'Woche' : 'Wochen',
+    KAgoUnit.month => one ? 'Monat' : 'Monaten',
+    KAgoUnit.year => one ? 'Jahr' : 'Jahren',
+  };
 }
 
 class _KLocalizationsDelegate extends LocalizationsDelegate<KLocalizations> {
@@ -524,9 +527,9 @@ class _KLocalizationsDelegate extends LocalizationsDelegate<KLocalizations> {
 
   @override
   Future<KLocalizations> load(Locale locale) => SynchronousFuture(switch (locale.languageCode) {
-        'de' => const KLocalizationsDe(),
-        _ => const KLocalizationsEn(),
-      });
+    'de' => const KLocalizationsDe(),
+    _ => const KLocalizationsEn(),
+  });
 
   @override
   bool shouldReload(_KLocalizationsDelegate old) => false;

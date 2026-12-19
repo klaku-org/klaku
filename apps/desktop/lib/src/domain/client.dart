@@ -64,8 +64,14 @@ class Client {
 /// the parent is on the desktop, so it finishes the placing.
 @immutable
 class Popup {
-  const Popup({required this.id, required this.parent, required this.offset, required this.buffer, Rect? crop, this.live = true})
-      : crop = crop ?? Offset.zero & buffer;
+  const Popup({
+    required this.id,
+    required this.parent,
+    required this.offset,
+    required this.buffer,
+    Rect? crop,
+    this.live = true,
+  }) : crop = crop ?? Offset.zero & buffer;
 
   final int id;
 
@@ -78,7 +84,13 @@ class Popup {
 
   @override
   bool operator ==(Object other) =>
-      other is Popup && other.id == id && other.parent == parent && other.offset == offset && other.buffer == buffer && other.crop == crop && other.live == live;
+      other is Popup &&
+      other.id == id &&
+      other.parent == parent &&
+      other.offset == offset &&
+      other.buffer == buffer &&
+      other.crop == crop &&
+      other.live == live;
 
   @override
   int get hashCode => Object.hash(id, parent, offset, buffer, crop, live);
@@ -90,7 +102,13 @@ class Popup {
 /// the whole of [buffer]: it has no window geometry.
 @immutable
 class Subsurface {
-  const Subsurface({required this.id, required this.parent, required this.offset, required this.buffer, this.live = true});
+  const Subsurface({
+    required this.id,
+    required this.parent,
+    required this.offset,
+    required this.buffer,
+    this.live = true,
+  });
 
   final int id;
 
@@ -104,7 +122,12 @@ class Subsurface {
 
   @override
   bool operator ==(Object other) =>
-      other is Subsurface && other.id == id && other.parent == parent && other.offset == offset && other.buffer == buffer && other.live == live;
+      other is Subsurface &&
+      other.id == id &&
+      other.parent == parent &&
+      other.offset == offset &&
+      other.buffer == buffer &&
+      other.live == live;
 
   @override
   int get hashCode => Object.hash(id, parent, offset, buffer, live);

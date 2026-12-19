@@ -38,13 +38,17 @@ void main() {
 
   testWidgets('KTimeAgo moves on by itself, and drawn by a builder joins a line', (tester) async {
     final then = clock.now();
-    await tester.pumpWidget(Directionality(
-      textDirection: TextDirection.ltr,
-      child: Column(children: [
-        KTimeAgo(then),
-        KTimeAgo(then, builder: (context, ago) => Text('$ago · milk')),
-      ]),
-    ));
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Column(
+          children: [
+            KTimeAgo(then),
+            KTimeAgo(then, builder: (context, ago) => Text('$ago · milk')),
+          ],
+        ),
+      ),
+    );
     expect(find.text('Just now'), findsOneWidget);
     expect(find.text('Just now · milk'), findsOneWidget);
 

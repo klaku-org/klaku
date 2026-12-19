@@ -9,16 +9,23 @@ import 'package:klaku_ui/klaku_ui.dart';
 void main() {
   testWidgets('a toolbar is one Tab stop, the arrows moving along it', (tester) async {
     final pressed = <String>[];
-    await tester.pumpWidget(KApp(
-      home: Column(children: [
-        KToolbar(label: 'Text', tools: [
-          KTool(icon: KIcons.bold, tooltip: 'Bold', onPressed: () => pressed.add('bold')),
-          KTool(icon: KIcons.italic, tooltip: 'Italic', onPressed: () => pressed.add('italic')),
-          KTool(icon: KIcons.strikethrough, tooltip: 'Strikethrough', onPressed: () => pressed.add('strike')),
-        ]),
-        KButton(label: 'after', onPressed: () {}),
-      ]),
-    ));
+    await tester.pumpWidget(
+      KApp(
+        home: Column(
+          children: [
+            KToolbar(
+              label: 'Text',
+              tools: [
+                KTool(icon: KIcons.bold, tooltip: 'Bold', onPressed: () => pressed.add('bold')),
+                KTool(icon: KIcons.italic, tooltip: 'Italic', onPressed: () => pressed.add('italic')),
+                KTool(icon: KIcons.strikethrough, tooltip: 'Strikethrough', onPressed: () => pressed.add('strike')),
+              ],
+            ),
+            KButton(label: 'after', onPressed: () {}),
+          ],
+        ),
+      ),
+    );
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -30,31 +37,46 @@ void main() {
   });
 
   testWidgets('a choice in a menu ticks the one chosen, and a screen reader hears it', (tester) async {
-    await tester.pumpWidget(KApp(
-      home: Column(children: [
-        KMenuAnchor(
-          items: [
-            KMenuItem(label: 'Name', checked: true, onPressed: () {}),
-            KMenuItem(label: 'Kind', checked: false, onPressed: () {}),
+    await tester.pumpWidget(
+      KApp(
+        home: Column(
+          children: [
+            KMenuAnchor(
+              items: [
+                KMenuItem(label: 'Name', checked: true, onPressed: () {}),
+                KMenuItem(label: 'Kind', checked: false, onPressed: () {}),
+              ],
+              builder: (context, menu, _) => KButton(label: 'open', onPressed: menu.open),
+            ),
           ],
-          builder: (context, menu, _) => KButton(label: 'open', onPressed: menu.open),
         ),
-      ]),
-    ));
+      ),
+    );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.byIcon(KIcons.check), findsOneWidget);
-    expect(tester.getTopLeft(find.text('Name')).dx, tester.getTopLeft(find.text('Kind')).dx, reason: 'the words line up, ticked or not');
+    expect(
+      tester.getTopLeft(find.text('Name')).dx,
+      tester.getTopLeft(find.text('Kind')).dx,
+      reason: 'the words line up, ticked or not',
+    );
     expect(tester.getSemantics(find.text('Name')).flagsCollection.isChecked, ui.CheckedState.isTrue);
     expect(tester.getSemantics(find.text('Kind')).flagsCollection.isChecked, ui.CheckedState.isFalse);
   });
 
   testWidgets('a menu closes on a press outside it, as a popover does', (tester) async {
-    await tester.pumpWidget(KApp(
-      home: Column(children: [
-        KMenuAnchor(items: [KMenuItem(label: 'one', onPressed: () {})], builder: (context, menu, _) => KButton(label: 'open', onPressed: menu.open)),
-      ]),
-    ));
+    await tester.pumpWidget(
+      KApp(
+        home: Column(
+          children: [
+            KMenuAnchor(
+              items: [KMenuItem(label: 'one', onPressed: () {})],
+              builder: (context, menu, _) => KButton(label: 'open', onPressed: menu.open),
+            ),
+          ],
+        ),
+      ),
+    );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     await tester.tapAt(const Offset(700, 500));
@@ -67,15 +89,24 @@ void main() {
     final pressed = <int>[];
     final scroll = ScrollController();
     // A context menu's anchor is the whole list, as in Files.
-    await tester.pumpWidget(KApp(
-      home: KMenuAnchor(
-        controller: menu,
-        items: [KMenuItem(label: 'one', onPressed: () {})],
-        child: ListView(controller: scroll, children: [
-          for (var i = 0; i < 40; i++) GestureDetector(onTap: () => pressed.add(i), child: SizedBox(height: 50, child: Text('row $i'))),
-        ]),
+    await tester.pumpWidget(
+      KApp(
+        home: KMenuAnchor(
+          controller: menu,
+          items: [KMenuItem(label: 'one', onPressed: () {})],
+          child: ListView(
+            controller: scroll,
+            children: [
+              for (var i = 0; i < 40; i++)
+                GestureDetector(
+                  onTap: () => pressed.add(i),
+                  child: SizedBox(height: 50, child: Text('row $i')),
+                ),
+            ],
+          ),
+        ),
       ),
-    ));
+    );
     Future<void> open() async {
       menu.openAt(const Offset(20, 20));
       await tester.pumpAndSettle();
@@ -103,15 +134,19 @@ void main() {
   });
 
   group('a popover', () {
-    Future<void> pump(WidgetTester tester) => tester.pumpWidget(KApp(
-          home: Column(children: [
+    Future<void> pump(WidgetTester tester) => tester.pumpWidget(
+      KApp(
+        home: Column(
+          children: [
             KPopover(
               label: 'Rename',
               builder: (context, controller, _) => KButton(label: 'rename', onPressed: controller.open),
               content: (context) => const SizedBox(width: 200, child: KTextField(placeholder: 'Name')),
             ),
-          ]),
-        ));
+          ],
+        ),
+      ),
+    );
 
     testWidgets('takes the focus as it opens, and Escape gives it back', (tester) async {
       await pump(tester);
@@ -142,17 +177,19 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       var fraction = 0.3;
-      await tester.pumpWidget(KApp(
-        home: StatefulBuilder(
-          builder: (context, setState) => KSplitView(
-            fraction: fraction,
-            onChanged: (f) => setState(() => fraction = f),
-            semanticIdentifier: 'divider',
-            start: const Text('list'),
-            end: const Text('note'),
+      await tester.pumpWidget(
+        KApp(
+          home: StatefulBuilder(
+            builder: (context, setState) => KSplitView(
+              fraction: fraction,
+              onChanged: (f) => setState(() => fraction = f),
+              semanticIdentifier: 'divider',
+              start: const Text('list'),
+              end: const Text('note'),
+            ),
           ),
         ),
-      ));
+      );
       return () => fraction;
     }
 
@@ -183,33 +220,38 @@ void main() {
     testWidgets('containers, $name', (tester) async {
       await tester.binding.setSurfaceSize(const Size(560, 320));
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(KApp(
-        themeMode: mode,
-        density: KDensity.compact,
-        home: KSplitView(
-          fraction: 0.4,
-          onChanged: (_) {},
-          minEnd: 160,
-          start: Padding(
-            padding: const EdgeInsets.all(KSpace.s16),
-            child: KToolbar(label: 'Text', tools: [
-              KTool(icon: KIcons.bold, tooltip: 'Bold', selected: true, onPressed: () {}),
-              KTool(icon: KIcons.italic, tooltip: 'Italic', onPressed: () {}),
-            ]),
-          ),
-          end: Padding(
-            padding: const EdgeInsets.all(KSpace.s16),
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: KPopover(
-                label: 'Rename',
-                builder: (context, c, _) => KButton(label: 'rename', onPressed: c.open),
-                content: (context) => const SizedBox(width: 200, child: KTextField(placeholder: 'Name')),
+      await tester.pumpWidget(
+        KApp(
+          themeMode: mode,
+          density: KDensity.compact,
+          home: KSplitView(
+            fraction: 0.4,
+            onChanged: (_) {},
+            minEnd: 160,
+            start: Padding(
+              padding: const EdgeInsets.all(KSpace.s16),
+              child: KToolbar(
+                label: 'Text',
+                tools: [
+                  KTool(icon: KIcons.bold, tooltip: 'Bold', selected: true, onPressed: () {}),
+                  KTool(icon: KIcons.italic, tooltip: 'Italic', onPressed: () {}),
+                ],
+              ),
+            ),
+            end: Padding(
+              padding: const EdgeInsets.all(KSpace.s16),
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: KPopover(
+                  label: 'Rename',
+                  builder: (context, c, _) => KButton(label: 'rename', onPressed: c.open),
+                  content: (context) => const SizedBox(width: 200, child: KTextField(placeholder: 'Name')),
+                ),
               ),
             ),
           ),
         ),
-      ));
+      );
       await tester.tap(find.text('rename'));
       await tester.pumpAndSettle();
       await expectLater(find.byType(KApp), matchesGoldenFile('goldens/containers_$name.png'));

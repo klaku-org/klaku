@@ -2,9 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_agent/klaku_agent.dart';
 import 'package:klaku_agent/testing.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_calculator/src/ui/calculator/calculator_page.dart';
 import 'package:klaku_calculator/src/ui/calculator/calculator_view_model.dart';
-import 'package:klaku_app/klaku_app.dart';
 
 /// The calculator as an agent has it: read and worked by its semantics
 /// alone, through the names the page gives its controls.
@@ -15,7 +15,12 @@ void main() {
     addTearDown(tester.view.reset);
     final vm = CalculatorViewModel();
     addTearDown(vm.dispose);
-    await tester.pumpWidget(KlakuApp(id: 'test', home: CalculatorPage(viewModel: vm)));
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        home: CalculatorPage(viewModel: vm),
+      ),
+    );
   }
 
   /// Every node in the tree, depth first.
@@ -24,7 +29,7 @@ void main() {
     void visit(List<Object?> list) {
       for (final node in list.cast<Map<String, Object?>>()) {
         all.add(node);
-        if (node['children'] case final List children) visit(children);
+        if (node['children'] case final List<Object?> children) visit(children);
       }
     }
 

@@ -9,26 +9,25 @@ Future<void> showMoveDialog(
   required String what,
   required List<({String name, String path})> destinations,
   required ValueChanged<String> onMove,
-}) =>
-    showKDialog<void>(
-      context: context,
-      builder: (dialog) => KDialog(
-        title: 'Move $what to',
-        body: destinations.isEmpty
-            ? const Text('There is nowhere else to move it from here.')
-            : KList.of(shrinkWrap: true, [
-                for (final to in destinations)
-                  KListRow(
-                    leading: const KFileIcon(swatch: KSwatchName.sky, icon: KIcons.folder),
-                    title: Text(to.name),
-                    divider: false,
-                    semanticIdentifier: 'move.${to.name}',
-                    onPressed: () {
-                      Navigator.of(dialog).pop();
-                      onMove(to.path);
-                    },
-                  ),
-              ]),
-        actions: [KButton(label: 'Cancel', variant: KButtonVariant.ghost, onPressed: () => Navigator.of(dialog).pop())],
-      ),
-    );
+}) => showKDialog<void>(
+  context: context,
+  builder: (dialog) => KDialog(
+    title: 'Move $what to',
+    body: destinations.isEmpty
+        ? const Text('There is nowhere else to move it from here.')
+        : KList.of(shrinkWrap: true, [
+            for (final to in destinations)
+              KListRow(
+                leading: const KFileIcon(swatch: KSwatchName.sky, icon: KIcons.folder),
+                title: Text(to.name),
+                divider: false,
+                semanticIdentifier: 'move.${to.name}',
+                onPressed: () {
+                  Navigator.of(dialog).pop();
+                  onMove(to.path);
+                },
+              ),
+          ]),
+    actions: [KButton(label: 'Cancel', variant: KButtonVariant.ghost, onPressed: () => Navigator.of(dialog).pop())],
+  ),
+);

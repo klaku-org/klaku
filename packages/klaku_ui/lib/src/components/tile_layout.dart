@@ -15,10 +15,12 @@ class KTilePlace {
   final int column;
   final int row;
 
-  KTilePlace copyWith({KTileSize? size, int? column, int? row}) => KTilePlace(size ?? this.size, column ?? this.column, row ?? this.row);
+  KTilePlace copyWith({KTileSize? size, int? column, int? row}) =>
+      KTilePlace(size ?? this.size, column ?? this.column, row ?? this.row);
 
   @override
-  bool operator ==(Object other) => other is KTilePlace && other.size == size && other.column == column && other.row == row;
+  bool operator ==(Object other) =>
+      other is KTilePlace && other.size == size && other.column == column && other.row == row;
 
   @override
   int get hashCode => Object.hash(size, column, row);
@@ -45,7 +47,9 @@ class KTileLayout {
   /// them: a start that has not been arranged yet.
   factory KTileLayout.packed(int columns, List<(String, KTileSize)> tiles) {
     final at = KGrid.place([for (final (_, size) in tiles) (size.columns, size.rows)], columns: columns);
-    return KTileLayout(columns, {for (final (i, (id, size)) in tiles.indexed) id: KTilePlace(size, at[i].$1, at[i].$2)});
+    return KTileLayout(columns, {
+      for (final (i, (id, size)) in tiles.indexed) id: KTilePlace(size, at[i].$1, at[i].$2),
+    });
   }
 
   final int columns;
@@ -114,13 +118,16 @@ class KTileLayout {
       if (!u) empty++;
     }
     if (empty == 0) return this;
-    return KTileLayout(columns, {for (final MapEntry(:key, :value) in places.entries) key: value.copyWith(row: value.row - emptyAbove[value.row])});
+    return KTileLayout(columns, {
+      for (final MapEntry(:key, :value) in places.entries) key: value.copyWith(row: value.row - emptyAbove[value.row]),
+    });
   }
 
   /// The same tiles for a grid [columns] wide: in this one's reading order,
   /// each in the first place it fits, its holes not carried over, which on
   /// another width would fall in other places.
-  KTileLayout fitted(int columns) => KTileLayout.packed(columns, [for (final id in readingOrder) (id, places[id]!.size)]);
+  KTileLayout fitted(int columns) =>
+      KTileLayout.packed(columns, [for (final id in readingOrder) (id, places[id]!.size)]);
 
   /// Tiles that overlap or run past the edge set right: each, along the rows
   /// and down, brought in from the edge and pushed down until it is clear
@@ -140,7 +147,10 @@ class KTileLayout {
     }
 
     if (first != null) set(first, places[first]!);
-    final rest = [for (final id in places.keys) if (id != first) id]..sort((a, b) => _byReading(places[a]!, places[b]!));
+    final rest = [
+      for (final id in places.keys)
+        if (id != first) id,
+    ]..sort((a, b) => _byReading(places[a]!, places[b]!));
     for (final id in rest) {
       final given = places[id]!;
       var p = given.copyWith(column: given.column.clamp(0, columns - widthOf(given.size)), row: math.max(0, given.row));
@@ -160,13 +170,15 @@ class KTileLayout {
     }
   }
 
-  static int _byReading(KTilePlace a, KTilePlace b) => a.row != b.row ? a.row.compareTo(b.row) : a.column.compareTo(b.column);
+  static int _byReading(KTilePlace a, KTilePlace b) =>
+      a.row != b.row ? a.row.compareTo(b.row) : a.column.compareTo(b.column);
 
   @override
   bool operator ==(Object other) => other is KTileLayout && other.columns == columns && mapEquals(other.places, places);
 
   @override
-  int get hashCode => Object.hash(columns, Object.hashAllUnordered(places.entries.map((e) => Object.hash(e.key, e.value))));
+  int get hashCode =>
+      Object.hash(columns, Object.hashAllUnordered(places.entries.map((e) => Object.hash(e.key, e.value))));
 
   @override
   String toString() => 'KTileLayout($columns columns, $places)';

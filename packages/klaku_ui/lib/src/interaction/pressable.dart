@@ -1,6 +1,6 @@
-import 'package:flutter/services.dart';
 import 'dart:ui' show SemanticsRole;
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
@@ -131,7 +131,11 @@ class _KPressableState extends State<KPressable> {
 
   FocusNode? get _focusNode {
     if (widget.takesFocus) return widget.focusNode;
-    return _untouchable ??= FocusNode(debugLabel: 'KPressable, takes no focus', canRequestFocus: false, skipTraversal: true);
+    return _untouchable ??= FocusNode(
+      debugLabel: 'KPressable, takes no focus',
+      canRequestFocus: false,
+      skipTraversal: true,
+    );
   }
 
   @override
@@ -211,8 +215,12 @@ class _KPressableState extends State<KPressable> {
         shortcuts: onContextMenu == null
             ? const {}
             : {
-                const SingleActivator(LogicalKeyboardKey.contextMenu): VoidCallbackIntent(() => _openMenuAtSelf(onContextMenu)),
-                const SingleActivator(LogicalKeyboardKey.f10, shift: true): VoidCallbackIntent(() => _openMenuAtSelf(onContextMenu)),
+                const SingleActivator(LogicalKeyboardKey.contextMenu): VoidCallbackIntent(
+                  () => _openMenuAtSelf(onContextMenu),
+                ),
+                const SingleActivator(LogicalKeyboardKey.f10, shift: true): VoidCallbackIntent(
+                  () => _openMenuAtSelf(onContextMenu),
+                ),
               },
         mouseCursor: widget.mouseCursor ?? (_enabled ? SystemMouseCursors.click : SystemMouseCursors.basic),
         onFocusChange: (value) => setState(() => _focused = value),
@@ -248,7 +256,13 @@ class _KPressableState extends State<KPressable> {
 /// Drawn just outside [child]'s edge, or just inside where [inset], for a
 /// child that fills to an edge that would clip it, such as a list row.
 class KFocusRing extends StatelessWidget {
-  const KFocusRing({required this.visible, required this.child, this.radius = KRadius.control, this.inset = false, super.key});
+  const KFocusRing({
+    required this.visible,
+    required this.child,
+    this.radius = KRadius.control,
+    this.inset = false,
+    super.key,
+  });
 
   final bool visible;
   final Widget child;

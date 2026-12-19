@@ -34,7 +34,13 @@ class KRadio<T> {
 /// Its mark is round, as Metro's was, where everything else is square: a
 /// square one would read as a checkbox, which allows any number.
 class KRadioGroup<T> extends StatelessWidget {
-  const KRadioGroup({required this.choices, required this.selected, required this.onChanged, this.semanticIdentifier, super.key});
+  const KRadioGroup({
+    required this.choices,
+    required this.selected,
+    required this.onChanged,
+    this.semanticIdentifier,
+    super.key,
+  });
 
   final List<KRadio<T>> choices;
   final T? selected;
@@ -91,10 +97,17 @@ class KRadioGroup<T> extends StatelessWidget {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: Color.alphaBlend(colors.stateLayer(states, on: colors.ink), colors.background),
-                              border: Border.all(color: i == chosen ? colors.accent : colors.ruleStrong, width: KStroke.control),
+                              border: Border.all(
+                                color: i == chosen ? colors.accent : colors.ruleStrong,
+                                width: KStroke.control,
+                              ),
                             ),
                             child: i == chosen
-                                ? Container(width: side / 2, height: side / 2, decoration: BoxDecoration(shape: BoxShape.circle, color: colors.accent))
+                                ? Container(
+                                    width: side / 2,
+                                    height: side / 2,
+                                    decoration: BoxDecoration(shape: BoxShape.circle, color: colors.accent),
+                                  )
                                 : null,
                           ),
                         ),
@@ -192,7 +205,9 @@ class _KSliderState extends State<KSlider> {
     if (settled != widget.value) widget.onChanged?.call(settled);
   }
 
-  String _say(double v) => widget.valueLabel?.call(v) ?? (widget.step != null && widget.step! >= 1 ? v.round().toString() : v.toStringAsFixed(2));
+  String _say(double v) =>
+      widget.valueLabel?.call(v) ??
+      (widget.step != null && widget.step! >= 1 ? v.round().toString() : v.toStringAsFixed(2));
 
   KeyEventResult _key(FocusNode _, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) return KeyEventResult.ignored;
@@ -288,7 +303,14 @@ class _KSliderState extends State<KSlider> {
                           height: KSpace.s24,
                           child: KFocusRing(
                             visible: focused,
-                            child: ColoredBox(color: _hovered && enabled ? Color.alphaBlend(colors.stateLayer({WidgetState.hovered}, on: colors.background), colors.ink) : colors.ink),
+                            child: ColoredBox(
+                              color: _hovered && enabled
+                                  ? Color.alphaBlend(
+                                      colors.stateLayer({WidgetState.hovered}, on: colors.background),
+                                      colors.ink,
+                                    )
+                                  : colors.ink,
+                            ),
                           ),
                         ),
                       ],
@@ -362,7 +384,14 @@ class KSelect<T> extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Flexible(child: Text(labelOf(selected), maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.typography.item.copyWith(color: colors.ink))),
+            Flexible(
+              child: Text(
+                labelOf(selected),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.typography.item.copyWith(color: colors.ink),
+              ),
+            ),
             const SizedBox(width: KSpace.s8),
             Icon(KIcons.chevronDown, size: density.iconSize, color: colors.inkMuted),
           ],
@@ -376,7 +405,16 @@ class KSelect<T> extends StatelessWidget {
 /// clear it once there is something, and Escape clears it too. [onChanged]
 /// is told as each letter is typed, to filter in place.
 class KSearchField extends StatefulWidget {
-  const KSearchField({this.controller, this.focusNode, this.placeholder, this.onChanged, this.onSubmitted, this.autofocus = false, this.semanticIdentifier, super.key});
+  const KSearchField({
+    this.controller,
+    this.focusNode,
+    this.placeholder,
+    this.onChanged,
+    this.onSubmitted,
+    this.autofocus = false,
+    this.semanticIdentifier,
+    super.key,
+  });
 
   final TextEditingController? controller;
   final FocusNode? focusNode;
@@ -482,11 +520,11 @@ class KLink extends StatelessWidget {
         child: Text(
           label,
           style: DefaultTextStyle.of(context).style.copyWith(
-                color: colors.accentInk,
-                decoration: TextDecoration.underline,
-                decorationColor: states.contains(WidgetState.hovered) ? colors.accentInk : colors.ruleStrong,
-                decorationThickness: states.contains(WidgetState.hovered) ? 2 : 1,
-              ),
+            color: colors.accentInk,
+            decoration: TextDecoration.underline,
+            decorationColor: states.contains(WidgetState.hovered) ? colors.accentInk : colors.ruleStrong,
+            decorationThickness: states.contains(WidgetState.hovered) ? 2 : 1,
+          ),
         ),
       ),
     );

@@ -23,7 +23,8 @@ abstract interface class KeyboardSetup {
 
 /// Android's input method settings, over a channel to `MainActivity`.
 class AndroidKeyboardSetup implements KeyboardSetup {
-  AndroidKeyboardSetup({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('org.klaku.keyboard/setup') {
+  AndroidKeyboardSetup({MethodChannel? channel})
+    : _channel = channel ?? const MethodChannel('org.klaku.keyboard/setup') {
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'changed') _changes.add(null);
     });

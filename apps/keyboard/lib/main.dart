@@ -10,11 +10,11 @@ import 'src/data/services/json_file.dart';
 import 'src/data/services/native_environment.dart';
 import 'src/data/services/text_input.dart';
 import 'src/data/services/word_list.dart';
+import 'src/ui/app/app_page.dart';
+import 'src/ui/app/app_view_model.dart';
 import 'src/ui/demo/demo_page.dart';
 import 'src/ui/keyboard/keyboard_page.dart';
 import 'src/ui/keyboard/keyboard_view_model.dart';
-import 'src/ui/app/app_page.dart';
-import 'src/ui/app/app_view_model.dart';
 
 /// Where the keyboard runs: the phone, the desktop, or the web demo.
 Future<KeyboardEnvironment> _environment() async {
@@ -24,7 +24,8 @@ Future<KeyboardEnvironment> _environment() async {
 }
 
 /// The words learned from the person typing, as [environment] keeps them.
-PersonalWordsStore _personalWords(KeyboardEnvironment environment) => PersonalWordsStore(JsonFile(environment.personalWords))..load();
+PersonalWordsStore _personalWords(KeyboardEnvironment environment) =>
+    PersonalWordsStore(JsonFile(environment.personalWords))..load();
 
 /// The settings, as [environment] keeps them.
 SettingsStore _settings(KeyboardEnvironment environment) => SettingsStore(JsonFile(environment.settings))..load();
@@ -39,14 +40,33 @@ Future<void> main() async {
   final settings = _settings(environment);
   if (environment.setup case final setup?) {
     personal.watch();
-    runApp(KlakuApp(id: 'keyboard', title: 'Klaku Keyboard', home: AppPage(viewModel: AppViewModel(setup, personal, settings))));
+    runApp(
+      KlakuApp(
+        id: 'keyboard',
+        title: 'Klaku Keyboard',
+        home: AppPage(viewModel: AppViewModel(setup, personal, settings)),
+      ),
+    );
     return;
   }
   final controller = TextEditingController();
   final input = ControllerTextInput(controller);
-  final viewModel = KeyboardViewModel(input: input, words: loadWords(), emoji: KEmoji.load(), personal: personal, settings: settings);
+  final viewModel = KeyboardViewModel(
+    input: input,
+    words: loadWords(),
+    emoji: KEmoji.load(),
+    personal: personal,
+    settings: settings,
+  );
   input.start();
-  runApp(KlakuApp(id: 'keyboard', title: 'Klaku Keyboard', density: KDensity.comfortable, home: DemoPage(viewModel: viewModel, controller: controller)));
+  runApp(
+    KlakuApp(
+      id: 'keyboard',
+      title: 'Klaku Keyboard',
+      density: KDensity.comfortable,
+      home: DemoPage(viewModel: viewModel, controller: controller),
+    ),
+  );
 }
 
 /// The keyboard itself, run by Android's `KeyboardService` in an engine of
@@ -62,5 +82,11 @@ Future<void> keyboardMain() async {
     personal: _personalWords(environment),
     settings: _settings(environment),
   );
-  runApp(KlakuApp(id: 'keyboard', title: 'Klaku Keyboard', home: KeyboardPage(viewModel: viewModel)));
+  runApp(
+    KlakuApp(
+      id: 'keyboard',
+      title: 'Klaku Keyboard',
+      home: KeyboardPage(viewModel: viewModel),
+    ),
+  );
 }

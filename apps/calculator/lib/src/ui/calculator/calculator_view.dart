@@ -83,11 +83,11 @@ class _CalculatorViewState extends State<CalculatorView> {
 
   /// [child], a press on which focuses the sum, so typing goes there next.
   Widget _focusesSum(Widget child) => Listener(
-        onPointerDown: (_) {
-          if (!_field.hasFocus) _field.requestFocus();
-        },
-        child: child,
-      );
+    onPointerDown: (_) {
+      if (!_field.hasFocus) _field.requestFocus();
+    },
+    child: child,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -107,12 +107,25 @@ class _CalculatorViewState extends State<CalculatorView> {
               onDragStart: view.onBeginMove,
               children: [
                 const Spacer(),
-                KIconButton(icon: KIcons.copy, tooltip: 'Copy answer', semanticIdentifier: 'copy-answer', onPressed: state.answer == null ? null : view.onCopy),
-                KIconButton(icon: KIcons.trash, tooltip: 'Clear tape', semanticIdentifier: 'clear-tape', onPressed: state.tape.isEmpty ? null : view.onClearTape),
-                if (view.onClose case final onClose?) KIconButton(icon: KIcons.x, tooltip: 'Close', semanticIdentifier: 'close', onPressed: onClose),
+                KIconButton(
+                  icon: KIcons.copy,
+                  tooltip: 'Copy answer',
+                  semanticIdentifier: 'copy-answer',
+                  onPressed: state.answer == null ? null : view.onCopy,
+                ),
+                KIconButton(
+                  icon: KIcons.trash,
+                  tooltip: 'Clear tape',
+                  semanticIdentifier: 'clear-tape',
+                  onPressed: state.tape.isEmpty ? null : view.onClearTape,
+                ),
+                if (view.onClose case final onClose?)
+                  KIconButton(icon: KIcons.x, tooltip: 'Close', semanticIdentifier: 'close', onPressed: onClose),
               ],
             ),
-            Expanded(child: _focusesSum(_Display(view: view, focusNode: _field))),
+            Expanded(
+              child: _focusesSum(_Display(view: view, focusNode: _field)),
+            ),
             _focusesSum(_Keypad(view: view)),
           ],
         ),
@@ -159,11 +172,16 @@ class _Display extends StatelessWidget {
     }
 
     return CallbackShortcuts(
-      bindings: {const CharacterActivator('='): view.onEquals, const SingleActivator(LogicalKeyboardKey.escape): view.onClear},
+      bindings: {
+        const CharacterActivator('='): view.onEquals,
+        const SingleActivator(LogicalKeyboardKey.escape): view.onClear,
+      },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(child: _Tape(entries: state.tape, onReuse: view.onReuse)),
+          Expanded(
+            child: _Tape(entries: state.tape, onReuse: view.onReuse),
+          ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: gutter),
             child: KTextField(
@@ -255,10 +273,15 @@ class _TapeLine extends StatelessWidget {
       alignment: AlignmentDirectional.centerEnd,
       padding: EdgeInsets.symmetric(horizontal: KLayoutGrid.of(context).margin),
       child: Text.rich(
-        TextSpan(children: [
-          TextSpan(text: '${entry.sum} = '),
-          TextSpan(text: answer, style: TextStyle(color: colors.ink)),
-        ]),
+        TextSpan(
+          children: [
+            TextSpan(text: '${entry.sum} = '),
+            TextSpan(
+              text: answer,
+              style: TextStyle(color: colors.ink),
+            ),
+          ],
+        ),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: style,
@@ -280,7 +303,14 @@ class _Keypad extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
 
-    KKey key(String label, VoidCallback onPressed, {KKeyKind kind = KKeyKind.function, String? name, IconData? icon, VoidCallback? onHeld}) {
+    KKey key(
+      String label,
+      VoidCallback onPressed, {
+      KKeyKind kind = KKeyKind.function,
+      String? name,
+      IconData? icon,
+      VoidCallback? onHeld,
+    }) {
       return KKey(
         label: name ?? label,
         semanticIdentifier: 'key.${(name ?? label).toLowerCase().replaceAll(' ', '-')}',
@@ -306,7 +336,12 @@ class _Keypad extends StatelessWidget {
         columns: 4,
         rowHeight: keyHeight,
         rows: [
-          [clearKey, key('( )', view.onBracket, name: 'Bracket'), key('%', () => view.onInsert('%'), name: 'Percent'), op('÷', 'Divide')],
+          [
+            clearKey,
+            key('( )', view.onBracket, name: 'Bracket'),
+            key('%', () => view.onInsert('%'), name: 'Percent'),
+            op('÷', 'Divide'),
+          ],
           [digit('7'), digit('8'), digit('9'), op('×', 'Times')],
           [digit('4'), digit('5'), digit('6'), op(minus, 'Minus')],
           [digit('1'), digit('2'), digit('3'), op('+', 'Plus')],

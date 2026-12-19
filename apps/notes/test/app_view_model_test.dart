@@ -10,9 +10,9 @@ import 'package:klaku_notes/src/data/services/note_files.dart';
 import 'package:klaku_notes/src/data/services/settings_file.dart';
 import 'package:klaku_notes/src/data/services/window_platform.dart';
 import 'package:klaku_notes/src/domain/note_color.dart';
-import 'package:klaku_window/klaku_window.dart';
 import 'package:klaku_notes/src/domain/settings.dart';
 import 'package:klaku_notes/src/ui/app/app_view_model.dart';
+import 'package:klaku_window/klaku_window.dart';
 
 class _Window extends ChangeNotifier implements PlatformWindow {
   _Window(this.onCloseRequested, this.title, this.contentSize);
@@ -91,7 +91,11 @@ void main() {
 
   setUp(() async {
     root = await Directory.systemTemp.createTemp('klaku_notes_app_test');
-    files = NoteFiles(fs: const LocalFileSystem(), folder: '${root.path}/Notes', layoutPath: '${root.path}/state/notes.json');
+    files = NoteFiles(
+      fs: const LocalFileSystem(),
+      folder: '${root.path}/Notes',
+      layoutPath: '${root.path}/state/notes.json',
+    );
     platform = _Platform();
     quit = Completer();
   });
@@ -193,17 +197,18 @@ void main() {
 
   test('a later launch asking for a new note gets one; any other raises the list', () async {
     final (app, _) = await start();
-    app.handle('new');
+    await app.handle('new');
     expect(app.notes, hasLength(1));
     expect(app.notes.single.viewModel.autofocus, isTrue);
-    app.handle('show');
+    await app.handle('show');
     expect(platform.lists, hasLength(1));
     expect(platform.lists.single.activations, 1);
   });
 
   test('launched for a new note, the app opens one without the list', () async {
     final store = await NoteStore.open(files);
-    final app = NotesAppViewModel(store: store, platform: platform, quit: () async => quit.complete())..start(const ['new']);
+    final app = NotesAppViewModel(store: store, platform: platform, quit: () async => quit.complete())
+      ..start(const ['new']);
     expect(app.notes, hasLength(1));
     expect(app.list, isNull);
   });
@@ -252,7 +257,13 @@ void main() {
     final settings = await SettingsStore.open(file);
     var relaunched = false;
     final store = await NoteStore.open(files);
-    final app = NotesAppViewModel(store: store, platform: platform, quit: () async {}, settings: settings, relaunch: () async => relaunched = true);
+    final app = NotesAppViewModel(
+      store: store,
+      platform: platform,
+      quit: () async {},
+      settings: settings,
+      relaunch: () async => relaunched = true,
+    );
     await app.changeNotesFolder(files.folder);
     expect(relaunched, isFalse);
     expect(file.file.existsSync(), isFalse);

@@ -53,14 +53,17 @@ class KLayoutGrid {
   /// breakpoints are the window's, margins and all.
   factory KLayoutGrid.forContent(double width) {
     final narrow = KLayoutGrid.forWidth(0);
-    return width + 2 * narrow.margin < medium ? narrow : KLayoutGrid.forWidth(width + 2 * KLayoutGrid.forWidth(medium).margin);
+    return width + 2 * narrow.margin < medium
+        ? narrow
+        : KLayoutGrid.forWidth(width + 2 * KLayoutGrid.forWidth(medium).margin);
   }
 
   /// The grid for the room [context] is laid out in: the nearest
   /// [KLayoutScope]'s, which every app sets at its root and a window or a
   /// pane may set again for itself; the screen's where there is none.
   static KLayoutGrid of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_KLayoutGridScope>()?.grid ?? KLayoutGrid.forWidth(MediaQuery.sizeOf(context).width);
+      context.dependOnInheritedWidgetOfExactType<_KLayoutGridScope>()?.grid ??
+      KLayoutGrid.forWidth(MediaQuery.sizeOf(context).width);
 
   /// How wide one column is, in content [width] wide inside the margins.
   double columnWidth(double width) => (width - gutter * (columns - 1)) / columns;
@@ -96,12 +99,12 @@ class KLayoutScope extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) => _KLayoutGridScope(
-          // Unbounded, as in a horizontal scroll: the screen's.
-          grid: KLayoutGrid.forWidth(constraints.hasBoundedWidth ? constraints.maxWidth : MediaQuery.sizeOf(context).width),
-          child: child,
-        ),
-      );
+    builder: (context, constraints) => _KLayoutGridScope(
+      // Unbounded, as in a horizontal scroll: the screen's.
+      grid: KLayoutGrid.forWidth(constraints.hasBoundedWidth ? constraints.maxWidth : MediaQuery.sizeOf(context).width),
+      child: child,
+    ),
+  );
 }
 
 /// Sets [child]'s content no wider than [maxWidth], centred in what it is
@@ -127,16 +130,20 @@ class KMeasure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.hasBoundedWidth ? constraints.maxWidth : MediaQuery.sizeOf(context).width;
-          final grid = KLayoutGrid.forWidth(width);
-          final centred = (width - maxWidth) / 2;
-          return _KLayoutGridScope(
-            grid: KLayoutGrid(columns: grid.columns, gutter: grid.gutter, margin: centred > grid.margin ? centred : grid.margin),
-            child: child,
-          );
-        },
+    builder: (context, constraints) {
+      final width = constraints.hasBoundedWidth ? constraints.maxWidth : MediaQuery.sizeOf(context).width;
+      final grid = KLayoutGrid.forWidth(width);
+      final centred = (width - maxWidth) / 2;
+      return _KLayoutGridScope(
+        grid: KLayoutGrid(
+          columns: grid.columns,
+          gutter: grid.gutter,
+          margin: centred > grid.margin ? centred : grid.margin,
+        ),
+        child: child,
       );
+    },
+  );
 }
 
 class _KLayoutGridScope extends InheritedWidget {

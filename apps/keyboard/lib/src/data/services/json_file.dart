@@ -20,7 +20,11 @@ class JsonFile {
     final name = file.basename;
     yield* file.parent
         .watch()
-        .where((event) => event.path.endsWith(name) || (event is FileSystemMoveEvent && (event.destination?.endsWith(name) ?? false)))
+        .where(
+          (event) =>
+              event.path.endsWith(name) ||
+              (event is FileSystemMoveEvent && (event.destination?.endsWith(name) ?? false)),
+        )
         .map((_) {});
   }
 

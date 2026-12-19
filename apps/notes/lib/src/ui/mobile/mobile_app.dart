@@ -21,19 +21,22 @@ class MobileApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: viewModel.settings,
-        builder: (context, _) => notesApp(
-          textScale: viewModel.settings.settings.textSize.scale,
-          Builder(
-            // The status bar's icons dark on a light page, light on a dark one.
-            builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
-              value: (KlakuTheme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+    listenable: viewModel.settings,
+    builder: (context, _) => notesApp(
+      textScale: viewModel.settings.settings.textSize.scale,
+      Builder(
+        // The status bar's icons dark on a light page, light on a dark one.
+        builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value:
+              (KlakuTheme.of(context).brightness == Brightness.dark
+                      ? SystemUiOverlayStyle.light
+                      : SystemUiOverlayStyle.dark)
                   .copyWith(statusBarColor: const Color(0x00000000)),
-              child: _Pages(viewModel),
-            ),
-          ),
+          child: _Pages(viewModel),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _Pages extends StatefulWidget {
@@ -79,17 +82,15 @@ class _PagesState extends State<_Pages> {
                 child: ListenableBuilder(
                   listenable: note,
                   builder: (context, page) => KPage(background: note.note?.color.swatchIn(context).paper, child: page!),
-                  child: NotePage(
-                    viewModel: note,
-                    onClose: app.closeNote,
-                    onDelete: () => app.deleteNote(note.id),
-                  ),
+                  child: NotePage(viewModel: note, onClose: app.closeNote, onDelete: () => app.deleteNote(note.id)),
                 ),
               ),
             if (app.settingsPage case final settings?)
               KRoutePage(
                 key: _settingsKey,
-                child: KPage(child: SettingsPage(viewModel: settings, onClose: app.closeSettings)),
+                child: KPage(
+                  child: SettingsPage(viewModel: settings, onClose: app.closeSettings),
+                ),
               ),
           ],
           onDidRemovePage: (page) {

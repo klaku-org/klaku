@@ -46,7 +46,11 @@ class FolderLayout {
   }
 
   /// [layout] kept at its width; what is not in it keeps its places there.
-  FolderLayout arranged(KTileLayout layout) => FolderLayout(sizes: {...sizes, for (final MapEntry(key: name, value: p) in layout.places.entries) name: p.size}, swatches: swatches, places: _with(layout, places));
+  FolderLayout arranged(KTileLayout layout) => FolderLayout(
+    sizes: {...sizes, for (final MapEntry(key: name, value: p) in layout.places.entries) name: p.size},
+    swatches: swatches,
+    places: _with(layout, places),
+  );
 
   /// [name] made [size], at every width arranged on, the rest making way.
   FolderLayout resized(String name, KTileSize size, List<(String, KTileSize)> shown) {
@@ -59,15 +63,16 @@ class FolderLayout {
 
   /// [name] coloured [swatch]; its own colour again, its kind's or its
   /// icon's, where null.
-  FolderLayout recoloured(String name, KSwatchName? swatch) =>
-      FolderLayout(sizes: sizes, swatches: swatch == null ? ({...swatches}..remove(name)) : {...swatches, name: swatch}, places: places);
+  FolderLayout recoloured(String name, KSwatchName? swatch) => FolderLayout(
+    sizes: sizes,
+    swatches: swatch == null ? ({...swatches}..remove(name)) : {...swatches, name: swatch},
+    places: places,
+  );
 
   /// [from]'s size, colour and places given to [to]: a rename keeps its
   /// tile where it was.
   FolderLayout renamed(String from, String to) {
-    Map<String, V> moved<V>(Map<String, V> map) => {
-          for (final e in map.entries) e.key == from ? to : e.key: e.value,
-        };
+    Map<String, V> moved<V>(Map<String, V> map) => {for (final e in map.entries) e.key == from ? to : e.key: e.value};
     return FolderLayout(
       sizes: moved(sizes),
       swatches: moved(swatches),
@@ -77,13 +82,22 @@ class FolderLayout {
 
   /// Only what is in [names]: what has gone from the folder forgotten.
   FolderLayout keeping(Set<String> names) => FolderLayout(
-        sizes: {for (final e in sizes.entries) if (names.contains(e.key)) e.key: e.value},
-        swatches: {for (final e in swatches.entries) if (names.contains(e.key)) e.key: e.value},
-        places: {
-          for (final MapEntry(key: columns, value: kept) in places.entries)
-            columns: {for (final e in kept.entries) if (names.contains(e.key)) e.key: e.value},
+    sizes: {
+      for (final e in sizes.entries)
+        if (names.contains(e.key)) e.key: e.value,
+    },
+    swatches: {
+      for (final e in swatches.entries)
+        if (names.contains(e.key)) e.key: e.value,
+    },
+    places: {
+      for (final MapEntry(key: columns, value: kept) in places.entries)
+        columns: {
+          for (final e in kept.entries)
+            if (names.contains(e.key)) e.key: e.value,
         },
-      );
+    },
+  );
 
   static Map<int, TilePlaces> _with(KTileLayout layout, Map<int, TilePlaces> all) {
     final away = {
@@ -92,7 +106,10 @@ class FolderLayout {
     };
     return {
       ...all,
-      layout.columns: {...away, for (final MapEntry(key: name, value: p) in layout.places.entries) name: (p.column, p.row)},
+      layout.columns: {
+        ...away,
+        for (final MapEntry(key: name, value: p) in layout.places.entries) name: (p.column, p.row),
+      },
     };
   }
 
@@ -102,19 +119,23 @@ class FolderLayout {
     int? nearest;
     for (final c in places.keys) {
       final d = (c - columns).abs();
-      if (nearest == null || d < (nearest - columns).abs() || (d == (nearest - columns).abs() && c < nearest)) nearest = c;
+      if (nearest == null || d < (nearest - columns).abs() || (d == (nearest - columns).abs() && c < nearest)) {
+        nearest = c;
+      }
     }
     return nearest;
   }
 
   Map<String, Object> toJson() => {
-        'sizes': {for (final e in sizes.entries) e.key: e.value.name},
-        'swatches': {for (final e in swatches.entries) e.key: e.value.name},
-        'places': {
-          for (final MapEntry(key: columns, value: kept) in places.entries)
-            '$columns': {for (final MapEntry(key: name, value: (column, row)) in kept.entries) name: [column, row]},
+    'sizes': {for (final e in sizes.entries) e.key: e.value.name},
+    'swatches': {for (final e in swatches.entries) e.key: e.value.name},
+    'places': {
+      for (final MapEntry(key: columns, value: kept) in places.entries)
+        '$columns': {
+          for (final MapEntry(key: name, value: (column, row)) in kept.entries) name: [column, row],
         },
-      };
+    },
+  };
 
   /// A layout as [toJson] wrote it; what cannot be read, a size or colour
   /// this version does not know, a width, a place, is left out.

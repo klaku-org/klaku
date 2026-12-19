@@ -29,7 +29,9 @@ abstract final class AgentClient {
         '${apps.isEmpty ? 'none is (an app opens with KLAKU_AGENT=1; on a phone, after adb shell setprop debug.klaku.agent 1)' : 'there is ${apps.map((a) => a.name).join(', ')}'}',
       );
     }
-    if (matches.length > 1) throw AgentFailure('${matches.length} apps answer to "$name": ${matches.map((a) => a.name).join(', ')}');
+    if (matches.length > 1) {
+      throw AgentFailure('${matches.length} apps answer to "$name": ${matches.map((a) => a.name).join(', ')}');
+    }
     final app = matches.single;
     final (socket, close) = await app.connect();
     try {
@@ -64,11 +66,13 @@ abstract final class AgentClient {
     await folder.create(recursive: true);
     return [
       for (final shot in (answer['shots'] as List? ?? const []).cast<Map<String, Object?>>())
-        await File([
-          '${folder.path}/${answer['app']}.${answer['pid']}.${shot['window']}',
-          if (shot['t'] case final int t) '.t${'$t'.padLeft(4, '0')}',
-          '.png',
-        ].join()).writeAsBytes(base64Decode(shot['png']! as String)),
+        await File(
+          [
+            '${folder.path}/${answer['app']}.${answer['pid']}.${shot['window']}',
+            if (shot['t'] case final int t) '.t${'$t'.padLeft(4, '0')}',
+            '.png',
+          ].join(),
+        ).writeAsBytes(base64Decode(shot['png']! as String)),
     ];
   }
 
@@ -84,11 +88,11 @@ abstract final class AgentClient {
           if (node['label'] case final String label) jsonEncode(label),
           if (node['value'] case final String value) '= ${jsonEncode(value)}',
           if (node['hint'] case final String hint) '(hint ${jsonEncode(hint)})',
-          if (node['state'] case final List state) '(${state.join(', ')})',
-          if (node['actions'] case final List actions) '[${actions.join(', ')}]',
+          if (node['state'] case final List<Object?> state) '(${state.join(', ')})',
+          if (node['actions'] case final List<Object?> actions) '[${actions.join(', ')}]',
         ];
         out.writeln('$indent${parts.join(' ')}');
-        if (node['children'] case final List children) nodes(children.cast(), '$indent  ');
+        if (node['children'] case final List<Object?> children) nodes(children.cast(), '$indent  ');
       }
     }
 
@@ -151,11 +155,20 @@ abstract final class AgentClient {
         apps.add((
           name: '$name@$serial',
           connect: () async {
-            final forward = await Process.run('adb', ['-s', serial, 'forward', 'tcp:0', 'localabstract:klaku-agent.$name']);
+            final forward = await Process.run('adb', [
+              '-s',
+              serial,
+              'forward',
+              'tcp:0',
+              'localabstract:klaku-agent.$name',
+            ]);
             final port = int.tryParse('${forward.stdout}'.trim());
             if (port == null) throw AgentFailure('adb could not reach $name on $serial: ${'${forward.stderr}'.trim()}');
             final socket = await Socket.connect(InternetAddress.loopbackIPv4, port);
-            return (socket, () async => Process.run('adb', ['-s', serial, 'forward', '--remove', 'tcp:$port']).then((_) {}));
+            return (
+              socket,
+              () async => Process.run('adb', ['-s', serial, 'forward', '--remove', 'tcp:$port']).then((_) {}),
+            );
           },
         ));
       }
@@ -166,10 +179,7 @@ abstract final class AgentClient {
 
 /// An app open to agents, and how to reach it: a socket, and what to undo
 /// once the request is answered.
-typedef _App = ({
-  String name,
-  Future<(Socket, Future<void> Function())> Function() connect,
-});
+typedef _App = ({String name, Future<(Socket, Future<void> Function())> Function() connect});
 
 /// What an app could not do, or no app to do it.
 class AgentFailure implements Exception {

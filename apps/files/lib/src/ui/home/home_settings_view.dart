@@ -30,7 +30,9 @@ class HomeSettingsView extends StatelessWidget {
           semanticIdentifier: 'settings.transparency',
           semanticsToggled: transparency,
           onPressed: onTransparency == null ? null : () => onTransparency(!transparency),
-          trailing: ExcludeSemantics(child: KSwitch(value: transparency, onChanged: onTransparency)),
+          trailing: ExcludeSemantics(
+            child: KSwitch(value: transparency, onChanged: onTransparency),
+          ),
         ),
       ],
     );

@@ -20,7 +20,8 @@ class KlakuSettings {
   KlakuSettings copyWith({bool? transparency}) => KlakuSettings(transparency: transparency ?? this.transparency);
 
   /// Read leniently: what is missing or cannot be read is its default.
-  factory KlakuSettings.fromJson(Map<String, Object?> json) => KlakuSettings(transparency: json['transparency'] is bool ? json['transparency']! as bool : true);
+  factory KlakuSettings.fromJson(Map<String, Object?> json) =>
+      KlakuSettings(transparency: json['transparency'] is bool ? json['transparency']! as bool : true);
 
   Map<String, Object?> toJson() => {'transparency': transparency};
 

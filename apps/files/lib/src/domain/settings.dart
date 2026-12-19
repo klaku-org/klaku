@@ -12,5 +12,6 @@ class FilesSettings {
   /// Whether folders show as tiles; a list where not.
   final bool tiles;
 
-  FilesSettings copyWith({List<String>? kept, bool? tiles}) => FilesSettings(kept: kept ?? this.kept, tiles: tiles ?? this.tiles);
+  FilesSettings copyWith({List<String>? kept, bool? tiles}) =>
+      FilesSettings(kept: kept ?? this.kept, tiles: tiles ?? this.tiles);
 }

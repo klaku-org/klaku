@@ -1,12 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_keyboard/src/data/services/keyboard_setup.dart';
 import 'package:klaku_keyboard/src/domain/field.dart';
 import 'package:klaku_keyboard/src/domain/personal_words.dart';
 import 'package:klaku_keyboard/src/domain/words.dart';
 import 'package:klaku_keyboard/src/ui/app/app_page.dart';
 import 'package:klaku_keyboard/src/ui/app/app_view_model.dart';
-import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 import 'agent_test.dart' show FakeSetup;
@@ -153,7 +153,13 @@ void main() {
     addTearDown(tester.view.reset);
     final fixture = Fixture();
     final store = fixture.personal..add('Klaku');
-    await tester.pumpWidget(KlakuApp(id: 'test', density: KDensity.comfortable, home: AppPage(viewModel: AppViewModel(FakeSetup(SetupStep.chosen), store, fixture.settings))));
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        density: KDensity.comfortable,
+        home: AppPage(viewModel: AppViewModel(FakeSetup(SetupStep.chosen), store, fixture.settings)),
+      ),
+    );
     await tester.pumpAndSettle();
     await press(tester, 'settings.words');
     await tester.pumpAndSettle();
@@ -172,7 +178,13 @@ void main() {
 
   testWidgets('the app turns correction off, for the keyboard to read', (tester) async {
     final fixture = Fixture();
-    await tester.pumpWidget(KlakuApp(id: 'test', density: KDensity.comfortable, home: AppPage(viewModel: AppViewModel(FakeSetup(SetupStep.chosen), fixture.personal, fixture.settings))));
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        density: KDensity.comfortable,
+        home: AppPage(viewModel: AppViewModel(FakeSetup(SetupStep.chosen), fixture.personal, fixture.settings)),
+      ),
+    );
     await tester.pumpAndSettle();
     await press(tester, 'settings.autocorrect');
     expect(fixture.settings.autocorrect, isFalse);
