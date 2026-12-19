@@ -6,6 +6,7 @@ import 'package:klaku_files/src/domain/entry.dart';
 import 'package:klaku_files/src/domain/place.dart';
 import 'package:klaku_files/src/ui/folder/entries.dart';
 import 'package:klaku_files/src/ui/folder/folder_view_model.dart';
+import 'package:klaku_ui/klaku_ui.dart' show KTileSize;
 
 /// A fake ejector that ejects nothing and records what it was asked to eject.
 class _Ejector implements Ejector {
@@ -168,5 +169,36 @@ void main() {
     await vm.eject(const Place(name: 'Stick', path: '/run/media/you/Stick', kind: PlaceKind.device, removable: true));
     expect(ejector.ejected, ['/run/media/you/Stick']);
     expect(vm.state.name, 'Home');
+  });
+
+  group('a note edited in its tile', () {
+    setUp(() => vm.go('$home/Desktop'));
+
+    Entry named(String name) => vm.state.entries.firstWhere((e) => e.name == name);
+
+    test('opens there, drawn large without being kept so, and closes back to its tile', () async {
+      await vm.edit(named('Groceries.md'));
+      expect(vm.editing, isNotNull);
+      expect(vm.state.editing, 'Groceries.md');
+      expect(vm.state.layout(4).places['Groceries.md']!.size, KTileSize.large);
+      expect(opener.opened, isEmpty);
+
+      vm.stopEditing();
+      expect(vm.editing, isNull);
+      expect(vm.state.layout(4).places['Groceries.md']!.size, KTileSize.medium);
+    });
+
+    test('what is not a note opens in its app', () async {
+      await vm.edit(named('Lease 2026.pdf'));
+      expect(vm.editing, isNull);
+      expect(opener.opened, ['$home/Desktop/Lease 2026.pdf']);
+    });
+
+    test('another folder opened, it is closed', () async {
+      await vm.edit(named('Groceries.md'));
+      await vm.go(home);
+      expect(vm.editing, isNull);
+      expect(vm.state.editing, isNull);
+    });
   });
 }

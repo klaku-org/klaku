@@ -21,6 +21,7 @@ class FolderState {
     this.query = '',
     this.sortBy = EntrySort.name,
     this.ascending = true,
+    this.editing,
   });
 
   /// The folder's own name, shown as its title.
@@ -53,15 +54,25 @@ class FolderState {
   final EntrySort sortBy;
   final bool ascending;
 
+  /// The note open in its tile, edited where it sits, or null. Its tile is
+  /// drawn large while it is, without being kept at that size.
+  final String? editing;
+
   /// The entry named [name], if there is one.
   Entry? entry(String name) => entries.where((e) => e.name == name).firstOrNull;
 
-  /// Tile positions on a board [columns] wide. Search results are packed in
-  /// order, since there's no arrangement to preserve.
+  /// Tile positions on a board [columns] wide, the note being [editing] drawn
+  /// large. Search results are packed in order, since there's no arrangement
+  /// to preserve.
   KTileLayout layout(int columns) {
     final layoutOf = this.layoutOf;
-    if (layoutOf != null && query.isEmpty) return layoutOf(columns);
-    return KTileLayout.packed(columns, [for (final entry in entries) (entry.name, sizeOf(entry))]);
+    final layout = layoutOf != null && query.isEmpty
+        ? layoutOf(columns)
+        : KTileLayout.packed(columns, [for (final entry in entries) (entry.name, sizeOf(entry))]);
+    return switch (editing) {
+      final editing? => layout.resized(editing, KTileSize.large),
+      null => layout,
+    };
   }
 
   /// The default tile size for [entry]: medium for pictures, notes, folders and

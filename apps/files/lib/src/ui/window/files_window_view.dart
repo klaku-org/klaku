@@ -46,6 +46,7 @@ class FilesWindowView extends StatefulWidget {
     this.onBeginResize,
     this.selection,
     this.sidebarOpen,
+    this.editor,
     super.key,
   });
 
@@ -106,6 +107,9 @@ class FilesWindowView extends StatefulWidget {
   /// Whether the sidebar starts open. If null, depends on the window width. The
   /// toggle at its top closes it from then on.
   final bool? sidebarOpen;
+
+  /// See [EntryBoard.editor].
+  final Widget? editor;
 
   @override
   State<FilesWindowView> createState() => _FilesWindowViewState();
@@ -350,6 +354,7 @@ class _FilesWindowViewState extends State<FilesWindowView> {
                 padding: EdgeInsets.symmetric(horizontal: grid.margin),
                 child: EntryBoard(
                   state: folder,
+                  editor: view.editor,
                   controller: _board,
                   checkedOf: _selection.checkedOf,
                   onPressed: _press,

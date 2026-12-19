@@ -258,6 +258,7 @@ class EntryBoard extends StatefulWidget {
     required this.state,
     required this.onPressed,
     required this.onMenu,
+    this.editor,
     this.controller,
     this.checkedOf,
     this.onArrange,
@@ -285,6 +286,10 @@ class EntryBoard extends StatefulWidget {
   /// name and the folder's. Tiles can't be dropped into others when null.
   final void Function(String name, String folder)? onDropInto;
 
+  /// The note being edited, drawn in its tile ([FolderState.editing]) in place
+  /// of the tile itself.
+  final Widget? editor;
+
   @override
   State<EntryBoard> createState() => _EntryBoardState();
 }
@@ -309,7 +314,11 @@ class _EntryBoardState extends State<EntryBoard> {
       onHoldHole: board.onAdd == null ? null : (column, row, _) => board.onAdd!(context, (column, row)),
       onDropInto: board.onDropInto,
       canDropInto: (name, into) => board.state.entry(into) is FolderEntry,
+      open: board.editor == null ? null : board.state.editing,
       tileBuilder: (context, name) {
+        if (board.editor case final editor? when name == board.state.editing) {
+          return ClipRRect(borderRadius: const BorderRadius.all(KRadius.control), child: editor);
+        }
         final entry = board.state.entry(name);
         if (entry == null) return const SizedBox.shrink();
         return entryTile(

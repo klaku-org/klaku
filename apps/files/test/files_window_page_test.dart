@@ -1,11 +1,14 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_agent/testing.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_files/src/data/services/environment.dart';
+import 'package:klaku_files/src/ui/folder/entries.dart';
 import 'package:klaku_files/src/ui/folder/folder_view_model.dart';
 import 'package:klaku_files/src/ui/window/files_window_page.dart';
+import 'package:klaku_notes/views.dart' show NoteView;
 import 'package:klaku_ui/klaku_ui.dart';
 
 void main() {
@@ -105,5 +108,35 @@ void main() {
   testWidgets('usable by an agent', (tester) async {
     await show(tester);
     await expectAgentReady(tester);
+  });
+
+  testWidgets('among tiles, a note opens where it sits, follows its title, and closes with Escape', (tester) async {
+    await show(tester);
+    vm.showAs(FolderLook.tiles);
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsIdentifier('entry.Groceries.md'));
+    await tester.pumpAndSettle();
+    final editor = find.descendant(of: find.byType(NoteView), matching: find.byType(EditableText));
+    expect(editor, findsOneWidget);
+    expect(tester.widget<EditableText>(editor).controller.text, startsWith('# Groceries'));
+    expect(tester.widget<EditableText>(editor).focusNode.hasFocus, isTrue);
+
+    await tester.enterText(editor, '# Shopping\n\n- oat milk');
+    // The note is written, then renamed for its title once that has settled.
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pumpAndSettle();
+    expect(names(), contains('Shopping.md'));
+    expect(names(), isNot(contains('Groceries.md')));
+    expect(vm.state.editing, 'Shopping.md');
+    expect(tester.widget<EditableText>(editor).focusNode.hasFocus, isTrue, reason: 'still typing, moved with its tile');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(vm.editing, isNull);
+    expect(find.byType(NoteView), findsNothing);
   });
 }

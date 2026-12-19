@@ -122,41 +122,44 @@ void main() {
     await expectScreen(tester, 'home_apps', scheme);
   });
 
-  testScreens('files in a window, as a table and as tiles, then in a medium window and a small one', (
-    tester,
-    scheme,
-  ) async {
-    tester.view.physicalSize = const Size(1024, 680);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    Widget window(FolderLook look) => KlakuApp(
-      id: 'test',
-      density: KDensity.compact,
-      home: FilesWindowView(
-        folder: trips(look: look),
-        places: places,
-        onOpen: (_) {},
-        onGo: (_) {},
-        onSearch: (_) {},
-        onLook: (_) {},
-        onSort: (_, _) {},
-        onAdd: (_, _) async {},
-        onTrash: (_) {},
-        onEject: (_) {},
-        onClose: () {},
-        onBeginMove: () {},
-      ),
-    );
-    await tester.pumpWidget(window(FolderLook.list));
-    await expectScreen(tester, 'window_list', scheme);
-    await tester.pumpWidget(window(FolderLook.tiles));
-    await expectScreen(tester, 'window_tiles', scheme);
-    // A window is not a phone at any size: it loses room, never its pointer.
-    tester.view.physicalSize = const Size(820, 600);
-    await tester.pumpWidget(window(FolderLook.list));
-    await expectScreen(tester, 'window_medium', scheme);
-    tester.view.physicalSize = const Size(480, 600);
-    await tester.pumpWidget(window(FolderLook.list));
-    await expectScreen(tester, 'window_small', scheme);
-  });
+  testScreens(
+    'files in a window, as a table and as tiles, a note edited in its tile, then in a medium window and a small one',
+    (tester, scheme) async {
+      tester.view.physicalSize = const Size(1024, 680);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Widget window(FolderLook look, {bool editing = false}) => KlakuApp(
+        id: 'test',
+        density: KDensity.compact,
+        home: FilesWindowView(
+          folder: trips(look: look, editing: editing ? 'Packing.md' : null),
+          editor: editing ? packingNote() : null,
+          places: places,
+          onOpen: (_) {},
+          onGo: (_) {},
+          onSearch: (_) {},
+          onLook: (_) {},
+          onSort: (_, _) {},
+          onAdd: (_, _) async {},
+          onTrash: (_) {},
+          onEject: (_) {},
+          onClose: () {},
+          onBeginMove: () {},
+        ),
+      );
+      await tester.pumpWidget(window(FolderLook.list));
+      await expectScreen(tester, 'window_list', scheme);
+      await tester.pumpWidget(window(FolderLook.tiles));
+      await expectScreen(tester, 'window_tiles', scheme);
+      await tester.pumpWidget(window(FolderLook.tiles, editing: true));
+      await expectScreen(tester, 'window_note', scheme);
+      // A window is not a phone at any size: it loses room, never its pointer.
+      tester.view.physicalSize = const Size(820, 600);
+      await tester.pumpWidget(window(FolderLook.list));
+      await expectScreen(tester, 'window_medium', scheme);
+      tester.view.physicalSize = const Size(480, 600);
+      await tester.pumpWidget(window(FolderLook.list));
+      await expectScreen(tester, 'window_small', scheme);
+    },
+  );
 }

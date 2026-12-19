@@ -8,11 +8,12 @@ import 'package:klaku_window/klaku_window.dart';
 import '../add/add_here_view.dart';
 import '../core/move_dialog.dart';
 import '../core/name_dialog.dart';
+import '../folder/entries.dart' show FolderLook;
 import '../folder/folder_view_model.dart';
 import 'files_window_view.dart';
 
 /// Files in a desktop window: draws [FilesWindowView] from the view model as it
-/// changes, sends presses to it, shows its notices as toasts, and sends window
+/// changes, with the note being edited in its tile, sends presses to it, shows its notices as toasts, and sends window
 /// moves to [window]. Alt+← goes back, Alt+→ forward, Alt+↑ up, and F5 reloads
 /// the folder.
 class FilesWindowPage extends StatefulWidget {
@@ -97,7 +98,9 @@ class _FilesWindowPageState extends State<FilesWindowPage> {
           builder: (context, _) => FilesWindowView(
             folder: vm.state,
             places: vm.places,
-            onOpen: vm.open,
+            // Among tiles a note opens where it sits; in a list, in Notes.
+            onOpen: vm.look == FolderLook.tiles ? vm.edit : vm.open,
+            editor: vm.editing?.build(),
             onGo: vm.go,
             onBack: vm.canGoBack ? vm.back : null,
             onForward: vm.canGoForward ? vm.forward : null,

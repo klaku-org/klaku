@@ -1,10 +1,14 @@
+import 'package:flutter/widgets.dart';
 import 'package:klaku_files/views.dart';
+import 'package:klaku_notes/views.dart' show Note, NoteView;
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_ui/testing.dart';
 
-/// A desktop folder as the tests draw it, with one item of each kind.
-FolderState trips({FolderLook look = FolderLook.tiles}) => FolderState(
+/// A desktop folder as the tests draw it, with one item of each kind, and
+/// [editing] the note open in its tile.
+FolderState trips({FolderLook look = FolderLook.tiles, String? editing}) => FolderState(
   name: 'Trips',
+  editing: editing,
   trail: const [
     Crumb(name: 'Desktop', path: 'Documents/Desktop', folders: ['Letters', 'Recipes', 'Trips']),
   ],
@@ -98,3 +102,13 @@ const places = [
   Place(name: 'Trips', path: '~/Desktop/Trips', kind: PlaceKind.folder),
   Place(name: 'Sandisk 32 GB', path: '/run/media/sandisk', kind: PlaceKind.device, removable: true),
 ];
+
+/// The note `Packing.md` in [trips], as it is drawn while edited in its tile.
+Widget packingNote() => NoteView(
+  note: Note(id: 'packing', text: '# Packing\n\nPassports, adapter, the good walking shoes, sun cream'),
+  active: true,
+  onTextChanged: (_) {},
+  onColorChanged: (_) {},
+  onDelete: () {},
+  onClose: () {},
+);

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:klaku_notes/notes.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../data/repositories/folder_store.dart';
@@ -48,6 +49,15 @@ class FolderViewModel extends ChangeNotifier {
   var _ascending = true;
   var _query = '';
 
+  /// The open folder's notes, opened when one of them is first edited.
+  NoteFolder? _notes;
+  OpenNote? _editing;
+
+  /// The tile [_editing] is drawn in: its file's name, kept through a rename
+  /// until the folder, read again, has the new name, so the note moves from
+  /// one tile to the other in one step.
+  String? _editingName;
+
   /// Messages for the user, as they occur.
   Stream<FilesNotice> get notices => _notices.stream;
 
@@ -59,6 +69,12 @@ class FolderViewModel extends ChangeNotifier {
 
   /// Whether there's a folder to go forward to.
   bool get canGoForward => _forward.isNotEmpty;
+
+  /// The note being edited in its tile, or null.
+  OpenNote? get editing => _editing;
+
+  /// How the folder is shown: as tiles, or a list.
+  FolderLook get look => _look;
 
   /// The open folder as the views draw it: the search results, in the chosen
   /// sort order, folders first.
@@ -79,6 +95,7 @@ class FolderViewModel extends ChangeNotifier {
       query: _query,
       sortBy: _sortBy,
       ascending: _ascending,
+      editing: _editingTile(),
     );
   }
 
@@ -185,6 +202,7 @@ class FolderViewModel extends ChangeNotifier {
       _forward.clear();
     }
     _query = '';
+    if (store.path != path) await _closeNotes();
     await store.open(path);
   }
 
@@ -193,6 +211,7 @@ class FolderViewModel extends ChangeNotifier {
     if (_back.isEmpty) return;
     if (store.path case final here?) _forward.add(here);
     _query = '';
+    await _closeNotes();
     await store.open(_back.removeLast());
   }
 
@@ -201,6 +220,7 @@ class FolderViewModel extends ChangeNotifier {
     if (_forward.isEmpty) return;
     if (store.path case final here?) _back.add(here);
     _query = '';
+    await _closeNotes();
     await store.open(_forward.removeLast());
   }
 
@@ -219,6 +239,78 @@ class FolderViewModel extends ChangeNotifier {
     } on Exception catch (e) {
       _tell(FilesNotice('Could not open ${entry.name}: $e'));
     }
+  }
+
+  /// Opens the note [entry] in its tile, to be edited where it sits, closing
+  /// any other. Anything that isn't a note is opened as [open] opens it.
+  Future<void> edit(Entry entry) async {
+    final here = store.path;
+    if (entry is! TextEntry || here == null) return open(entry);
+    final notes = _notes?.folder == here ? _notes! : _notes = await _reopenNotes(here);
+    final note = await notes.note(store.pathOf(entry.name), onClose: stopEditing);
+    // Not a note to Notes, or another folder opened in the meantime.
+    if (note == null || store.path != here) {
+      note?.dispose();
+      return open(entry);
+    }
+    _dropEditing();
+    _editing = note..addListener(_noteMoved);
+    _editingName = entry.name;
+    notifyListeners();
+  }
+
+  /// Closes the note being edited, back to its tile, which is read again for
+  /// what was written.
+  void stopEditing() {
+    if (_editing == null) return;
+    _dropEditing();
+    notifyListeners();
+    unawaited(store.reload());
+  }
+
+  /// The edited note's file was written for the first time, renamed for its
+  /// title, or deleted: the folder is read again at once, not only when its
+  /// watch reports it, which a folder in memory never does.
+  void _noteMoved() {
+    notifyListeners();
+    unawaited(store.reload());
+  }
+
+  void _dropEditing() {
+    _editing
+      ?..removeListener(_noteMoved)
+      ..dispose();
+    _editing = null;
+    _editingName = null;
+  }
+
+  /// The notes in [folder], those of the folder open before closed first.
+  Future<NoteFolder> _reopenNotes(String folder) async {
+    await _closeNotes();
+    return NoteFolder.open(environment.files.fs, folder);
+  }
+
+  /// Stops editing, and writes and closes the open folder's notes: as another
+  /// folder opens, or the app closes.
+  Future<void> _closeNotes() async {
+    _dropEditing();
+    final notes = _notes;
+    _notes = null;
+    await notes?.close();
+  }
+
+  /// The tile the note being edited is drawn in: its file's name once the
+  /// folder has it, which it doesn't for a moment after a rename. A note whose
+  /// file is gone, emptied or deleted, has no tile to be drawn in.
+  String? _editingTile() {
+    final note = _editing;
+    if (note == null) return null;
+    final names = {for (final e in store.entries) e.name};
+    if (note.path case final path?) {
+      final name = environment.files.fs.path.basename(path);
+      if (names.contains(name)) _editingName = name;
+    }
+    return names.contains(_editingName) ? _editingName : null;
   }
 
   /// Saves the tile arrangement at the board's width.
@@ -353,6 +445,7 @@ class FolderViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    unawaited(_closeNotes());
     store.removeListener(notifyListeners);
     store.dispose();
     _notices.close();
