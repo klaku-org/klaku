@@ -1,13 +1,19 @@
+import 'package:file/file.dart';
 import 'package:flutter/foundation.dart';
 import 'package:klaku_ui/klaku_ui.dart';
+
+import 'json_file.dart';
 
 /// Each tile's top-left cell, by name, on a board arranged at one width.
 typedef TilePlaces = Map<String, (int, int)>;
 
 /// How a folder's tiles are arranged, stored in the folder's own hidden
-/// `.layout.json` so the arrangement moves with the folder: each tile's chosen
-/// size and color, and for each column count the folder has been arranged at,
-/// where each tile was placed.
+/// `.layout.json` ([FolderLayoutFile]) so the arrangement moves with the
+/// folder: each tile's chosen size and color, and for each column count the
+/// folder has been arranged at, where each tile was placed.
+///
+/// It is shared by every app that shows the folder's files: a note's color is
+/// the color of its tile in Files, whichever app chose it.
 ///
 /// Rotating a phone never rearranges the portrait layout: a width that hasn't
 /// been arranged yet is derived from the nearest one that has
@@ -80,6 +86,15 @@ class FolderLayout {
       places: {for (final MapEntry(key: columns, value: kept) in places.entries) columns: moved(kept)},
     );
   }
+
+  /// Forgets everything about [name]: its size, color and places.
+  FolderLayout forgetting(String name) => FolderLayout(
+    sizes: {...sizes}..remove(name),
+    swatches: {...swatches}..remove(name),
+    places: {
+      for (final MapEntry(key: columns, value: kept) in places.entries) columns: {...kept}..remove(name),
+    },
+  );
 
   /// Keeps only the entries in [names], forgetting items removed from the
   /// folder.
@@ -163,5 +178,52 @@ class FolderLayout {
               },
       },
     );
+  }
+}
+
+/// A folder's hidden `.layout.json`, which holds its [FolderLayout].
+///
+/// More than one app writes it, Files and Notes among them, and each may be
+/// running. So a write is an [update]: the change is applied to the file as it
+/// is on disk at that moment, not to the copy the app read earlier, and keys
+/// this version doesn't know are written back untouched. An app keeping data of
+/// its own here does so under a key named for its id.
+class FolderLayoutFile {
+  FolderLayoutFile(FileSystem fs, String folder)
+    : _file = JsonFile(fs.file(fs.path.join(folder, name)), makesFolder: false);
+
+  /// The file's name in the folder.
+  static const name = '.layout.json';
+
+  final JsonFile _file;
+
+  /// The layout on disk. Empty if the folder was never arranged, or the file is
+  /// unreadable.
+  Future<FolderLayout> read() async => FolderLayout.fromJson(await _file.read());
+
+  /// Each file's last update still being made in this isolate, by path.
+  static final _updating = <String, Future<void>>{};
+
+  /// Applies [change] to the layout on disk and writes the result, which it
+  /// returns. Doesn't recreate the folder if it has been deleted.
+  ///
+  /// Updates made in this isolate run one after another, so two made at once
+  /// can't both read the same version and lose one change. Another process can
+  /// still write between this one's read and write; the file is then left as
+  /// one of the two wrote it, never broken, since writes are atomic.
+  Future<FolderLayout> update(FolderLayout Function(FolderLayout layout) change) {
+    final path = _file.file.path;
+    final done = (_updating[path] ?? Future<void>.value()).then((_) async {
+      final json = await _file.readMap();
+      final layout = change(FolderLayout.fromJson(json));
+      await _file.write({...json, ...layout.toJson()});
+      return layout;
+    });
+    late final Future<void> tracked;
+    tracked = done.then<void>((_) {}, onError: (Object _) {}).whenComplete(() {
+      if (identical(_updating[path], tracked)) _updating.remove(path);
+    });
+    _updating[path] = tracked;
+    return done;
   }
 }

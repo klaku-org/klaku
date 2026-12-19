@@ -7,5 +7,6 @@ its plugin), and as Klaku's own settings say (`KlakuSettings`, in
 `klaku/settings.json` under `~/.config`, or the app's own files on
 Android: whether surfaces may be frosted), followed as they change. Also
 what every app keeps files and asks for access with (`JsonFile`,
+`FolderLayout`, a folder's `.layout.json` shared between apps,
 `configHome`, `AskForAccess`).
 Open work in `todo.md`.

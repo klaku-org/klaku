@@ -14,7 +14,10 @@ Klaku app has that the design system does not do itself.
   tells the rest.
 - **What an app keeps**: `JsonFile`, a settings or layout file read
   leniently and written atomically (`writeAtomically`), and `configHome`,
-  the XDG config folder; `AskForAccess`, a screen asking for an access
+  the XDG config folder; `FolderLayout`, what a folder keeps about its
+  files in its hidden `.layout.json` (each tile's size, colour and place),
+  shared by every app that shows them and written by `FolderLayoutFile` as
+  a change to the file as it is then; `AskForAccess`, a screen asking for an access
   until the system gives it, checked again as the app resumes.
 
 Nothing is read under `flutter test`; a test gives `KlakuApp` an

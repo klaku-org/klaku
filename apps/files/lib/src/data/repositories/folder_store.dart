@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:file/file.dart' show FileSystemException;
 import 'package:flutter/foundation.dart';
+import 'package:klaku_app/klaku_app.dart' show FolderLayout;
 import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/entry.dart';
-import '../../domain/folder_layout.dart';
 import '../../domain/place.dart';
 import '../services/desktop_file.dart';
 import '../services/folder_files.dart';
@@ -95,9 +95,15 @@ class FolderStore extends ChangeNotifier {
     final (entries, layout) = await (files.list(path), files.readLayout(path)).wait;
     // A later read, or another folder opened since, has the last word.
     if (reading != _reading || path != _path) return;
-    _layout = layout;
-    _entries = [for (final e in entries) layout.swatches[e.name] == null ? e : e.withSwatch(layout.swatches[e.name])];
+    _entries = entries;
     _loading = false;
+    _show(layout);
+  }
+
+  /// Shows [layout], each entry in its color.
+  void _show(FolderLayout layout) {
+    _layout = layout;
+    _entries = [for (final e in _entries) e.withSwatch(layout.swatches[e.name])];
     notifyListeners();
   }
 
@@ -152,7 +158,7 @@ class FolderStore extends ChangeNotifier {
     if (_layout.sizes.containsKey(from) ||
         _layout.swatches.containsKey(from) ||
         _layout.places.values.any((p) => p.containsKey(from))) {
-      await _keep(_layout.renamed(from, to));
+      await _keep((layout) => layout.renamed(from, to));
     }
   });
 
@@ -162,24 +168,27 @@ class FolderStore extends ChangeNotifier {
   KTileLayout layoutFor(int columns, List<(String, KTileSize)> shown) => _layout.layoutFor(columns, shown);
 
   /// Saves [layout] as the folder's arrangement at its width.
-  Future<void> arrange(KTileLayout layout) => _keep(_layout.arranged(layout));
+  Future<void> arrange(KTileLayout layout) => _keep((kept) => kept.arranged(layout));
 
   /// Sets [name]'s tile to [size] at every width it's been arranged at.
   Future<void> resize(String name, KTileSize size, List<(String, KTileSize)> shown) =>
-      _keep(_layout.resized(name, size, shown));
+      _keep((layout) => layout.resized(name, size, shown));
 
-  Future<void> recolour(String name, KSwatchName? swatch) => _keep(_layout.recoloured(name, swatch));
+  Future<void> recolour(String name, KSwatchName? swatch) => _keep((layout) => layout.recoloured(name, swatch));
 
-  /// Applies [layout] immediately, dropping entries that no longer exist, and
-  /// saves it in the folder. If the folder isn't writable, the layout is kept
-  /// in memory until the folder is closed.
-  Future<void> _keep(FolderLayout layout) async {
+  /// Applies [change] immediately, dropping entries that no longer exist, and
+  /// saves it in the folder, applied to the layout there: another app showing
+  /// the folder (Notes, coloring a note) may have changed it since it was read.
+  /// If the folder isn't writable, the layout is kept in memory until the
+  /// folder is closed.
+  Future<void> _keep(FolderLayout Function(FolderLayout layout) change) async {
     final path = _path!;
-    _layout = layout.keeping({for (final e in _entries) e.name});
-    _entries = [for (final e in _entries) e.withSwatch(_layout.swatches[e.name] ?? e.swatch)];
-    notifyListeners();
+    final names = {for (final e in _entries) e.name};
+    FolderLayout changed(FolderLayout layout) => change(layout).keeping(names);
+    _show(changed(_layout));
     try {
-      await files.writeLayout(path, _layout);
+      final saved = await files.updateLayout(path, changed);
+      if (path == _path) _show(saved);
     } on FileSystemException {
       // Not written: kept here alone, as long as the folder is open.
     }

@@ -2,12 +2,11 @@ import 'dart:convert';
 
 import 'package:file/file.dart';
 import 'package:flutter/painting.dart';
-import 'package:klaku_app/klaku_app.dart' show JsonFile;
+import 'package:klaku_app/klaku_app.dart' show FolderLayout, FolderLayoutFile;
 import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/app.dart';
 import '../../domain/entry.dart';
-import '../../domain/folder_layout.dart';
 import 'desktop_file.dart';
 import 'file_image.dart';
 
@@ -264,18 +263,15 @@ class FolderFiles {
 
   FileSystemEntity _entity(String path) => fs.isDirectorySync(path) ? fs.directory(path) : fs.file(path);
 
-  /// The hidden file in which a folder stores its tile arrangement.
-  static const layoutName = '.layout.json';
-
   /// How [folder]'s tiles are arranged. Empty if it was never arranged, or the
   /// file is unreadable.
-  Future<FolderLayout> readLayout(String folder) async => FolderLayout.fromJson(await _layoutFile(folder).read());
+  Future<FolderLayout> readLayout(String folder) => FolderLayoutFile(fs, folder).read();
 
-  /// Saves [layout] in [folder]. Does not recreate the folder if it's been
-  /// deleted.
-  Future<void> writeLayout(String folder, FolderLayout layout) => _layoutFile(folder).write(layout.toJson());
-
-  JsonFile _layoutFile(String folder) => JsonFile(fs.file(fs.path.join(folder, layoutName)), makesFolder: false);
+  /// Applies [change] to [folder]'s layout as it is on disk, which another app
+  /// may have changed since it was read, and returns the layout saved. Does not
+  /// recreate the folder if it's been deleted.
+  Future<FolderLayout> updateLayout(String folder, FolderLayout Function(FolderLayout layout) change) =>
+      FolderLayoutFile(fs, folder).update(change);
 
   /// Emits when something in [path] changes: created, written, renamed or
   /// deleted. On a file system that can't watch, it never emits.
