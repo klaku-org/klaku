@@ -212,6 +212,8 @@ class FolderStore extends ChangeNotifier {
   void dispose() {
     _watch?.cancel();
     _settling?.cancel();
+    // A read still under way finds no folder open, and leaves its result.
+    _path = null;
     super.dispose();
   }
 }
