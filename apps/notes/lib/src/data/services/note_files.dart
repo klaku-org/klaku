@@ -19,15 +19,16 @@ import 'package:klaku_ui/klaku_ui.dart' show KSwatchName;
 /// [layoutPath], as one JSON object keyed by file name, since that belongs to
 /// this device alone.
 class NoteFiles {
-  NoteFiles({required this.fs, required String folder, required this.layoutPath})
-    : folder = fs.directory(folder).absolute.path;
+  NoteFiles({required this.fs, required String folder, this.layoutPath}) : folder = fs.directory(folder).absolute.path;
 
   final FileSystem fs;
 
   /// The notes folder, as an absolute path.
   final String folder;
 
-  final String layoutPath;
+  /// Null where notes have no windows of their own to keep, as when Files
+  /// shows them.
+  final String? layoutPath;
 
   Directory get _dir => fs.directory(folder);
 
@@ -111,12 +112,19 @@ class NoteFiles {
 
   /// Each note's layout by file name, or an empty map if there's no readable
   /// layout.
-  Future<Map<String, Object?>> readLayouts() async => switch (await JsonFile(fs.file(layoutPath)).readMap()) {
-    {'notes': final Map<String, Object?> notes} => notes,
-    _ => const {},
+  Future<Map<String, Object?>> readLayouts() async => switch (layoutPath) {
+    final path? => switch (await JsonFile(fs.file(path)).readMap()) {
+      {'notes': final Map<String, Object?> notes} => notes,
+      _ => const {},
+    },
+    null => const {},
   };
 
-  Future<void> writeLayouts(Map<String, Object?> layouts) => JsonFile(fs.file(layoutPath)).write({'notes': layouts});
+  /// Saves each note's layout by file name. Does nothing without a
+  /// [layoutPath].
+  Future<void> writeLayouts(Map<String, Object?> layouts) async {
+    if (layoutPath case final path?) await JsonFile(fs.file(path)).write({'notes': layouts});
+  }
 
   /// The tile color of each file in [folder], by name, as the folder's layout
   /// keeps it for Klaku Files and every app that shows the folder.

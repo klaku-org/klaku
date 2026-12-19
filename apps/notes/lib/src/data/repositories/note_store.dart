@@ -69,9 +69,15 @@ class NoteStore extends NoteBook {
   /// tools.
   static const _renameSettle = Duration(seconds: 2);
 
-  static Future<NoteStore> open(NoteFiles files) async {
+  /// Opens the notes in [files]' folder.
+  ///
+  /// With [adoptOldNames], notes named by time, as earlier versions of Klaku
+  /// Notes named them, are renamed for their titles. Only Notes does that, in
+  /// its own folder: an app showing notes in any folder, such as Files, leaves
+  /// the names it finds.
+  static Future<NoteStore> open(NoteFiles files, {bool adoptOldNames = false}) async {
     final store = NoteStore._(files);
-    await store._load();
+    await store._load(adoptOldNames: adoptOldNames);
     return store;
   }
 
@@ -129,7 +135,7 @@ class NoteStore extends NoteBook {
     return _files.exists(name) && _names[except] != name;
   }
 
-  Future<void> _load() async {
+  Future<void> _load({required bool adoptOldNames}) async {
     final layouts = await _files.readLayouts();
     final swatches = await _files.readSwatches();
     // Colors earlier versions kept with the windows, on this device alone.
@@ -138,7 +144,7 @@ class NoteStore extends NoteBook {
     for (var (:name, :text, :modified) in await _files.readNotes()) {
       // Layout was keyed by the file's stem when that was the note's id.
       final layout = layouts[name] ?? layouts[stemOf(name)];
-      if (legacyName.hasMatch(name)) {
+      if (adoptOldNames && legacyName.hasMatch(name)) {
         // Named by time before notes were named for their titles: renamed
         // once, the layout going with it.
         final target = uniqueName(firstNameFor(text, modified), '.md', _isTaken);

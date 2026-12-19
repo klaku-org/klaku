@@ -47,7 +47,7 @@ Future<void> main(List<String> args) async {
   final instance = await SingleInstance.claim(Directory(files.folder), requests: requests);
   if (instance == null) exit(0);
 
-  final store = await NoteStore.open(files)
+  final store = await NoteStore.open(files, adoptOldNames: true)
     ..watchFolder();
   final app = NotesAppViewModel(
     store: store,
@@ -91,7 +91,7 @@ Future<void> _runAndroid() async {
       defaultDir: storage.defaultNotesDir.path,
       stateDir: storage.state.path,
     );
-    final opened = store = await NoteStore.open(files)
+    final opened = store = await NoteStore.open(files, adoptOldNames: true)
       ..watchFolder();
     final running = app = MobileAppViewModel(
       store: opened,

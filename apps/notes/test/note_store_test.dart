@@ -26,8 +26,10 @@ void main() {
   });
   tearDown(() => root.delete(recursive: true));
 
-  Future<NoteStore> open() =>
-      NoteStore.open(NoteFiles(fs: const LocalFileSystem(), folder: notesDir.path, layoutPath: layoutFile.path));
+  Future<NoteStore> open({bool adoptOldNames = false}) => NoteStore.open(
+    NoteFiles(fs: const LocalFileSystem(), folder: notesDir.path, layoutPath: layoutFile.path),
+    adoptOldNames: adoptOldNames,
+  );
 
   /// The names of the files in the notes folder, excluding hidden ones.
   List<String> files() =>
@@ -128,12 +130,28 @@ void main() {
     await layoutFile.parent.create(recursive: true);
     await layoutFile.writeAsString('{"notes": {"20261204-120000-0a1b2": {"color": "pink", "open": true}}}');
 
-    final store = await open();
+    final store = await open(adoptOldNames: true);
     expect(files(), ['Old note.md', 'notes.txt']);
     final note = withText(store, '# Old note\nbody');
     expect(note.color, NoteColor.pink);
     expect(note.open, isTrue);
     expect(withText(await open(), '# Old note\nbody').color, NoteColor.pink, reason: 'the layout moved with it');
+  });
+
+  test('opened by another app, names are left as they are, and no windows are kept', () async {
+    await notesDir.create(recursive: true);
+    await File('${notesDir.path}/20261204-120000-0a1b2.txt').writeAsString('# Old note\nbody');
+    final store = await NoteStore.open(NoteFiles(fs: const LocalFileSystem(), folder: notesDir.path));
+    expect(files(), ['20261204-120000-0a1b2.txt']);
+
+    final id = store.create(color: NoteColor.green).id;
+    store
+      ..setText(id, '# New')
+      ..setFrame(id, size: const Size(400, 250));
+    await store.flush();
+    expect(files(), ['20261204-120000-0a1b2.txt', 'New.md']);
+    expect(await root.list().map((e) => e.uri.pathSegments.where((s) => s.isNotEmpty).last).toList(), ['Notes']);
+    expect(withText(await open(), '# New').color, NoteColor.green, reason: 'its colour is the folder\'s');
   });
 
   test('a title a file name cannot hold is made into one', () async {
