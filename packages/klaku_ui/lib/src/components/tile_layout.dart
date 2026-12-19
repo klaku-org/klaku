@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'grid.dart';
 import 'tile.dart';
 
-/// Where a tile is on a [KTileLayout]: its size, and the column and row of
+/// A tile's position in a [KTileLayout]: its size, and the column and row of
 /// its top-left cell.
 @immutable
 class KTilePlace {
@@ -29,22 +29,22 @@ class KTilePlace {
   String toString() => 'KTilePlace(${size.name}, $column, $row)';
 }
 
-/// Tiles set where someone put them, on a grid [columns] wide: a start
-/// screen, with holes left where they were left.
+/// Tiles positioned where the user placed them, on a grid [columns] wide: a
+/// home screen, including gaps the user left.
 ///
-/// Each tile has a place of its own; a cell no tile covers is a hole, and
-/// nothing moves up or across to fill one. What moves is what is in the
-/// way: a tile set down on others pushes them down, and they push what they
-/// land on. The one tidying is of rows: a row left with nothing in it closes
-/// up, so a start never has a blank band across it.
+/// Each tile has a fixed position; uncovered cells are gaps, and nothing moves
+/// up or across to fill them. Only tiles in the way move: a tile dropped on
+/// others pushes them down, and they push whatever they land on. The only
+/// automatic tidying is of rows: an empty row is removed, so there's never a
+/// blank band across the screen.
 ///
-/// Every change gives a new layout; a layout is never changed in place.
+/// Immutable: every change returns a new layout.
 @immutable
 class KTileLayout {
   KTileLayout(this.columns, Map<String, KTilePlace> places) : places = Map.unmodifiable(places);
 
-  /// [tiles] in order, each in the first place it fits, as [KGrid] packs
-  /// them: a start that has not been arranged yet.
+  /// Places [tiles] in order, each in the first position it fits, as [KGrid]
+  /// packs them: the layout of a home screen that hasn't been arranged yet.
   factory KTileLayout.packed(int columns, List<(String, KTileSize)> tiles) {
     final at = KGrid.place([for (final (_, size) in tiles) (size.columns, size.rows)], columns: columns);
     return KTileLayout(columns, {
@@ -55,28 +55,28 @@ class KTileLayout {
   final int columns;
   final Map<String, KTilePlace> places;
 
-  /// How many rows the tiles reach down to.
+  /// The number of rows the tiles occupy.
   int get rows => places.values.fold(0, (rows, p) => math.max(rows, p.row + p.size.rows));
 
-  /// The tiles as they are read: along each row, then down, by their
-  /// top-left cells. The order for the keyboard and a screen reader.
+  /// The tile ids in reading order (along each row, then down, by top-left
+  /// cell): the order for keyboard navigation and screen readers.
   List<String> get readingOrder => [...places.keys]..sort((a, b) => _byReading(places[a]!, places[b]!));
 
-  /// How many columns a tile of [size] takes here: no more than there are.
+  /// The number of columns a tile of [size] takes here, capped at the grid's
+  /// width.
   int widthOf(KTileSize size) => math.min(size.columns, columns);
 
-  /// [id] taken up and set down at [column] and [row], pushing what it lands
-  /// on down; then, where [collapse], rows left empty closing up. A place
-  /// past the edge is brought back in.
+  /// Moves [id] to [column] and [row], pushing down whatever it lands on, then,
+  /// if [collapse], removes empty rows. A position past the edge is clamped in.
   KTileLayout moved(String id, int column, int row, {bool collapse = true}) {
     final place = places[id];
     if (place == null) return this;
     return _without(id).placed(id, place.size, column, row, collapse: collapse);
   }
 
-  /// [id], of [size], set down at [column] and [row] as [moved] sets a tile
-  /// down: a tile that comes back to where it was, pushing down what moved
-  /// in while it was away. Rows are left as they are unless [collapse].
+  /// Places [id] of [size] at [column] and [row] the way [moved] does: for a
+  /// tile returning to its spot, pushing down whatever moved in while it was
+  /// away. Empty rows are kept unless [collapse].
   KTileLayout placed(String id, KTileSize size, int column, int row, {bool collapse = false}) {
     final width = widthOf(size);
     final at = KTilePlace(size, column.clamp(0, columns - width), math.max(0, row));
@@ -84,26 +84,27 @@ class KTileLayout {
     return collapse ? pushed.collapsed() : pushed;
   }
 
-  /// [id], of [size], in a row of its own below the rest: a new pin, which
-  /// never fills a hole left on purpose.
+  /// Adds [id] of [size] in a new row below everything else: for a newly pinned
+  /// tile, which never fills a gap the user left on purpose.
   KTileLayout added(String id, KTileSize size) {
     if (places.containsKey(id)) return this;
     return KTileLayout(columns, {...places, id: KTilePlace(size, 0, rows)});
   }
 
-  /// Without [id], what it leaves a hole, and rows it empties closed up.
+  /// Removes [id], leaving a gap where it was, and removes any rows it leaves
+  /// empty.
   KTileLayout removed(String id) => places.containsKey(id) ? _without(id).collapsed() : this;
 
-  /// [id] made [size] where it is, brought in from the edge if it no longer
-  /// fits there: grown, it pushes down what it covers; shrunk, it leaves
-  /// the cells it gave up empty.
+  /// Resizes [id] to [size] in place, clamped in from the edge if it no longer
+  /// fits. Growing pushes down what it now covers; shrinking leaves the freed
+  /// cells empty.
   KTileLayout resized(String id, KTileSize size) {
     final place = places[id];
     if (place == null || place.size == size) return this;
     return placed(id, size, place.column, place.row, collapse: true);
   }
 
-  /// Rows that nothing is in, closed up.
+  /// Removes empty rows.
   KTileLayout collapsed() {
     final used = List.filled(rows, false);
     for (final p in places.values) {
@@ -123,21 +124,21 @@ class KTileLayout {
     });
   }
 
-  /// The same tiles for a grid [columns] wide: in this one's reading order,
-  /// each in the first place it fits, its holes not carried over, which on
-  /// another width would fall in other places.
+  /// The same tiles for a grid [columns] wide: in this layout's reading order,
+  /// each in the first position it fits. Gaps aren't carried over, since they'd
+  /// fall in different places at another width.
   KTileLayout fitted(int columns) =>
       KTileLayout.packed(columns, [for (final id in readingOrder) (id, places[id]!.size)]);
 
-  /// Tiles that overlap or run past the edge set right: each, along the rows
-  /// and down, brought in from the edge and pushed down until it is clear
-  /// of those before it. For places read from a file, which may be wrong.
+  /// Fixes tiles that overlap or extend past the edge: each one, in reading
+  /// order, is clamped in from the edge and pushed down until it clears those
+  /// before it. For positions read from a file, which may be invalid.
   KTileLayout settled() => _settle(places);
 
   KTileLayout _without(String id) => KTileLayout(columns, {...places}..remove(id));
 
-  /// [first] kept where it is, then the rest in reading order, each pushed
-  /// down until it covers nothing already set.
+  /// Keeps [first] in place, then places the rest in reading order, each pushed
+  /// down until it covers nothing already placed.
   KTileLayout _settle(Map<String, KTilePlace> places, {String? first}) {
     final taken = <(int, int)>{};
     final settled = <String, KTilePlace>{};

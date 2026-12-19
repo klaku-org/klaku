@@ -2,10 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-/// Everything a Klaku app is drawn under, chosen once for every use case:
-/// light or dark, the contrast, the density, the accent, the language and
-/// which way text runs. Each use case is drawn in a [KApp] of these, as an
-/// app would be.
+/// The environment every use case is drawn in, chosen once for all of them:
+/// light or dark, contrast, density, accent, language and text direction. Each
+/// use case is wrapped in a [KApp] with these settings, as an app would be.
 @immutable
 class KlakuSetting {
   const KlakuSetting({
@@ -25,14 +24,14 @@ class KlakuSetting {
   final TextDirection direction;
 }
 
-/// An accent a person might choose, to see that every colour holds under it.
+/// An accent a user might choose, to check that every color holds up with it.
 @immutable
 class KlakuAccent {
   const KlakuAccent(this.name, this.color);
 
   final String name;
 
-  /// Klaku blue when null.
+  /// The accent color. Klaku blue when null.
   final Color? color;
 
   // A sample of the system accents a person picks; not the design system's.

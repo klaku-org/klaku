@@ -13,21 +13,21 @@ import 'localizations.dart';
 import 'page_route.dart';
 import 'scroll_behavior.dart';
 
-/// Whether an app is light, dark, or as the system is.
+/// Whether an app is light, dark, or follows the system.
 enum KThemeMode { system, light, dark }
 
-/// An app's root, in place of `MaterialApp`: a [WidgetsApp] with the Klaku
-/// theme over everything in it, the overlay included. The design system's
-/// part of an app, with no I/O of its own: a Klaku app is a `KApp`
-/// (package:klaku_app), which opens it to agents and reads the system's
-/// accent and contrast, over this.
+/// An app's root widget, replacing `MaterialApp`: a [WidgetsApp] with the Klaku
+/// theme applied to everything, including the overlay. The design system's part
+/// of an app, with no I/O of its own: Klaku apps use `KlakuApp`
+/// (package:klaku_app), which wraps this, opens the app to agents, and reads
+/// the system accent and contrast.
 ///
-/// The theme follows the system's brightness unless [themeMode] says
-/// otherwise, easing between the two; its contrast is [contrast], or high
-/// when the system asks for more; its accent [accent], or Klaku blue.
-/// Density is the platform's unless [density] is given. Text, icons, the
-/// text cursor and selection, and scrollbars take their defaults from the
-/// theme, and the window is filled with the background.
+/// The theme follows the system brightness unless [themeMode] overrides it,
+/// animating between light and dark. Contrast is [contrast], or high when the
+/// system requests it; the accent is [accent], or Klaku blue. Density follows
+/// the platform unless [density] is given. Text, icons, the text cursor and
+/// selection, and scrollbars take their defaults from the theme, and the window
+/// is filled with the background color.
 class KApp extends StatelessWidget {
   const KApp({
     this.home,
@@ -50,32 +50,33 @@ class KApp extends StatelessWidget {
 
   final Widget? home;
 
-  /// The app's name, for the task switcher.
+  /// The app's name, shown in the task switcher.
   final String title;
 
   final KThemeMode themeMode;
 
-  /// Null for the platform's: compact on the desktop, comfortable on a phone.
+  /// The density. If null, uses the platform default: compact on the desktop,
+  /// comfortable on a phone.
   final KDensity? density;
 
-  /// The accent, as one colour; Klaku blue when null.
+  /// The accent color. Klaku blue when null.
   final Color? accent;
 
-  /// The contrast; high when the system asks for more, when null.
+  /// The contrast level. When null, high if the system requests more contrast.
   final KContrast? contrast;
 
-  /// Whether surfaces may be frosted, see-through: the person's choice;
-  /// off in high contrast whatever it says. See [KTransparency].
+  /// Whether surfaces may be translucent and frosted, by user preference.
+  /// Always off in high contrast. See [KTransparency].
   final bool transparency;
 
-  /// Whether the window is clear where nothing is drawn, so the desktop
-  /// behind it shows there: one its runner opened so, on a compositor that
-  /// draws it so (`AppWindow.seeThrough`). Then the window is not filled
-  /// with the background, and a [KFrosted] lets what is behind through,
-  /// tinted, for the compositor to blur if it does.
+  /// Whether the window is transparent wherever nothing is drawn, so the
+  /// desktop shows through: the runner opened it that way, on a compositor that
+  /// supports it (`AppWindow.seeThrough`). The window isn't then filled with
+  /// the background, and a [KFrosted] lets what's behind show through, tinted,
+  /// for the compositor to blur if it can.
   final bool seeThrough;
 
-  /// Wraps what the app shows, under the theme: for what every page needs,
+  /// Wraps the app's content inside the theme, for things every page needs,
   /// such as a text scale.
   final TransitionBuilder? builder;
 
@@ -138,16 +139,16 @@ class KApp extends StatelessWidget {
   Widget _clear(Widget child) => seeThrough ? ClearWindow(child: child) : child;
 }
 
-/// The defaults a [KApp] sets under its theme, for a subtree that has a
-/// theme but no app: a test, a window drawn by another app's root. Under them
-/// text scales as [KTextScaler] says, and the layout grid is the one for
-/// the room the subtree is given ([KLayoutScope]), not the screen's.
+/// The defaults [KApp] sets below its theme, for a subtree that has a theme but
+/// no app, e.g. in a test or a window drawn by another app's root. Below it,
+/// text scales as [KTextScaler] specifies, and the layout grid matches the
+/// subtree's own width ([KLayoutScope]) rather than the screen's.
 class KlakuDefaults extends StatelessWidget {
   const KlakuDefaults({required this.child, this.fill = true, super.key});
 
   final Widget child;
 
-  /// Whether to fill behind [child] with the background.
+  /// Whether to fill behind [child] with the background color.
   final bool fill;
 
   @override

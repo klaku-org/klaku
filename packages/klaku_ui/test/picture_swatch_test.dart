@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_ui/src/tokens/picture.dart';
 
-/// A picture 10 pixels square: [ground] with [mark] over the first [marked]
-/// of its pixels; clear where [ground] is null.
+/// A 10×10 image filled with [ground], with [mark] over its first [marked]
+/// pixels. Transparent where [ground] is null.
 Uint8List pixels({int? ground, int? mark, int marked = 0}) {
   final bytes = Uint8List(100 * 4);
   for (var i = 0; i < 100; i++) {

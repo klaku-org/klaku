@@ -16,16 +16,16 @@ import 'apps/keyboard.dart';
 import 'apps/notes.dart';
 import 'klaku_addon.dart';
 
-/// The design system's Widgetbook: every component in every state, and each
-/// app's screens, each drawn in a [KApp] under the theme, contrast,
-/// density, accent, language, direction and text size chosen in the bar
+/// The design system's Widgetbook: every component in every state, plus each
+/// app's screens, each drawn in a [KApp] with the theme, contrast, density,
+/// accent, language, direction and text size chosen in the toolbar
 /// ([KlakuAddon]).
 void main() => runApp(const KlakuWidgetbook());
 
 class KlakuWidgetbook extends StatelessWidget {
   const KlakuWidgetbook({this.initialRoute = '/', super.key});
 
-  /// Where it opens: a use case by its path, as a link to one has it.
+  /// The use case to open first, by its path, as in a link to it.
   final String initialRoute;
 
   @override
@@ -128,13 +128,13 @@ class KlakuWidgetbook extends StatelessWidget {
   );
 }
 
-/// A part's every state, on one page.
+/// A component with all its states on one page.
 WidgetbookComponent _all(String name, Widget page) => WidgetbookComponent(
   name: name,
   useCases: [WidgetbookUseCase(name: 'every state', builder: (_) => _page(page))],
 );
 
-/// A use case on a page that scrolls, set in from the edges by the grid.
+/// Shows a use case on a scrolling page, inset by the grid's margins.
 Widget _page(Widget child) => Builder(
   builder: (context) => ListView(
     padding: EdgeInsets.fromLTRB(
@@ -147,8 +147,8 @@ Widget _page(Widget child) => Builder(
   ),
 );
 
-/// A picture to show on a tile: a field under a sky, drawn rather than
-/// shipped, as the Widgetbook has no pictures of its own.
+/// An image for tiles, a field under a sky, drawn in code since the Widgetbook
+/// ships no images of its own.
 const _picture = _Field();
 
 class _Field extends ImageProvider<_Field> {
@@ -253,9 +253,9 @@ Widget _trailHere(BuildContext context) {
   );
 }
 
-/// A window with a sidebar: one line of chrome across the
-/// top, the sidebar's head and the page's bar; the title scrolling with the
-/// table it heads; the sidebar shut by its toggle.
+/// A window with a sidebar: one line of chrome across the top (the sidebar
+/// header and the page bar), the title scrolling with the table it heads, and
+/// the sidebar closed with its toggle.
 class _SidebarWindow extends StatefulWidget {
   const _SidebarWindow();
 
@@ -318,8 +318,8 @@ class _SidebarWindowState extends State<_SidebarWindow> {
   }
 }
 
-/// One screen by input and width, as the knobs set them: a phone under a
-/// finger, or a window under a pointer, small, medium or large.
+/// An [AppScreen] for the input and width set by the knobs: a phone with touch,
+/// or a small, medium or large window with a pointer.
 Widget _appScreen(BuildContext context) {
   final shape = context.knobs.object.dropdown<(String, Size, KDensity)>(
     label: 'shape',
@@ -414,7 +414,7 @@ Widget _table(BuildContext context) {
   return _SortedTable(rows: rows, choosing: choosing, loading: loading);
 }
 
-/// A table that sorts as its headers are pressed.
+/// A table that sorts when its headers are pressed.
 class _SortedTable extends StatefulWidget {
   const _SortedTable({required this.rows, required this.choosing, required this.loading});
 
@@ -461,7 +461,7 @@ class _SortedTableState extends State<_SortedTable> {
   }
 }
 
-/// A specimen under its name.
+/// A specimen with its name above it.
 class _Specimen extends StatelessWidget {
   const _Specimen(this.name, this.child);
 
@@ -1301,7 +1301,7 @@ class _Dialogs extends StatelessWidget {
   );
 }
 
-/// A start to arrange: tiles where they were put, with holes.
+/// A home screen to arrange: positioned tiles, with gaps.
 class _Board extends StatefulWidget {
   const _Board();
 
@@ -1600,7 +1600,7 @@ class _ContainersState extends State<_Containers> {
   );
 }
 
-/// What a file manager and a desktop of files are made of.
+/// The components file managers and file-based desktops are built from.
 class _Files extends StatefulWidget {
   const _Files();
 
@@ -1865,13 +1865,12 @@ class _FilesState extends State<_Files> {
     );
   }
 
-  /// A press opens, unless things are being chosen: then it ticks.
+  /// Opens an item when pressed, or toggles it during multi-selection.
   void _press(String name) => _selection.active ? _selection.toggle(name) : _say('Opened $name.');
 }
 
-/// A picture behind two pages, drifting as they are swiped: the time over
-/// the veil at the top, a tile on its own fill, and a page of words frosted
-/// over it.
+/// A wallpaper behind two pages, drifting as they're swiped: the time over the
+/// fade at the top, a tile on its own fill, and a frosted page of text over it.
 class _Wallpaper extends StatefulWidget {
   const _Wallpaper();
 
@@ -1934,7 +1933,7 @@ class _WallpaperState extends State<_Wallpaper> {
   }
 }
 
-/// The emoji as a field opens them, and a field to open them from.
+/// The emoji picker as a text field opens it, plus a field to open it from.
 class _Emoji extends StatelessWidget {
   const _Emoji();
 

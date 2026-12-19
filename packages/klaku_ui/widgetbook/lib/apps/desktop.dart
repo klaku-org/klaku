@@ -4,11 +4,11 @@ import 'package:widgetbook/widgetbook.dart';
 
 import 'frame.dart';
 
-/// A screen the desktop fills.
+/// The screen size the desktop fills.
 const _screen = Size(1280, 800);
 
-/// Klaku Desktop: windows open, one in use; one filling the desk; one put
-/// away in the panel; and the desk with nothing open.
+/// Klaku Desktop: open windows with one focused, a maximized window, a
+/// minimized window, and an empty desk.
 final desktop = WidgetbookFolder(
   name: 'Desktop',
   children: [

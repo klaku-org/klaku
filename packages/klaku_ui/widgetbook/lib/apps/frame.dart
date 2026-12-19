@@ -1,14 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-/// A desktop app's window, as its apps open them.
+/// The size of a desktop app's window as it opens.
 const window = Size(360, 560);
 
-/// A phone held upright.
+/// A phone in portrait orientation.
 const phone = Size(400, 800);
 
-/// One screen of an app at [size], the size it is drawn at, ruled round,
-/// and made smaller where the Widgetbook has less room than that.
+/// Shows an app screen at [size], with a border, scaled down where the
+/// Widgetbook has less room.
 Widget framed(Size size, Widget screen) => Builder(
   builder: (context) => Center(
     child: Padding(
@@ -28,9 +28,9 @@ Widget framed(Size size, Widget screen) => Builder(
   ),
 );
 
-/// A press a story does nothing with.
+/// A no-op callback for stories.
 void ignore([Object? _, Object? _]) {}
 
-/// A picture to stand for someone's wallpaper: colour fields, light and
-/// dark, to read words over.
+/// A sample wallpaper: color fields, light and dark, to check text legibility
+/// over.
 const sampleWallpaper = AssetImage('assets/wallpaper.png');

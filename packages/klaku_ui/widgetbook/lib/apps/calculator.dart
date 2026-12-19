@@ -4,8 +4,8 @@ import 'package:widgetbook/widgetbook.dart';
 
 import 'frame.dart';
 
-/// Klaku Calculator's one screen: as it opens, a sum being written, sums
-/// done on the tape, and a sum with no answer.
+/// Klaku Calculator's screen: empty, with a sum being typed, with completed
+/// sums on the tape, and with an invalid sum.
 final calculator = WidgetbookFolder(
   name: 'Calculator',
   children: [
@@ -32,7 +32,7 @@ final calculator = WidgetbookFolder(
   ],
 );
 
-/// [sum] as it is being written, with its answer as it goes.
+/// The state while typing [sum], with its live result.
 CalculatorState _writing(String sum) => CalculatorState(
   sum: sum,
   tape: _tape,
@@ -59,7 +59,7 @@ Widget _calculator(BuildContext context, CalculatorState state) {
   );
 }
 
-/// The view, its field holding the sum in [state].
+/// The calculator view, with its field holding [state]'s sum.
 class _Calculator extends StatefulWidget {
   const _Calculator({required this.state, required this.frameless});
 

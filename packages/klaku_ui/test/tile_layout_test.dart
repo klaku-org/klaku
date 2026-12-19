@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-/// A layout drawn as rows of cells, a letter a tile and a dot a hole: the
-/// cells a letter covers say its place and size.
+/// Builds a layout from rows of cells, one letter per tile and a dot for a gap;
+/// the cells a letter covers give its position and size.
 KTileLayout layout(List<String> rows) {
   final cells = <String, List<(int, int)>>{};
   for (final (y, row) in rows.indexed) {
@@ -23,7 +23,7 @@ KTileLayout layout(List<String> rows) {
   });
 }
 
-/// [l] drawn as [layout] reads it.
+/// Draws [l] in the notation [layout] parses.
 List<String> draw(KTileLayout l) {
   final grid = List.generate(l.rows, (_) => List.filled(l.columns, '.'));
   for (final MapEntry(:key, :value) in l.places.entries) {

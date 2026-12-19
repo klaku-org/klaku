@@ -5,20 +5,20 @@ import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 import '../theme/tone.dart';
 
-/// A short label for [child], shown after the pointer rests on it or on a
-/// long press: what an icon does, and its shortcut if it has one.
+/// A short label for [child], shown after the pointer rests on it or on
+/// long-press: what an icon does, plus its shortcut if it has one.
 ///
-/// Small, square and inverse, so it reads as a label and not a surface.
-/// It hangs a little below [child], centred on it, above it only where
-/// there is no room below, and lets presses through: it never covers what
-/// it names.
-/// [message] is also what a screen reader says for [child].
+/// Small, square and inverse-colored, so it reads as a label rather than a
+/// surface. It appears slightly below [child], centred on it, and only above it
+/// when there's no room below. It lets pointer events through, so it never
+/// blocks what it labels. [message] is also [child]'s screen reader label.
 class KTooltip extends StatelessWidget {
   const KTooltip({required this.message, required this.child, this.shortcut, super.key});
 
   final String message;
 
-  /// Shown after [message], fainter, in the app's language: `Ctrl+N`.
+  /// A keyboard shortcut shown after [message], fainter, localized, e.g.
+  /// `Ctrl+N`.
   final SingleActivator? shortcut;
 
   final Widget child;
@@ -40,8 +40,8 @@ class KTooltip extends StatelessWidget {
     );
   }
 
-  /// Under [child], clear of it by [gap]: the default hangs from its middle,
-  /// over it.
+  /// Positions the tooltip below [child], [gap] away from it. (Flutter's
+  /// default positions it from the child's centre, overlapping it.)
   static Offset _below(TooltipPositionContext context) => positionDependentBox(
     size: context.overlaySize,
     childSize: context.tooltipSize,
@@ -51,7 +51,7 @@ class KTooltip extends StatelessWidget {
     margin: KSpace.s8,
   );
 
-  /// How far the label hangs from what it names.
+  /// The distance between the tooltip and what it labels.
   static const gap = KSpace.s4;
 }
 

@@ -6,8 +6,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-/// What every interactive component promises: it can be named, and the
-/// name is on the node an agent or a screen reader acts on.
+/// The contract every interactive component keeps: it can be given an
+/// identifier, and that identifier is on the semantics node agents and screen
+/// readers act on.
 void main() {
   // Each interactive component, named `it`, with something to do.
   final components = <String, Widget>{

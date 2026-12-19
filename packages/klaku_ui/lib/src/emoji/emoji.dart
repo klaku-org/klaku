@@ -3,26 +3,26 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// An emoji, as Unicode names it: what it types, the version of Unicode's
-/// emoji it came in, and, for a person or a hand, it in each of the five
-/// skin tones.
+/// An emoji per Unicode: the text it types, the Unicode emoji version it was
+/// added in, and, for people and hands, its variants in each of the five skin
+/// tones.
 class KEmoji {
   const KEmoji(this.text, this.name, {this.version = 0, this.tones = const []});
 
   final String text;
 
-  /// Its CLDR name, "waving hand": what a screen reader says.
+  /// Its CLDR name, e.g. "waving hand", which screen readers announce.
   final String name;
 
   final double version;
   final List<KEmoji> tones;
 
-  /// The newest emoji a system with Noto Color Emoji draws for certain, where
-  /// it cannot be asked: the desktop, and Flutter's web build, which falls
-  /// back on it.
+  /// The newest emoji version a system with Noto Color Emoji is guaranteed to
+  /// draw, used where the system can't be asked: the desktop, and Flutter's web
+  /// build, which falls back to that font.
   static const drawnEverywhere = 15.1;
 
-  /// Unicode's groups of emoji, from klaku_ui's assets, read once.
+  /// Unicode's emoji groups, loaded once from klaku_ui's assets.
   static Future<List<KEmojiGroup>> load([AssetBundle? bundle]) {
     if (bundle != null) return _read(bundle);
     return _loaded ??= _read(rootBundle);
@@ -30,12 +30,13 @@ class KEmoji {
 
   static Future<List<KEmojiGroup>>? _loaded;
 
-  /// Those of the groups a field offers: what [drawnEverywhere] reaches.
+  /// The groups text fields offer: limited to what [drawnEverywhere] covers.
   static Future<List<KEmojiGroup>> drawable() =>
       _drawable ??= load().then((groups) => drawableNow = [for (final group in groups) group.upTo(drawnEverywhere)]);
   static Future<List<KEmojiGroup>>? _drawable;
 
-  /// [drawable], once read: shown at once, without waiting a frame.
+  /// [drawable], once loaded, so it can be shown immediately without waiting a
+  /// frame.
   static List<KEmojiGroup>? drawableNow;
 
   // Decoded and read here, not on an isolate as loadString would one this
@@ -57,14 +58,16 @@ class KEmoji {
   String toString() => text;
 }
 
-/// Unicode's groups of emoji, in its order: "Smileys & Emotion", "Flags".
+/// A Unicode emoji group, in Unicode's order, e.g. "Smileys & Emotion",
+/// "Flags".
 class KEmojiGroup {
   const KEmojiGroup(this.name, this.emoji);
 
   final String name;
   final List<KEmoji> emoji;
 
-  /// Only the emoji, and tones, a system that draws up to [version] can.
+  /// This group limited to emoji and tones a system that draws up to [version]
+  /// can show.
   KEmojiGroup upTo(double version) => KEmojiGroup(name, [
     for (final e in emoji)
       if (e.version <= version)
@@ -76,7 +79,7 @@ class KEmojiGroup {
         ),
   ]);
 
-  /// The groups in a list as `tool/emoji.dart` writes it.
+  /// Parses the groups from a list in the format `tool/emoji.dart` writes.
   static List<KEmojiGroup> parse(String list) {
     final groups = <KEmojiGroup>[];
     for (final line in list.split('\n')) {
@@ -111,31 +114,32 @@ class KEmojiGroup {
   ];
 }
 
-/// The emoji chosen last, and the skin tone last chosen for each emoji that
-/// has them, for a [KEmojiPicker] opened from any field: kept while the app
-/// runs, and no longer.
+/// The recently used emoji, and the last skin tone chosen for each emoji that
+/// has tones, for a [KEmojiPicker] opened from any text field. Kept only while
+/// the app runs.
 class KEmojiMemory extends ChangeNotifier {
   KEmojiMemory({this.count = 20});
 
-  /// The one every field's picker shares.
+  /// The instance shared by every text field's picker.
   static final instance = KEmojiMemory();
 
-  /// How many it keeps: two rows of the picker.
+  /// How many recent emoji it keeps: two rows of the picker.
   final int count;
 
-  /// The emoji chosen last, the latest first.
+  /// Recently used emoji, most recent first.
   List<KEmoji> get recent => _recent;
   List<KEmoji> _recent = const [];
 
-  /// The skin tone last chosen for each emoji that has them, by its text.
+  /// The last skin tone chosen for each emoji that has tones, keyed by the base
+  /// emoji's text.
   Map<String, KEmoji> get tones => Map.unmodifiable(_tones);
   final _tones = <String, KEmoji>{};
 
-  /// [emoji] as the picker shows it: in the skin tone last chosen for it.
+  /// [emoji] as the picker shows it: in its last chosen skin tone.
   KEmoji shown(KEmoji emoji) => _tones[emoji.text] ?? emoji;
 
-  /// [emoji] chosen, or one of [of]'s tones, which [of] is shown in from
-  /// then on.
+  /// Records [emoji] as used, or as the chosen tone of [of], which [of] is
+  /// shown in from then on.
   void chose(KEmoji emoji, {KEmoji? of}) {
     if (of != null) _tones[of.text] = emoji;
     _recent = [emoji, ..._recent.where((e) => e.text != emoji.text)].take(count).toList();

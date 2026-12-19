@@ -2,8 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Every view an app gives the Widgetbook, in its `views.dart`, is shown in
-/// its folder under Apps: a screen added without a story fails here.
+/// Checks that every view an app exports to the Widgetbook in its `views.dart`
+/// has a story in its folder under Apps, so a screen added without a story
+/// fails here.
 void main() {
   final apps = Directory('../../../apps')
       .listSync()
@@ -31,7 +32,8 @@ void main() {
   }
 }
 
-/// The public `…View` widgets the files [app]'s `views.dart` exports declare.
+/// The public `…View` widgets declared in the files [app]'s `views.dart`
+/// exports.
 List<String> _views(Directory app) => [
   for (final line in File('${app.path}/lib/views.dart').readAsLinesSync())
     if (RegExp(r"^export '([^']+)'").firstMatch(line) case final export?)

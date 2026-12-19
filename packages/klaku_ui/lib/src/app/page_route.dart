@@ -2,8 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
 
-/// A page that arrives by fading in as it rises a little, and leaves the
-/// same way back. Used by [KApp] for every page it pushes.
+/// A page transition that fades in while rising slightly, and reverses on exit.
+/// [KApp] uses it for every page it pushes.
 class KPageRoute<T> extends PageRoute<T> {
   KPageRoute({required this.builder, super.settings, super.fullscreenDialog});
 
@@ -44,8 +44,8 @@ class KPageRoute<T> extends PageRoute<T> {
   }
 }
 
-/// A [Page] that shows as a [KPageRoute], for a [Navigator] given its pages
-/// as a list.
+/// A [Page] shown as a [KPageRoute], for a [Navigator] given its pages as a
+/// list.
 class KRoutePage<T> extends Page<T> {
   const KRoutePage({required this.child, super.key, super.name, super.arguments, super.restorationId});
 
@@ -55,8 +55,8 @@ class KRoutePage<T> extends Page<T> {
   Route<T> createRoute(BuildContext context) => _PageBasedRoute<T>(this);
 }
 
-/// Built from its page as the page is now, so a navigator given a new page
-/// under the same key shows the new child.
+/// A route built from its page's current state, so a navigator given a new page
+/// with the same key shows the new child.
 class _PageBasedRoute<T> extends KPageRoute<T> {
   _PageBasedRoute(KRoutePage<T> page) : super(settings: page, builder: _childOf);
 

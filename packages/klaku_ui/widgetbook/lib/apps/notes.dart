@@ -4,8 +4,8 @@ import 'package:widgetbook/widgetbook.dart';
 
 import 'frame.dart';
 
-/// Klaku Notes: a note, the list of every note, the settings, and what a
-/// phone asks first.
+/// Klaku Notes: a note, the notes list, the settings, and the phone's storage
+/// permission screen.
 final notes = WidgetbookFolder(
   name: 'Notes',
   children: [
@@ -128,7 +128,7 @@ final _groceries = Note(
   modified: _now.subtract(const Duration(minutes: 5)),
 );
 
-/// The list's notes, oldest first, as a view model gives them.
+/// The list's notes, oldest first, as the view model provides them.
 final _notes = [
   Note(
     id: 'Book club.md',

@@ -9,36 +9,38 @@ import '../theme/theme.dart';
 import '../theme/tone.dart';
 import 'button.dart';
 
-/// A word of what just happened, at the foot of the window, in the opposite
-/// brightness: `Note deleted`, with an [action] to take it back. It goes by
-/// itself after [duration], longer with an action, and waits while the
-/// pointer or the focus is on it; a screen reader hears it as it shows.
+/// A brief notification of what just happened, at the bottom of the window in
+/// the opposite brightness, e.g. `Note deleted`, with an optional [action] to
+/// undo it. It dismisses itself after [duration] (longer with an action), and
+/// waits while the pointer or focus is on it. Screen readers announce it when
+/// it appears.
 ///
-/// Shown with [KToasts.show] (or [showKToast]), one at a time, the next
-/// after the last; over everything in the app, dialogs included, as the
-/// layer it is in is over the navigator: a menu or a popover over the page,
-/// a dialog over those, a toast over a dialog.
+/// Shown with [KToasts.show] (or [showKToast]), one at a time in order, above
+/// everything in the app including dialogs, since its layer is above the
+/// navigator: menus and popovers above the page, dialogs above those, and
+/// toasts above dialogs.
 @immutable
 class KToast {
   const KToast({required this.message, this.action, this.onAction, this.duration});
 
   final String message;
 
-  /// The action's words, lower case as chrome is: `undo`.
+  /// The action's label, lowercase like other chrome text, e.g. `undo`.
   final String? action;
   final VoidCallback? onAction;
 
-  /// How long it shows; four seconds, or eight with an action, so there is
-  /// time to take it.
+  /// How long it shows. Defaults to four seconds, or eight with an action, to
+  /// leave time to use it.
   final Duration? duration;
 
   Duration get shownFor => duration ?? (action == null ? const Duration(seconds: 4) : const Duration(seconds: 8));
 }
 
-/// Shows [toast] in the app [context] is in.
+/// Shows [toast] in [context]'s app.
 void showKToast(BuildContext context, KToast toast) => KToasts.of(context).show(toast);
 
-/// The app's toasts, one at a time: [KApp] sets it over the navigator.
+/// The app's toast host, showing one at a time. [KApp] places it above the
+/// navigator.
 class KToasts extends StatefulWidget {
   const KToasts({required this.child, super.key});
 
@@ -61,13 +63,13 @@ class KToastsState extends State<KToasts> {
   Timer? _after;
   bool _held = false;
 
-  /// Shows [toast] after any before it.
+  /// Queues [toast] after any already showing or queued.
   void show(KToast toast) {
     _queue.add(toast);
     if (_showing == null) _next();
   }
 
-  /// Takes the one showing away.
+  /// Dismisses the toast that's showing.
   void dismiss() {
     _timer?.cancel();
     setState(() => _showing = null);

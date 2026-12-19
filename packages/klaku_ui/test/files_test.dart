@@ -6,9 +6,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-/// What a file manager, a desktop and a start of files are drawn with: the
-/// trail over a title, a sidebar, files as tiles and in a table, a sheet,
-/// holding an empty cell, choosing things, dragging them, a foot bar.
+/// The components file managers, desktops and file-based home screens are built
+/// from: the trail above a title, the sidebar, file tiles and tables, sheets,
+/// long-pressing empty cells, multi-selection, dragging, and the bottom bar.
 void main() {
   group('a trail', () {
     testWidgets('goes to a step, and opens what is in it from its chevron', (tester) async {
@@ -486,7 +486,7 @@ void main() {
   }
 }
 
-/// A picture to show, drawn here: a field under a sky.
+/// Draws an image to display: a field under a sky.
 Future<ImageProvider> _picture() async {
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder);

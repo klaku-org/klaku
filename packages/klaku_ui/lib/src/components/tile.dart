@@ -12,8 +12,8 @@ import 'surface.dart';
 import 'tick.dart';
 import 'wallpaper.dart';
 
-/// How much of a [KGrid] a tile spans, in its cells: four sizes. A medium tile is two cells square, and four small ones fill the
-/// room of one.
+/// How many [KGrid] cells a tile spans, in four sizes. A medium tile is two
+/// cells square, the space of four small ones.
 enum KTileSize {
   small(1, 1),
   medium(2, 2),
@@ -26,18 +26,17 @@ enum KTileSize {
   final int rows;
 }
 
-/// A flat block of colour to press: the shape everything tiled is made of.
-/// A key on a keypad, a folder, an app on a start screen ([KAppTile]).
+/// A flat, pressable block of color: the base shape of everything tiled, e.g. a
+/// keypad key, a folder, or an app on a home screen ([KAppTile]).
 ///
-/// It is set on [swatch]'s paper, or on the sunken surface without one
-/// ([KTone]): what is in it, text, icons, a button, is drawn in that
-/// ground's colours without being told. It has no layout of its own:
-/// [child] fills it, inside [padding].
+/// Set on [swatch]'s paper, or on the sunken surface without one ([KTone]), so
+/// its content (text, icons, a button) automatically uses that background's
+/// colors. It has no layout of its own: [child] fills it, inside [padding].
 ///
-/// Pressing washes it with its ink and presses it in a little; the keyboard
-/// rings it; [selected] tints it with its ink. A right click or long press
-/// asks [onContextMenu] for a menu. A screen reader hears a button, named by
-/// [label] when given, or by what [child] says.
+/// Pressing adds an overlay in its ink and scales it down slightly; keyboard
+/// focus draws a ring; [selected] tints it with its ink. Right-click or
+/// long-press requests a menu from [onContextMenu]. Screen readers announce it
+/// as a button labelled by [label] if given, otherwise by [child]'s semantics.
 class KTile extends StatelessWidget implements KGridItem {
   const KTile({
     required this.child,
@@ -57,16 +56,16 @@ class KTile extends StatelessWidget implements KGridItem {
 
   final Widget child;
 
-  /// The swatch it is coloured with; the sunken surface when null.
+  /// The swatch it's colored with, or the sunken surface when null.
   final KSwatchName? swatch;
 
-  /// What a screen reader says, in place of what [child] says.
+  /// The screen reader label, replacing [child]'s semantics.
   final String? label;
 
   /// See [KPressable.semanticIdentifier].
   final String? semanticIdentifier;
 
-  /// How much of a [KGrid] it spans; nothing outside one.
+  /// How many [KGrid] cells it spans. Ignored outside a grid.
   final KTileSize size;
 
   @override
@@ -78,24 +77,24 @@ class KTile extends StatelessWidget implements KGridItem {
   final EdgeInsetsGeometry padding;
   final VoidCallback? onPressed;
 
-  /// A long press or a long click: something the tile does when held, such
-  /// as a key that clears when held. Takes the place of [onContextMenu]'s
-  /// long press under a finger.
+  /// Called on long-press or long-click, for an action on hold, such as a key
+  /// that clears when held. Replaces [onContextMenu]'s long-press on touch.
   final VoidCallback? onLongPress;
 
-  /// A right click or long press; where, in global coordinates.
+  /// Called on right-click or long-press, with the position in global
+  /// coordinates.
   final ValueChanged<Offset>? onContextMenu;
 
   final bool selected;
 
-  /// Whether it is ticked, while things are being chosen to act on
-  /// together: a box in its top corner, empty or ticked. No box when null,
-  /// as when nothing is being chosen.
+  /// Whether it's checked during multi-selection, shown as a checkbox in its
+  /// top corner. No checkbox when null, i.e. when not in selection mode.
   final bool? checked;
 
   final FocusNode? focusNode;
 
-  /// How much of its swatch lies over the picture, as stained glass.
+  /// The opacity of the swatch over the wallpaper, for the stained glass
+  /// effect.
   static const stained = 0.5;
 
   @override
@@ -150,20 +149,19 @@ class KTile extends StatelessWidget implements KGridItem {
   }
 }
 
-/// An app, a place, a note to open, as a [KTile].
+/// An app, place or note to open, as a [KTile].
 ///
-/// [label] sits at its foot, on the left, on every size: a
-/// small tile's [icon] moves to its top corner to leave the room, and its
-/// name is a size smaller, on two lines where it has two words, rather
-/// than left off and left to be guessed.
+/// [label] sits at the bottom left at every size. On a small tile, [icon] moves
+/// to the top corner to make room, and the name is one size smaller, wrapping
+/// to two lines if it has two words, rather than being omitted.
 ///
-/// [icon], or [image] for another app's, sits in the middle of the tile.
+/// [icon], or [image] for another app's icon, is centred in the tile.
 ///
-/// [child] is what the tile shows live, in place of the icon: the next thing
-/// on a calendar, a note's first lines, what is playing. It is updated in
-/// place; a tile never flips or slides to show something new, which would
-/// draw the eye to every tile at once. [count] is a number of new things,
-/// set large and light at the top end.
+/// [child] is live content shown instead of the icon: the next calendar event,
+/// a note's first lines, what's playing. It updates in place; tiles never flip
+/// or slide to show new content, which would draw attention to every tile at
+/// once. [count] is a number of new items, shown large and light at the top
+/// end.
 class KAppTile extends StatelessWidget implements KGridItem {
   const KAppTile({
     required this.label,
@@ -189,9 +187,8 @@ class KAppTile extends StatelessWidget implements KGridItem {
 
   final String label;
 
-  /// Its colour; where null, the swatch nearest its icon's colour
-  /// ([KPictureSwatch]), stone till that is known and where it has no
-  /// picture.
+  /// The tile color. When null, uses the swatch closest to its icon's color
+  /// ([KPictureSwatch]), or stone until that's known or if there's no image.
   final KSwatchName? swatch;
 
   final KTileSize size;
@@ -204,25 +201,27 @@ class KAppTile extends StatelessWidget implements KGridItem {
 
   final IconData? icon;
 
-  /// An icon as a picture, in place of [icon]: another app's. Where it is
-  /// one colour, as an app's themed icon is, [tintImage] writes it in the
-  /// tile's ink, so it joins the family; off, it is shown as it ships.
+  /// An icon image to use instead of [icon], e.g. another app's. If it's
+  /// single-color, like a themed app icon, [tintImage] draws it in the tile's
+  /// ink so it matches the family; otherwise it's shown as-is.
   final ImageProvider? image;
   final bool tintImage;
 
-  /// The picture its colour is taken from where it has no [swatch]: [image]
-  /// when null. Where [image] is a one-colour layer, the icon in colour.
+  /// The image the tile color is derived from when there's no [swatch].
+  /// Defaults to [image]; when [image] is a single-color layer, the full-color
+  /// icon.
   final ImageProvider? colourImage;
 
-  /// A number of new things, such as unread messages; none when null or zero.
+  /// A count of new items, such as unread messages. Hidden when null or zero.
   final int? count;
 
-  /// What the tile shows live, in place of [icon], on any size but small.
+  /// Live content shown instead of [icon], on any size except small.
   final Widget? child;
 
   final VoidCallback? onPressed;
 
-  /// A right click or long press; where, in global coordinates.
+  /// Called on right-click or long-press, with the position in global
+  /// coordinates.
   final ValueChanged<Offset>? onContextMenu;
 
   final bool selected;
@@ -232,17 +231,16 @@ class KAppTile extends StatelessWidget implements KGridItem {
 
   final FocusNode? focusNode;
 
-  /// The icon's size for a tile of [size]: large enough to read across a
-  /// room on a small tile, and kept modest on a big one, where the room is
-  /// for what it shows.
+  /// The icon size for a tile of [size]: large enough to see across a room on a
+  /// small tile, and modest on large tiles, where the space is for content.
   static double iconSizeFor(KTileSize size) => switch (size) {
     KTileSize.small => 24,
     KTileSize.medium || KTileSize.wide => 32,
     KTileSize.large => 40,
   };
 
-  /// A small tile's name: the caption's size at the label's weight, so it
-  /// holds on stained glass.
+  /// A small tile's name style: caption size at label weight, so it stays
+  /// legible on stained glass.
   static TextStyle smallName(KTypography typography) =>
       typography.caption.copyWith(fontWeight: typography.label.fontWeight);
 
@@ -328,9 +326,9 @@ class KAppTile extends StatelessWidget implements KGridItem {
   }
 }
 
-/// An app's icon on its swatch, small and square, for where the app is a
-/// row rather than a tile: a list of apps, a search result. The glyph or
-/// picture is drawn as [KAppTile] draws it.
+/// An app's icon on its swatch, small and square, for places where the app is a
+/// row rather than a tile: an app list, a search result. The glyph or image is
+/// drawn as [KAppTile] draws it.
 class KAppIcon extends StatelessWidget {
   const KAppIcon({this.swatch, this.icon, this.image, this.tintImage = true, this.colourImage, super.key})
     : assert(icon != null || image != null, 'An app icon needs an icon or a picture.');

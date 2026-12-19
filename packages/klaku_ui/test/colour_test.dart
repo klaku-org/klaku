@@ -4,9 +4,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-/// WCAG's contrast ratio of [a] over [b], [a] laid on [b] first. Written
-/// here again, apart from the tokens' own, so the tokens are checked by
-/// something they did not compute.
+/// The WCAG contrast ratio of [a] composited over [b]. Implemented separately
+/// from the tokens' own version, so the tokens are checked by code they didn't
+/// compute.
 double contrast(Color a, Color b) {
   double luminance(Color c) {
     double channel(double v) => v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4).toDouble();
@@ -18,9 +18,9 @@ double contrast(Color a, Color b) {
   return (max(over, under) + 0.05) / (min(over, under) + 0.05);
 }
 
-/// Accents a person might choose: Klaku's, a sweep of hues, and the
-/// awkward ones (pure yellow, which white cannot be written on; grey, with
-/// no hue; near-black).
+/// Accents a user might choose: Klaku's own, a sweep of hues, and difficult
+/// ones (pure yellow, which white text can't sit on; grey, with no hue;
+/// near-black).
 final accents = <String, Color?>{
   'klaku': null,
   for (var h = 0; h < 360; h += 30) 'hue $h': HSLColor.fromAHSL(1, h.toDouble(), 0.6, 0.5).toColor(),

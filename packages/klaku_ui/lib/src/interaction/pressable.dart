@@ -6,20 +6,20 @@ import 'package:flutter/widgets.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 
-/// Builds what a control draws from the states it is in.
+/// Builds a control from its current states.
 typedef KStatesBuilder = Widget Function(BuildContext context, Set<WidgetState> states);
 
-/// Something to press, drawn by [builder]: the behaviour every Klaku control
+/// A pressable control drawn by [builder]: the behavior every Klaku control
 /// shares, with no look of its own.
 ///
-/// It takes a tap, a click, Enter or Space; is reached by Tab; and tells
+/// It responds to tap, click, Enter and Space; is focusable with Tab; and tells
 /// [builder] which of [WidgetState.hovered], [WidgetState.pressed],
 /// [WidgetState.focused], [WidgetState.selected] and [WidgetState.disabled]
-/// it is in. Focused means focus that should show: by the keyboard, not left
-/// on a control by a click. It is disabled when [onPressed] is null.
+/// apply. Focused means focus that should be visible: from the keyboard, not
+/// focus left on a control by a click. It's disabled when [onPressed] is null.
 ///
-/// Under a finger it answers over at least the density's
-/// [KDensity.minHitSize], whatever it draws.
+/// With touch, its hit area is at least the density's [KDensity.minHitSize],
+/// whatever it draws.
 class KPressable extends StatefulWidget {
   const KPressable({
     required this.builder,
@@ -50,60 +50,62 @@ class KPressable extends StatefulWidget {
   final VoidCallback? onPressed;
   final VoidCallback? onLongPress;
 
-  /// A right click, a long press under a finger, or the menu key: where to
-  /// open a menu, in global coordinates.
+  /// Called on right-click, long-press with touch, or the menu key, with the
+  /// position to open a menu at, in global coordinates.
   final ValueChanged<Offset>? onContextMenu;
 
   final bool selected;
   final FocusNode? focusNode;
   final bool autofocus;
 
-  /// Whether pressing it, or Tab, takes the focus. Off for what must leave
-  /// the focus where it is: a key, or a suggested word, pressed while a
-  /// field is typed in. A screen reader still presses it.
+  /// Whether pressing it, or tabbing to it, takes focus. False for controls
+  /// that must leave focus where it is, such as a key or a suggestion pressed
+  /// while typing in a field. Screen readers can still press it.
   final bool takesFocus;
 
-  /// What a screen reader says, when what is drawn does not say it: an icon.
+  /// The screen reader label, when what's drawn doesn't convey it (e.g. an
+  /// icon).
   final String? semanticLabel;
 
-  /// A name for it that stays the same from frame to frame, for a test or
-  /// an agent to find it by: `key.7`. A screen reader does not say it.
+  /// A stable identifier, constant across frames, for tests and agents to find
+  /// it by, e.g. `key.7`. Not announced by screen readers.
   final String? semanticIdentifier;
 
-  /// Whether a screen reader calls it a button; false for a control that
-  /// says what it is itself, such as a checkbox.
+  /// Whether screen readers announce it as a button. False for controls that
+  /// announce their own role, such as checkboxes.
   final bool semanticsButton;
   final bool? semanticsChecked;
   final bool? semanticsToggled;
 
-  /// Whether a screen reader hears it as one of a group, of which one is
-  /// chosen: a radio button.
+  /// Whether screen readers announce it as part of a single-choice group, like
+  /// a radio button.
   final bool semanticsInGroup;
 
-  /// Whether a screen reader hears it as a link, where it goes somewhere.
+  /// Whether screen readers announce it as a link, for controls that navigate.
   final bool semanticsLink;
 
-  /// What a screen reader calls it, where a button is not it: a tab. A tab
-  /// says whether it is [selected] either way.
+  /// The semantic role, when it isn't a button, e.g. a tab. A tab announces
+  /// whether it's [selected] either way.
   final SemanticsRole? semanticsRole;
 
-  /// What a screen reader hears it is at: `Working`, while a press runs.
+  /// The value screen readers announce, e.g. `Working` while a press is
+  /// running.
   final String? semanticsValue;
 
-  /// Whether it is still reached by Tab while disabled, pressing it doing
-  /// nothing: for a control that says why it is disabled, which the
-  /// keyboard must reach to hear, as WAI-ARIA's aria-disabled is.
+  /// Whether it stays focusable with Tab while disabled (pressing it does
+  /// nothing). For controls that explain why they're disabled, which keyboard
+  /// users must be able to reach, like WAI-ARIA's aria-disabled.
   final bool focusableWhenDisabled;
 
-  /// More about it, which a screen reader reads after its name: why it is
+  /// Extra information screen readers read after the label, such as why it's
   /// disabled.
   final String? semanticsHint;
 
-  /// The pointer over it; a click pointer when enabled, by default.
+  /// The mouse cursor over it. Defaults to a click cursor when enabled.
   final MouseCursor? mouseCursor;
 
-  /// Whether to grow to the density's least hit size. Off for a control
-  /// that sizes itself for touch already, such as a list row.
+  /// Whether to expand to the density's minimum hit size. False for controls
+  /// already sized for touch, such as list rows.
   final bool enlargeHitArea;
 
   @override
@@ -250,11 +252,11 @@ class _KPressableState extends State<KPressable> {
   }
 }
 
-/// A ring around [child] while [visible], in the theme's focus colour: what
-/// shows where the keyboard is.
+/// A focus ring around [child] while [visible], in the theme's focus color,
+/// showing where keyboard focus is.
 ///
-/// Drawn just outside [child]'s edge, or just inside where [inset], for a
-/// child that fills to an edge that would clip it, such as a list row.
+/// Drawn just outside [child]'s edge, or just inside with [inset], for children
+/// that fill to an edge that would clip it, such as list rows.
 class KFocusRing extends StatelessWidget {
   const KFocusRing({
     required this.visible,
@@ -287,7 +289,7 @@ class KFocusRing extends StatelessWidget {
   }
 }
 
-/// A control's states, read as a builder needs them.
+/// Convenience getters for a control's states.
 extension KStates on Set<WidgetState> {
   bool get isDisabled => contains(WidgetState.disabled);
   bool get isFocused => contains(WidgetState.focused);

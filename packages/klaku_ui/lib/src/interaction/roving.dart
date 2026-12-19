@@ -1,29 +1,29 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// Builds a group's items, each focused by the node [focusNodeFor] gives
+/// Builds a group's items, each focused through the node [focusNodeFor] returns
 /// for its index.
 typedef KRovingBuilder = Widget Function(BuildContext context, FocusNode Function(int index) focusNodeFor);
 
-/// A group of items the keyboard reaches as one, as WAI-ARIA's radio group
-/// and toolbar are: Tab stops once, on the [active] item (the chosen one,
-/// or the first), and leaves the group with the next Tab; the arrow keys
-/// move along it, mirrored right to left, and wrap; Home and End go to its
-/// ends. Where [onMove] is given, it is told of each item moved to, which a
-/// choice chooses as it is reached; otherwise moving only moves the focus,
-/// and the Tab stop follows it.
+/// A group of items the keyboard reaches as one control, following WAI-ARIA's
+/// radio group and toolbar patterns. Tab stops once, on the [active] item (the
+/// selected one, or the first), and the next Tab leaves the group. Arrow keys
+/// move through it (mirrored in right-to-left layouts) and wrap; Home and End
+/// go to its ends. If [onMove] is given, it's called for each item moved to, so
+/// a choice selects as it's reached; otherwise moving only moves focus, and the
+/// Tab stop follows it.
 ///
-/// It has no look and no semantics of its own; [builder] draws the items,
-/// each with the focus node it is given.
+/// It has no look or semantics of its own; [builder] draws the items, each with
+/// the focus node it's given.
 class KRovingGroup extends StatefulWidget {
   const KRovingGroup({required this.length, required this.builder, this.active, this.onMove, super.key});
 
   final int length;
 
-  /// The chosen item, where the Tab stop is; the first where null.
+  /// The selected item, which holds the Tab stop. The first item when null.
   final int? active;
 
-  /// Each item moved to by the keys.
+  /// Called with each item moved to by the arrow keys.
   final ValueChanged<int>? onMove;
 
   final KRovingBuilder builder;
@@ -35,7 +35,7 @@ class KRovingGroup extends StatefulWidget {
 class _KRovingGroupState extends State<KRovingGroup> {
   final _nodes = <FocusNode>[];
 
-  /// Where the Tab stop is when nothing is chosen: the last item focused.
+  /// The Tab stop when nothing is selected: the last focused item.
   int _last = 0;
 
   int get _stop {

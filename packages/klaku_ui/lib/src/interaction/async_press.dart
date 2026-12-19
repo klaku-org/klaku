@@ -4,27 +4,24 @@ import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
 
-/// What a button does when pressed: at once, or, returning a future, over
-/// time, as saving or fetching does.
+/// A press handler: runs immediately, or returns a future for longer actions
+/// like saving or fetching.
 typedef KPressCallback = FutureOr<void> Function();
 
-/// A press that may take a while: while the future [onPressed] returns
-/// runs, another press does nothing, and once it has run for
-/// [KMotion.busyDelay] [builder] is told it is busy, to show it. A quick
-/// one never shows, so nothing flickers. What the future throws is
-/// reported, as an uncaught error would be, and the press is free again.
-/// While a dialog it opened is over it, it does not show it is busy: what
-/// it waits on is the dialog, which is in plain view.
-///
-/// After `RefreshIndicator`, which holds its indicator until the future
-/// its `onRefresh` returns completes.
+/// A press that may take a while. While the future [onPressed] returns is
+/// running, further presses are ignored, and once it has run for
+/// [KMotion.busyDelay], [builder] is told it's busy so it can show that. Quick
+/// actions never show a busy state, so nothing flickers. Errors from the future
+/// are reported like uncaught errors, and the press becomes available again.
+/// While a dialog it opened is showing, it doesn't show as busy: it's waiting
+/// on the dialog, which is plainly visible.
 class KAsyncPress extends StatefulWidget {
   const KAsyncPress({required this.onPressed, required this.builder, super.key});
 
   final KPressCallback? onPressed;
 
-  /// Builds the button, given what pressing it does (null when it is
-  /// disabled) and whether it is busy.
+  /// Builds the button, given the press handler (null when disabled) and
+  /// whether it's busy.
   final Widget Function(BuildContext context, VoidCallback? onPressed, bool busy) builder;
 
   @override

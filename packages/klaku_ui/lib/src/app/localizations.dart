@@ -2,23 +2,23 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// How long ago something was, counted, before it is put into words: what
-/// [KLocalizations.ago] words in each language.
+/// A relative time as counted before formatting, which [KLocalizations.ago]
+/// formats in each language.
 sealed class KAgo {
   const KAgo();
 }
 
-/// Under a minute, or a time ahead from a clock out of step.
+/// Less than a minute ago, or in the future because of clock skew.
 class KJustNow extends KAgo {
   const KJustNow();
 }
 
-/// The day before today, by the calendar.
+/// The previous calendar day.
 class KYesterday extends KAgo {
   const KYesterday();
 }
 
-/// [count] of [unit] ago.
+/// [count] [unit]s ago.
 class KAgoCount extends KAgo {
   const KAgoCount(this.count, this.unit);
 
@@ -28,60 +28,59 @@ class KAgoCount extends KAgo {
 
 enum KAgoUnit { minute, hour, day, week, month, year }
 
-/// Every word the design system shows or a screen reader hears, in the
-/// language of the app: English, and German. A word chrome sets in lower
-/// case is lower case in English and as German writes it in German, where
-/// nouns are capitalised: lower case is chosen for each word in each
-/// language, never made by `toLowerCase`.
+/// Every string the design system displays or announces to screen readers, in
+/// the app's language: English or German. Words the chrome shows in lowercase
+/// are lowercase in English and follow German capitalization in German, where
+/// nouns are capitalized: lowercase is chosen per word per language, never
+/// applied with `toLowerCase`.
 ///
-/// [KApp] gives every app these, and Flutter's own words, in both; an app's
-/// own words are its own.
+/// [KApp] provides these, plus Flutter's own strings, in both languages; each
+/// app provides its own strings.
 @immutable
 abstract class KLocalizations {
   const KLocalizations();
 
-  /// The languages there are words for.
+  /// The supported languages.
   static const supportedLocales = [Locale('en'), Locale('de')];
 
   static const LocalizationsDelegate<KLocalizations> delegate = _KLocalizationsDelegate();
 
-  /// The words for the app [context] is in; English where there are none,
-  /// as in a test with no app.
+  /// The strings for [context]'s app. Falls back to English when there are
+  /// none, as in a test without an app.
   static KLocalizations of(BuildContext context) =>
       Localizations.of<KLocalizations>(context, KLocalizations) ?? const KLocalizationsEn();
 
-  /// A button whose action is under way, as a screen reader hears it.
+  /// Screen reader value for a button whose action is in progress.
   String get working;
 
-  /// The menu a row of commands folds into where they do not all fit:
-  /// lower case in English.
+  /// The menu that overflowing commands fold into. Lowercase in English.
   String get more;
 
-  /// Close a window, a dialog, a panel.
+  /// Close a window, dialog or panel.
   String get close;
 
-  /// Back to the screen this one was opened from.
+  /// Go back to the screen this one was opened from.
   String get back;
 
-  /// What pressing behind a dialog does: a screen reader's name for it.
+  /// Screen reader label for the area behind a dialog, which dismisses it.
   String get dismiss;
 
-  /// The way out of a question: a dialog's.
+  /// A dialog's cancel button.
   String get cancel;
 
-  /// The way out of a question asked in place: lower case in English.
+  /// The cancel option of an inline confirmation. Lowercase in English.
   String get keep;
 
-  /// Empty a field.
+  /// Clear a field.
   String get clear;
 
-  /// A search field's placeholder: lower case in English.
+  /// A search field's placeholder. Lowercase in English.
   String get search;
 
-  /// A step done, as a screen reader hears it.
+  /// Screen reader label for a completed step.
   String get done;
 
-  /// The rule between two panes, as a screen reader hears it.
+  /// Screen reader label for the divider between two panes.
   String get divider;
 
   String get minimize;
@@ -104,55 +103,52 @@ abstract class KLocalizations {
   String get doneArranging;
   String get unpin;
 
-  /// What a trail of the places above a screen is called: a screen
-  /// reader's name for it.
+  /// Screen reader label for a trail of the places above a screen.
   String get path;
 
-  /// The menu of what is in a place, opened from its step in a trail: a
-  /// screen reader's name for its button.
+  /// Screen reader label for a trail step's chevron button, which opens a menu
+  /// of [place]'s contents.
   String contentsOf(String place);
 
-  /// The button a trail too long for its line keeps the places between
-  /// its ends behind: a screen reader's name for it.
+  /// Screen reader label for the ellipsis button that a long trail collapses
+  /// its middle steps into.
   String get placesBetween;
 
-  /// The panel of emoji a field opens on Ctrl+.: a screen reader's name
-  /// for it.
+  /// Screen reader label for the emoji picker a text field opens with Ctrl+.
   String get emoji;
 
-  /// The button that folds a window's sidebar away, and the one that
-  /// brings it back.
+  /// Labels for the buttons that hide and show a window's sidebar.
   String get hideSidebar;
   String get showSidebar;
 
-  /// What holding an empty spot on a board offers.
+  /// The action offered when long-pressing an empty spot on a board.
   String get addHere;
 
-  /// How many things are chosen to act on together: `3 selected`.
+  /// The number of items selected for a bulk action, e.g. `3 selected`.
   String selectedCount(int count);
 
-  /// Leave choosing things to act on.
+  /// Exit multi-selection.
   String get clearSelection;
 
-  /// What a screen reader hears as choosing ends.
+  /// Screen reader announcement when multi-selection ends.
   String get selectionCleared;
 
-  /// Something not yet there, being fetched or read: a screen reader's
-  /// name for the dots running meanwhile.
+  /// Screen reader label for the loading dots shown while something is fetched
+  /// or read.
   String get loading;
 
-  /// A column's header, as a screen reader hears what pressing it does.
+  /// Screen reader label for a column header, describing what pressing it does.
   String sortBy(String column);
 
-  /// Which way a column is sorted, as a screen reader hears it.
+  /// Screen reader labels for a column's sort direction.
   String get ascending;
   String get descending;
 
-  /// The edge of a column's header that is dragged to make it wider.
+  /// Screen reader label for a column header's resize handle.
   String widthOf(String column);
 
-  /// The names of keys, as this language prints them on a keyboard: for a
-  /// shortcut's label ([shortcut]).
+  /// Key names as printed on keyboards in this language, for formatting
+  /// shortcuts ([shortcut]).
   String get keyControl;
   String get keyShift;
   String get keyAlt;
@@ -168,9 +164,9 @@ abstract class KLocalizations {
   String get keyPageDown;
   String get keyInsert;
 
-  /// A shortcut as it is shown beside what it does: `Ctrl+Shift+N`, and
-  /// `Strg+Umschalt+N` in German; on a Mac `⌃ ⇧ N`, its modifiers'
-  /// symbols, as a menu sets a shortcut beside its command.
+  /// A shortcut as shown next to its command: `Ctrl+Shift+N`, or
+  /// `Strg+Umschalt+N` in German; on macOS, the modifier symbols `⌃ ⇧ N`, as
+  /// macOS menus show shortcuts.
   String shortcut(SingleActivator activator, {TargetPlatform? platform}) {
     final mac = switch (platform ?? defaultTargetPlatform) {
       TargetPlatform.macOS || TargetPlatform.iOS => true,
@@ -217,18 +213,19 @@ abstract class KLocalizations {
     ].join('+');
   }
 
-  /// A tile with [count] new things: `Messages, 2 new`.
+  /// Screen reader label for a tile with [count] new items, e.g.
+  /// `Messages, 2 new`.
   String withNew(String label, int count);
 
-  /// [ago] in words: `5 minutes ago`.
+  /// Formats [ago], e.g. `5 minutes ago`.
   String ago(KAgo ago);
 
-  /// A day as a home screen shows it under the time, its weekday and
-  /// date: `monday 14 december`, lower case in English.
+  /// A date as a home screen shows it under the time, with weekday and date,
+  /// e.g. `monday 14 december`. Lowercase in English.
   String day(DateTime day);
 }
 
-/// English.
+/// English strings.
 class KLocalizationsEn extends KLocalizations {
   const KLocalizationsEn();
 
@@ -368,7 +365,7 @@ class KLocalizationsEn extends KLocalizations {
   ];
 }
 
-/// German.
+/// German strings.
 class KLocalizationsDe extends KLocalizations {
   const KLocalizationsDe();
 
@@ -535,10 +532,9 @@ class _KLocalizationsDelegate extends LocalizationsDelegate<KLocalizations> {
   bool shouldReload(_KLocalizationsDelegate old) => false;
 }
 
-/// Flutter's own words, which the widgets layer asks for in every language
-/// an app supports: its English, which says which way text runs, left to
-/// right in both. The design system's words, which a person reads, are
-/// [KLocalizations]'.
+/// Flutter's own widgets-layer strings, which it requests for every language an
+/// app supports. Provides Flutter's English strings for both languages, since
+/// both are left-to-right. The user-facing strings are [KLocalizations]'.
 class KWidgetsLocalizationsDelegate extends LocalizationsDelegate<WidgetsLocalizations> {
   const KWidgetsLocalizationsDelegate();
 

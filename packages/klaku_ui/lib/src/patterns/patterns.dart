@@ -9,13 +9,13 @@ import '../foundation/metrics.dart';
 import '../interaction/async_press.dart';
 import '../theme/theme.dart';
 
-/// A setting whose control goes under its name, ruled off as a row is: a
-/// colour to choose, a size, anything wider than a switch. A setting that
-/// is on or off is a [KListRow] with a [KSwitch], the whole row pressed.
+/// A setting with its control below its name, divided like a list row: a color
+/// picker, a size, anything wider than a switch. An on/off setting is a
+/// [KListRow] with a [KSwitch] instead, the whole row pressable.
 ///
-/// On the margin, as every row's words are; [description] under the title
-/// where the title does not say it all, both set as a [KListRow]'s name and
-/// line are, so a setting and a row beside it read as one list.
+/// Aligned to the margin like every row's text. [description] goes under the
+/// title when the title doesn't say it all, both styled like a [KListRow]'s
+/// name and detail line, so settings and rows read as one list.
 class KSetting extends StatelessWidget {
   const KSetting({required this.title, required this.child, this.description, super.key});
 
@@ -48,10 +48,10 @@ class KSetting extends StatelessWidget {
   }
 }
 
-/// One step of setting something up: its [number] in the accent and its
-/// [title], large and light; what it asks, in [body]; and the [action] that
-/// does it. [done] ticks it, and a screen reader hears so. The step to do
-/// now gives its action the primary button; the rest, secondary.
+/// One setup step: its [number] in the accent and its [title], large and light;
+/// what it asks, in [body]; and the [action] that does it. [done] checks it
+/// off, and screen readers announce that. The current step's action is a
+/// primary button; the others are secondary.
 class KStep extends StatelessWidget {
   const KStep({
     required this.number,
@@ -105,12 +105,13 @@ class KStep extends StatelessWidget {
   }
 }
 
-/// A question asked where the thing is, rather than in a dialog over it:
-/// `Forget “klaku”?`, with a way out and a way on. For what is small and
-/// can be asked in a line; a dialog ([showKConfirm]) for what needs saying.
+/// A confirmation asked inline, next to the thing itself rather than in a
+/// dialog over it, e.g. `Forget “klaku”?`, with cancel and confirm buttons. For
+/// small questions that fit in a line; use a dialog ([showKConfirm]) for
+/// anything needing explanation.
 ///
-/// [danger] makes the way on a danger button. Where it must leave the
-/// focus in a field, as a keyboard's does, [takesFocus] is off.
+/// [danger] makes the confirm button a danger button. Where focus must stay in
+/// a field, as on a keyboard, set [takesFocus] to false.
 class KConfirmInline extends StatelessWidget {
   const KConfirmInline({
     required this.question,
@@ -125,19 +126,19 @@ class KConfirmInline extends StatelessWidget {
 
   final String question;
 
-  /// Lower case, as chrome is: `forget`.
+  /// The confirm label, lowercase like other chrome text, e.g. `forget`.
   final String confirmLabel;
 
-  /// The way out; `keep`, in the app's language, when null.
+  /// The cancel label. Defaults to the localized `keep`.
   final String? cancelLabel;
 
-  /// True for the way on, false for the way out.
+  /// Called with true for confirm, false for cancel.
   final ValueChanged<bool> onAnswer;
 
   final bool danger;
   final bool takesFocus;
 
-  /// The buttons' are this and `.confirm`, `.cancel`.
+  /// The buttons get this plus `.confirm` and `.cancel`.
   final String? semanticIdentifier;
 
   @override
@@ -176,10 +177,10 @@ class KConfirmInline extends StatelessWidget {
   }
 }
 
-/// A control in a form, with its [label] over it, [help] under it, and,
-/// once a field is left wrong, [error] in place of the help, which says
-/// what to do. The label is strong and short, as a row's title; the help
-/// and the error the small print.
+/// A form control with its [label] above it and [help] below it. Once a field
+/// has been left with an invalid value, [error] replaces the help and should
+/// say how to fix it. The label is bold and short, like a row's title; the help
+/// and error are small print.
 class KField extends StatelessWidget {
   const KField({required this.label, required this.child, this.help, this.error, super.key});
 
@@ -216,18 +217,18 @@ class KField extends StatelessWidget {
   }
 }
 
-/// A screen that asks leave before an app can do its work: what it needs,
-/// why, and the one way to say yes, as an app that keeps its files where
-/// other apps can reach them asks for storage. The question is the
-/// screen's: [title] large and light, [reason] under it, muted, and
-/// [action] the primary button, all centred in the room.
+/// A screen asking for a permission before an app can work: what it needs, why,
+/// and one button to grant it, e.g. an app that stores files where other apps
+/// can reach them asking for storage access. The question fills the screen:
+/// [title] large and light, [reason] below it, muted, and [action] as the
+/// primary button, all centred.
 class KAsk extends StatelessWidget {
   const KAsk({required this.title, required this.reason, required this.action, required this.onAction, super.key});
 
   final String title;
   final String reason;
 
-  /// The button's words: `Allow access`.
+  /// The button label, e.g. `Allow access`.
   final String action;
   final KPressCallback? onAction;
 

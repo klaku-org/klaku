@@ -4,10 +4,11 @@ import '../foundation/icons.g.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 
-/// A checkbox's box, drawn for a thing chosen to act on with others, which
-/// is pressed as a whole: a tile's corner, a row's start. Filled with the
-/// accent and ticked when [checked]; an empty box when not; filled with a
-/// dash when null, for a box that ticks all of some already ticked.
+/// A checkbox box for an item selected for a bulk action, where the whole item
+/// is the press target: a tile's corner, a row's start. Filled with the accent
+/// and checked when [checked] is true, empty when false, and filled with a dash
+/// when null (indeterminate), for a select-all box when some items are
+/// selected.
 class Tick extends StatelessWidget {
   const Tick({required this.checked, super.key});
 

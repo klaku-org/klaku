@@ -8,9 +8,8 @@ import 'package:widgetbook/widgetbook.dart';
 
 import 'frame.dart';
 
-/// Klaku Files: a folder open on a phone, as tiles or a list; the desktop
-/// folder as a phone's home; what can be added to a folder; and Files in a
-/// window on the desktop.
+/// Klaku Files: a folder on a phone as tiles or a list, the desktop folder as a
+/// phone's home screen, the add sheet, and Files in a desktop window.
 final files = WidgetbookFolder(
   name: 'Files',
   children: [
@@ -179,7 +178,7 @@ FolderView _view(FolderState state, {ValueChanged<FolderLook>? onLook, KSelectio
   onTrash: ignore,
 );
 
-/// A folder with two things in it chosen.
+/// A folder with two items selected.
 class _Choosing extends StatefulWidget {
   const _Choosing({required this.state});
 
@@ -264,8 +263,8 @@ FolderState _lisbon(FolderLook look) => FolderState(
   ],
 );
 
-/// A picture to show on a tile, drawn rather than shipped, as the
-/// Widgetbook has no pictures of its own.
+/// An image drawn in code for tiles, since the Widgetbook ships no images of
+/// its own.
 class _Picture extends ImageProvider<_Picture> {
   const _Picture.field() : harbour = false;
   const _Picture.harbour() : harbour = true;
@@ -319,7 +318,7 @@ class _Picture extends ImageProvider<_Picture> {
   int get hashCode => harbour.hashCode;
 }
 
-/// A window of Files on the desktop, as big as one opens.
+/// The size of a newly opened Files window on the desktop.
 const _desk = Size(1024, 680);
 
 Widget _window(BuildContext context, FolderState Function(FolderLook look) state, {bool sidebarOpen = true}) {
@@ -334,7 +333,7 @@ Widget _window(BuildContext context, FolderState Function(FolderLook look) state
   return framed(_desk, _SortedWindow(state: state(look), frameless: frameless, sidebarOpen: sidebar));
 }
 
-/// A window whose table sorts as its headers are pressed.
+/// A window whose table sorts when its headers are pressed.
 class _SortedWindow extends StatefulWidget {
   const _SortedWindow({required this.state, required this.frameless, this.sidebarOpen = true});
 
@@ -400,7 +399,7 @@ class _SortedWindowState extends State<_SortedWindow> {
   }
 }
 
-/// The trail above a folder in a Linux home.
+/// The trail above a folder in a Linux home folder.
 const _homeTrail = [
   Crumb(name: 'Home', path: '~', folders: ['Desktop', 'Documents', 'Downloads', 'Music', 'Pictures']),
 ];
@@ -417,7 +416,7 @@ const _places = [
   Place(name: 'Sandisk 32 GB', path: '/run/media/sandisk', kind: PlaceKind.device, removable: true),
 ];
 
-/// What is on a desktop lived with.
+/// A typical desktop folder in everyday use.
 final _desktop = <Entry>[
   TextEntry(
     name: 'Groceries.md',
@@ -454,8 +453,8 @@ final _desktop = <Entry>[
 FolderState _desktopFolder(FolderLook look) =>
     FolderState(name: 'Desktop', trail: _homeTrail, entries: _desktop, look: look);
 
-/// The apps on the phone, by name; Phone, Messages and Camera are on the
-/// desktop already.
+/// The phone's apps, by name. Phone, Messages and Camera are already on the
+/// desktop.
 const _apps = [
   InstalledApp(id: 'org.example.calculator/.Calculator', label: 'Calculator'),
   InstalledApp(id: 'org.example.calendar/.Calendar', label: 'Calendar'),

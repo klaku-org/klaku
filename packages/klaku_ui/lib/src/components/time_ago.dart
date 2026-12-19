@@ -6,14 +6,14 @@ import 'package:flutter/widgets.dart';
 
 import '../app/localizations.dart';
 
-/// How long ago [then] was, counted as people say it: just now, minutes or
-/// hours, yesterday, days, weeks, months, years. [KLocalizations.ago] puts
-/// it in words. Every app counts a time gone by this way.
+/// How long ago [then] was, in the units people use: just now, minutes, hours,
+/// yesterday, days, weeks, months, years. [KLocalizations.ago] formats it as
+/// text. Every app uses this for elapsed time.
 ///
-/// Under a day it counts the time gone by; past that, calendar days in local
-/// time, so a note from last night is yesterday's this morning however few
-/// hours ago that was, once it is more than a day. A time ahead of [now],
-/// from a clock out of step, is just now.
+/// Under a day, it measures elapsed time; beyond that, calendar days in local
+/// time, so a note from last night is yesterday this morning, however few hours
+/// ago that was, once it's over a day old. A time after [now], from a clock out
+/// of sync, counts as just now.
 KAgo agoOf(DateTime then, DateTime now) {
   final elapsed = now.difference(then);
   if (elapsed.inMinutes < 1) return const KJustNow();
@@ -37,15 +37,15 @@ KAgo agoOf(DateTime then, DateTime now) {
   return KAgoCount(months ~/ 12, KAgoUnit.year);
 }
 
-/// [agoOf] in English: "Just now", "5 minutes ago", "Yesterday", "3 weeks
-/// ago". [KTimeAgo] words it in the app's language.
+/// [agoOf] formatted in English, e.g. "Just now", "5 minutes ago", "Yesterday",
+/// "3 weeks ago". [KTimeAgo] formats it in the app's language.
 String timeAgo(DateTime then, DateTime now) => const KLocalizationsEn().ago(agoOf(then, now));
 
-/// [time] as [timeAgo] words it, kept current: "Just now" becomes "1 minute
-/// ago" without anything above it rebuilding.
+/// Shows [time] as [timeAgo] formats it, kept up to date: "Just now" becomes "1
+/// minute ago" without rebuilding anything above it.
 ///
-/// Drawn as a [Text] in the ambient style, or by [builder], for when the
-/// words go into a longer line, such as a row's subtitle:
+/// Drawn as a [Text] in the ambient style, or with [builder] when the text is
+/// part of a longer line, such as a row's subtitle:
 ///
 /// ```dart
 /// KTimeAgo(note.modified, builder: (context, ago) => Text('$ago · $preview'))
@@ -68,8 +68,8 @@ class KTimeAgo extends StatelessWidget {
 
 final _clock = _MinuteClock();
 
-/// The time, moved on each minute while anything shows it: one timer for
-/// every [KTimeAgo] on screen, and none when there are none.
+/// The current time, updated every minute while anything displays it: one timer
+/// shared by every [KTimeAgo] on screen, and none when there are none.
 class _MinuteClock extends ChangeNotifier implements ValueListenable<DateTime> {
   Timer? _timer;
 

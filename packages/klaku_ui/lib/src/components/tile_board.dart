@@ -17,19 +17,19 @@ import 'surface.dart';
 import 'tile.dart';
 import 'tile_layout.dart';
 
-/// Whether a [KTileBoard] is being arranged, and which of its tiles is
-/// picked up to be moved, resized or unpinned.
+/// Tracks whether a [KTileBoard] is being arranged, and which tile is picked up
+/// to move, resize or unpin.
 class KTileBoardController extends ChangeNotifier {
   bool _editing = false;
   String? _picked;
 
   bool get editing => _editing;
 
-  /// The tile picked up; none while arranging after one was unpinned.
+  /// The picked-up tile. Null while arranging after a tile was unpinned.
   String? get picked => _picked;
 
-  /// Starts arranging, with [id] picked up: what holding a tile does, and
-  /// what a menu's "Arrange" should.
+  /// Starts arranging with [id] picked up, as long-pressing a tile does, and as
+  /// a menu's Arrange item should.
   void edit([String? id]) {
     _editing = true;
     _picked = id;
@@ -43,7 +43,7 @@ class KTileBoardController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Stops arranging: a tap outside the tiles, Back, Home, Escape.
+  /// Stops arranging: on a tap outside the tiles, Back, Home or Escape.
   void done() {
     if (!_editing) return;
     _editing = false;
@@ -52,31 +52,30 @@ class KTileBoardController extends ChangeNotifier {
   }
 }
 
-/// Tiles where someone put them, and the arranging of them: a start
+/// Tiles positioned where the user placed them, with arranging support: a home
 /// screen.
 ///
-/// It lays out [layoutOf] for as many columns of [cell] as its width has
-/// room for, in square cells, holes and all, and draws each tile with
-/// [tileBuilder]. Tiles open as they do anywhere until one is held: then
-/// the board is being arranged ([KTileBoardController.editing]). The tiles
-/// step back, the held one comes forward and follows the finger, and the
-/// others make way for it, pushed down as [KTileLayout.moved] pushes them,
-/// once it has rested over a cell for a moment, so they do not jump about
-/// as it passes over them. Let go, it is set down, and [onArranged] is
-/// given the layout it leaves. Near the top or foot of what scrolls, the
-/// board scrolls.
+/// Lays out [layoutOf] for as many [cell]-sized columns as fit the width, in
+/// square cells including empty ones, and builds each tile with [tileBuilder].
+/// Tiles open normally until one is long-pressed; then the board enters arrange
+/// mode ([KTileBoardController.editing]). Tiles recede, the held one lifts and
+/// follows the finger, and once it rests over a cell for a moment, the others
+/// move out of its way, pushed down as [KTileLayout.moved] pushes them (the
+/// delay stops them jumping around as it passes over). On release it's placed,
+/// and [onArranged] receives the resulting layout. Near the top or bottom of
+/// the scroll view, the board scrolls.
 ///
-/// While arranging, the cells show faintly; a tile is picked up by a tap
-/// and moved by a drag, at once, with no hold. The picked one has two
-/// corners: unpin at the top ([onRemove]) and resize at the foot, to
-/// the next of [sizes] ([onResize]). A tap on it again, or a right click on
-/// any, asks [onMenu] for its menu. A tap on an empty cell is done; what
-/// is around the board should be done on a tap too ([KTileBoardController.done]).
+/// While arranging, cells are shown faintly; a tap picks up a tile and a drag
+/// moves it immediately, with no hold. The picked tile has two corner buttons:
+/// unpin at the top ([onRemove]) and resize at the bottom, cycling through
+/// [sizes] ([onResize]). Tapping it again, or right-clicking any tile, requests
+/// its menu from [onMenu]. Tapping an empty cell ends arranging; whatever
+/// surrounds the board should also end it on tap ([KTileBoardController.done]).
 ///
-/// From the keyboard, while arranging: the arrows move the picked tile a
-/// cell, Delete unpins it, Escape or Enter is done. A screen reader is
-/// offered "Move up", "Move down", "Move left" and "Move right" on every
-/// tile, arranging or not.
+/// Keyboard, while arranging: arrow keys move the picked tile one cell, Delete
+/// unpins it, Escape or Enter ends arranging. Screen readers get Move up, Move
+/// down, Move left and Move right actions on every tile, whether arranging or
+/// not.
 class KTileBoard extends StatefulWidget {
   const KTileBoard({
     required this.layoutOf,
@@ -93,71 +92,74 @@ class KTileBoard extends StatefulWidget {
     super.key,
   });
 
-  /// The tiles' places on a grid as many columns wide as given.
+  /// The tile positions on a grid with the given number of columns.
   final KTileLayout Function(int columns) layoutOf;
 
-  /// A tile, by its id in the layout: a [KAppTile], whose own presses work
-  /// until the board is being arranged.
+  /// Builds a tile by its layout id: a [KAppTile], whose own press handlers
+  /// work until the board enters arrange mode.
   final Widget Function(BuildContext context, String id) tileBuilder;
 
-  /// The layout a move leaves, for the width it was made on.
+  /// Called with the layout resulting from a move, for the width it was made
+  /// at.
   final ValueChanged<KTileLayout> onArranged;
 
   final KTileBoardController? controller;
 
-  /// A tile to be made a size; no resize corner when null.
+  /// Called to resize a tile. No resize corner when null.
   final void Function(String id, KTileSize size)? onResize;
 
-  /// A tile to be unpinned; no unpin corner when null.
+  /// Called to unpin a tile. No unpin corner when null.
   final ValueChanged<String>? onRemove;
 
-  /// A tile's menu, asked for while arranging; where, in global
+  /// Requests a tile's menu while arranging, with the position in global
   /// coordinates.
   final void Function(String id, Offset position)? onMenu;
 
-  /// An empty cell held, at [column] and [row]: what to put there, as a
-  /// sheet of what can be added. The cell is marked until what this returns
-  /// is done. A screen reader is offered "Add here" on the board, which asks
-  /// for the first cell of a new row. Nothing when null.
+  /// Called when an empty cell at [column] and [row] is long-pressed, to ask
+  /// what to put there, e.g. with a sheet of addable items. The cell stays
+  /// highlighted until the returned future completes. Screen readers get an Add
+  /// here action on the board, which uses the first cell of a new row. Disabled
+  /// when null.
   final Future<void> Function(int column, int row, Offset position)? onHoldHole;
 
-  /// A tile let go over another that takes it ([canDropInto]): a file onto
-  /// a folder. While it is over one, that tile is ringed in the accent and
-  /// the others stay where they are; let go, it goes into it rather than
-  /// being arranged. No tile takes another when null.
+  /// Called when a tile is dropped on another that accepts it ([canDropInto]),
+  /// e.g. a file onto a folder. While it's over one, that tile is outlined in
+  /// the accent and the others stay put; on release it goes into that tile
+  /// instead of being arranged. No tile accepts others when null.
   final void Function(String id, String into)? onDropInto;
 
-  /// Whether the tile [into] takes [id]; every tile, when null.
+  /// Whether tile [into] accepts tile [id]. When null, every tile does.
   final bool Function(String id, String into)? canDropInto;
 
-  /// The sizes the resize corner steps through, in order.
+  /// The sizes the resize corner cycles through, in order.
   final List<KTileSize> sizes;
 
-  /// How long a tile is held before it lifts: a little less than a long
+  /// How long a tile must be held before it lifts: slightly shorter than a long
   /// press, so it lifts rather than opening the tile's menu.
   static const hold = KMotion.hold;
 
-  /// A cell's least side: a small tile's on a phone. A wider board has more
-  /// columns rather than smaller tiles: a small one
-  /// keeps the room for its name at any width.
+  /// The minimum cell size, a small tile's size on a phone. Wider boards get
+  /// more columns rather than smaller tiles, so a small tile always has room
+  /// for its name.
   static const cell = 88.0;
 
-  /// How many columns of [cell] a board [width] wide has, with [gap]
-  /// between them: an even count, so medium tiles pair, and never fewer
-  /// than a phone's four, which a narrow phone squeezes a little.
+  /// The number of [cell]-sized columns that fit a board [width] wide with
+  /// [gap] between them: always even, so medium tiles pair up, and never fewer
+  /// than a phone's four (a narrow phone squeezes them slightly).
   static int columnsFor(double width, double gap) {
     final fit = ((width + gap) / (cell + gap)).floor();
     return math.max(4, fit - fit % 2);
   }
 
-  /// How long a held tile rests over a cell before the others make way.
+  /// How long a held tile must rest over a cell before the others move out of
+  /// the way.
   static const settle = Duration(milliseconds: 120);
 
   @override
   State<KTileBoard> createState() => _KTileBoardState();
 }
 
-/// Where the cells are, for the width last laid out.
+/// Cell geometry for the width last laid out.
 class _Cells {
   const _Cells({required this.columns, required this.cell, required this.gap, required this.width, required this.rtl});
 
@@ -171,15 +173,15 @@ class _Cells {
 
   double span(int cells) => cells * cell + (cells - 1) * gap;
 
-  /// The top-left of [p], from the board's top-left, whichever way the
-  /// columns run.
+  /// The top-left offset of [p] from the board's top-left, in either text
+  /// direction.
   Offset topLeft(KTilePlace p, int width) {
     final start = p.column * pitch;
     return Offset(rtl ? this.width - start - span(width) : start, p.row * pitch);
   }
 
-  /// The cell under [local], from the board's top-left, whichever way the
-  /// columns run; null in a gutter.
+  /// The cell under [local] (relative to the board's top-left), in either text
+  /// direction; null in a gutter.
   (int, int)? cellAt(Offset local) {
     final across = (local.dx / pitch).floor();
     final row = (local.dy / pitch).floor();
@@ -189,7 +191,8 @@ class _Cells {
     return (column, row);
   }
 
-  /// The column and row nearest a tile [width] wide drawn at [topLeft].
+  /// The column and row nearest to a tile [width] columns wide drawn at
+  /// [topLeft].
   (int, int) nearest(Offset topLeft, int width, {required int maxRow}) {
     final across = (topLeft.dx / pitch).round();
     final column = rtl ? columns - width - across : across;
@@ -286,7 +289,7 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
     _follow();
   }
 
-  /// The held tile drawn under the finger, and the cell it is over.
+  /// Draws the held tile under the finger and tracks the cell it's over.
   void _follow() {
     final id = _held, cells = _cells, layout = _layout, box = _box, finger = _finger;
     final place = layout?.places[id];
@@ -338,7 +341,7 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
     widget.onArranged(arranged);
   }
 
-  /// A drag given up: the tile back where it was, nothing moved.
+  /// Cancels a drag: the tile returns to where it was and nothing moves.
   void _putBack() {
     _dwell?.cancel();
     _scroller.stop();
@@ -348,8 +351,8 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
     _pressed = null;
   }
 
-  /// The tile at [at], on the board, that takes [id] where it is let go;
-  /// none where there is none, or none take anything.
+  /// The tile at [at] on the board that would accept [id] if released there, or
+  /// null if none does.
   String? _tileThatTakes(String id, Offset at, KTileLayout layout, _Cells cells) {
     if (widget.onDropInto == null) return null;
     for (final MapEntry(key: other, value: place) in layout.places.entries) {
@@ -392,8 +395,8 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
     setState(_putBack);
   }
 
-  /// How far to scroll this frame for a tile held near the top or foot of
-  /// what scrolls, faster the nearer the edge; none elsewhere.
+  /// How far to scroll this frame for a tile held near the top or bottom of the
+  /// scroll view, faster closer to the edge; null elsewhere.
   (ScrollPosition, double)? _scrollFor() {
     final finger = _finger, cells = _cells;
     if (_held == null || finger == null || cells == null) return null;
@@ -415,8 +418,8 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
     return null;
   }
 
-  /// Scrolls a frame's worth while a held tile is near an edge; stops
-  /// ticking once it is not, so a tile held still costs no frames.
+  /// Scrolls one frame's worth while a held tile is near an edge, and stops
+  /// ticking when it isn't, so a still tile costs no frames.
   void _scroll(Duration _) {
     final scroll = _scrollFor();
     if (scroll == null) {
@@ -428,13 +431,14 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
     _follow();
   }
 
-  /// Whether a tile covers [column] and [row].
+  /// Whether any tile covers [column] and [row].
   bool _covered(KTileLayout layout, int column, int row) => layout.places.values.any((p) {
     final width = layout.widthOf(p.size);
     return column >= p.column && column < p.column + width && row >= p.row && row < p.row + p.size.rows;
   });
 
-  /// An empty cell held: marked, and asked of [KTileBoard.onHoldHole].
+  /// Handles a long-press on an empty cell: highlights it and asks
+  /// [KTileBoard.onHoldHole].
   void _holdHole(Offset global) {
     final ask = widget.onHoldHole, cells = _cells, layout = _layout, box = _box;
     if (ask == null || cells == null || layout == null || box == null || _controller.editing) return;
@@ -451,8 +455,8 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
     });
   }
 
-  /// [id] moved a cell, by the keyboard or a screen reader: [across] in the
-  /// way the columns run.
+  /// Moves [id] one cell, from the keyboard or a screen reader. [across]
+  /// follows the text direction.
   void _step(String id, int across, int down) {
     final layout = _layout;
     final place = layout?.places[id];
@@ -698,7 +702,7 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
     );
   }
 
-  /// Held, a tile lifts and follows the finger, in one motion.
+  /// Long-press gesture: the tile lifts and follows the finger in one motion.
   Map<Type, GestureRecognizerFactory> _holding(String id) => {
     LongPressGestureRecognizer: GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
       () => LongPressGestureRecognizer(duration: KTileBoard.hold, debugOwner: this),
@@ -709,8 +713,8 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
     ),
   };
 
-  /// While arranging, a tile is the finger's from the moment it is
-  /// touched: a tap picks it, a drag moves it, and neither scrolls.
+  /// Arrange-mode gestures: the tile claims the pointer immediately, so a tap
+  /// picks it, a drag moves it, and neither scrolls.
   Map<Type, GestureRecognizerFactory> _arranging(String id) => {
     _Grab: GestureRecognizerFactoryWithHandlers<_Grab>(
       () => _Grab(debugOwner: this),
@@ -727,7 +731,8 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
   };
 }
 
-/// A pointer claimed as soon as it is down, and followed until it is up.
+/// A recognizer that claims a pointer as soon as it goes down, and tracks it
+/// until it lifts.
 class _Grab extends OneSequenceGestureRecognizer {
   _Grab({super.debugOwner});
 
@@ -772,8 +777,9 @@ class _Grab extends OneSequenceGestureRecognizer {
   String get debugDescription => 'grab';
 }
 
-/// One of a picked tile's corners: a small square of inverse colour with
-/// its icon, answering over as much of the corner as the tile has room for.
+/// One of a picked tile's corner buttons: a small inverse-colored square with
+/// an icon, with a hit area covering as much of the corner as the tile has room
+/// for.
 class _Corner extends StatelessWidget {
   const _Corner({
     required this.icon,
@@ -818,7 +824,7 @@ class _Corner extends StatelessWidget {
   }
 }
 
-/// The cells of a board being arranged, faintly, so a hole shows as one.
+/// Paints a board's cells faintly while arranging, so empty cells are visible.
 class _CellsPainter extends CustomPainter {
   const _CellsPainter({required this.cells, required this.rows, required this.color});
 
@@ -841,8 +847,8 @@ class _CellsPainter extends CustomPainter {
       old.rows != rows || old.color != color || old.cells.cell != cells.cell || old.cells.columns != cells.columns;
 }
 
-/// An empty cell held: tinted, and edged in dashes, as a place something
-/// is about to go.
+/// Paints a long-pressed empty cell: tinted with a dashed border, marking where
+/// something is about to go.
 class _HolePainter extends CustomPainter {
   const _HolePainter({required this.fill, required this.edge});
 

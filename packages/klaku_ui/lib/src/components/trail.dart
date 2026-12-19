@@ -8,54 +8,54 @@ import 'drag.dart';
 import 'menu.dart';
 import 'surface.dart';
 
-/// A place above the one a screen shows, as a step of its [KTrail]: a
-/// folder a folder is in.
+/// A place above the screen's current one, as a step in its [KTrail]: a parent
+/// folder.
 @immutable
 class KCrumb {
   const KCrumb({required this.label, required this.onPressed, this.items, this.onDrop, this.semanticIdentifier});
 
-  /// Its name, as it is written: a folder's name keeps the case it was
-  /// given, as anything a person wrote does.
+  /// The place's name as written: a folder's name keeps its original case, like
+  /// anything the user wrote.
   final String label;
 
-  /// Goes there. Null makes it words alone, as a place that cannot be
-  /// opened is.
+  /// Navigates there. When null, the step is plain text, for a place that can't
+  /// be opened.
   final VoidCallback? onPressed;
 
-  /// What is in it, as [KMenuItem]s: the menu its chevron opens, to go
-  /// sideways without going up first.
-  /// No menu, and a plain chevron, when null.
+  /// The place's contents as [KMenuItem]s, for the menu its chevron opens, to
+  /// navigate sideways without going up first. When null, the chevron is plain
+  /// and opens no menu.
   final List<Widget>? items;
 
-  /// What is dropped on it from a [KDraggable], such as files moved up
-  /// into it; it takes nothing when null.
+  /// Called with data dropped on the step from a [KDraggable], such as files
+  /// moved up into it. Accepts nothing when null.
   final ValueChanged<Object>? onDrop;
 
-  /// See [KPressable.semanticIdentifier]: the step's; its chevron is this
-  /// and `.menu`.
+  /// See [KPressable.semanticIdentifier]. Applies to the step; its chevron gets
+  /// this plus `.menu`.
   final String? semanticIdentifier;
 }
 
-/// The places above a screen, small, each one there to go back to, with the
-/// chevron after each opening what is in it: the trail a [KPageTitle] sets
-/// over its title, which is where the screen is and is not in the trail.
+/// The places above a screen, shown small, each navigable, with a chevron after
+/// each that opens a menu of its contents: the trail a [KPageTitle] shows above
+/// its title. The current place is the title itself, not part of the trail.
 ///
-/// A trail too long for its line keeps its first step and those nearest
-/// the screen, and the places between go behind an ellipsis that opens
-/// them as a menu; narrower still, the first goes there too. A screen
-/// reader hears it as one group, named "Path", a button a step and a
-/// button a chevron.
+/// A trail too long for its line keeps its first step and those nearest the
+/// current screen, collapsing the ones between into an ellipsis button that
+/// opens them as a menu; when narrower still, the first step collapses too.
+/// Screen readers announce it as one group named "Path", with a button for each
+/// step and each chevron.
 ///
-/// With [here], the trail ends in the place itself, after the last chevron,
-/// in ink: for a window's bar,
-/// where the trail is the whole of where the window is, the large title
-/// being the page's to scroll away. It is never folded away.
+/// With [here], the trail ends with the current place itself after the last
+/// chevron, in full ink. For a window bar, where the trail is the whole
+/// location display while the large title belongs to the scrolling page. That
+/// final item never collapses.
 class KTrail extends StatelessWidget {
   const KTrail({required this.crumbs, this.here, super.key});
 
   final List<KCrumb> crumbs;
 
-  /// The place the trail leads to, after its steps: words, not a button.
+  /// The current place, shown after the steps as plain text, not a button.
   final String? here;
 
   @override
@@ -93,10 +93,10 @@ class KTrail extends StatelessWidget {
     if (crumb.items case final items?) _Chevron(crumb: crumb, items: items) else const _Glyph(),
   ];
 
-  /// Whether the first step shows, and the step from which the rest show:
-  /// all, where they fit; otherwise the first and as many of the last as
-  /// fit beside the button for those between, the first folding too where
-  /// even that does not fit, and the nearest always showing.
+  /// Decides which steps fit in [room]: whether the first step shows, and the
+  /// index from which the rest show. All steps if they fit; otherwise the first
+  /// plus as many of the last as fit beside the ellipsis button, with the first
+  /// collapsing too if even that doesn't fit. The nearest step always shows.
   (bool, int) _fit(BuildContext context, double room) {
     final n = crumbs.length;
     if (n == 0 || !room.isFinite) return (true, n == 0 ? 0 : 1);
@@ -141,7 +141,7 @@ class KTrail extends StatelessWidget {
   }
 }
 
-/// A step's name: words a person reads past, until they want to go back.
+/// A step's name: text the user reads past until they want to go back.
 class _Step extends StatelessWidget {
   const _Step({required this.crumb});
 
@@ -166,8 +166,8 @@ class _Step extends StatelessWidget {
   }
 }
 
-/// The place a trail leads to: where the window is, in ink, not a button;
-/// cut short with an ellipsis when even it does not fit.
+/// The current place at the end of the trail: plain text in full ink, not a
+/// button, truncated with an ellipsis if even it doesn't fit.
 class _Here extends StatelessWidget {
   const _Here({required this.label});
 
@@ -194,8 +194,8 @@ class _Here extends StatelessWidget {
   }
 }
 
-/// The chevron after a step, which opens what is in it; pointing down, and
-/// marked, while its menu is open.
+/// The chevron after a step, which opens a menu of its contents. Points down
+/// and is highlighted while the menu is open.
 class _Chevron extends StatefulWidget {
   const _Chevron({required this.crumb, required this.items});
 
@@ -232,7 +232,7 @@ class _ChevronState extends State<_Chevron> {
   }
 }
 
-/// A chevron that opens nothing: between steps, read past.
+/// A plain chevron that opens nothing, between steps.
 class _Glyph extends StatelessWidget {
   const _Glyph();
 
@@ -248,8 +248,8 @@ class _Glyph extends StatelessWidget {
   }
 }
 
-/// The places between a long trail's ends, kept behind an ellipsis that
-/// opens them as a menu, each going there as its step would.
+/// The steps between a long trail's ends, collapsed behind an ellipsis button
+/// that opens them as a menu, each navigating as its step would.
 class _Between extends StatelessWidget {
   const _Between({required this.hidden});
 

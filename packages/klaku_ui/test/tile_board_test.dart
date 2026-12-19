@@ -4,8 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-/// A board 348 wide: four columns of 81 a gutter of 8 apart, so a cell's
-/// pitch is 89.
+/// A board 348px wide: four 81px columns with 8px gutters, so the cell pitch is
+/// 89px.
 class _Board {
   _Board(this.layout);
 
@@ -16,7 +16,7 @@ class _Board {
   final removed = <String>[];
   final resized = <(String, KTileSize)>[];
 
-  /// Whether C takes a tile let go over it, as a folder takes a file.
+  /// Whether tile C accepts a tile dropped on it, as a folder accepts a file.
   bool cTakes = false;
   final into = <(String, String)>[];
 
@@ -60,7 +60,8 @@ class _Board {
 
 Finder tile(String id) => find.widgetWithText(KAppTile, id);
 
-/// Where [id]'s cell is on the board, whatever scale the tile is drawn at.
+/// The position of [id]'s cell on the board, regardless of the scale the tile
+/// is drawn at.
 Offset at(WidgetTester tester, String id) =>
     tester.getTopLeft(find.ancestor(of: tile(id), matching: find.byType(MergeSemantics)).first) -
     tester.getTopLeft(find.byType(KTileBoard));

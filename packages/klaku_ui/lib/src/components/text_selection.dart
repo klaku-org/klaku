@@ -8,8 +8,8 @@ import '../theme/tone.dart';
 import 'menu.dart';
 import 'surface.dart';
 
-/// Selection handles for a touch screen: small accent squares hanging from
-/// the ends of the selection, the caret's on a short stem.
+/// Selection handles for touch screens: small accent-colored squares hanging
+/// from the ends of the selection, with the caret's handle on a short stem.
 class KTextSelectionControls extends TextSelectionControls with TextSelectionHandleControls {
   static const _side = KSpace.s24;
   static const _block = KSpace.s12;
@@ -46,11 +46,11 @@ class KTextSelectionControls extends TextSelectionControls with TextSelectionHan
   }
 }
 
-/// The text controls' shared handles.
+/// The shared selection controls instance for text fields.
 final kTextSelectionControls = KTextSelectionControls();
 
-/// A field's menu of cut, copy, paste and the rest: on a phone a row of
-/// words above the selection, elsewhere a menu at the pointer.
+/// A text field's context menu with cut, copy, paste and so on: on a phone a
+/// row of text buttons above the selection, elsewhere a menu at the pointer.
 Widget kTextContextMenu(BuildContext context, EditableTextState state) =>
     KTextContextMenu(anchors: state.contextMenuAnchors, items: state.contextMenuButtonItems);
 
@@ -154,8 +154,8 @@ class _Item extends StatelessWidget {
   }
 }
 
-/// A toolbar above [above], or below [below] where there is no room; a menu
-/// with its corner at [above], kept on screen.
+/// Positions a toolbar above [above], or below [below] when there's no room; or
+/// a menu with its corner at [above], kept on screen.
 class _AtAnchor extends SingleChildLayoutDelegate {
   _AtAnchor({required this.above, required this.below, required this.toolbar});
 

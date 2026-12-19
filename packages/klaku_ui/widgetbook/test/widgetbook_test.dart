@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_widgetbook/main.dart';
 
-/// Every use case opens, under the default settings, without a fault.
+/// Every use case opens with the default settings without errors.
 void main() {
   const paths = [
     'foundations/grid/every-state',

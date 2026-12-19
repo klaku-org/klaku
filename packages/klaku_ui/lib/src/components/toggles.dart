@@ -8,8 +8,8 @@ import '../theme/theme.dart';
 import 'inputs.dart';
 import 'surface.dart';
 
-/// A box to tick: square, its edge the control edge, filled with the accent
-/// and ticked when [value]. With a [label], the words press it too.
+/// A checkbox: square, with a control border, filled with the accent and
+/// checked when [value]. With a [label], pressing the label toggles it too.
 class KCheckbox extends StatelessWidget {
   const KCheckbox({
     required this.value,
@@ -26,12 +26,12 @@ class KCheckbox extends StatelessWidget {
 
   final bool value;
 
-  /// Null disables it.
+  /// Called with the new value; null disables the checkbox.
   final ValueChanged<bool>? onChanged;
 
   final String? label;
 
-  /// What a screen reader says, where there is no [label].
+  /// The screen reader label, when there's no [label].
   final String? semanticLabel;
 
   final FocusNode? focusNode;
@@ -77,8 +77,8 @@ class KCheckbox extends StatelessWidget {
   }
 }
 
-/// A switch: a squared track with a square thumb that slides
-/// over when on, and fills with the accent.
+/// A switch: a square track with a square thumb that slides across when on,
+/// filling the track with the accent.
 class KSwitch extends StatelessWidget {
   const KSwitch({
     required this.value,
@@ -94,7 +94,7 @@ class KSwitch extends StatelessWidget {
 
   final bool value;
 
-  /// Null disables it.
+  /// Called with the new value; null disables the switch.
   final ValueChanged<bool>? onChanged;
 
   final String? semanticLabel;
@@ -147,7 +147,7 @@ class KSwitch extends StatelessWidget {
   }
 }
 
-/// One choice of a [KSegmented].
+/// One option in a [KSegmented].
 @immutable
 class KSegment<T> {
   const KSegment({required this.value, required this.label, this.semanticIdentifier});
@@ -159,12 +159,13 @@ class KSegment<T> {
   final String? semanticIdentifier;
 }
 
-/// One of a few choices, side by side in one outlined control; the chosen one
-/// filled with the accent. The keyboard reaches it as one ([KRovingGroup]):
-/// Tab to the chosen one, the arrows to choose another.
+/// A choice between a few options, side by side in one outlined control, with
+/// the selected one filled with the accent. Keyboard users reach it as a single
+/// control ([KRovingGroup]): Tab focuses the selected option, and arrow keys
+/// select another.
 ///
-/// Where its segments do not all fit, it is a [KSelect] of them instead,
-/// rather than cutting their labels short; give it a [label] to be heard by.
+/// If its segments don't all fit, it becomes a [KSelect] of them instead of
+/// truncating their labels; give it a [label] for screen readers in that case.
 class KSegmented<T> extends StatelessWidget {
   const KSegmented({
     required this.segments,
@@ -175,18 +176,18 @@ class KSegmented<T> extends StatelessWidget {
     super.key,
   });
 
-  /// What it chooses, for a screen reader: `Text size`. Needed once it is
-  /// a [KSelect], which a screen reader hears as one control.
+  /// What it selects, for screen readers, e.g. `Text size`. Required once it
+  /// becomes a [KSelect], which screen readers announce as one control.
   final String? label;
 
-  /// See [KPressable.semanticIdentifier]: the group's; each segment has
-  /// its own.
+  /// See [KPressable.semanticIdentifier]. Applies to the group; each segment
+  /// has its own.
   final String? semanticIdentifier;
 
   final List<KSegment<T>> segments;
   final T selected;
 
-  /// Null disables it.
+  /// Called with the newly selected value; null disables the control.
   final ValueChanged<T>? onChanged;
 
   @override
@@ -208,7 +209,7 @@ class KSegmented<T> extends StatelessWidget {
     },
   );
 
-  /// How wide it is with every label whole.
+  /// Its width with every label shown in full.
   double _naturalWidth(BuildContext context) {
     final theme = KlakuTheme.of(context);
     final scaler = MediaQuery.textScalerOf(context);
@@ -285,12 +286,12 @@ class KSegmented<T> extends StatelessWidget {
   }
 }
 
-/// A row of colours to choose one of, the chosen one ticked and ringed;
-/// none is while [selected] is null, a colour taken from something rather
-/// than chosen, as an app tile's from its icon. [values] are drawn by
-/// [colorOf], named by [labelOf] for a screen reader. The keyboard reaches
-/// it as one ([KRovingGroup]): Tab to the chosen one, the arrows to choose
-/// another.
+/// A row of colors to choose from, with the selected one checked and ringed.
+/// None is selected while [selected] is null, e.g. for a color derived from
+/// something rather than chosen, like an app tile's from its icon. [values] are
+/// drawn with [colorOf] and labelled with [labelOf] for screen readers.
+/// Keyboard users reach it as a single control ([KRovingGroup]): Tab focuses
+/// the selected color, and arrow keys select another.
 class KSwatchPicker<T> extends StatelessWidget {
   const KSwatchPicker({
     required this.values,
@@ -310,13 +311,15 @@ class KSwatchPicker<T> extends StatelessWidget {
   final Color Function(T value) colorOf;
   final String Function(T value) labelOf;
 
-  /// The tick's colour on a value, to read on it; the ink by default.
+  /// The checkmark color on each value, so it's legible on it. Defaults to the
+  /// ink.
   final Color Function(T value)? checkColorOf;
 
-  /// See [KPressable.semanticIdentifier]: the picker's.
+  /// See [KPressable.semanticIdentifier]. Applies to the picker.
   final String? semanticIdentifier;
 
-  /// Each value's, for a test or an agent to choose it by: `color.butter`.
+  /// Each value's identifier, for tests and agents to select it by, e.g.
+  /// `color.butter`.
   final String Function(T value)? identifierOf;
 
   @override

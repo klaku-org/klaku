@@ -6,13 +6,14 @@ import 'package:flutter/widgets.dart';
 import '../app/localizations.dart';
 import '../theme/theme.dart';
 
-/// The time, as large as type is set, and the day under it, kept current:
-/// the top of a home screen or a desktop, read at a glance. Read from `package:clock`, so a test can set it.
+/// The current time, in the largest type size, with the date below it, kept up
+/// to date: the top of a home screen or desktop, readable at a glance. Read
+/// from `package:clock`, so tests can set it.
 class KToday extends StatefulWidget {
   const KToday({super.key});
 
-  /// How often it looks at the time: often enough that a minute turns over
-  /// within a few seconds of the clock's.
+  /// How often it checks the time: often enough that the minute changes within
+  /// a few seconds of the real clock.
   // klaku: how often the clock looks at the time, not a motion.
   static const tick = Duration(seconds: 15);
 

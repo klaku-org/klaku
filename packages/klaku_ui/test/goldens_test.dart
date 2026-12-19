@@ -6,9 +6,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-/// Every component, in every state that draws differently, on one sheet per
-/// brightness and density. A change to how anything looks shows here first:
-/// `flutter test --update-goldens` and look at the diff.
+/// Every component, in every visually distinct state, on one sheet per
+/// brightness and density. Any visual change shows up here first: run
+/// `flutter test --update-goldens` and review the diff.
 void main() {
   for (final (name, mode, density, direction) in [
     ('light', KThemeMode.light, KDensity.compact, TextDirection.ltr),

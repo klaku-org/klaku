@@ -3,8 +3,8 @@ import 'package:flutter/widgets.dart';
 import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 
-/// Scrolling with a thin, square scrollbar that shows while scrolling, and
-/// no glow or stretch at the ends.
+/// Scrolling with a thin, square scrollbar that shows while scrolling, and no
+/// glow or stretch at the ends.
 class KScrollBehavior extends ScrollBehavior {
   const KScrollBehavior();
 

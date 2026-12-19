@@ -89,7 +89,7 @@ String _identifier(String name) {
   return _reserved.contains(id) ? '${id}Icon' : id;
 }
 
-/// The characters a TrueType font maps to glyphs, from its `cmap` table's
+/// The code points a TrueType font maps to glyphs, read from its `cmap` table's
 /// format 4 or format 12 subtable.
 Set<int> _codepointsIn(List<int> bytes) {
   final data = ByteData.sublistView(Uint8List.fromList(bytes));

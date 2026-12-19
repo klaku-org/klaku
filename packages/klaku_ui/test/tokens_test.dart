@@ -3,9 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_ui/src/tokens/export.dart';
 
-/// The tokens written out for what is not Flutter (a design tool,
-/// klaku.org) are the design system's own: `dart run tool/tokens.dart`
-/// after a change to them.
+/// Checks that the exported tokens (for design tools and klaku.org) match the
+/// design system's. Run `dart run tool/tokens.dart` after changing them.
 void main() {
   test('the Design Tokens files are up to date', () {
     for (final MapEntry(key: name, value: json) in designTokenFiles().entries) {

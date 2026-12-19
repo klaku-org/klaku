@@ -5,8 +5,8 @@ import 'package:widgetbook/widgetbook.dart' hide Field;
 
 import 'frame.dart';
 
-/// Klaku Keyboard: the keyboard on each of its pages, and the app: setting
-/// it up, its settings and the words it has learned.
+/// Klaku Keyboard: the keyboard on each of its pages, and the app's setup,
+/// settings and learned words screens.
 final keyboard = WidgetbookFolder(
   name: 'Keyboard',
   children: [
@@ -100,7 +100,8 @@ final keyboard = WidgetbookFolder(
   ],
 );
 
-/// The keyboard as the knobs set it: its page, shift, and the field's enter.
+/// The keyboard state set by the knobs: page, shift, and the field's Enter
+/// action.
 KeyboardState _paged(BuildContext context) {
   final page = context.knobs.object.dropdown<KeyPage>(
     label: 'page',
