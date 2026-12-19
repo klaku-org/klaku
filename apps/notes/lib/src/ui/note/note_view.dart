@@ -84,6 +84,13 @@ class _NoteViewState extends State<NoteView> {
     super.initState();
     _text = MarkdownController(focusNode: _focus, titleStyle: _titleStyle, text: widget.note.text)
       ..addListener(() => widget.onTextChanged(_text.text));
+    // Asked for once drawn, not left to the field's autofocus, which gives way
+    // to whatever already has focus, as the app around a note in a tile does.
+    if (widget.autofocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focus.requestFocus();
+      });
+    }
   }
 
   @override
@@ -203,7 +210,6 @@ class _NoteViewState extends State<NoteView> {
                       controller: _text,
                       focusNode: _focus,
                       inputFormatters: [ContinueListsFormatter()],
-                      autofocus: widget.autofocus,
                       maxLines: null,
                       expands: true,
                       cursorColor: swatch.ink,
