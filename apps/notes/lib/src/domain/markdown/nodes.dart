@@ -1,13 +1,14 @@
 import 'package:flutter/foundation.dart';
 
-/// What a note's markdown is made of, each part knowing where it sits in the
+/// The node types of a note's markdown, each knowing where it sits in the
 /// note's text.
 ///
-/// Every offset is into the source exactly as typed, so an editor can style
-/// the characters a node covers, and a renderer can tell which part of the
-/// text a drawn block stands for. `end` is exclusive throughout.
+/// Every offset indexes the source exactly as typed, so an editor can style the
+/// characters a node covers, and a renderer can tell which part of the text a
+/// drawn block represents. `end` is always exclusive.
 
-/// A run of lines: a heading, a paragraph, a list item, a table…
+/// A block-level element spanning one or more lines: a heading, a paragraph, a
+/// list item, a table, …
 @immutable
 sealed class Block {
   const Block(this.start, this.end);
@@ -16,7 +17,8 @@ sealed class Block {
   final int end;
 }
 
-/// `# Title`: [markerEnd] is where the `#`s and the space after them stop.
+/// `# Title`. [markerEnd] is where the `#` characters and the following space
+/// end.
 final class Heading extends Block {
   const Heading(super.start, super.end, {required this.level, required this.markerEnd, required this.content});
 
@@ -31,7 +33,7 @@ final class Paragraph extends Block {
   final List<Inline> content;
 }
 
-/// `- item`, `1. item` or `- [ ] task`, holding blocks of its own: a nested
+/// `- item`, `1. item` or `- [ ] task`, containing its own blocks: a nested
 /// list is a list item inside a list item.
 final class ListItem extends Block {
   const ListItem(
@@ -44,7 +46,8 @@ final class ListItem extends Block {
     this.checkbox,
   });
 
-  /// The `-`, `*`, `+`, `1.` or `1)` alone, without the space after it.
+  /// The marker itself (`-`, `*`, `+`, `1.` or `1)`), excluding the following
+  /// space.
   final int markerStart;
   final int markerEnd;
   final bool ordered;
@@ -62,8 +65,8 @@ final class Checkbox {
   final bool checked;
 }
 
-/// `> quoted`, holding blocks of its own. [markers] are the `>`s, one per
-/// line, each with the space after it when there is one.
+/// `> quoted`, containing its own blocks. [markers] are the `>` characters, one
+/// per line, each including its following space if present.
 final class Quote extends Block {
   const Quote(super.start, super.end, {required this.markers, required this.children});
 
@@ -71,18 +74,19 @@ final class Quote extends Block {
   final List<Block> children;
 }
 
-/// A fenced block of code, its fences included in [start]..[end]. The code
-/// itself is [codeStart]..[codeEnd]; an unclosed fence runs to the end.
+/// A fenced code block. [start]..[end] includes the fences; the code itself is
+/// [codeStart]..[codeEnd]. An unclosed fence runs to the end of the source.
 final class CodeBlock extends Block {
   const CodeBlock(super.start, super.end, {required this.info, required this.codeStart, required this.codeEnd});
 
-  /// What follows the opening fence, usually a language name.
+  /// The text after the opening fence, usually a language name.
   final String info;
   final int codeStart;
   final int codeEnd;
 }
 
-/// A GitHub-style table: a header row, the `---` row under it, and the body.
+/// A GitHub-style table: a header row, the `---` delimiter row, and the body
+/// rows.
 final class Table extends Block {
   const Table(
     super.start,
@@ -95,7 +99,7 @@ final class Table extends Block {
 
   final TableRow header;
 
-  /// The `|---|:---:|` row.
+  /// The `|---|:---:|` delimiter row.
   final ({int start, int end}) delimiter;
   final List<TableAlignment> alignments;
   final List<TableRow> rows;
@@ -112,7 +116,7 @@ final class TableRow {
   final List<TableCell> cells;
 }
 
-/// The words of one cell, without the pipes around it.
+/// One cell's content, without the surrounding pipes.
 @immutable
 final class TableCell {
   const TableCell(this.start, this.end, {required this.content});
@@ -122,12 +126,12 @@ final class TableCell {
   final List<Inline> content;
 }
 
-/// `---`, `***` or `___`.
+/// A thematic break: `---`, `***` or `___`.
 final class Rule extends Block {
   const Rule(super.start, super.end);
 }
 
-/// Something within a line or paragraph.
+/// An element within a line or paragraph.
 @immutable
 sealed class Inline {
   const Inline(this.start, this.end);
@@ -136,17 +140,17 @@ sealed class Inline {
   final int end;
 }
 
-/// Words with nothing special about them.
+/// Plain text.
 final class Plain extends Inline {
   const Plain(super.start, super.end);
 }
 
-/// `\*`: a backslash and the character it keeps literal.
+/// A backslash escape, `\*`: the backslash and the character it makes literal.
 final class Escape extends Inline {
   const Escape(super.start, super.end);
 }
 
-/// `` `code` ``, its code being [codeStart]..[codeEnd].
+/// An inline code span, `` `code` ``, with the code at [codeStart]..[codeEnd].
 final class Code extends Inline {
   const Code(super.start, super.end, {required this.codeStart, required this.codeEnd});
 
@@ -154,9 +158,9 @@ final class Code extends Inline {
   final int codeEnd;
 }
 
-/// Inlines between an opening and a closing marker: the markers are
-/// [start]..[contentStart] and [contentEnd]..[end], either of which may be
-/// empty (a bare `https://` link has no markers at all).
+/// Inlines between an opening and closing marker. The markers are
+/// [start]..[contentStart] and [contentEnd]..[end]; either may be empty (a bare
+/// `https://` link has no markers).
 sealed class Span extends Inline {
   const Span(super.start, super.end, {required this.contentStart, required this.contentEnd, required this.children});
 
@@ -165,7 +169,7 @@ sealed class Span extends Inline {
   final List<Inline> children;
 }
 
-/// `*this*` or `_this_`.
+/// Emphasis: `*this*` or `_this_`.
 final class Emphasis extends Span {
   const Emphasis(
     super.start,
@@ -176,7 +180,7 @@ final class Emphasis extends Span {
   });
 }
 
-/// `**this**` or `__this__`.
+/// Strong emphasis: `**this**` or `__this__`.
 final class Strong extends Span {
   const Strong(
     super.start,
@@ -187,7 +191,7 @@ final class Strong extends Span {
   });
 }
 
-/// `~~this~~`.
+/// Strikethrough: `~~this~~`.
 final class Strikethrough extends Span {
   const Strikethrough(
     super.start,
@@ -198,7 +202,7 @@ final class Strikethrough extends Span {
   });
 }
 
-/// `[words](url)`, `<url>`, or a bare `https://…`.
+/// A link: `[text](url)`, `<url>`, or a bare `https://…`.
 final class Link extends Span {
   const Link(
     super.start,
@@ -212,7 +216,7 @@ final class Link extends Span {
   final String url;
 }
 
-/// `![alt](url)`, the alt text being [altStart]..[altEnd].
+/// An image, `![alt](url)`, with the alt text at [altStart]..[altEnd].
 final class Image extends Inline {
   const Image(super.start, super.end, {required this.altStart, required this.altEnd, required this.url});
 

@@ -4,8 +4,8 @@ import 'package:klaku_window/klaku_window.dart';
 import 'notes_list_view.dart';
 import 'notes_list_view_model.dart';
 
-/// The notes list at work: [NotesListView], drawn from the view model as
-/// the notes change, its search going to it.
+/// The running notes list: draws [NotesListView] from the view model as notes
+/// change, and sends searches to it.
 class NotesListPage extends StatelessWidget {
   const NotesListPage({
     required this.viewModel,
@@ -24,7 +24,7 @@ class NotesListPage extends StatelessWidget {
   final ValueChanged<String> onOpen;
   final ValueChanged<String> onDelete;
 
-  /// As on [NotesListView]: each left out when null.
+  /// As on [NotesListView]: each is omitted when null.
   final VoidCallback? onShowSettings;
   final VoidCallback? onClose;
   final VoidCallback? onBeginMove;

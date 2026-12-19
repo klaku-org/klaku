@@ -7,11 +7,11 @@ const _ink = Color(0xFF201F1E);
 const _body = TextStyle(color: _ink, fontSize: 15);
 final _colors = KColors.light;
 
-/// The size hidden markers are drawn at: too small to see or take room.
+/// The size hidden markers are drawn at: too small to see or take up room.
 final _hidden = lessThan(0.01);
 
-/// Each piece of the spans' text with the style it ends up with; a marker
-/// drawn as a widget is `<bullet>` or `<checkbox>`.
+/// Each piece of the spans' text with its final style. Widget markers appear as
+/// `<bullet>` or `<checkbox>`.
 List<(String, TextStyle)> pieces(TextSpan root) => [
   for (final child in root.children!)
     switch (child) {

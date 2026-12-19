@@ -17,14 +17,14 @@ export 'window_platform.dart';
 
 /// Real windows, through Flutter's windowing API.
 ///
-/// Placement is the part that differs per desktop. Here it is X11 (including
-/// XWayland), where any client may place itself, and plain Wayland, where no
-/// client may and positions are simply not kept. A desktop that can be asked
-/// some other way — a GNOME Shell extension, a KWin script — is another
-/// implementation of this, and nothing above it changes.
+/// Window placement is what differs per desktop. This handles X11 (including
+/// XWayland), where any client can position itself, and plain Wayland, where
+/// none can and positions are simply not restored. A desktop with another way
+/// to place windows (a GNOME Shell extension, a KWin script) would be another
+/// implementation of this, with nothing above it changing.
 WindowPlatform nativeWindowPlatform() => Platform.isLinux ? _GtkPlatform(canPlace: Gtk.isX11) : const _PlainPlatform();
 
-/// Every native platform shows its windows the same way: each a view of its own.
+/// Shared by all native platforms: each window is a separate view.
 abstract class _NativePlatform implements WindowPlatform {
   const _NativePlatform();
 
@@ -40,7 +40,7 @@ abstract class _NativePlatform implements WindowPlatform {
 class _GtkPlatform extends _NativePlatform {
   _GtkPlatform({required this.canPlace});
 
-  /// Whether this desktop lets the app say where its windows go.
+  /// Whether this desktop lets the app position its windows.
   final bool canPlace;
 
   @override
@@ -70,8 +70,8 @@ class _GtkPlatform extends _NativePlatform {
   }
 }
 
-/// macOS and Windows until they have their own: system frames, and the
-/// system's choice of where windows go.
+/// macOS and Windows, until they get their own implementations: system frames,
+/// and system-chosen window placement.
 class _PlainPlatform extends _NativePlatform {
   const _PlainPlatform();
 

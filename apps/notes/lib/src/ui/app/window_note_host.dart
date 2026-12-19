@@ -4,7 +4,7 @@ import 'package:klaku_window/klaku_window.dart';
 import '../../data/services/window_platform.dart';
 import '../core/note_host.dart';
 
-/// A note shown in a window of its own.
+/// Hosts a note in its own window.
 class WindowNoteHost implements NoteHost {
   WindowNoteHost(this.window, {required this.frameless});
 

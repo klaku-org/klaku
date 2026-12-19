@@ -3,8 +3,8 @@ import 'package:flutter/foundation.dart';
 import '../../data/repositories/note_store.dart';
 import '../../domain/note.dart';
 
-/// The notes the list shows: every note with words, newest last, narrowed
-/// to those containing the search.
+/// The notes the list shows: every note with text, newest last, filtered by the
+/// search.
 class NotesListViewModel extends ChangeNotifier {
   NotesListViewModel({required this._store}) {
     _store.addListener(notifyListeners);

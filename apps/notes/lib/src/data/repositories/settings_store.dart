@@ -4,12 +4,12 @@ import '../../domain/note_color.dart';
 import '../../domain/settings.dart';
 import '../services/settings_file.dart';
 
-/// The settings, as the app runs with them: changed here, written straight
-/// away, and announced, so every open window takes a change at once.
+/// The running app's settings: changes are made here, saved immediately, and
+/// broadcast, so every open window picks them up at once.
 class SettingsStore extends ChangeNotifier {
   SettingsStore._(this._file, this._settings);
 
-  /// Settings kept nowhere, as when nothing should be written.
+  /// Settings that are never saved, for when nothing should be written.
   SettingsStore.memory([Settings settings = const Settings()]) : this._(null, settings);
 
   final SettingsFile? _file;
@@ -23,7 +23,7 @@ class SettingsStore extends ChangeNotifier {
 
   Future<void> setTextSize(TextSize size) => _set(_settings.copyWith(textSize: size));
 
-  /// Takes effect when the app next starts; see `NotesAppViewModel`.
+  /// Takes effect the next time the app starts; see `NotesAppViewModel`.
   Future<void> setNotesDir(String path) => _set(_settings.copyWith(notesDir: path));
 
   Future<void> _set(Settings settings) async {

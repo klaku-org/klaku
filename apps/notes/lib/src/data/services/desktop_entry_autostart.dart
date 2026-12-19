@@ -5,20 +5,21 @@ import 'autostart.dart';
 
 export 'autostart.dart';
 
-/// Whether the app starts when its user logs in: an entry in
-/// `$XDG_CONFIG_HOME/autostart`, which every freedesktop desktop reads.
+/// Starting at login through an entry in `$XDG_CONFIG_HOME/autostart`, which
+/// every freedesktop desktop reads.
 ///
-/// The entry is the truth, not a setting kept beside it, so one removed by
-/// hand or by the desktop's own startup settings reads as off here too.
+/// The entry itself is the source of truth, not a separate setting, so an entry
+/// removed by hand or through the desktop's startup settings reads as disabled
+/// here too.
 class DesktopEntryAutostart implements Autostart {
   DesktopEntryAutostart(this.entry, {required this.executable});
 
   final File entry;
 
-  /// Where the entry was before the app id was `org.klaku.Notes`.
+  /// Where the entry lived before the app id became `org.klaku.Notes`.
   File get _oldEntry => File('${entry.parent.path}/org.klaku.notes.desktop');
 
-  /// The program the entry starts: this one, wherever it is installed.
+  /// The program the entry starts: this executable, wherever it's installed.
   final String executable;
 
   static DesktopEntryAutostart locate() => DesktopEntryAutostart(

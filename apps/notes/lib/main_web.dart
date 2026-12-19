@@ -11,8 +11,9 @@ import 'src/desk/desk_platform.dart';
 import 'src/ui/app/app.dart';
 import 'src/ui/app/app_view_model.dart';
 
-/// The web demo: the desktop app as it is, on a desk in the page, over notes
-/// kept in memory. Nothing typed here leaves the page, and none of it stays.
+/// The web demo: the desktop app unchanged, on a simulated desktop in the page,
+/// over in-memory notes. Nothing typed here leaves the page, and nothing
+/// persists.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Right-click is the list's menu, not the browser's.
@@ -32,8 +33,8 @@ Future<void> main() async {
   runApp(KlakuNotesApp(viewModel: app));
 }
 
-/// The web demo's: everything in memory, the sample notes in their folder,
-/// and the windows on a desk the size of the page.
+/// The web demo's environment: everything in memory, the sample notes in their
+/// folder, and windows on a desk the size of the page.
 Future<NotesEnvironment> _environment() async {
   final fs = MemoryFileSystem();
   final notes = await _sampleNotes(fs);
@@ -44,7 +45,8 @@ Future<NotesEnvironment> _environment() async {
   );
 }
 
-/// A folder of sample notes in memory, laid out as if left that way.
+/// A folder of sample notes in memory, with a layout as if the user had
+/// arranged them.
 Future<NoteFiles> _sampleNotes(MemoryFileSystem fs) async {
   final files = NoteFiles(fs: fs, folder: '/Notes', layoutPath: '/state/notes.json');
   for (final MapEntry(key: name, value: text) in _notes.entries) {
@@ -54,7 +56,7 @@ Future<NoteFiles> _sampleNotes(MemoryFileSystem fs) async {
   return files;
 }
 
-/// The page's size, before anything is laid out in it.
+/// The page size, before anything has been laid out.
 Size _pageSize() {
   final view = WidgetsBinding.instance.platformDispatcher.views.first;
   return view.physicalSize / view.devicePixelRatio;

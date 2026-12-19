@@ -8,14 +8,14 @@ import 'desk.dart';
 
 export '../data/services/window_platform.dart';
 
-/// Windows drawn on a desk in the page, for the web demo: the window manager
-/// is this, and [Desk] draws what it says.
+/// Windows drawn on a simulated desktop in the page, for the web demo. This
+/// class is the window manager, and [Desk] draws what it says.
 ///
-/// It keeps the windows in stacking order, the top one active, and moves or
-/// resizes a window when its content hands it over, as a desktop's window
-/// manager does, following the pointer until it is let go.
+/// It keeps windows in stacking order with the top one active, and moves or
+/// resizes a window when its content hands it over, following the pointer until
+/// it's released, like a desktop window manager.
 class DeskPlatform extends ChangeNotifier implements WindowPlatform {
-  /// A desk of [size], until it is laid out and knows its own.
+  /// A desk of [size], until it's laid out and knows its real size.
   DeskPlatform({this._size = const Size(1024, 720)});
 
   /// Bottom to top.
@@ -25,10 +25,11 @@ class DeskPlatform extends ChangeNotifier implements WindowPlatform {
   int _cascade = 0;
   _Gesture? _gesture;
 
-  /// The smallest a window can be made.
+  /// The minimum window size.
   static const minSize = Size(200, 140);
 
-  /// How much of a window is kept on the desk, so it can always be got back.
+  /// How much of a window must stay on the desk, so it can always be dragged
+  /// back.
   static const _keep = 80.0;
 
   /// The windows, bottom to top.
@@ -55,9 +56,9 @@ class DeskPlatform extends ChangeNotifier implements WindowPlatform {
   @override
   Widget present(List<PresentedWindow> windows) => Desk(platform: this, windows: windows);
 
-  /// The main window at the right, out of the work's way; utilities in the
-  /// middle; documents stepping down from the top left, as a window manager
-  /// places what has no place of its own.
+  /// Default placement by role, for windows without a saved position: the main
+  /// window at the right, out of the way; utilities centred; documents
+  /// cascading down from the top left.
   Offset _placeFor(WindowRole role, Size size) {
     if (role == WindowRole.main) return Offset(max(0, _size.width - size.width - 48), 48);
     if (role == WindowRole.utility) {
@@ -67,7 +68,7 @@ class DeskPlatform extends ChangeNotifier implements WindowPlatform {
     return Offset(48 + step, 48 + step);
   }
 
-  /// Raises [window] and makes it the one being worked in.
+  /// Raises [window] and makes it active.
   void activate(DeskWindow window) {
     if (_active == window && _windows.last == window) return;
     _windows
@@ -80,7 +81,7 @@ class DeskPlatform extends ChangeNotifier implements WindowPlatform {
     notifyListeners();
   }
 
-  /// The desk is [size] now; windows are kept on it from their next move.
+  /// Updates the desk size. Windows are kept within it from their next move.
   void resize(Size size) => _size = size;
 
   void _destroy(DeskWindow window) {
@@ -95,7 +96,7 @@ class DeskPlatform extends ChangeNotifier implements WindowPlatform {
 
   void _begin(DeskWindow window, WindowEdge? edge) => _gesture = _Gesture(window, edge);
 
-  /// Where the pointer went down, for the move or resize just begun.
+  /// Records where the pointer went down, for the move or resize just started.
   void pointerDown(Offset position) {
     final gesture = _gesture;
     if (gesture != null && gesture.anchor == null) {
@@ -137,8 +138,8 @@ class DeskPlatform extends ChangeNotifier implements WindowPlatform {
     return Rect.fromLTRB(left, top, right, bottom);
   }
 
-  /// [rect], moved as little as keeps its top edge on the desk and a piece of
-  /// it to grab.
+  /// [rect] moved as little as needed to keep its top edge on the desk and
+  /// enough of it visible to grab.
   Rect _kept(Rect rect) {
     final dx = rect.left.clamp(_keep - rect.width, max(0.0, _size.width - _keep)) - rect.left;
     final dy = rect.top.clamp(0.0, max(0.0, _size.height - _keep)) - rect.top;
@@ -146,8 +147,8 @@ class DeskPlatform extends ChangeNotifier implements WindowPlatform {
   }
 }
 
-/// A move or resize under way: the window, the edge it is resized from (none
-/// for a move), and where the pointer and the window were when it began.
+/// A move or resize in progress: the window, the edge being dragged (none for a
+/// move), and the starting pointer and window positions.
 class _Gesture {
   _Gesture(this.window, this.edge);
 
@@ -157,7 +158,7 @@ class _Gesture {
   Rect? start;
 }
 
-/// One window on a [DeskPlatform]'s desk.
+/// One window on a [DeskPlatform].
 class DeskWindow extends ChangeNotifier implements PlatformWindow {
   DeskWindow._(this._desk, this.title, this._rect, this.onCloseRequested);
 
@@ -165,8 +166,8 @@ class DeskWindow extends ChangeNotifier implements PlatformWindow {
   String title;
   Rect _rect;
 
-  /// The desk's own close, which a desk window has no way to ask for: kept for
-  /// a desk that grows one.
+  /// The desk's close request. The desk has no way to trigger it yet; kept for
+  /// when it does.
   final VoidCallback onCloseRequested;
 
   Rect get rect => _rect;

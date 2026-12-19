@@ -6,32 +6,32 @@ import 'dart:io' show FileSystemMoveEvent;
 import 'package:file/file.dart';
 import 'package:klaku_app/klaku_app.dart' show JsonFile, writeAtomically;
 
-/// Where notes are kept, and nothing about what a note is: a folder of
-/// files on a [FileSystem] — the disk's on the desktop and the phone, one in
-/// memory for the web demo and tests.
+/// Note storage, with no knowledge of what a note is: a folder of files on a
+/// [FileSystem], the real disk on desktop and phone, or an in-memory one for
+/// the web demo and tests.
 ///
-/// A note's words are a file of their own in [folder], named for its title
-/// (`Groceries.md`) and holding the text and nothing else, so the folder can
-/// be grepped, synced, and opened in any editor, Obsidian included. The
-/// layout of every note goes in the file at [layoutPath], as one JSON object
-/// keyed by file name.
+/// Each note's text is its own file in [folder], named after its title
+/// (`Groceries.md`) and containing only the text, so the folder can be grepped,
+/// synced, and opened in any editor, including Obsidian. The layout of all
+/// notes goes in the file at [layoutPath], as one JSON object keyed by file
+/// name.
 class NoteFiles {
   NoteFiles({required this.fs, required String folder, required this.layoutPath})
     : folder = fs.directory(folder).absolute.path;
 
   final FileSystem fs;
 
-  /// The folder the notes are in, as an absolute path.
+  /// The notes folder, as an absolute path.
   final String folder;
 
   final String layoutPath;
 
   Directory get _dir => fs.directory(folder);
 
-  /// Whether [name] is a note: markdown, or plain text, and not hidden.
+  /// Whether [name] is a note: a markdown or plain text file that isn't hidden.
   static bool isNote(String name) => !name.startsWith('.') && (name.endsWith('.md') || name.endsWith('.txt'));
 
-  /// Every readable note in [folder], by file name: `Groceries.md`.
+  /// Every readable note in [folder], by file name, e.g. `Groceries.md`.
   Future<List<({String name, String text, DateTime modified})>> readNotes() async {
     final notes = <({String name, String text, DateTime modified})>[];
     if (!await _dir.exists()) return notes;
@@ -43,8 +43,8 @@ class NoteFiles {
     return notes;
   }
 
-  /// One note's words as they are now, or null when its file is gone or
-  /// cannot be read. Not UTF-8 is not a note: the file is left alone.
+  /// One note's current text, or null if its file is gone or unreadable. A file
+  /// that isn't valid UTF-8 isn't treated as a note and is left untouched.
   Future<({String text, DateTime modified})?> readNote(String name) async {
     final file = _file(name);
     try {
@@ -56,10 +56,9 @@ class NoteFiles {
     }
   }
 
-  /// What happens to the notes' files, as the folder reports it: written,
-  /// made or deleted, by this app or anything else, and renamed. A file
-  /// system that cannot watch reports nothing, as when nothing else changes
-  /// the notes.
+  /// Changes to the notes' files as the folder reports them: files written,
+  /// created or deleted (by this app or anything else), and renames. On a file
+  /// system that can't watch, nothing is reported.
   Stream<NoteFileEvent> watchNotes() async* {
     await _dir.create(recursive: true);
     final Stream<FileSystemEvent> events;
@@ -91,9 +90,8 @@ class NoteFiles {
     }
   }
 
-  /// Renames the note [from] to [to], which must not be taken: a rename onto
-  /// a file that is there would replace it. Throws a [NoteFilesException]
-  /// when it cannot.
+  /// Renames note [from] to [to], which must not exist, since renaming onto an
+  /// existing file would replace it. Throws a [NoteFilesException] on failure.
   Future<void> renameNote(String from, String to) async {
     if (exists(to)) throw NoteFilesException('$to is taken');
     try {
@@ -103,8 +101,8 @@ class NoteFiles {
     }
   }
 
-  /// Each note's layout by file name, or nothing when there is no layout to
-  /// read.
+  /// Each note's layout by file name, or an empty map if there's no readable
+  /// layout.
   Future<Map<String, Object?>> readLayouts() async => switch (await JsonFile(fs.file(layoutPath)).readMap()) {
     {'notes': final Map<String, Object?> notes} => notes,
     _ => const {},
@@ -112,11 +110,11 @@ class NoteFiles {
 
   Future<void> writeLayouts(Map<String, Object?> layouts) => JsonFile(fs.file(layoutPath)).write({'notes': layouts});
 
-  /// Where the note [name] is.
+  /// The path of note [name].
   String pathOf(String name) => fs.path.join(folder, name);
 
-  /// The name of the note at [path], if that is a note in [folder], however
-  /// the folder was reached: by a link, or relative to here.
+  /// The name of the note at [path] if it's a note in [folder], however the
+  /// folder was reached: through a symlink or a relative path.
   Future<String?> nameAt(String path) async {
     final file = fs.file(path);
     final name = file.basename;
@@ -129,8 +127,8 @@ class NoteFiles {
     }
   }
 
-  /// Makes the folder at [path] ready to keep notes in, and gives its absolute
-  /// path. Throws a [NoteFilesException] when it cannot.
+  /// Creates the folder at [path] for notes, if needed, and returns its
+  /// absolute path. Throws a [NoteFilesException] on failure.
   Future<String> makeFolder(String path) async {
     try {
       return (await fs.directory(path).create(recursive: true)).absolute.path;
@@ -144,8 +142,8 @@ class NoteFiles {
   static String _reason(FileSystemException e) => e.osError?.message ?? e.message;
 }
 
-/// A short name for the folder at [absolutePath] that is the same in every
-/// run, for files kept per notes folder.
+/// A short, stable identifier for the folder at [absolutePath], for naming
+/// files kept per notes folder.
 String folderKey(String absolutePath) {
   var hash = 0x811c9dc5;
   for (final byte in utf8.encode(absolutePath)) {
@@ -154,7 +152,7 @@ String folderKey(String absolutePath) {
   return hash.toRadixString(16).padLeft(8, '0');
 }
 
-/// Why notes could not be kept as asked, in words fit to show.
+/// Why notes couldn't be stored as requested, with a message for display.
 class NoteFilesException implements Exception {
   const NoteFilesException(this.message);
 
@@ -164,19 +162,19 @@ class NoteFilesException implements Exception {
   String toString() => message;
 }
 
-/// Something that happened to a file in the notes folder.
+/// A change to a file in the notes folder.
 sealed class NoteFileEvent {
   const NoteFileEvent();
 }
 
-/// [name] was written, made or deleted; read it to find out which.
+/// [name] was written, created or deleted; read it to find out which.
 final class NoteFileChanged extends NoteFileEvent {
   const NoteFileChanged(this.name);
   final String name;
 }
 
-/// [from] was renamed [to], within the folder. Either may not be a note: a
-/// temporary file renamed into place, a note renamed to something else.
+/// [from] was renamed to [to] within the folder. Either may not be a note, e.g.
+/// a temporary file renamed into place, or a note renamed to a non-note name.
 final class NoteFileMoved extends NoteFileEvent {
   const NoteFileMoved(this.from, this.to);
   final String from;

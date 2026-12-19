@@ -41,10 +41,10 @@ class _Window extends ChangeNotifier implements PlatformWindow {
   @override
   void beginResize(WindowEdge edge) {}
 
-  /// Alt+F4, or the dock's close.
+  /// Simulates the window manager's close: Alt+F4, or the dock.
   void closeFromWindowManager() => onCloseRequested();
 
-  /// The window manager reporting where the window went.
+  /// Simulates the window manager reporting where the window went.
   void frameChanged(Size size, Offset position) {
     contentSize = size;
     this.position = position;
@@ -107,7 +107,8 @@ void main() {
     return (app, store);
   }
 
-  /// Notes on disk from an earlier run: [open] ones had windows when it ended.
+  /// Writes notes to disk as if from an earlier run; [open] notes had windows
+  /// when it ended.
   Future<void> seed({required List<String> open, List<String> closed = const []}) async {
     final store = await NoteStore.open(files);
     for (final text in [...open, ...closed]) {

@@ -5,15 +5,14 @@ import 'notes_folder_dialog.dart';
 import 'settings_view.dart';
 import 'settings_view_model.dart';
 
-/// The settings at work: [SettingsView], drawn from the view model as the
-/// settings change, each change going to it, and the notes folder asked
-/// for in a dialog.
+/// The running settings: draws [SettingsView] from the view model as settings
+/// change, sends changes to it, and asks for the notes folder in a dialog.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({required this.viewModel, this.onClose, this.onBeginMove, this.onBeginResize, super.key});
 
   final SettingsViewModel viewModel;
 
-  /// As on [SettingsView]: each left out when null.
+  /// As on [SettingsView]: each is omitted when null.
   final VoidCallback? onClose;
   final VoidCallback? onBeginMove;
   final ValueChanged<WindowEdge>? onBeginResize;

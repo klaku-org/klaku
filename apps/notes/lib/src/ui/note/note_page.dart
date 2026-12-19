@@ -3,8 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'note_view.dart';
 import 'note_view_model.dart';
 
-/// One note at work: [NoteView], drawn from the view model as the note and
-/// its host change, its edits going to it, and its moves to the host.
+/// One running note: draws [NoteView] from the view model as the note and its
+/// host change, sends edits to the view model, and window moves to the host.
 class NotePage extends StatelessWidget {
   const NotePage({
     required this.viewModel,
@@ -19,7 +19,7 @@ class NotePage extends StatelessWidget {
   final NoteViewModel viewModel;
   final VoidCallback onDelete;
 
-  /// Commands a host may not have; each is left out of the note when null.
+  /// Commands a host may not support; each is omitted when null.
   final VoidCallback? onNew;
   final VoidCallback? onClose;
   final VoidCallback? onShowList;

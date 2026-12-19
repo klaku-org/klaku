@@ -20,9 +20,10 @@ import 'src/ui/mobile/mobile_app.dart';
 import 'src/ui/mobile/mobile_app_view_model.dart';
 import 'src/ui/mobile/storage_access_view.dart';
 
-/// On the desktop, `klaku-notes` brings up the notes list; `klaku-notes
-/// --new` starts a note; `klaku-notes ~/Notes/Groceries.md` opens that note.
-/// Each goes to the app already running over the same notes, if there is one.
+/// Desktop entry point. `klaku-notes` shows the notes list, `klaku-notes --new`
+/// starts a new note, and `klaku-notes ~/Notes/Groceries.md` opens that note.
+/// If an instance is already running over the same notes folder, the request is
+/// forwarded to it.
 Future<void> main(List<String> args) async {
   if (Platform.isAndroid) return _runAndroid();
 
@@ -69,8 +70,9 @@ Future<void> main(List<String> args) async {
   runWidget(KlakuNotesApp(viewModel: app, requests: requests));
 }
 
-/// On Android: one screen, the notes list, with a note or the settings over
-/// it. Notes are files in shared storage, which Android has to allow first.
+/// Android entry point: a single screen with the notes list, and a note or the
+/// settings on top of it. Notes are files in shared storage, which Android must
+/// grant access to first.
 Future<void> _runAndroid() async {
   WidgetsFlutterBinding.ensureInitialized();
   final storage = await AndroidStorage.open();

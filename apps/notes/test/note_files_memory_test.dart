@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/data/repositories/note_store.dart';
 import 'package:klaku_notes/src/data/services/note_files.dart';
 
-/// Notes on a file system in memory, as the web demo keeps them: the same
-/// rules as on disk, with no folder watch to rely on.
+/// Notes on an in-memory file system, as the web demo stores them: the same
+/// rules as on disk, without a folder watcher to rely on.
 void main() {
   late NoteFiles files;
 

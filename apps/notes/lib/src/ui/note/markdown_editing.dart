@@ -2,12 +2,13 @@ import 'package:flutter/services.dart';
 
 import '../../domain/markdown/markdown.dart' as md;
 
-/// The edits that save knowing markdown: Ctrl+B, a list that carries on, a
-/// checkbox that ticks. Each takes the field's value and gives the next one.
+/// Markdown-aware editing operations: Ctrl+B and Ctrl+I, continuing lists, and
+/// toggling checkboxes. Each takes the field's current value and returns the
+/// next one.
 
-/// [marker] (`**`, `*`) around the selection, or taken off when it is
-/// already there, as Ctrl+B and Ctrl+I do. With nothing selected the pair
-/// goes in empty with the caret between, and a second press takes it out.
+/// Wraps the selection in [marker] (`**`, `*`), or removes it if already
+/// wrapped, as Ctrl+B and Ctrl+I do. With nothing selected, inserts an empty
+/// pair with the caret between, and a second press removes it.
 TextEditingValue toggleWrap(TextEditingValue value, String marker) {
   final selection = value.selection;
   if (!selection.isValid) return value;
@@ -46,7 +47,7 @@ TextEditingValue toggleWrap(TextEditingValue value, String marker) {
   );
 }
 
-/// The task whose `[ ]` starts at [checkboxStart], ticked or unticked.
+/// Toggles the task whose `[ ]` starts at [checkboxStart].
 TextEditingValue toggleTask(TextEditingValue value, int checkboxStart) {
   final at = checkboxStart + 1;
   final checked = value.text[at] != ' ';
@@ -56,9 +57,9 @@ TextEditingValue toggleTask(TextEditingValue value, int checkboxStart) {
 final _listLine = RegExp(r'^([ \t]*)(?:([-*+])|(\d{1,9})([.)]))([ \t]+)(\[[ xX]\][ \t]+)?');
 final _quoteLine = RegExp(r'^[ \t]*>[ \t]?');
 
-/// Enter in a list item starts the next item, numbered on and unticked; Enter
-/// in an item with nothing in it ends the list instead. Quotes carry on the
-/// same way. Anything else, and any edit but a newline, goes through as typed.
+/// Enter in a list item starts the next item (numbered on, and unchecked for
+/// tasks); Enter in an empty item ends the list instead. Quotes continue the
+/// same way. Any other edit passes through unchanged.
 class ContinueListsFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {

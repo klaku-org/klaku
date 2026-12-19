@@ -2,18 +2,18 @@ import 'package:flutter/foundation.dart';
 
 import 'note_color.dart';
 
-/// What the app is set to, as the settings window sets it.
+/// The app's settings, as set in the settings window.
 ///
-/// Whether it starts at login is not here: that is whether its autostart
-/// entry exists, which the desktop reads, not this.
+/// Starting at login isn't stored here: it's whether the autostart entry
+/// exists, which the desktop reads directly.
 @immutable
 class Settings {
   const Settings({this.notesDir, this.defaultColor = NoteColor.yellow, this.textSize = TextSize.normal});
 
-  /// The folder the notes are in, or null for `~/Notes`.
+  /// The notes folder, or null for `~/Notes`.
   final String? notesDir;
 
-  /// The colour a new note starts in.
+  /// The color new notes start with.
   final NoteColor defaultColor;
 
   final TextSize textSize;
@@ -35,7 +35,7 @@ class Settings {
   int get hashCode => Object.hash(notesDir, defaultColor, textSize);
 }
 
-/// How large text is drawn, in notes and the list alike.
+/// The text size, in notes and the list alike.
 enum TextSize {
   small('Small', 0.9),
   normal('Default', 1),
@@ -46,9 +46,9 @@ enum TextSize {
 
   final String label;
 
-  /// Against the size text is designed at.
+  /// The scale factor relative to the designed text size.
   final double scale;
 
-  /// Read leniently: a size this version does not know is the default.
+  /// Parses a size leniently: an unknown name gives the default.
   static TextSize parse(Object? name) => values.firstWhere((s) => s.name == name, orElse: () => normal);
 }

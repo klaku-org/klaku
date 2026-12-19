@@ -2,15 +2,16 @@ import 'package:flutter/widgets.dart';
 
 import 'package:klaku_window/klaku_window.dart';
 
-/// Where the app's windows come from: real windows on the desktop
-/// ([nativeWindowPlatform]), or windows drawn on a desk in a web page.
+/// The source of the app's windows: real desktop windows
+/// ([nativeWindowPlatform]), or windows drawn on a simulated desktop in a web
+/// page.
 abstract interface class WindowPlatform {
-  /// Whether windows come without a frame, so what is in them has to offer its
-  /// own way to move, resize and close.
+  /// Whether windows have no system frame, so their content must provide its
+  /// own ways to move, resize and close them.
   bool get frameless;
 
-  /// A new window in [role]. [onCloseRequested] is the platform's own close:
-  /// Alt+F4, the dock.
+  /// Creates a window with [role]. [onCloseRequested] handles the platform's
+  /// own close (Alt+F4, the dock).
   PlatformWindow createWindow({
     required WindowRole role,
     required Size size,
@@ -18,27 +19,27 @@ abstract interface class WindowPlatform {
     required VoidCallback onCloseRequested,
   });
 
-  /// Shows each of [windows] with its content in it.
+  /// Shows each of [windows] with its content.
   Widget present(List<PresentedWindow> windows);
 }
 
-/// What a window is to its app, which is what a window manager places it by.
+/// A window's role in the app, which window managers use to place it.
 enum WindowRole {
-  /// The app's own window: in Klaku Notes, the list.
+  /// The app's main window: in Klaku Notes, the list.
   main,
 
-  /// A window of tools beside the work: the settings.
+  /// A tool window next to the work: the settings.
   utility,
 
-  /// A window onto one piece of work: a note.
+  /// A window showing one piece of work: a note.
   document,
 }
 
-/// A window and what is in it, for [WindowPlatform.present].
+/// A window and its content, for [WindowPlatform.present].
 typedef PresentedWindow = ({Key key, PlatformWindow window, Widget child});
 
-/// One window, as the platform has it. Tells its listeners when it moves,
-/// changes size, or gains or loses focus.
+/// One window, as the platform provides it. Notifies listeners when it moves,
+/// resizes, or gains or loses focus.
 abstract interface class PlatformWindow implements Listenable {
   Size get contentSize;
 
@@ -46,21 +47,21 @@ abstract interface class PlatformWindow implements Listenable {
   /// it, as under Wayland.
   Offset? get position;
 
-  /// Whether this is the window being worked in.
+  /// Whether this is the focused window.
   bool get isActive;
 
   void setTitle(String title);
 
-  /// Brings the window up and gives it focus.
+  /// Raises the window and gives it focus.
   void activate();
 
-  /// Puts the window at [position], where the platform lets an app do that.
+  /// Moves the window to [position], where the platform allows apps to do that.
   void moveTo(Offset position);
 
   /// Hands the window to the window manager to follow the pointer.
   void beginMove();
 
-  /// Hands the window to the window manager to be resized from [edge].
+  /// Hands the window to the window manager to resize from [edge].
   void beginResize(WindowEdge edge);
 
   void destroy();

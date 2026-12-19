@@ -4,8 +4,8 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/note_color.dart';
 
-/// One app per window, all dressed alike, text drawn at [textScale] of its
-/// designed size.
+/// The app root for every window, all styled alike, with text drawn at
+/// [textScale] times its designed size.
 Widget notesApp(Widget home, {double textScale = 1}) => KlakuApp(
   id: 'notes',
   title: 'Klaku Notes',
@@ -16,7 +16,7 @@ Widget notesApp(Widget home, {double textScale = 1}) => KlakuApp(
   ),
 );
 
-/// The design system's swatch each note colour is.
+/// The design system swatch for each note color.
 extension NoteColorSwatch on NoteColor {
   KSwatchName get swatchName => switch (this) {
     NoteColor.yellow => KSwatchName.butter,
@@ -28,11 +28,11 @@ extension NoteColorSwatch on NoteColor {
     NoteColor.charcoal => KSwatchName.graphite,
   };
 
-  /// This colour as the theme of [context] has it, light or dark.
+  /// This color's swatch in [context]'s theme, light or dark.
   KSwatch swatchIn(BuildContext context) => KlakuTheme.of(context).swatches[swatchName];
 }
 
-/// The note colours to choose from, [selected] ticked.
+/// A picker for note colors, with [selected] checked.
 class NoteColorPicker extends StatelessWidget {
   const NoteColorPicker({required this.selected, required this.onSelected, super.key});
 

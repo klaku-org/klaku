@@ -22,7 +22,7 @@ class _Book extends NoteBook {
   @override
   void setColor(String id, NoteColor color) => note = note.copyWith(color: color);
 
-  /// The note as another program left it.
+  /// Simulates another program changing the note's text.
   void editElsewhere(String text) {
     note = note.copyWith(text: text);
     notifyListeners();

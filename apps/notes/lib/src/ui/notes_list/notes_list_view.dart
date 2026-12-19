@@ -6,14 +6,14 @@ import '../../domain/note.dart';
 import '../core/confirm_delete.dart';
 import '../core/notes_theme.dart';
 
-/// Every note, open or not, newest first, drawn from [notes] alone.
+/// All notes, open or not, newest first, drawn from [notes] alone.
 ///
-/// This is the index, not a board: it answers which notes exist, since a note
-/// whose window was closed has nowhere else to be found. Where a note sits is
-/// its window's business.
+/// This is an index, not a board: it shows which notes exist, since a note
+/// whose window was closed can't be found anywhere else. Where a note sits on
+/// screen is up to its window.
 ///
-/// An [AppScreen]: on a phone its title and More on the top line and search
-/// and New at the foot; in a window, one bar over the notes.
+/// An [AppScreen]: on a phone, the title and More menu in the top row and
+/// search and New at the bottom; in a window, a single bar above the notes.
 class NotesListView extends StatefulWidget {
   const NotesListView({
     required this.notes,
@@ -29,26 +29,25 @@ class NotesListView extends StatefulWidget {
     super.key,
   });
 
-  /// The notes to list, oldest first: those with words, or those the
-  /// search finds.
+  /// The notes to list, oldest first: those with text, or the search results.
   final List<Note> notes;
 
-  /// Whether [notes] are those a search found, not every note.
+  /// Whether [notes] are search results rather than all notes.
   final bool searching;
 
-  /// What the notes are to be narrowed to, as it is typed; empty for all.
+  /// Filters the notes as the search text changes. Empty text shows all.
   final ValueChanged<String> onSearch;
 
   final VoidCallback onNew;
   final ValueChanged<String> onOpen;
   final ValueChanged<String> onDelete;
 
-  /// Brings up the settings; the menu offering it is left out without it.
+  /// Shows the settings. The menu item is omitted when null.
   final VoidCallback? onShowSettings;
 
-  /// What a frameless window needs from the list in place of a frame: a close
-  /// button, a strip to drag it by, and edges to resize it from. Each is left
-  /// out when null.
+  /// What a frameless window needs from the list instead of a frame: a close
+  /// button, a strip to drag it by, and edges to resize it from. Each is
+  /// omitted when null.
   final VoidCallback? onClose;
   final VoidCallback? onBeginMove;
   final ValueChanged<WindowEdge>? onBeginResize;
@@ -108,8 +107,7 @@ class _NotesListViewState extends State<NotesListView> {
     return list;
   }
 
-  /// The notes, newest first, under [heading] where the window has room
-  /// for one.
+  /// The notes, newest first, below [heading] when the window has room for one.
   Widget _notes(BuildContext context, Widget? heading) {
     final theme = KlakuTheme.of(context);
     final gutter = KLayoutGrid.of(context).margin;
@@ -164,8 +162,8 @@ class _NotesListViewState extends State<NotesListView> {
   }
 }
 
-/// A note as a row of the list: its colour, as the note is; the date leads
-/// the second line, so the words have the full width.
+/// A note as a list row: a color strip matching the note, with the date leading
+/// the second line so the text gets the full width.
 KListRow _noteRow(
   BuildContext context,
   Note note, {
@@ -182,8 +180,8 @@ KListRow _noteRow(
   );
 }
 
-/// The first words after a note's title, its markdown marks taken out: what
-/// a row has room for.
+/// The first words after a note's title, with markdown removed: as much as fits
+/// in a row.
 String previewOf(String text) {
   final lines = text.trim().split('\n').skip(1).map((line) => line.trim()).where((line) => line.isNotEmpty);
   return lines

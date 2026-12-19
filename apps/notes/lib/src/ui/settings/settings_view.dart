@@ -6,9 +6,9 @@ import '../../domain/note_color.dart';
 import '../../domain/settings.dart';
 import '../core/notes_theme.dart';
 
-/// Every setting on one page, a row each, drawn from [settings] alone. A
-/// change takes effect as it is made; only moving the notes asks first,
-/// since it starts the app again.
+/// All settings on one page, one row each, drawn from [settings] alone. Changes
+/// take effect immediately; only moving the notes asks first, since it restarts
+/// the app.
 class SettingsView extends StatelessWidget {
   const SettingsView({
     required this.settings,
@@ -26,7 +26,7 @@ class SettingsView extends StatelessWidget {
 
   final Settings settings;
 
-  /// The folder the notes are in, as it reads: `~/Notes`.
+  /// The notes folder, abbreviated for display, e.g. `~/Notes`.
   final String notesFolder;
 
   final bool startsAtLogin;
@@ -34,15 +34,15 @@ class SettingsView extends StatelessWidget {
   final ValueChanged<NoteColor> onDefaultColorChanged;
   final ValueChanged<TextSize> onTextSizeChanged;
 
-  /// Asks where the notes should go; the folder is left out without it, as
-  /// in the web demo.
+  /// Asks where to store the notes. The folder row is omitted when null, as in
+  /// the web demo.
   final VoidCallback? onChangeNotesFolder;
 
-  /// Starting at login turned on or off; left out without it, as on a phone.
+  /// Turns starting at login on or off. Omitted when null, as on a phone.
   final ValueChanged<bool>? onStartsAtLoginChanged;
 
-  /// What a frameless window needs in place of a frame, as on the notes
-  /// list; each is left out when null.
+  /// What a frameless window needs instead of a frame, as on the notes list.
+  /// Each is omitted when null.
   final VoidCallback? onClose;
   final VoidCallback? onBeginMove;
   final ValueChanged<WindowEdge>? onBeginResize;

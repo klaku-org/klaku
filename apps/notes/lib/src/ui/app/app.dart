@@ -6,14 +6,14 @@ import '../notes_list/notes_list_page.dart';
 import '../settings/settings_page.dart';
 import 'app_view_model.dart';
 
-/// The app: one process, a list of every note, and a window per open note,
-/// as [NotesAppViewModel] has them.
+/// The desktop app: one process, a list of all notes, and a window per open
+/// note, as managed by [NotesAppViewModel].
 class KlakuNotesApp extends StatefulWidget {
   const KlakuNotesApp({required this.viewModel, this.requests = const ['show'], super.key});
 
   final NotesAppViewModel viewModel;
 
-  /// What this launch asked for; see [NotesAppViewModel.handle].
+  /// What this launch requested; see [NotesAppViewModel.handle].
   final List<String> requests;
 
   @override

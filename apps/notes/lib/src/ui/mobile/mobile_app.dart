@@ -11,9 +11,9 @@ import 'mobile_app_view_model.dart';
 const _listKey = ValueKey('list');
 const _settingsKey = ValueKey('settings');
 
-/// The app on a phone: the notes list, and a note or the settings over it,
-/// as [MobileAppViewModel] has them. Back, and the pages' own close
-/// buttons, return to the list.
+/// The phone app: the notes list, with a note or the settings on top of it, as
+/// managed by [MobileAppViewModel]. Back, and the pages' own close buttons,
+/// return to the list.
 class MobileApp extends StatelessWidget {
   const MobileApp({required this.viewModel, super.key});
 

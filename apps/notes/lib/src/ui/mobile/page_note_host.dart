@@ -4,11 +4,11 @@ import 'package:klaku_window/klaku_window.dart';
 
 import '../core/note_host.dart';
 
-/// A note shown as a page of its own, filling a phone's screen.
+/// Hosts a note as a full-screen page on a phone.
 ///
-/// There is no pointer to hover with and nothing to move, so its commands
-/// always show, and the page has no handles. The title is the note's first
-/// line, which is already on the page.
+/// There's no pointer to hover with and nothing to move, so the note's commands
+/// are always visible and the page has no handles. There's no separate title
+/// either: the note's first line is already on the page.
 class PageNoteHost implements NoteHost {
   const PageNoteHost();
 

@@ -2,8 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/ui/note/markdown_editing.dart';
 
-/// A value written with `|` for a collapsed caret, or `[` and `]` around a
-/// selection: `a [b] c`.
+/// Builds a value from a string with `|` marking a collapsed caret, or `[` and
+/// `]` around a selection, e.g. `a [b] c`.
 TextEditingValue v(String marked) {
   if (marked.contains('|')) {
     final at = marked.indexOf('|');
@@ -20,14 +20,14 @@ TextEditingValue v(String marked) {
   );
 }
 
-/// [value] written the way [v] reads it.
+/// Formats [value] in the notation [v] parses.
 String show(TextEditingValue value) {
   final s = value.selection;
   if (s.isCollapsed) return value.text.replaceRange(s.start, s.start, '|');
   return value.text.replaceRange(s.end, s.end, ']').replaceRange(s.start, s.start, '[');
 }
 
-/// What pressing Enter at the caret of [marked] leaves.
+/// The result of pressing Enter at the caret in [marked].
 String enter(String marked) {
   final old = v(marked);
   final at = old.selection.start;

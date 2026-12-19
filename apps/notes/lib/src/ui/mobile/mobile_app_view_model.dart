@@ -8,11 +8,11 @@ import '../notes_list/notes_list_view_model.dart';
 import '../settings/settings_view_model.dart';
 import 'page_note_host.dart';
 
-/// The phone app's pages: the notes list always, and over it one note or the
-/// settings.
+/// The phone app's pages: the notes list, always, with one note or the settings
+/// on top.
 ///
-/// The list is home. A note opens over it and goes back to it; as on the
-/// desktop, a note closed with no words was never written.
+/// The list is home. A note opens on top of it and returns to it; as on the
+/// desktop, a note closed without text is never written.
 class MobileAppViewModel extends ChangeNotifier {
   MobileAppViewModel({required this._store, required this.settings, required this._changeNotesFolder})
     : list = NotesListViewModel(store: _store) {
@@ -21,10 +21,10 @@ class MobileAppViewModel extends ChangeNotifier {
 
   final NoteStore _store;
 
-  /// What the app is set to; every page draws by it.
+  /// The app's settings, which every page draws with.
   final SettingsStore settings;
 
-  /// Writes everything, and runs the app over the notes in a folder.
+  /// Writes everything pending and restarts the app over the notes in a folder.
   final Future<void> Function(String path) _changeNotesFolder;
 
   final NotesListViewModel list;
@@ -32,15 +32,15 @@ class MobileAppViewModel extends ChangeNotifier {
   NoteViewModel? _note;
   SettingsViewModel? _settingsPage;
 
-  /// The note open over the list, if one is.
+  /// The note open on top of the list, if any.
   NoteViewModel? get note => _note;
 
-  /// The settings, while they are open.
+  /// The settings page, while it's open.
   SettingsViewModel? get settingsPage => _settingsPage;
 
   String get notesFolder => _store.folder;
 
-  /// A new note, in the colour the settings give new notes.
+  /// Creates a new note in the default color from settings.
   void newNote() => _show(_store.create(color: settings.settings.defaultColor), autofocus: true);
 
   void openNote(String id) {
@@ -56,7 +56,7 @@ class MobileAppViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Back to the list. An empty note is not kept.
+  /// Returns to the list. An empty note isn't kept.
   void closeNote() {
     if (_note == null) return;
     _putAway();
@@ -102,7 +102,8 @@ class MobileAppViewModel extends ChangeNotifier {
     page.dispose();
   }
 
-  /// A note deleted outside the app, by a sync for one, closes its page.
+  /// Closes the note page if the note was deleted outside the app, e.g. by a
+  /// sync tool.
   void _closeVanished() {
     final note = _note;
     if (note == null || _store[note.id] != null) return;

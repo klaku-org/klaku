@@ -1,5 +1,5 @@
-/// The app's screens drawn from values alone, with the notes and settings
-/// to make them from: what the Widgetbook shows them by.
+/// The app's views, which draw from plain values, plus the note and settings
+/// types needed to build those values. Used by the Widgetbook.
 library;
 
 export 'src/domain/note.dart' show Note;

@@ -1,8 +1,9 @@
 import 'nodes.dart';
 
-/// Text gathered from the lines of a block, with each character's offset in
-/// the source: a block's lines lose their `>`s and indents before inlines are
-/// read, so where a character is in [text] is not where it is in the note.
+/// Text gathered from a block's lines, with each character's offset in the
+/// source. A block's lines lose their `>` markers and indents before inlines
+/// are parsed, so a character's position in [text] differs from its position in
+/// the note.
 class InlineSource {
   InlineSource(String source, List<({int start, int end})> lines)
     : text = [for (final line in lines) source.substring(line.start, line.end)].join('\n'),
@@ -19,16 +20,16 @@ class InlineSource {
 
   int _start(int i) => i < _offsets.length ? _offsets[i] : _end(i);
 
-  /// Where the character before [i] ends, so a node never stretches over
-  /// what was taken off the start of the next line.
+  /// The source offset just after the character before [i], so a node never
+  /// spans what was stripped from the start of the next line.
   int _end(int i) => i == 0 ? (_offsets.isEmpty ? 0 : _offsets[0]) : _offsets[i - 1] + 1;
 }
 
-/// The inlines of [source]: code, links, images, escapes and emphasis.
+/// Parses the inlines of [source]: code, links, images, escapes and emphasis.
 ///
-/// Emphasis follows CommonMark's delimiter rules, so `snake_case_name` and
-/// `2 * 3 * 4` stay as typed. Reference links and raw HTML are not read; they
-/// stay plain text.
+/// Emphasis follows CommonMark's delimiter rules, so `snake_case_name` and `2 *
+/// 3 * 4` stay as typed. Reference links and raw HTML aren't parsed and stay
+/// plain text.
 List<Inline> parseInlines(InlineSource source) => _InlineParser(source).parse(0, source.text.length);
 
 class _InlineParser {
@@ -103,8 +104,8 @@ class _InlineParser {
     return (null, i + length);
   }
 
-  /// `[words](url)` or `![alt](url)`, the url optionally in `<>` and followed
-  /// by a title in quotes.
+  /// Parses `[text](url)` or `![alt](url)`, where the URL may be wrapped in
+  /// `<>` and followed by a quoted title.
   (_Piece?, int) _linkOrImage(int i, int to, {required bool image}) {
     final open = image ? i + 1 : i;
     final close = _closingBracket(open, to);
@@ -147,7 +148,7 @@ class _InlineParser {
   bool _holdsLink(List<Inline> inlines) =>
       inlines.any((inline) => inline is Link || (inline is Span && _holdsLink(inline.children)));
 
-  /// The `]` matching the `[` at [open], stepping over escapes, code and
+  /// The `]` matching the `[` at [open], skipping escapes, code spans and
   /// nested brackets.
   int? _closingBracket(int open, int to) {
     var depth = 0;
@@ -170,7 +171,7 @@ class _InlineParser {
     return null;
   }
 
-  /// What follows `](`: a url, an optional title, and the closing `)`.
+  /// Parses what follows `](`: a URL, an optional title, and the closing `)`.
   ({String url, int end})? _destination(int from, int to) {
     var j = _skipSpaces(from, to);
     String url;
@@ -206,7 +207,7 @@ class _InlineParser {
     return (url: url, end: j + 1);
   }
 
-  /// `<https://…>` or `<someone@example.com>`.
+  /// Parses an autolink: `<https://…>` or `<someone@example.com>`.
   (_Piece?, int) _angleLink(int i, int to) {
     final close = text.indexOf('>', i + 1);
     if (close < 0 || close >= to) return (null, i + 1);
@@ -233,7 +234,8 @@ class _InlineParser {
 
   static final _bareUrlStart = RegExp(r'https?://|www\.');
 
-  /// A url typed without brackets, at the start of a word.
+  /// Whether a bare URL (without brackets) starts at [i], at the beginning of a
+  /// word.
   bool _bareUrlAt(int i, int from) {
     final c = text.codeUnitAt(i);
     if (c != 0x68 /* h */ && c != 0x77 /* w */ ) return false;
@@ -278,8 +280,8 @@ class _InlineParser {
     );
   }
 
-  /// A run of `*`, `_` or `~`, which may open or close emphasis depending on
-  /// what is either side of it.
+  /// Parses a run of `*`, `_` or `~`, which may open or close emphasis
+  /// depending on the characters around it.
   (_Piece?, int) _delimiterRun(int i, int to) {
     final c = text.codeUnitAt(i);
     final length = _runLength(i, to, c);
@@ -299,8 +301,8 @@ class _InlineParser {
     return (_Delimiter(c, i, i + length, canOpen: canOpen, canClose: canClose), i + length);
   }
 
-  /// CommonMark's "process emphasis": each closer, in order, takes the
-  /// nearest opener of its kind, and what lies between becomes one node.
+  /// CommonMark's "process emphasis" algorithm: each closer, in order, pairs
+  /// with the nearest matching opener, and everything between becomes one node.
   void _processEmphasis(List<_Piece> pieces) {
     var closerAt = 0;
     while (closerAt < pieces.length) {
@@ -355,7 +357,7 @@ class _InlineParser {
     }
   }
 
-  /// [pieces] as inlines, with delimiters left unmatched read as words.
+  /// Converts [pieces] to inlines, treating unmatched delimiters as plain text.
   List<Inline> _toInlines(List<_Piece> pieces) {
     final inlines = <Inline>[];
     for (final piece in pieces) {
@@ -397,8 +399,8 @@ final class _Node extends _Piece {
   final Inline inline;
 }
 
-/// A run of `*`, `_` or `~` still to be matched. [start] and [end] are into
-/// the gathered text, and shrink as openers and closers are used up.
+/// A run of `*`, `_` or `~` not yet matched. [start] and [end] index into the
+/// gathered text and shrink as openers and closers are consumed.
 final class _Delimiter extends _Piece {
   _Delimiter(this.char, this.start, this.end, {required this.canOpen, required this.canClose})
     : originalLength = end - start;

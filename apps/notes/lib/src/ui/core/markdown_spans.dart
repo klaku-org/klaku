@@ -3,27 +3,27 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/markdown/markdown.dart' as md;
 
-/// [source] styled by its markdown, every character of it kept.
+/// [source] styled according to its markdown, with every character preserved.
 ///
-/// Markers are drawn at no size rather than taken out, so the spans can stand
-/// in for the text of an editable field: where the caret is in the spans is
-/// where it is in the source. Those of whatever [reveal] touches show, faded,
-/// so the markdown being edited can be seen and the rest reads as written;
-/// with no [reveal] the note reads as rendered.
+/// Markers are drawn at zero size rather than removed, so the spans can replace
+/// an editable field's text: the caret position in the spans equals its
+/// position in the source. Markers of whatever [reveal] touches are shown
+/// faded, so the markdown being edited is visible while the rest reads as
+/// rendered. With no [reveal], the whole note reads as rendered.
 ///
 /// A bullet's `-` is drawn as a dot and a task's `[ ]` as a checkbox, each a
-/// widget standing in for exactly one character, so the caret still counts
-/// true. [onToggleTask] is called with where a tapped checkbox's `[` is; with
-/// none, checkboxes are only drawn. Numbers, quote bars and rules show as
-/// typed: they read as what they are.
+/// widget standing in for exactly one character, so caret positions stay
+/// correct. [onToggleTask] is called with the offset of a tapped checkbox's
+/// `[`; when null, checkboxes are display-only. Numbers, quote bars and rules
+/// are shown as typed, since they already read as what they are.
 ///
-/// [style] is the body text, at the size the person chose; [colors] are the
-/// roles of the ground the note is on, which everything is drawn in: markup
-/// faint, quotes and done tasks muted, a task's box edged as a control is.
-/// Headings and code are [KProse]'s, at the body's size.
-/// [titleStyle], if given, is how a `# ` heading is drawn, the level that
-/// titles a note; without it, a heading is set larger and bold as the others.
-/// [composing] is underlined, as an input method expects.
+/// [style] is the body text at the user's chosen size. [colors] are the roles
+/// of the note's background, used for everything: markup faint, quotes and
+/// completed tasks muted, task boxes outlined like a control. Headings and code
+/// use [KProse] styles at the body size. [titleStyle], if given, is used for
+/// level-1 `# ` headings, which title a note; otherwise they're drawn larger
+/// and bold like other headings. [composing] is underlined, as input methods
+/// expect.
 TextSpan markdownSpans(
   String source, {
   required TextStyle style,
@@ -44,8 +44,8 @@ TextSpan markdownSpans(
   return TextSpan(style: style, children: marks.spans());
 }
 
-/// The styles of a source's ranges, in the order they apply: a later one
-/// wins where they disagree, so a block's style goes in before its words'.
+/// The styles for ranges of the source, in the order they apply: later styles
+/// win where they conflict, so a block's style is added before its inlines'.
 class _Marks {
   _Marks(this.source, TextStyle style, this.colors, this.reveal, this.onToggleTask, this.titleStyle)
     : fontSize = style.fontSize ?? 15,
@@ -60,7 +60,7 @@ class _Marks {
   final KProse prose;
   final _marks = <(int, int, TextStyle)>[];
 
-  /// Characters drawn as a widget instead, by offset.
+  /// Characters drawn as widgets instead of text, by offset.
   final _widgets = <int, MarkerSpan Function(TextStyle style)>{};
 
   late final faded = TextStyle(color: colors.inkFaint);
@@ -72,7 +72,8 @@ class _Marks {
     if (end > start) _marks.add((start, end, style));
   }
 
-  /// Drawn at no size: there for the caret, not for the eye.
+  /// Zero-size style for hidden markers: present for the caret, invisible to
+  /// the reader.
   // Without its own spacing, which the theme may set and which would still
   // be added after every invisible character.
   static const _hidden = TextStyle(
@@ -84,14 +85,14 @@ class _Marks {
     backgroundColor: Color(0x00000000),
   );
 
-  /// Whether the caret or selection is in or against [start]..[end].
+  /// Whether the caret or selection is inside or adjacent to [start]..[end].
   bool touched(int start, int end) {
     final reveal = this.reveal;
     return reveal != null && reveal.isValid && reveal.start <= end && reveal.end >= start;
   }
 
-  /// [from]..[to], a marker of the node [start]..[end]: faded while that
-  /// node is touched, hidden otherwise.
+  /// Styles [from]..[to] as a marker of the node [start]..[end]: faded while
+  /// the node is touched by the caret, hidden otherwise.
   void marker(int from, int to, {required int start, required int end}) =>
       add(from, to, touched(start, end) ? faded : _hidden);
 
@@ -217,8 +218,8 @@ class _Marks {
     }
   }
 
-  /// The source cut wherever a style starts or stops, each piece styled by
-  /// every mark over it.
+  /// Splits the source wherever a style starts or ends, styling each piece with
+  /// every mark covering it.
   List<InlineSpan> spans() {
     final cuts = {
       0,
@@ -241,7 +242,8 @@ class _Marks {
     return spans;
   }
 
-  /// [b] over [a], except that lines through and under add up.
+  /// Merges [b] over [a], except that strikethrough and underline decorations
+  /// combine.
   static TextStyle _merge(TextStyle a, TextStyle b) {
     final merged = a.merge(b);
     if (a.decoration == null || b.decoration == null) return merged;
@@ -249,13 +251,13 @@ class _Marks {
   }
 }
 
-/// A marker drawn as a widget: one character of the source, at a size known
-/// before layout, so a [TextPainter] measuring the spans can be told it.
+/// A marker drawn as a widget: one source character, with a size known before
+/// layout, so a [TextPainter] measuring the spans can be told it.
 class MarkerSpan extends WidgetSpan {
   const MarkerSpan._({required this.size, required super.child, super.style})
     : super(alignment: PlaceholderAlignment.middle);
 
-  /// A bullet's dot in [color], a little narrower than the `-` it stands for.
+  /// A bullet dot in [color], slightly narrower than the `-` it replaces.
   factory MarkerSpan.bullet(double fontSize, Color color, {TextStyle? style}) {
     final size = Size(fontSize * 0.6, fontSize);
     final dot = fontSize * 0.3;
@@ -275,9 +277,9 @@ class MarkerSpan extends WidgetSpan {
     );
   }
 
-  /// A task's box, edged as a control is on [colors]' ground and ticked in
-  /// its ink when [checked]; tapping it calls [onTap]. A screen reader calls
-  /// it [label], the task's words.
+  /// A task checkbox, outlined like a control on [colors]' background and
+  /// checked in its foreground color when [checked]. Tapping it calls [onTap].
+  /// Screen readers announce it as [label], the task's text.
   factory MarkerSpan.checkbox(
     double fontSize,
     KColors colors, {
@@ -328,8 +330,8 @@ class MarkerSpan extends WidgetSpan {
   PlaceholderDimensions get dimensions => PlaceholderDimensions(size: size, alignment: alignment);
 }
 
-/// The sizes of the markers drawn as widgets in [span], in order, which a
-/// [TextPainter] needs before it can lay the spans out.
+/// The sizes of the widget markers in [span], in order, which a [TextPainter]
+/// needs before it can lay out the spans.
 List<PlaceholderDimensions> markerDimensions(InlineSpan span) {
   final dimensions = <PlaceholderDimensions>[];
   span.visitChildren((child) {

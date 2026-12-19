@@ -1,13 +1,13 @@
-/// Whether the app starts when its user logs in, where the platform has a
-/// way to: on Linux, [DesktopEntryAutostart].
+/// Whether the app starts when the user logs in, where the platform supports
+/// it: on Linux, [DesktopEntryAutostart].
 abstract interface class Autostart {
-  /// What a start at login passes: reopen the notes left open, and nothing
-  /// more.
+  /// The argument passed when starting at login: reopen the notes left open,
+  /// and nothing else.
   static const argument = '--restore';
 
   bool get isEnabled;
 
-  /// Turns it on or off. Where that cannot be done, nothing changes, and
-  /// [isEnabled] says so.
+  /// Enables or disables starting at login. If that isn't possible, nothing
+  /// changes, and [isEnabled] reflects it.
   Future<void> setEnabled(bool enabled);
 }

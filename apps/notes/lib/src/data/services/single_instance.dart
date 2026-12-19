@@ -5,9 +5,10 @@ import 'dart:io';
 import 'app_dirs.dart';
 import 'note_files.dart';
 
-/// One app per notes folder. The first launch listens on a socket; a later
-/// one hands its requests to it and ends, rather than opening a second app
-/// whose writes would race the first's over the same files.
+/// Ensures one app instance per notes folder. The first launch listens on a
+/// socket; later launches forward their requests to it and exit, instead of
+/// starting a second instance whose writes would race the first's over the same
+/// files.
 class SingleInstance {
   SingleInstance._(this._server, this._socket) {
     _server?.listen((client) {
@@ -19,16 +20,18 @@ class SingleInstance {
     });
   }
 
-  /// Null where no socket could be had: then this launch runs alone.
+  /// Null if no socket could be bound, in which case this launch runs on its
+  /// own.
   final ServerSocket? _server;
   final File _socket;
   final _requests = StreamController<String>.broadcast();
 
-  /// What later launches asked for, one line each.
+  /// Requests from later launches, one line each.
   Stream<String> get requests => _requests.stream;
 
-  /// This launch as the one instance for [notesDir], or null when another
-  /// already is, in which case [requests] have been handed to it, a line each.
+  /// Claims the single instance for [notesDir]. Returns null if another
+  /// instance already holds it, after forwarding [requests] to it, one line
+  /// each.
   static Future<SingleInstance?> claim(
     Directory notesDir, {
     required List<String> requests,
@@ -65,12 +68,13 @@ class SingleInstance {
     return SingleInstance._(null, socket);
   }
 
-  /// The socket for [notesDir], in [AppDirs.runtime] (or [socketDir]): named
-  /// for the folder, so two folders can each have their app.
+  /// The socket for [notesDir], in [AppDirs.runtime] (or [socketDir]), named
+  /// after the folder so each folder can have its own instance.
   static File socketFor(Directory notesDir, {Directory? socketDir}) =>
       File('${(socketDir ?? AppDirs.runtime).path}/notes-${folderKey(notesDir.absolute.path)}.sock');
 
-  /// Stops listening and takes the socket away, so the next launch is first.
+  /// Stops listening and removes the socket, so the next launch becomes the
+  /// instance.
   Future<void> close() async {
     final server = _server;
     if (server == null) return;

@@ -1,7 +1,7 @@
-/// The colours a note can be, by the names kept in the notes' layout file.
+/// The colors a note can have, named as stored in the layout file.
 ///
-/// What each looks like is the interface's business: each is one of the
-/// design system's swatches, light or dark (`ui/core/notes_theme.dart`).
+/// How each looks is up to the UI: each maps to one of the design system's
+/// swatches, in light or dark (`ui/core/notes_theme.dart`).
 enum NoteColor {
   yellow,
   green,
@@ -11,8 +11,8 @@ enum NoteColor {
   gray,
   charcoal;
 
-  /// Read leniently: a colour this version does not know is the default
-  /// colour, never an error.
+  /// Parses a color leniently: an unknown name gives the default color, never
+  /// an error.
   static NoteColor parse(Object? name) =>
       NoteColor.values.firstWhere((c) => c.name == name, orElse: () => NoteColor.yellow);
 }

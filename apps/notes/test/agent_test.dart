@@ -19,8 +19,8 @@ import 'package:klaku_notes/src/ui/note/note_view_model.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
-/// Notes as an agent, or a screen reader, has it: every screen usable
-/// through its semantics.
+/// Notes as an agent or screen reader sees it: every screen usable through its
+/// semantics.
 void main() {
   const text = '# Groceries\n- [ ] **milk**\n- [x] bread\n\nSee https://klaku.org';
 

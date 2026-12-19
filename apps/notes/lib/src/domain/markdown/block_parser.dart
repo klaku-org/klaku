@@ -1,15 +1,15 @@
 import 'inline_parser.dart';
 import 'nodes.dart';
 
-/// A line of the source, or what is left of one inside a quote or list item
-/// once its `>` or indent is taken off: always a contiguous slice.
+/// A line of the source, or what remains of one inside a quote or list item
+/// after its `>` or indent is removed. Always a contiguous slice.
 typedef _Line = ({int start, int end});
 
-/// The blocks of [source], read line by line.
+/// Parses [source] into blocks, line by line.
 ///
-/// Close to GitHub's markdown where a note is likely to go, and lenient where
-/// it is not: any list marker starts a list, even mid-paragraph; `---` under
-/// a line is a rule, never a heading; indented code is plain text.
+/// Close to GitHub-flavored Markdown for what notes are likely to contain, and
+/// lenient elsewhere: any list marker starts a list, even mid-paragraph; `---`
+/// under a line is a rule, never a heading; indented code is plain text.
 List<Block> parseMarkdown(String source) {
   final lines = <_Line>[];
   var start = 0;
@@ -74,7 +74,8 @@ class _BlockParser {
     return blocks;
   }
 
-  /// Whether the line at [i] starts a block, which ends a paragraph before it.
+  /// Whether the line at [i] starts a new block, which ends a preceding
+  /// paragraph.
   bool _startsBlock(List<_Line> lines, int i) {
     final text = _text(lines[i]);
     return (_fence.hasMatch(text) && _fenceOpening(text) != null) ||
@@ -108,8 +109,8 @@ class _BlockParser {
     return (Paragraph(lines[i].start, lines[j - 1].end, content: parseInlines(InlineSource(source, content))), j);
   }
 
-  /// The fence's character run and info string, or null where the line only
-  /// looks like a fence: a backtick fence's info cannot hold a backtick.
+  /// The fence's character run and info string, or null if the line only looks
+  /// like a fence (a backtick fence's info string can't contain a backtick).
   ({String fence, String info})? _fenceOpening(String text) {
     final match = _fence.firstMatch(text)!;
     final fence = match[1]!;
@@ -264,8 +265,8 @@ class _BlockParser {
     ],
   );
 
-  /// The cells of a table row, each trimmed of spaces, split at every pipe
-  /// that is not escaped; the pipes at either end are optional.
+  /// The cells of a table row, each trimmed, split at every unescaped pipe.
+  /// Leading and trailing pipes are optional.
   List<_Line> _cells(_Line line) {
     final bounds = <int>[line.start - 1];
     for (var i = line.start; i < line.end; i++) {

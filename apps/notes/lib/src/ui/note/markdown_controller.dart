@@ -5,18 +5,17 @@ import '../../domain/markdown/markdown.dart' as md;
 import '../core/markdown_spans.dart';
 import 'markdown_editing.dart';
 
-/// A note's text as it is edited: markdown, drawn as it reads except where the
-/// caret is, whose markers show so they can be edited.
+/// Controller for editing a note's text: markdown rendered as formatted, except
+/// around the caret, where the markers are shown so they can be edited.
 ///
-/// The text is never changed by the drawing, so what is saved is exactly what
-/// was typed.
+/// Rendering never changes the text, so what's saved is exactly what was typed.
 class MarkdownController extends TextEditingController {
   MarkdownController({required this.focusNode, this.titleStyle, super.text});
 
-  /// The field's focus: a note no one is typing in shows no markers at all.
+  /// The field's focus node. A note nobody is typing in shows no markers.
   final FocusNode focusNode;
 
-  /// How a `# ` heading, the note's title, is drawn.
+  /// The style for level-1 `# ` headings, the note's title.
   final TextStyle? titleStyle;
 
   // Moving the caret redraws; the text it is in has not changed.

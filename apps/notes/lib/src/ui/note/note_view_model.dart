@@ -5,10 +5,11 @@ import '../../domain/note.dart';
 import '../../domain/note_color.dart';
 import '../core/note_host.dart';
 
-/// One note as its page shows it, in whichever [NoteHost] it is shown.
+/// One note as its page shows it, in whichever [NoteHost] hosts it.
 ///
-/// Speaks up when this note or its host changes, and not for the other notes
-/// in the book: a note is replaced whenever it changes, so identity tells.
+/// Notifies listeners when this note or its host changes, but not for other
+/// notes in the book: a note is replaced whenever it changes, so identity is
+/// enough to tell.
 class NoteViewModel extends ChangeNotifier {
   NoteViewModel({required NoteBook book, required this.id, required this.host, this.autofocus = false})
     : _book = book,
@@ -21,23 +22,24 @@ class NoteViewModel extends ChangeNotifier {
   final NoteBook _book;
   final String id;
 
-  /// The window or frame the note is in. Moving and resizing go to it
-  /// directly, since they need the pointer's [BuildContext].
+  /// The window or frame hosting the note. Moves and resizes go to it directly,
+  /// since they need the pointer's [BuildContext].
   final NoteHost host;
 
-  /// Whether the note opens ready to type in: a note just made for writing.
+  /// Whether the note opens ready for typing, e.g. a newly created note.
   final bool autofocus;
 
   Note? _note;
   String? _title;
 
-  /// The note, or null once it has been deleted.
+  /// The note, or null once it's been deleted.
   Note? get note => _note;
 
-  /// Whether its commands show without the pointer over it.
+  /// Whether the commands show without hovering.
   bool get isActive => host.isActive;
 
-  /// Whether deleting should ask first: only when there are words to lose.
+  /// Whether deleting should ask for confirmation: only when there's text to
+  /// lose.
   bool get deleteNeedsConfirmation => !(_note?.isEmpty ?? true);
 
   void _onBookChanged() {

@@ -4,8 +4,8 @@ import 'nodes.dart';
 export 'block_parser.dart' show parseMarkdown;
 export 'nodes.dart';
 
-/// What [inlines] say once their markers are gone: `**milk** and _eggs_` is
-/// `milk and eggs`, and an image is its alt text.
+/// The plain text of [inlines] with markup removed: `**milk** and _eggs_`
+/// becomes `milk and eggs`, and an image becomes its alt text.
 String plainText(String source, List<Inline> inlines) {
   final out = StringBuffer();
   void write(List<Inline> inlines) {
@@ -29,8 +29,8 @@ String plainText(String source, List<Inline> inlines) {
   return out.toString();
 }
 
-/// The first line of [source] with words on it, as it reads without its
-/// markdown: `# **Groceries**` is `Groceries`, `- [ ] milk` is `milk`.
+/// The first non-empty line of [source] as plain text, without markdown: `#
+/// **Groceries**` gives `Groceries`, `- [ ] milk` gives `milk`.
 String? markdownTitle(String source) {
   String? firstLine(String text) {
     for (final line in text.split('\n')) {
@@ -59,10 +59,9 @@ String? markdownTitle(String source) {
   return fromBlocks(parseMarkdown(source));
 }
 
-/// The title [source] was given, if any: a `# ` heading as its first block,
-/// as it reads without its markdown. A note that starts any other way has
-/// no title, however its first line reads: that line is the start of its
-/// text, not a name for it.
+/// The note's title, if it has one: a level-1 `# ` heading as its first block,
+/// as plain text. A note that starts any other way has no title, however its
+/// first line reads: that line is the start of its text, not a name for it.
 String? markdownHeading(String source) {
   for (final block in parseMarkdown(source)) {
     if (block case Heading(level: 1, :final content)) {

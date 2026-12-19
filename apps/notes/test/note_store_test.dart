@@ -8,7 +8,8 @@ import 'package:klaku_notes/src/data/services/note_files.dart';
 import 'package:klaku_notes/src/domain/note.dart';
 import 'package:klaku_notes/src/domain/note_color.dart';
 
-/// What a note without a title is first named: `Untitled 2026-12-08 14.32.md`.
+/// The file name format for a note without a title, e.g. `Untitled 2026-12-08
+/// 14.32.md`.
 final untitledFile = RegExp(r'^Untitled \d{4}-\d{2}-\d{2} \d{2}\.\d{2}\.md$');
 
 void main() {
@@ -26,7 +27,7 @@ void main() {
   Future<NoteStore> open() =>
       NoteStore.open(NoteFiles(fs: const LocalFileSystem(), folder: notesDir.path, layoutPath: layoutFile.path));
 
-  /// The files in the notes folder, hidden ones aside.
+  /// The names of the files in the notes folder, excluding hidden ones.
   List<String> files() =>
       [for (final f in notesDir.listSync()) f.uri.pathSegments.last].where((n) => !n.startsWith('.')).toList()..sort();
 
@@ -175,7 +176,8 @@ void main() {
   });
 
   group('watching the folder', () {
-    /// Waits for [condition], which the folder's events make true in time.
+    /// Waits until [condition] holds, which the folder's events eventually make
+    /// true.
     Future<void> eventually(bool Function() condition) async {
       final deadline = DateTime.now().add(const Duration(seconds: 5));
       while (!condition()) {

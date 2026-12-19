@@ -12,17 +12,17 @@ import '../core/notes_theme.dart';
 import 'markdown_controller.dart';
 import 'markdown_editing.dart';
 
-/// One note, filling its window, drawn from [note] alone.
+/// One note filling its window, drawn from [note] alone.
 ///
-/// The paper is the whole window, its first line the note's title, set large
-/// and light. Its commands sit on a bar across the top, ruled off below,
-/// that is also what the window is dragged by, and they show only while the
-/// note is being handled — hovered or focused — keeping their space when they
-/// fade, so the writing never moves. At 320px, commands that never went away
-/// would be a fifth of the note.
+/// The paper fills the whole window, and its first line, the note's title, is
+/// set large and light. Its commands sit in a bar across the top, separated by
+/// a divider, which also serves as the window's drag handle. They're visible
+/// only while the note is hovered or focused, and keep their space when hidden,
+/// so the text never moves. At 320px wide, always-visible commands would take a
+/// fifth of the note.
 ///
-/// The text is typed here and handed out by [onTextChanged]; a [note] whose
-/// text is not what was typed was edited elsewhere, and is taken in.
+/// Text is typed here and reported through [onTextChanged]. A [note] whose text
+/// differs from what was typed was edited elsewhere, and is loaded.
 class NoteView extends StatefulWidget {
   const NoteView({
     required this.note,
@@ -42,28 +42,27 @@ class NoteView extends StatefulWidget {
 
   final Note note;
 
-  /// Whether its commands show without the pointer over it: its window has
-  /// the focus, or it is a page of its own.
+  /// Whether the commands show without hovering: the window has focus, or it's
+  /// a full-screen page.
   final bool active;
 
-  /// Whether the note opens ready to type in: a note just made for writing.
+  /// Whether the note opens ready for typing, e.g. a newly created note.
   final bool autofocus;
 
   final ValueChanged<String> onTextChanged;
   final ValueChanged<NoteColor> onColorChanged;
 
-  /// Deletes the note, asked first if it has words to lose.
+  /// Deletes the note, asking first if it has text.
   final VoidCallback onDelete;
 
-  /// Commands a host may not have; each is left out of the note when null.
+  /// Commands a host may not support; each is omitted when null.
   final VoidCallback? onNew;
   final VoidCallback? onClose;
   final VoidCallback? onShowList;
   final VoidCallback? onShowSettings;
 
-  /// What a frameless window needs from the note in place of a frame: its
-  /// bar to drag it by, and edges to resize it from. Each is left out when
-  /// null.
+  /// What a frameless window needs from the note instead of a frame: its bar to
+  /// drag it by, and edges to resize it from. Each is omitted when null.
   final VoidCallback? onBeginMove;
   final ValueChanged<WindowEdge>? onBeginResize;
 
@@ -93,8 +92,8 @@ class _NoteViewState extends State<NoteView> {
     _takeOutsideEdit();
   }
 
-  /// The note changed other than by typing here: edited in another program.
-  /// The caret stays where it was, as far as the new text reaches.
+  /// Loads a change made outside this view, e.g. in another program, keeping
+  /// the caret where it was, within the new text's length.
   void _takeOutsideEdit() {
     final text = widget.note.text;
     if (text == _text.text) return;

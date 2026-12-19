@@ -10,12 +10,12 @@ import '../notes_list/notes_list_view_model.dart';
 import '../settings/settings_view_model.dart';
 import 'window_note_host.dart';
 
-/// The desktop app's windows: the notes list, the settings, and one window
-/// per open note.
+/// The desktop app's windows: the notes list, the settings, and one window per
+/// open note.
 ///
-/// A note that is already open is raised rather than opened twice, because
-/// two windows onto one note is how a sentence gets lost. Closing the list
-/// leaves the notes where they are; the app ends when its last window does.
+/// An already open note is raised rather than opened twice, because two windows
+/// on one note is how edits get lost. Closing the list leaves notes open; the
+/// app exits when its last window closes.
 class NotesAppViewModel extends ChangeNotifier {
   NotesAppViewModel({
     required this._store,
@@ -34,35 +34,35 @@ class NotesAppViewModel extends ChangeNotifier {
   final WindowPlatform _platform;
   final Future<void> Function() _quit;
 
-  /// The login entry, where there is one: not in the web demo.
+  /// The login entry, where supported (not in the web demo).
   final Autostart? _autostart;
 
-  /// Tells whoever started the app what it could not do.
+  /// Reports what the app couldn't do to whoever started it.
   final void Function(String message) _warn;
 
-  /// What the app is set to; every window draws by it.
+  /// The app's settings, which every window draws with.
   final SettingsStore settings;
 
-  /// Ends this run and starts the app again, which reads its settings anew;
-  /// without one, as in the web demo, the notes stay where they are.
+  /// Exits and restarts the app, which then re-reads its settings. When null,
+  /// as in the web demo, the notes stay where they are.
   final Future<void> Function()? _relaunch;
 
   AppWindow<NotesListViewModel>? _list;
   AppWindow<SettingsViewModel>? _settingsWindow;
   final Map<String, AppWindow<NoteViewModel>> _notes = {};
 
-  /// The notes list's window, while it is open.
+  /// The notes list window, while it's open.
   AppWindow<NotesListViewModel>? get list => _list;
 
-  /// The settings window, while it is open.
+  /// The settings window, while it's open.
   AppWindow<SettingsViewModel>? get settingsWindow => _settingsWindow;
 
-  /// Every open note's window.
+  /// The windows of all open notes.
   Iterable<AppWindow<NoteViewModel>> get notes => _notes.values;
 
-  /// Reopens the notes that were open when the app last ran, then does what
-  /// the launch asked for. Asked for nothing, as at login, the app is only
-  /// the notes left open; with none, there is nothing to show, and it ends.
+  /// Reopens the notes that were open when the app last ran, then handles the
+  /// launch's requests. With no requests, as at login, the app shows only the
+  /// notes left open; if there are none, it exits.
   void start([List<String> requests = const ['show']]) {
     for (final note in _store.notes) {
       if (note.open) _openWindow(note);
@@ -71,17 +71,17 @@ class NotesAppViewModel extends ChangeNotifier {
     if (requests.isEmpty) _quitIfDone();
   }
 
-  /// What a launch asked for, this one's or a later one's handed over: `new`
-  /// for a new note, `open <path>` for the note in that file; anything else
-  /// brings up the list, which is how the app is found again.
+  /// Handles a launch request, from this launch or forwarded from a later one:
+  /// `new` creates a note, `open <path>` opens the note in that file, and
+  /// anything else shows the list, which is how the user finds the app again.
   Future<void> handle(String request) async {
     if (request == 'new') return newNote();
     if (request.startsWith('open ')) return openPath(request.substring('open '.length));
     showList();
   }
 
-  /// Opens the note in the file at [path]. A file that is not a note in the
-  /// notes folder cannot be opened as one, and brings up the list instead.
+  /// Opens the note in the file at [path]. A file that isn't a note in the
+  /// notes folder can't be opened, and shows the list instead.
   Future<void> openPath(String path) async {
     final id = await _store.noteAt(path);
     if (id != null) return openNote(id);
@@ -107,12 +107,12 @@ class NotesAppViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Whether the list's and settings' windows have no frame, so they offer
-  /// their own way to move, resize and close them.
+  /// Whether the list and settings windows are frameless, so they must provide
+  /// their own ways to move, resize and close.
   bool get panelsAreFrameless => _platform.frameless;
 
-  /// Shows [windows] as the platform does: each a window of its own on the
-  /// desktop, on a desk in the web demo.
+  /// Shows [windows] the platform's way: separate desktop windows, or windows
+  /// on a simulated desktop in the web demo.
   Widget present(List<PresentedWindow> windows) => _platform.present(windows);
 
   void closeList() {
@@ -124,7 +124,7 @@ class NotesAppViewModel extends ChangeNotifier {
     _quitIfDone();
   }
 
-  /// Brings up the settings, raising the window if it is open already.
+  /// Shows the settings, raising the window if it's already open.
   void showSettings() {
     if (_settingsWindow case final open?) {
       open.window.activate();
@@ -158,10 +158,10 @@ class NotesAppViewModel extends ChangeNotifier {
 
   String get notesFolder => _store.folder;
 
-  /// Keeps the notes in the folder at [path] from now on. The app writes
-  /// everything, then starts again over the notes there; notes already
-  /// written stay in the folder they are in. Throws a [NoteFilesException]
-  /// if the folder cannot be made, and changes nothing.
+  /// Stores notes in the folder at [path] from now on. The app writes
+  /// everything pending, then restarts over the notes there; existing notes
+  /// stay in their current folder. Throws a [NoteFilesException] if the folder
+  /// can't be created, and changes nothing.
   Future<void> changeNotesFolder(String path) async {
     final relaunch = _relaunch;
     if (relaunch == null) return;
@@ -172,7 +172,7 @@ class NotesAppViewModel extends ChangeNotifier {
     await relaunch();
   }
 
-  /// A new note, in the colour the settings give new notes.
+  /// Creates a new note in the default color from settings.
   void newNote() => _openWindow(_store.create(color: settings.settings.defaultColor), autofocus: true);
 
   void openNote(String id) {
@@ -207,14 +207,14 @@ class NotesAppViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Keeps the note's size and place as the window manager reports them.
+  /// Saves the note's size and position as reported by the window manager.
   void _remember(String id, PlatformWindow window) {
     if (!_notes.containsKey(id)) return;
     _store.setFrame(id, size: window.contentSize, position: window.position);
   }
 
-  /// Puts the note away. An empty note is not kept: closing it is the same
-  /// as never having written it.
+  /// Closes a note. An empty note isn't kept: closing it is the same as never
+  /// having written it.
   void closeNote(String id) {
     final window = _notes.remove(id);
     if (window == null) return;
@@ -238,7 +238,7 @@ class NotesAppViewModel extends ChangeNotifier {
     await _quitIfDone();
   }
 
-  /// A note deleted outside the app takes its window with it.
+  /// Closes the windows of notes deleted outside the app.
   void _closeVanished() {
     final gone = [
       for (final id in _notes.keys)
@@ -260,7 +260,8 @@ class NotesAppViewModel extends ChangeNotifier {
   }
 }
 
-/// A window and the view model of what it shows, which live and go together.
+/// A window and the view model of its content, which are created and destroyed
+/// together.
 class AppWindow<T extends ChangeNotifier> {
   AppWindow(this.window, this.viewModel);
 

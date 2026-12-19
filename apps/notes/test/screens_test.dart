@@ -17,7 +17,7 @@ import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_ui/testing.dart';
 import 'package:klaku_window/klaku_window.dart';
 
-/// Every screen of Notes, light and dark, as goldens in `test/screens/`.
+/// Goldens of every Notes screen, light and dark, in `test/screens/`.
 void main() {
   const text = '# Groceries\n- [ ] **milk**\n- [x] bread\n\n> for the weekend\n\nSee https://klaku.org and `code`.';
 

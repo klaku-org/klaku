@@ -2,12 +2,12 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
-/// Where the app keeps things on Android, and the user's leave to keep notes
-/// in shared storage, from `MainActivity`.
+/// Android storage, from `MainActivity`: where the app keeps its data, and the
+/// permission to keep notes in shared storage.
 ///
 /// Notes go where the user and their sync app can find them, `Documents/Notes`
-/// by default, which takes all-files access (the storage permission before
-/// Android 11). Settings and layout stay in the app's own folder, in
+/// by default, which requires all-files access (the storage permission before
+/// Android 11). Settings and layout stay in the app's private folder, under
 /// `klaku/notes` as on the desktop.
 class AndroidStorage {
   AndroidStorage._(this.appDir, this.sharedDir);
@@ -19,10 +19,10 @@ class AndroidStorage {
     return AndroidStorage._(Directory(dirs!['app']!), Directory(dirs['shared']!));
   }
 
-  /// The app's own folder, which nothing else can reach.
+  /// The app's private folder, inaccessible to other apps.
   final Directory appDir;
 
-  /// The top of shared storage: what a file manager calls internal storage.
+  /// The root of shared storage: what file managers call internal storage.
   final Directory sharedDir;
 
   Directory get config => Directory('${appDir.path}/config/klaku/notes');
@@ -32,8 +32,9 @@ class AndroidStorage {
 
   Future<bool> hasAccess() async => await _channel.invokeMethod<bool>('hasAllFilesAccess') ?? false;
 
-  /// Asks for the access: from Android 11, Android's page for all-files
-  /// access, answered as the app resumes; before it, the storage permission
-  /// dialog, answered when this returns.
+  /// Requests access. From Android 11, opens Android's all-files access
+  /// settings page, and the result arrives when the app resumes. Before that,
+  /// shows the storage permission dialog, and the result is known when this
+  /// returns.
   Future<void> askForAccess() => _channel.invokeMethod<void>('askAllFilesAccess');
 }

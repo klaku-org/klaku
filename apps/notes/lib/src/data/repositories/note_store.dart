@@ -9,20 +9,21 @@ import '../../domain/note_names.dart';
 import '../services/note_files.dart';
 import 'note_book.dart';
 
-/// Every desktop note, kept in [NoteFiles].
+/// All desktop notes, stored through [NoteFiles].
 ///
-/// The words are the note, in a file named for its title as Obsidian names
-/// them: `Groceries.md`; a note without a title for when it was first
-/// written, `Untitled 2026-12-08 14.32.md`, until it is given one. Its colour, size, position and whether it was open
-/// are layout, kept apart and keyed by file name; that file is a cache:
-/// missing, unreadable or stale, it costs notes their colour and place, and
-/// nothing more.
+/// The text is the note, stored in a file named after its title
+/// (`Groceries.md`), using the same naming as Obsidian so the folder stays
+/// usable as a vault. A note without a title is named after when it was first
+/// written (`Untitled 2026-12-08 14.32.md`) until it gets one. Its color, size,
+/// position and open state are layout, stored separately and keyed by file
+/// name. That layout file is only a cache: if it's missing, unreadable or
+/// stale, notes lose their color and position, nothing more.
 ///
-/// A note's id is this run's handle on it, not its file: the file is renamed
-/// when the title changes, and a note keeps its id, and its window, through
-/// that and through renames made outside the app.
+/// A note's id identifies it for this run only, not its file. The file is
+/// renamed when the title changes, but the note keeps its id, and its window,
+/// through that and through renames made outside the app.
 ///
-/// A note with no words is never written. Creating one and closing it again
+/// A note with no text is never written to disk, so creating one and closing it
 /// leaves nothing behind.
 class NoteStore extends NoteBook {
   NoteStore._(this._files);
@@ -30,18 +31,19 @@ class NoteStore extends NoteBook {
   final NoteFiles _files;
   final Map<String, Note> _notes = {};
 
-  /// The file each written note is in, by id. A note not yet written has none.
+  /// The file name of each written note, by id. Notes not yet written have
+  /// none.
   final Map<String, String> _names = {};
 
-  /// The notes whose file is named for their title, and so follows it. A file
-  /// named some other way was named by someone, and keeps that name.
+  /// The notes whose file name follows their title. A file named any other way
+  /// was named by the user, and keeps its name.
   final Set<String> _following = {};
 
   final Map<String, Timer> _pendingText = {};
   final Map<String, Timer> _pendingRename = {};
   Timer? _pendingLayout;
 
-  /// Each note's file work, run one after another, so a rename never lands in
+  /// Each note's pending file operations, chained so a rename never happens in
   /// the middle of a write to the old name.
   final Map<String, Future<void>> _fileWork = {};
 
@@ -50,8 +52,9 @@ class NoteStore extends NoteBook {
 
   static const _settle = Duration(milliseconds: 300);
 
-  /// How long a title stays the same before the file is renamed for it, so
-  /// typing `Groceries` does not leave `G.md`, `Gr.md`… in a sync tool's wake.
+  /// How long a title must stay unchanged before the file is renamed to match,
+  /// so typing `Groceries` doesn't leave `G.md`, `Gr.md`, … behind for sync
+  /// tools.
   static const _renameSettle = Duration(seconds: 2);
 
   static Future<NoteStore> open(NoteFiles files) async {
@@ -62,24 +65,24 @@ class NoteStore extends NoteBook {
 
   String get folder => _files.folder;
 
-  /// Makes the folder at [path] ready for notes, and gives its absolute path.
-  /// Throws a [NoteFilesException] when it cannot.
+  /// Creates the folder at [path] for notes, if needed, and returns its
+  /// absolute path. Throws a [NoteFilesException] on failure.
   Future<String> makeFolder(String path) => _files.makeFolder(path);
 
-  /// Oldest first, the order the list shows them in.
+  /// All notes, oldest first, the order the list shows them in.
   List<Note> get notes => _notes.values.toList()..sort((a, b) => a.modified.compareTo(b.modified));
 
   @override
   Note? operator [](String id) => _notes[id];
 
-  /// Where note [id] is kept, or null before it is written.
+  /// The file path of note [id], or null if it hasn't been written yet.
   String? pathOf(String id) => switch (_names[id]) {
     final name? => _files.pathOf(name),
     null => null,
   };
 
-  /// The note at [path], read now if the folder's watch has not caught up
-  /// with it yet; null if [path] is not a note in this folder.
+  /// The id of the note at [path], reading it immediately if the folder watcher
+  /// hasn't picked it up yet. Null if [path] isn't a note in this folder.
   Future<String?> noteAt(String path) async {
     final name = await _files.nameAt(path);
     if (name == null) return null;
@@ -103,8 +106,8 @@ class NoteStore extends NoteBook {
     return null;
   }
 
-  /// Whether [name] is spoken for, by another note or a file already there.
-  /// Compared without case, as Obsidian and some filesystems do.
+  /// Whether [name] is taken, by another note or by an existing file. Compared
+  /// case-insensitively, as Obsidian and some file systems do.
   bool _isTaken(String name, {String? except}) {
     final lower = name.toLowerCase();
     for (final MapEntry(:key, :value) in _names.entries) {
@@ -140,9 +143,9 @@ class NoteStore extends NoteBook {
     if (migrated) await _writeLayout();
   }
 
-  /// Keeps up with the folder: a note edited, added, deleted or renamed by
-  /// anything else (an editor, a sync tool) changes here too. Typing not yet
-  /// written wins over the disk, and is written over it once it settles.
+  /// Keeps up with the folder: notes edited, added, deleted or renamed by
+  /// anything else (an editor, a sync tool) update here too. Unsaved typing
+  /// takes precedence over the disk, and is written over it once it settles.
   void watchFolder() {
     _watch ??= _files.watchNotes().listen(
       (event) => switch (event) {
@@ -173,8 +176,8 @@ class NoteStore extends NoteBook {
     _reread(to);
   }
 
-  /// Reads [name] once its events are over: one save is several (a temporary
-  /// file, a rename).
+  /// Re-reads [name] once its file events stop, since one save can produce
+  /// several (a temporary file, then a rename).
   void _reread(String name) {
     if (!NoteFiles.isNote(name)) return;
     _pendingReads[name]?.cancel();
@@ -211,7 +214,7 @@ class NoteStore extends NoteBook {
     notifyListeners();
   }
 
-  /// A new, empty note. It exists in memory until it has words.
+  /// Creates a new, empty note. It exists only in memory until it has text.
   Note create({NoteColor? color}) {
     final note = Note(id: newNoteId(), color: color ?? NoteColor.yellow, open: true);
     _notes[note.id] = note;
@@ -252,8 +255,8 @@ class NoteStore extends NoteBook {
     notifyListeners();
   }
 
-  /// Where a window ended up. Not announced: nothing draws a note's frame
-  /// except the window manager, so nobody has to rebuild for it.
+  /// Records where a window ended up. Doesn't notify listeners: only the window
+  /// manager draws a note's frame, so nothing needs to rebuild.
   void setFrame(String id, {required Size size, Offset? position}) {
     final note = _notes[id];
     if (note == null) return;
@@ -273,9 +276,8 @@ class NoteStore extends NoteBook {
     _scheduleLayout();
   }
 
-  /// Writes everything still waiting to be written, renames included. Called
-  /// before the app exits, since a timer that has not fired by then never
-  /// will.
+  /// Writes everything still pending, including renames. Called before the app
+  /// exits, since pending timers would never fire.
   Future<void> flush() async {
     for (final id in _pendingText.keys.toList()) {
       _pendingText.remove(id)?.cancel();
@@ -293,7 +295,7 @@ class NoteStore extends NoteBook {
     }
   }
 
-  /// Runs [work] on note [id]'s file once its earlier work is done.
+  /// Runs [work] on note [id]'s file after its earlier operations finish.
   Future<void> _serially(String id, Future<void> Function() work) {
     final done = (_fileWork[id] ?? Future<void>.value()).then((_) => work());
     late final Future<void> tracked;
@@ -327,7 +329,7 @@ class NoteStore extends NoteBook {
     });
   }
 
-  /// Gives note [id]'s file its title's name, if it follows its title.
+  /// Renames note [id]'s file to match its title, if it follows its title.
   Future<void> _rename(String id) {
     _pendingRename.remove(id);
     return _serially(id, () async {
@@ -367,8 +369,8 @@ class NoteStore extends NoteBook {
     if (note.position case final position?) ...{'x': position.dx, 'y': position.dy},
   };
 
-  /// [note] with a saved layout applied. Anything missing or malformed keeps
-  /// the default.
+  /// [note] with a saved layout applied. Missing or malformed values keep their
+  /// defaults.
   static Note _withLayout(Note note, Map<String, Object?> json) {
     final w = json['width'], h = json['height'];
     final x = json['x'], y = json['y'];

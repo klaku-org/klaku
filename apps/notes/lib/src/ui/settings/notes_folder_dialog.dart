@@ -6,8 +6,8 @@ import 'package:klaku_ui/klaku_ui.dart';
 import '../../data/services/home_dir.dart';
 import '../../data/services/note_files.dart';
 
-/// Asks where the notes should be kept, starting from [current]. [onChange]
-/// moves the app there; if it fails, the reason shows and the dialog stays.
+/// Asks where to store the notes, starting from [current]. [onChange] moves the
+/// app there; if it fails, the reason is shown and the dialog stays open.
 Future<void> showNotesFolderDialog(
   BuildContext context, {
   required String current,
@@ -117,7 +117,8 @@ class _NotesFolderDialogState extends State<_NotesFolderDialog> {
 
 final _home = homeDir;
 
-/// `~/Notes` rather than `/home/someone/Notes`, as it reads.
+/// [path] with the home folder abbreviated, e.g. `~/Notes` instead of
+/// `/home/someone/Notes`.
 String shortenedPath(String path) {
   final home = _home;
   return home != null && path.startsWith('$home/') ? '~${path.substring(home.length)}' : path;

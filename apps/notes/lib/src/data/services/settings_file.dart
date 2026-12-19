@@ -4,9 +4,9 @@ import 'package:klaku_app/klaku_app.dart' show JsonFile;
 import '../../domain/note_color.dart';
 import '../../domain/settings.dart';
 
-/// The app's settings, in `settings.json` in the config folder on the
-/// desktop. A value this version cannot read is that setting's default, and
-/// keys it does not know are kept for the version that does.
+/// The app's settings, stored in `settings.json` in the desktop config folder.
+/// Values this version can't parse fall back to their defaults, and unknown
+/// keys are preserved for versions that understand them.
 class SettingsFile {
   SettingsFile(this.file) : _json = JsonFile(file);
 

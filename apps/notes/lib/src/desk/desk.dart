@@ -3,9 +3,9 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import 'desk_platform.dart';
 
-/// A desktop in the page: [platform]'s windows, each with its content, over a
-/// plain wallpaper, stacked as the platform has them. Nothing in it knows
-/// about notes.
+/// A simulated desktop in the page: [platform]'s windows with their content,
+/// over a plain wallpaper, stacked in the platform's order. Knows nothing about
+/// notes.
 class Desk extends StatelessWidget {
   const Desk({required this.platform, required this.windows, super.key});
 

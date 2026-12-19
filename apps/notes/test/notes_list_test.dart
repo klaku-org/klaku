@@ -13,8 +13,8 @@ import 'package:klaku_notes/src/ui/notes_list/notes_list_view_model.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 void main() {
-  /// A store holding notes titled [titles], the last newest; each has
-  /// [body] under its title.
+  /// A store with notes titled [titles], the last one newest, each with [body]
+  /// under its title.
   Future<NoteStore> storeOf(WidgetTester tester, List<String> titles, {String body = 'line a'}) async {
     late NoteStore store;
     await tester.runAsync(() async {
