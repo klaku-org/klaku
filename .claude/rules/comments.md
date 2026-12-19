@@ -19,3 +19,22 @@ without it.
 
 A design's source belongs in the design itself (a canvas, a board); a todo
 can point to that instead of to the product.
+
+## Voice
+
+Write doc comments and comments in plain, conventional English, the way
+most engineers would expect to read them: full sentences with ordinary
+word order, no riddle-like compression, and no em-dash asides.
+
+A doc comment says what the name and type do not: units, what null
+means, ordering, ownership, side effects, and why the code is the way it
+is. A comment that only restates the declaration ("The panel's height."
+over `panelHeight`) is left out. Document a field once, where it is
+defined; a getter or a state class that mirrors it links to it instead of
+repeating it.
+
+Every Rust `unsafe` block or impl has a `// SAFETY:` comment that says
+why it is sound, and every `unsafe fn` a `# Safety` section saying what
+the caller must guarantee. Clippy checks that the comment exists, not
+that it is true, so check the claim against the code: writing these down
+is how this repo found a use-after-free.
