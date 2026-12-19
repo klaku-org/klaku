@@ -4,8 +4,8 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_notes/src/domain/markdown/markdown.dart';
 
-/// The inlines of [source]'s only block, each formatted as `Type(text it
-/// covers)`.
+/// The inlines of [source]'s only block, each formatted as
+/// `Type(text it covers)`.
 List<String> inlines(String source) {
   final block = parseMarkdown(source).single;
   final content = switch (block) {

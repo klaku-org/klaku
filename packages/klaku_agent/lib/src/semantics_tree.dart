@@ -26,9 +26,9 @@ abstract final class SemanticsTree {
   /// Performs [action] on the node named by [target], which is matched as a
   /// Flutter node id, then as an [SemanticsData.identifier], then as a label.
   /// [action] is a [SemanticsAction] name (`tap`, `longPress`, `setText`,
-  /// `increase`, …) or the label of a custom action, such as a tile's `Move
-  /// up`. [argument] is the text for `setText`. Returns once the resulting
-  /// frame has been drawn.
+  /// `increase`, …) or the label of a custom action, such as a tile's
+  /// `Move up`. [argument] is the text for `setText`. Returns once the
+  /// resulting frame has been drawn.
   ///
   /// Throws an [AgentError] if no node or more than one matches [target], or
   /// the node doesn't support [action].

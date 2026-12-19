@@ -19,8 +19,8 @@ class Words {
     _sorted = _frequency.keys.toList()..sort();
   }
 
-  /// Parses a word list in the format `tool/words.dart` writes: one `word
-  /// frequency` per line, then one `typed =Written` line per shortcut.
+  /// Parses a word list in the format `tool/words.dart` writes: one
+  /// `word frequency` per line, then one `typed =Written` line per shortcut.
   factory Words.parse(String list) {
     final frequencies = <String, int>{};
     final shortcuts = <String, String>{};

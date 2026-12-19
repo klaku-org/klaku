@@ -26,9 +26,9 @@ Future<void> _listen(String app) async {
 }
 
 /// Whether the user enabled agent access: `KLAKU_AGENT=1` on the desktop. On a
-/// phone, which starts apps without a user environment, it's `adb shell setprop
-/// debug.klaku.agent 1`, which only a computer trusted over USB can set, and
-/// which a reboot clears.
+/// phone, which starts apps without a user environment, it's
+/// `adb shell setprop debug.klaku.agent 1`, which only a computer trusted over
+/// USB can set, and which a reboot clears.
 Future<bool> _asked() async {
   if (!Platform.isAndroid) return Platform.environment['KLAKU_AGENT'] == '1';
   try {

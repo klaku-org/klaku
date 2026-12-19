@@ -3,10 +3,11 @@ import 'markdown/markdown.dart';
 /// How note files are named, matching Obsidian's conventions so the notes
 /// folder works as an Obsidian vault: the title (`Groceries.md`), with
 /// `Groceries 1.md` for a second note with the same title. A note without a
-/// title is named after when it was first written (`Untitled 2026-12-08
-/// 14.32.md`) and keeps that name until it gets a title. Its first line is the
-/// start of its text and changes as it's written, and renaming the file on
-/// every change would break links to it and upset sync tools.
+/// title is named after when it was first written
+/// (`Untitled 2026-12-08 14.32.md`) and keeps that name until it gets a title.
+/// Its first line is the start of its text and changes as it's written, and
+/// renaming the file on every change would break links to it and upset sync
+/// tools.
 
 /// The file name (without extension) for a note with [text]: its title, minus
 /// characters that a file name or a `[[link]]` can't contain. Null if the note

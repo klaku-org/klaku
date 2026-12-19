@@ -7,8 +7,8 @@ import 'package:flutter/services.dart';
 import 'json_file.dart';
 import 'settings.dart';
 
-/// A settings file on Linux and Android; memory elsewhere, and under `flutter
-/// test`, which must not touch the settings of the desktop it runs on.
+/// A settings file on Linux and Android; memory elsewhere, and under
+/// `flutter test`, which must not touch the settings of the desktop it runs on.
 SettingsSource platformSettings() {
   if (Platform.environment.containsKey('FLUTTER_TEST')) return MemorySettings();
   if (Platform.isLinux) {

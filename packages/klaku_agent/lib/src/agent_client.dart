@@ -7,9 +7,9 @@ import 'agent_dir.dart';
 /// Dart, used by the `klaku` command and its MCP server.
 abstract final class AgentClient {
   /// The names of the listening apps: `calculator.4242` on this desktop, or
-  /// `notes.4242@<serial>` on a phone connected over USB (serial as `adb
-  /// devices` lists it). Sockets that refuse connections were left behind by
-  /// apps that have exited, and are deleted.
+  /// `notes.4242@<serial>` on a phone connected over USB (serial as
+  /// `adb devices` lists it). Sockets that refuse connections were left behind
+  /// by apps that have exited, and are deleted.
   static Future<List<String>> apps() async => [for (final app in await _apps()) app.name];
 
   /// Sends [request] to the app matching [name] (`calculator`,
@@ -78,8 +78,8 @@ abstract final class AgentClient {
     ];
   }
 
-  /// Formats [ask]'s reply as indented text, one node per line, e.g. `button 12
-  /// #key.7 "7" [tap]`.
+  /// Formats [ask]'s reply as indented text, one node per line, e.g.
+  /// `button 12 #key.7 "7" [tap]`.
   static String describe(Map<String, Object?> answer) {
     final out = StringBuffer();
     void nodes(List<Map<String, Object?>> list, String indent) {

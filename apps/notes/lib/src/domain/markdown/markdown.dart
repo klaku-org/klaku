@@ -29,8 +29,8 @@ String plainText(String source, List<Inline> inlines) {
   return out.toString();
 }
 
-/// The first non-empty line of [source] as plain text, without markdown: `#
-/// **Groceries**` gives `Groceries`, `- [ ] milk` gives `milk`.
+/// The first non-empty line of [source] as plain text, without markdown:
+/// `# **Groceries**` gives `Groceries`, `- [ ] milk` gives `milk`.
 String? markdownTitle(String source) {
   String? firstLine(String text) {
     for (final line in text.split('\n')) {

@@ -8,8 +8,8 @@ import 'package:klaku_notes/src/data/services/note_files.dart';
 import 'package:klaku_notes/src/domain/note.dart';
 import 'package:klaku_notes/src/domain/note_color.dart';
 
-/// The file name format for a note without a title, e.g. `Untitled 2026-12-08
-/// 14.32.md`.
+/// The file name format for a note without a title, e.g.
+/// `Untitled 2026-12-08 14.32.md`.
 final untitledFile = RegExp(r'^Untitled \d{4}-\d{2}-\d{2} \d{2}\.\d{2}\.md$');
 
 void main() {

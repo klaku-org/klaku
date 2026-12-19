@@ -27,9 +27,9 @@ class InlineSource {
 
 /// Parses the inlines of [source]: code, links, images, escapes and emphasis.
 ///
-/// Emphasis follows CommonMark's delimiter rules, so `snake_case_name` and `2 *
-/// 3 * 4` stay as typed. Reference links and raw HTML aren't parsed and stay
-/// plain text.
+/// Emphasis follows CommonMark's delimiter rules, so `snake_case_name` and
+/// `2 * 3 * 4` stay as typed. Reference links and raw HTML aren't parsed and
+/// stay plain text.
 List<Inline> parseInlines(InlineSource source) => _InlineParser(source).parse(0, source.text.length);
 
 class _InlineParser {
