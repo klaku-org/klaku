@@ -28,8 +28,8 @@ use crate::cursor::{ClientCursor, SharedCursor};
 use crate::surfaces::SharedRegistry;
 use crate::KlakuEvent;
 
-/// Size handed to every new toplevel. Real window management comes later; for
-/// now every client gets the same box.
+/// The size given to every new toplevel. Real window management comes later;
+/// for now every client gets the same size.
 pub const DEFAULT_SIZE: (i32, i32) = (800, 500);
 
 pub struct ServerState {
@@ -44,41 +44,41 @@ pub struct ServerState {
     pub _output_manager: OutputManagerState,
 
     pub registry: SharedRegistry,
-    /// Raised whenever a texture's pixels changed, so the render side knows to
-    /// tell the engine. Cleared by the render side.
+    /// Set whenever a texture's pixels change, so the render side knows to
+    /// notify the engine. Cleared by the render side.
     pub frame_available: Arc<AtomicBool>,
     pub dh: DisplayHandle,
     /// Wakes the winit loop so the render side can react on its own thread.
     pub proxy: EventLoopProxy<KlakuEvent>,
 
     pub seat: Seat<ServerState>,
-    /// Texture id to surface. Lives here rather than in the shared registry
-    /// because Wayland objects must not leave this thread.
+    /// Texture id to surface. Kept here rather than in the shared registry,
+    /// because Wayland objects must stay on this thread.
     pub surfaces: HashMap<i64, WlSurface>,
-    /// Texture id to toplevel, for requests that travel back to the client.
+    /// Texture id to toplevel, for requests sent back to the client.
     pub toplevels: HashMap<i64, ToplevelSurface>,
-    /// Texture id to popup, so a menu can be dismissed by texture.
+    /// Texture id to popup, so a menu can be dismissed by its texture.
     pub popups: HashMap<i64, PopupSurface>,
-    /// Each surface's buffer, by surface id, held from its commit until a
-    /// newer one replaces it, the surface takes it away, or the surface is
-    /// destroyed: then it is released, and the client may draw in it again.
-    /// Released any sooner, a toolkit that keeps its buffers' state (GTK's
-    /// does) finds one it still counts as ours handed back, and fails.
+    /// Each surface's buffer, by surface id, held from its commit until a newer
+    /// one replaces it, the surface detaches it, or the surface is destroyed;
+    /// then it's released so the client can draw in it again. Released any
+    /// sooner, a toolkit that tracks its buffers' state (GTK does) gets back a
+    /// buffer it still considers ours, and fails.
     pub held: HashMap<u32, WlBuffer>,
     /// The client's cursor, for the winit thread to show.
     pub cursor: SharedCursor,
     /// The surface a client draws its cursor on, while it does.
     pub cursor_surface: Option<WlSurface>,
-    /// What each cursor surface last drew, by surface id: a client draws its
-    /// cursor before it says that surface is its cursor.
+    /// What each cursor surface last drew, by surface id. A client draws its
+    /// cursor before declaring that surface its cursor.
     pub cursor_images: HashMap<u32, ClientCursor>,
     /// Named cursors, which the compositor draws for the client.
     pub _cursor_shape: CursorShapeManagerState,
-    /// Surface the pointer is currently over, tracked so enter/leave are only
-    /// emitted on change.
+    /// The surface the pointer is currently over, so enter and leave events are
+    /// only sent on change.
     pub pointer_focus: Option<WlSurface>,
-    /// Protocol requests we received and dropped, as (request, surface id).
-    /// Only used to log each gap once — clients repeat these constantly.
+    /// Protocol requests received and ignored, as (request, surface id). Only
+    /// used to log each gap once, since clients repeat these constantly.
     pub unhandled_requests: HashSet<(&'static str, u32)>,
 }
 
@@ -176,11 +176,11 @@ fn new_dmabuf_state(dh: &DisplayHandle) -> (DmabufState, DmabufGlobal) {
     (state, global)
 }
 
-/// The DRM render node clients should allocate against.
+/// The DRM render node clients should allocate buffers against.
 ///
-/// Taken from the device node rather than from EGL because the server starts
-/// before the window and its EGL display exist. Single-GPU assumption: the
-/// first render node wins.
+/// Read from the device node rather than from EGL, because the server starts
+/// before the window and its EGL display exist. Assumes a single GPU: the first
+/// render node wins.
 fn render_node_device() -> Option<u64> {
     use std::os::unix::fs::MetadataExt;
 
@@ -202,7 +202,7 @@ fn render_node_device() -> Option<u64> {
     Some(rdev)
 }
 
-/// Without an output, GTK finds no monitor and bails before it ever commits a
+/// Without an output, GTK finds no monitor and gives up before committing a
 /// buffer.
 fn create_output(dh: &DisplayHandle) {
     let output = Output::new(

@@ -1,7 +1,7 @@
 //! The Klaku compositor: a Rust host that embeds the Flutter engine and serves
 //! Wayland clients, compositing them into the shell it renders.
 //!
-//! See README.md for the architecture, and `klaku-desktop-run` to run it.
+//! See README.md for the architecture, and use `klaku-desktop-run` to run it.
 
 mod app;
 mod channels;
@@ -29,23 +29,23 @@ use winit::event_loop::{ControlFlow, EventLoop};
 use crate::app::{App, Paths};
 use crate::layout::SharedLayout;
 
-/// Wakes the winit loop from another thread.
+/// Events that wake the winit loop from other threads.
 #[derive(Debug, Clone, Copy)]
 pub enum KlakuEvent {
-    /// Compositor state changed and the engine needs telling.
+    /// Compositor state changed, and the engine needs updating.
     WaylandUpdate,
     /// The engine posted work to the platform task runner.
     EngineTask,
     /// The shell published new content geometry or focus.
     LayoutChanged,
-    /// A client asked for its window to be dragged.
+    /// A client requested a move of its window.
     MoveRequest(i64),
-    /// A client asked for its window to be resized by an edge or corner,
-    /// named as the shell names them.
+    /// A client requested a resize of its window from an edge or corner, named
+    /// as the shell names them.
     ResizeRequest(i64, &'static str),
     /// A client's cursor changed ([`cursor::SharedCursor`]).
     CursorChanged,
-    /// The shell asked for a cursor of its own; `None` hides it.
+    /// The shell requested a cursor of its own; `None` hides it.
     ShellCursor(Option<smithay::input::pointer::CursorIcon>),
     /// Pointer input from the synthetic input socket.
     Synthetic(synthetic::Synthetic),
@@ -126,8 +126,8 @@ fn main() {
 }
 
 /// The shell's `flutter_assets` and the engine's ICU data: from
-/// `KLAKU_SHELL_ASSETS` and `KLAKU_ICU_DATA` when set, as a package sets
-/// them, or else the working tree's build and the engine it was built with.
+/// `KLAKU_SHELL_ASSETS` and `KLAKU_ICU_DATA` if set (as a package sets them),
+/// otherwise the working tree's build and the engine it was built with.
 fn resolve_paths() -> Result<Paths, String> {
     let assets = match std::env::var_os("KLAKU_SHELL_ASSETS") {
         Some(path) => PathBuf::from(path),

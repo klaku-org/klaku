@@ -1,7 +1,7 @@
-//! Deciding where an input event goes.
+//! Routing input events.
 //!
 //! Runs on the winit thread. Hit testing happens here, against the rectangles
-//! the shell published, so a pointer event reaches a client without a detour
+//! the shell published, so pointer events reach clients without a round trip
 //! through Dart. What crosses to the Wayland thread is already resolved: a
 //! texture id and surface-local coordinates.
 
@@ -30,16 +30,16 @@ pub enum ClientInput {
         time: u32,
     },
     PointerButton {
-        /// Client the pointer was over, or `None` for a press that landed on
-        /// the shell. Carried because dismissing a popup depends on where the
-        /// press was, not on who receives it.
+        /// The client the pointer was over, or `None` for a press on the shell.
+        /// Included because popup dismissal depends on where the press landed,
+        /// not on who receives it.
         texture_id: Option<i64>,
         button: u32,
         pressed: bool,
         time: u32,
     },
     Key {
-        /// evdev keycode, as delivered by the platform.
+        /// The evdev keycode, as delivered by the platform.
         keycode: u32,
         pressed: bool,
         time: u32,
@@ -50,26 +50,26 @@ pub enum ClientInput {
 
 /// What the host should do with an event after routing.
 pub struct Routed {
-    /// Send to a client, if it belongs to one.
+    /// The event to send to a client, if it belongs to one.
     pub to_client: Option<ClientInput>,
-    /// Also give it to the shell. Pointer events always are: the shell needs
-    /// hover for its own chrome, and clicking a client's content should focus
-    /// its window, which is the shell's decision to make.
+    /// Whether to also give it to the shell. Pointer events always are: the
+    /// shell needs hover for its own chrome, and clicking a client's content
+    /// should focus its window, which is the shell's decision.
     pub to_shell: bool,
 }
 
 pub struct Router {
     layout: SharedLayout,
     start: Instant,
-    /// Texture the pointer is currently inside, so leave events are only sent
-    /// when it actually changes.
+    /// The texture the pointer is currently inside, so leave events are only
+    /// sent when it changes.
     pointer_in: Option<i64>,
-    /// Last focus told to the Wayland thread, to avoid re-sending it.
+    /// The focus last sent to the Wayland thread, to avoid resending it.
     focus_sent: Option<i64>,
-    /// Modifiers held, by name.
+    /// Modifiers currently held, by name.
     held: HashSet<&'static str>,
-    /// Keys down, by evdev code, and whether each went to the client and to
-    /// the shell: its release goes the same way.
+    /// Keys currently down, by evdev code, with whether each went to the client
+    /// and to the shell, so its release is routed the same way.
     keys_down: HashMap<u32, (bool, bool)>,
 }
 
@@ -89,9 +89,9 @@ impl Router {
         self.start.elapsed().as_millis() as u32
     }
 
-    /// The window's geometry within its buffer is needed to map screen
-    /// coordinates into surface-local ones, so the caller supplies a lookup
-    /// rather than this module reaching into the registry.
+    /// Routes a pointer move. Mapping screen coordinates into surface-local
+    /// ones needs the window's geometry within its buffer, so the caller
+    /// supplies a lookup instead of this module reaching into the registry.
     pub fn pointer_moved(
         &mut self,
         x: f64,
@@ -153,14 +153,11 @@ impl Router {
         }
     }
 
-    /// Keys go to the focused client. The shell does not receive key events on
-    /// this path yet: that needs the embedder's key API, which wants HID usage
-    /// codes rather than evdev ones.
-    /// A key, by its evdev code: to the window with the keyboard, or to
-    /// the shell. The shell hears every modifier, whoever has the keyboard,
-    /// so it always knows what is held; it has, alone, whatever is pressed
-    /// with Super held, Alt+Tab, and every key while no window has the
-    /// keyboard. A key goes up where it went down.
+    /// Routes a key by evdev code to the focused window or the shell. The shell
+    /// receives every modifier regardless of focus, so it always knows what's
+    /// held. It alone receives keys pressed with Super held, Alt+Tab, and every
+    /// key while no window has focus. A key's release is routed the same way as
+    /// its press.
     pub fn key(&mut self, keycode: u32, pressed: bool) -> Routed {
         let focused = self.layout.focused();
         let key = Key::by_evdev(keycode);
@@ -203,9 +200,9 @@ impl Router {
         }
     }
 
-    /// Emits a focus change when the shell's focused window differs from what
-    /// the Wayland thread was last told. Called once per input batch, since
-    /// the shell publishes focus asynchronously.
+    /// Returns a focus change when the shell's focused window differs from what
+    /// the Wayland thread was last told. Called once per input batch, since the
+    /// shell publishes focus asynchronously.
     pub fn focus_change(&mut self) -> Option<ClientInput> {
         let focused = self.layout.focused();
         if focused == self.focus_sent {
@@ -288,9 +285,9 @@ mod tests {
         );
     }
 
-    /// The texture is drawn scaled to fit its rect, so screen coordinates have
-    /// to be divided by that scale before a client sees them. A HiDPI factor
-    /// makes the two differ by more than rounding.
+    /// The texture is drawn scaled to fit its rect, so screen coordinates must
+    /// be divided by that scale before a client sees them. A HiDPI factor makes
+    /// the two differ by more than rounding.
     #[test]
     fn coordinates_are_mapped_into_surface_space() {
         // 800x600 surface displayed across a 1600x1200 physical rect.

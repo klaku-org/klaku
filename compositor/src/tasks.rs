@@ -1,14 +1,14 @@
 //! The engine's platform task runner.
 //!
-//! The embedder API dispatches platform messages — and anything else it needs
-//! the platform thread for — as *tasks*, posted to whichever thread called
-//! `FlutterEngineRun`. That thread is the winit thread, which is parked inside
-//! the event loop and services nothing on its own. Without a task runner the
-//! engine queues platform messages and the embedder never hears from Dart at
-//! all, silently: the shell sends, nothing arrives, and nothing errors.
+//! The embedder API dispatches platform messages, and anything else that needs
+//! the platform thread, as *tasks* posted to whichever thread called
+//! `FlutterEngineRun`. That's the winit thread, which is parked in the event
+//! loop and services nothing on its own. Without a task runner the engine
+//! queues platform messages and the embedder never hears from Dart at all,
+//! silently: the shell sends, nothing arrives, and nothing reports an error.
 //!
-//! So tasks are queued here, the loop is woken, and the winit thread drains
-//! them at the deadline the engine asked for.
+//! So tasks are queued here, the loop is woken, and the winit thread runs them
+//! at the deadline the engine requested.
 
 use std::sync::Mutex;
 use std::thread::ThreadId;
@@ -78,22 +78,22 @@ impl TaskQueue {
     }
 }
 
-/// The engine asking whether it is on the platform thread.
+/// Called by the engine to ask whether it's on the platform thread.
 ///
 /// # Safety
 ///
 /// `user_data` must be the `TaskQueue` that `Engine::run` gave the engine,
-/// which holds it for the life of the process.
+/// which keeps it for the life of the process.
 pub unsafe extern "C" fn runs_task_on_current_thread(user_data: *mut std::ffi::c_void) -> bool {
     // SAFETY: the caller's contract.
     unsafe { &*(user_data as *const TaskQueue) }.runs_on_current_thread()
 }
 
-/// The engine posting a task for the platform thread.
+/// Called by the engine to post a task for the platform thread.
 ///
 /// # Safety
 ///
-/// As for [`runs_task_on_current_thread`].
+/// Same as [`runs_task_on_current_thread`].
 pub unsafe extern "C" fn post_task(
     task: ffi::FlutterTask,
     target_time_nanos: u64,

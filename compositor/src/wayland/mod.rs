@@ -1,9 +1,9 @@
 //! The Wayland server.
 //!
-//! Runs on its own thread with its own calloop loop. It deliberately does no
-//! GL work — the raster thread owns the context, and shuttling a context
-//! between threads is how compositors acquire impossible bugs. The two sides
-//! meet at the shared registry and at the input channel.
+//! Runs on its own thread with its own calloop event loop. It deliberately does
+//! no GL work: the raster thread owns the context, and moving a context between
+//! threads is a reliable source of impossible bugs. The two sides meet at the
+//! shared registry and the input channel.
 
 mod buffers;
 mod handlers;
@@ -37,8 +37,8 @@ pub struct Server {
     pub input: Sender<ClientInput>,
     /// Window actions the shell asked for.
     pub requests: Sender<ShellRequest>,
-    /// Stops the server loop. Unused while the process exits wholesale, but
-    /// the handle has to be captured at startup to exist at all.
+    /// Stops the server loop. Unused while the process exits all at once, but
+    /// the handle can only be obtained at startup.
     #[allow(dead_code)]
     pub signal: LoopSignal,
 }

@@ -1,8 +1,8 @@
-//! Where the shell says each client's content is on screen.
+//! Where the shell reports each client's content is on screen.
 //!
-//! Written by the engine's platform thread when the shell publishes, read by
-//! the winit thread on every pointer event. Small, rarely written, read often
-//! — a mutex is the right tool.
+//! Written by the engine's platform thread when the shell publishes, and read
+//! by the winit thread on every pointer event. It's small, rarely written and
+//! often read, so a mutex is the right tool.
 
 use std::sync::{Arc, Mutex};
 
@@ -10,13 +10,13 @@ use crate::channels::{ContentRect, LayoutMessage};
 
 #[derive(Default)]
 pub struct Layout {
-    /// Bottom to top, as the shell stacks them.
+    /// Bottom to top, in the shell's stacking order.
     windows: Vec<ContentRect>,
     focused: Option<i64>,
 }
 
 impl Layout {
-    /// Topmost window containing the point, if any.
+    /// The topmost window containing the point, if any.
     pub fn hit(&self, x: f64, y: f64) -> Option<ContentRect> {
         self.windows
             .iter()

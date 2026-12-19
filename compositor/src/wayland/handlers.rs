@@ -1,8 +1,8 @@
 //! Protocol handler implementations.
 //!
-//! Every `impl` here is Smithay asking "what should the compositor do when a
-//! client does X". The policy is deliberately thin: state lives in
-//! [`ServerState`], buffer work lives in [`super::buffers`].
+//! Every `impl` here answers Smithay's question "what should the compositor do
+//! when a client does X". The policy is deliberately thin: state lives in
+//! [`ServerState`], and buffer handling in [`super::buffers`].
 
 use log::debug;
 use std::sync::atomic::Ordering;
@@ -153,7 +153,8 @@ impl CompositorHandler for ServerState {
 }
 
 impl ServerState {
-    /// A cursor surface drew: kept, and shown if it is the cursor now.
+    /// Handles a cursor surface drawing: stores the image, and shows it if that
+    /// surface is currently the cursor.
     fn cursor_drawn(
         &mut self,
         surface: &WlSurface,
@@ -185,7 +186,7 @@ impl ServerState {
         }
     }
 
-    /// Hands back the buffer held for a surface, if one is.
+    /// Releases the buffer held for a surface, if there is one.
     fn release_held(&mut self, surface_id: u32) {
         if let Some(buffer) = self.held.remove(&surface_id) {
             if buffer.is_alive() {
@@ -194,8 +195,8 @@ impl ServerState {
         }
     }
 
-    /// A subsurface is registered at its first commit, once its parent is
-    /// known, and its position kept as the client changes it.
+    /// Registers a subsurface at its first commit, once its parent is known,
+    /// and tracks its position as the client changes it.
     fn track_subsurface(&mut self, surface: &WlSurface, surface_id: u32) {
         if get_role(surface) != Some(SUBSURFACE_ROLE) {
             return;
@@ -222,7 +223,7 @@ impl ServerState {
         reg.move_subsurface(surface_id, location.x, location.y);
     }
 
-    /// Titles arrive after mapping, so they are re-read on every commit.
+    /// Titles can arrive after mapping, so they're re-read on every commit.
     fn update_metadata(&mut self, surface: &WlSurface, surface_id: u32) {
         let meta = with_states(surface, |states| {
             states
@@ -257,8 +258,8 @@ impl SeatHandler for ServerState {
     }
 
     fn focus_changed(&mut self, _seat: &Seat<Self>, _focused: Option<&WlSurface>) {}
-    /// A client saying what its cursor is: a named shape, hidden, or a
-    /// surface it draws; the last is shown as that surface last drew.
+    /// Handles a client setting its cursor: a named shape, hidden, or a surface
+    /// it draws, which is shown as that surface last drew.
     fn cursor_image(&mut self, _seat: &Seat<Self>, image: CursorImageStatus) {
         self.cursor_surface = None;
         let cursor = match image {

@@ -51,22 +51,23 @@ pub struct App {
     // Dropped in this order: the engine stops drawing, then the EGL surface
     // goes, and only then the window it was made over.
     engine: Option<Engine>,
-    /// Also held by the engine; kept here to resize the EGL surface.
+    /// Shared with the engine; kept here to resize the EGL surface.
     gl: Option<Arc<Gl>>,
     window: Option<Window>,
 
     registry: SharedRegistry,
     layout: SharedLayout,
-    /// What clients asked their cursor to be.
+    /// The cursor clients last requested.
     client_cursor: SharedCursor,
-    /// What the shell asked its own to be; `None` hides it.
+    /// The cursor the shell last requested; `None` hides it.
     shell_cursor: Option<CursorIcon>,
-    /// Whether the pointer is over a client's content, whose cursor shows.
+    /// Whether the pointer is over a client's content, where the client's
+    /// cursor applies.
     over_client: bool,
-    /// What is showing: whose, and which of the client's cursors by its
-    /// count of changes, so it is set only when it changes.
+    /// What's currently shown: whose cursor, and which client cursor by its
+    /// change count, so the cursor is only set when it changes.
     shown: Option<(bool, u64, Option<CursorIcon>)>,
-    /// Keys down that the shell was told of, by evdev code.
+    /// Keys currently held that the shell was told about, by evdev code.
     shell_keys: HashSet<u32>,
     frame_available: Arc<AtomicBool>,
     to_client: Sender<ClientInput>,
@@ -80,10 +81,11 @@ pub struct App {
     registered: HashSet<i64>,
     cursor: (f64, f64),
     buttons: i64,
-    /// Flutter wants an explicit "a pointer exists" event before any movement.
+    /// Flutter requires an explicit pointer-added event before any movement.
     pointer_added: bool,
     modifiers: Modifiers,
-    /// Rises with each forwarded gesture so the shell can tell repeats apart.
+    /// Incremented for each forwarded gesture, so the shell can tell repeats
+    /// apart.
     gesture_serial: u64,
 }
 
@@ -127,8 +129,9 @@ impl App {
         }
     }
 
-    /// Reconciles compositor state with the engine: register textures for new
-    /// windows, tell the shell the list changed, and flag fresh pixels.
+    /// Syncs compositor state to the engine: registers textures for new
+    /// windows, tells the shell when the window list changed, and marks fresh
+    /// frames available.
     fn sync_to_engine(&mut self) {
         crate::frame_debug::count(&crate::frame_debug::SYNCS);
         let Some(engine) = self.engine.as_ref() else {
@@ -178,8 +181,8 @@ impl App {
         }
     }
 
-    /// Window geometries come from the registry, which is where the compositor
-    /// records what each client last committed.
+    /// A window's geometry within its buffer, from the registry, where the
+    /// compositor records what each client last committed.
     fn window_geometry(registry: &SharedRegistry, texture_id: i64) -> Option<(i32, i32, i32, i32)> {
         let reg = registry.lock().ok()?;
         let window = reg.by_texture(texture_id)?;
@@ -196,7 +199,7 @@ impl App {
         }
     }
 
-    /// The shell publishes focus asynchronously, so it is reconciled on every
+    /// The shell publishes focus asynchronously, so it's reconciled on every
     /// input event rather than pushed.
     fn sync_focus(&mut self) {
         if let Some(event) = self.router.focus_change() {
@@ -204,7 +207,8 @@ impl App {
         }
     }
 
-    /// A client's move (no `edge`) or resize, for the shell to carry out.
+    /// Forwards a client's move (no `edge`) or resize request to the shell to
+    /// carry out.
     fn forward_gesture(&mut self, texture_id: i64, edge: Option<&'static str>) {
         let Some(engine) = self.engine.as_ref() else {
             return;
@@ -222,8 +226,8 @@ impl App {
         }
     }
 
-    /// Drains platform tasks that are due, and parks the loop until the next
-    /// one if any remain.
+    /// Runs platform tasks that are due, and sets the loop to wake at the next
+    /// deadline if any remain.
     fn run_due_tasks(&mut self, event_loop: &ActiveEventLoop) {
         let Some(engine) = self.engine.as_ref() else {
             return;
@@ -244,9 +248,9 @@ impl App {
         }
     }
 
-    /// The pointer at `(x, y)`, in the window's physical pixels: to the
-    /// client under it, and always to the shell. Winit's moves come here,
-    /// and synthetic ones (`synthetic.rs`).
+    /// Handles the pointer moving to `(x, y)` in the window's physical pixels:
+    /// sends it to the client underneath, and always to the shell. Used for
+    /// winit's moves and synthetic ones (`synthetic.rs`).
     fn pointer_moved(&mut self, x: f64, y: f64) {
         self.cursor = (x, y);
         self.sync_focus();
@@ -281,8 +285,8 @@ impl App {
         }
     }
 
-    /// Shows the client's cursor over its content, the shell's elsewhere,
-    /// on the window the desktop is drawn in.
+    /// Shows the client's cursor over its content and the shell's cursor
+    /// elsewhere, on the window the desktop is drawn in.
     fn show_cursor(&mut self, event_loop: &ActiveEventLoop) {
         let Some(window) = self.window.as_ref() else {
             return;
@@ -340,9 +344,9 @@ impl App {
         }
     }
 
-    /// A key, by its evdev code, from winit or the input socket: to the
-    /// client with the keyboard, the shell, or both, as the router says.
-    /// `typed` is the character it types on this layout, `text` the text.
+    /// Handles a key by evdev code, from winit or the input socket: sends it to
+    /// the focused client, the shell, or both, as the router decides. `typed`
+    /// is the character it types on the current layout, and `text` its text.
     fn key(&mut self, scancode: u32, pressed: bool, typed: Option<char>, text: Option<String>) {
         self.sync_focus();
         let routed = self.router.key(scancode, pressed);
@@ -416,7 +420,7 @@ impl App {
         engine.send_platform_message(KEY_EVENT_CHANNEL, raw.to_string().as_bytes());
     }
 
-    /// A button pressed or let go where the pointer is.
+    /// Handles a button pressed or released at the pointer's position.
     fn pointer_button(&mut self, button: MouseButton, pressed: bool) {
         let Some((flutter_mask, linux_code)) = Self::flutter_button(button) else {
             return;
@@ -454,8 +458,8 @@ impl App {
         }
     }
 
-    /// Opens the window, makes GL over it, and starts the engine drawing the
-    /// shell into it.
+    /// Opens the window, creates the GL context on it, and starts the engine
+    /// drawing the shell into it.
     fn start(&mut self, event_loop: &ActiveEventLoop) -> Result<(), String> {
         let attrs = Window::default_attributes()
             .with_title("Klaku Desktop")
@@ -541,8 +545,8 @@ impl ApplicationHandler<KlakuEvent> for App {
         }
     }
 
-    /// Tasks may also become due while the loop is otherwise idle, so the
-    /// deadline is re-checked before every wait.
+    /// Tasks can also become due while the loop is idle, so the next deadline
+    /// is re-checked before every wait.
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
         self.run_due_tasks(event_loop);
     }
@@ -624,8 +628,8 @@ impl ApplicationHandler<KlakuEvent> for App {
     }
 }
 
-/// What the shell sends on its channels, answered on the engine's platform
-/// thread: what it painted where, what it asks of a window, and its cursor.
+/// Handles the shell's channel messages on the engine's platform thread: where
+/// it painted each client, window requests, and its own cursor.
 struct ShellMessages {
     layout: SharedLayout,
     proxy: EventLoopProxy<KlakuEvent>,
@@ -633,7 +637,7 @@ struct ShellMessages {
 }
 
 impl ShellMessages {
-    /// The reply to a message on `channel`; none for "not implemented".
+    /// The reply to a message on `channel`, or `None` for "not implemented".
     fn handle(&self, channel: &str, payload: &[u8]) -> Option<Vec<u8>> {
         match channel {
             // Where the shell painted each client's content.

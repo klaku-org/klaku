@@ -1,8 +1,8 @@
-//! Pointer input from a socket, for tests and agents: what a hand on the
-//! mouse would do, without one.
+//! Pointer and key input from a socket, for tests and agents: what a hand on
+//! the mouse and keyboard would do, without one.
 //!
-//! When `KLAKU_INPUT_SOCKET` names a path, the compositor listens there for
-//! lines, each one event, in the window's physical pixels:
+//! When `KLAKU_INPUT_SOCKET` names a path, the compositor listens there for one
+//! event per line, in the window's physical pixels:
 //!
 //! ```text
 //! move 400 300
@@ -12,10 +12,10 @@
 //! key Tab down
 //! ```
 //!
-//! and answers each with `ok` or what was wrong. The events take the path
-//! winit's do, through the router to the client under the pointer and to
-//! the shell, so a drag here is a drag there. Off unless asked for: it lets
-//! any process of the user's act as their pointer.
+//! It answers each line with `ok` or an error. Events take the same path as
+//! winit's, through the router to the client under the pointer and to the
+//! shell, so a drag here behaves like a real drag. Disabled unless enabled,
+//! since it lets any of the user's processes act as their pointer.
 
 use log::{info, warn};
 use std::io::{BufRead, BufReader, Write};
@@ -32,11 +32,11 @@ use crate::KlakuEvent;
 pub enum Synthetic {
     Move(f64, f64),
     Button(MouseButton, bool),
-    /// A key by its evdev code, pressed or let go.
+    /// A key by evdev code, pressed or released.
     Key(u32, bool),
 }
 
-/// Listens on `KLAKU_INPUT_SOCKET`, if it is set, on a thread of its own.
+/// Listens on `KLAKU_INPUT_SOCKET`, if set, on its own thread.
 pub fn spawn(proxy: EventLoopProxy<KlakuEvent>) {
     let Some(path) = std::env::var_os("KLAKU_INPUT_SOCKET").map(PathBuf::from) else {
         return;
@@ -77,8 +77,8 @@ fn serve(stream: UnixStream, proxy: EventLoopProxy<KlakuEvent>) {
     }
 }
 
-/// One line: `move <x> <y>`, `down` or `up` and a button (`left` when
-/// none is named), or `key`, a key's name (`KeyA`, `Tab`, `MetaLeft`) and
+/// Parses one line: `move <x> <y>`; `down` or `up` with a button (`left` if
+/// none is given); or `key` with a key name (`KeyA`, `Tab`, `MetaLeft`) and
 /// `down` or `up`.
 pub fn parse(line: &str) -> Result<Synthetic, String> {
     let words: Vec<&str> = line.split_whitespace().collect();

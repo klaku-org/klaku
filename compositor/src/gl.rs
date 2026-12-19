@@ -1,8 +1,8 @@
 //! EGL context creation and the surface the engine renders into.
 //!
 //! The engine calls `make_current` / `present` on **its own raster thread**,
-//! never on the thread that built this. So the context is created here and
-//! deliberately left not-current: the first thread to bind it is the engine's.
+//! never on the thread that created this. So the context is created here and
+//! deliberately left not current: the first thread to bind it is the engine's.
 //! Making it current on the main thread would make every engine call fail with
 //! EGL_BAD_ACCESS.
 
@@ -190,17 +190,17 @@ impl Gl {
 
     /// Called by the engine on its raster thread once a frame is drawn.
     ///
-    /// Must return promptly. At the default swap interval of 1 this blocks
+    /// Must return promptly. At the default swap interval of 1, this blocks
     /// until the host compositor's next frame callback, and a host that stops
-    /// sending them — because our window is occluded — parks the engine's
-    /// whole raster pipeline indefinitely. Pacing is the engine's job, not
-    /// ours, so the interval is set to 0 in [`Self::make_current`].
+    /// sending them (because our window is occluded) stalls the engine's whole
+    /// raster pipeline indefinitely. Pacing is the engine's job, not ours, so
+    /// the interval is set to 0 in [`Self::make_current`].
     pub fn present(&self) -> bool {
         self.egl.swap_buffers(self.display, self.surface).is_ok()
     }
 
-    /// Raw handles for smithay's EGLDisplay wrapper, which needs the same
-    /// display the render context lives in.
+    /// Raw handles for Smithay's EGLDisplay wrapper, which needs the same
+    /// display the render context uses.
     pub fn raw_display(&self) -> *const c_void {
         self.display.as_ptr()
     }

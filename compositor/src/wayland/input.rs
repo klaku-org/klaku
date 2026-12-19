@@ -1,7 +1,7 @@
 //! Delivering resolved input to clients.
 //!
 //! Hit testing already happened on the winit thread ([`crate::input`]); by the
-//! time an event arrives here it names a texture and carries surface-local
+//! time an event arrives here it names a texture and has surface-local
 //! coordinates. This module only has to speak `wl_seat`.
 
 use log::debug;
@@ -15,9 +15,9 @@ use super::state::ServerState;
 use crate::input::ClientInput;
 use crate::KlakuEvent;
 
-/// evdev keycodes are offset by 8 in the X11/xkb numbering that Wayland
-/// inherited. Getting this wrong shifts every key by a few positions, which
-/// looks like a broken keymap rather than an off-by-eight.
+/// evdev keycodes are offset by 8 in the X11/xkb numbering Wayland inherited.
+/// Getting this wrong shifts every key by a few positions, which looks like a
+/// broken keymap rather than an off-by-eight bug.
 const XKB_KEYCODE_OFFSET: u32 = 8;
 
 impl ServerState {
@@ -47,13 +47,13 @@ impl ServerState {
         }
     }
 
-    /// Closes menus a press falls outside of.
+    /// Closes the popups a press lands outside of.
     ///
-    /// Standing in for a real Wayland popup grab: a press inside a popup closes
-    /// only the submenus that popup opened, and a press anywhere else — another
-    /// window, the shell's own chrome, the desktop — closes the whole chain.
-    /// Deepest first, because a client that loses a parent popup before its
-    /// child is entitled to treat that as a protocol error.
+    /// This stands in for a real Wayland popup grab: a press inside a popup
+    /// closes only the submenus that popup opened, and a press anywhere else
+    /// (another window, the shell's chrome, the desktop) closes the whole
+    /// chain. Popups close deepest first, because a client that loses a parent
+    /// popup before its child may treat that as a protocol error.
     fn dismiss_popups(&mut self, texture_id: Option<i64>) {
         let doomed = {
             let reg = self.registry.lock().unwrap();

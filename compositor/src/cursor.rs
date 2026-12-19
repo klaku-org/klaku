@@ -1,23 +1,22 @@
-//! The pointer's look: a client's over its own content, the shell's
-//! everywhere else.
+//! The pointer's appearance: the client's cursor over its own content, the
+//! shell's everywhere else.
 //!
-//! A client says what its cursor is (`wl_pointer.set_cursor`, or a named
-//! shape over cursor-shape-v1), on the Wayland thread, into
-//! [`SharedCursor`]. The shell says what its own is over Flutter's
-//! `flutter/mousecursor` channel: the resize arrows over a window's grips,
-//! a hand over a button. The winit thread shows one or the other as the
-//! pointer moves on or off a client. Nested, the host compositor draws it.
+//! Clients set their cursor (`wl_pointer.set_cursor`, or a named shape via
+//! cursor-shape-v1) on the Wayland thread, into [`SharedCursor`]. The shell
+//! sets its own over Flutter's `flutter/mousecursor` channel: resize arrows
+//! over a window's grips, a hand over a button. The winit thread shows one or
+//! the other as the pointer moves on or off a client. When running nested, the
+//! host compositor draws it.
 
 use std::sync::{Arc, Mutex};
 
 use smithay::input::pointer::CursorIcon;
 
-/// What a client asked its cursor to be.
+/// The cursor a client requested.
 #[derive(Clone, PartialEq)]
 pub enum ClientCursor {
     Named(CursorIcon),
-    /// Drawn by the client: RGBA pixels, and the point in them that is the
-    /// pointer's tip.
+    /// A cursor drawn by the client: RGBA pixels, and the hotspot within them.
     Image {
         rgba: Vec<u8>,
         width: u16,
@@ -27,8 +26,8 @@ pub enum ClientCursor {
     Hidden,
 }
 
-/// The client's cursor and a count of its changes, so the winit thread can
-/// tell a new image from the one it already made a cursor of.
+/// The client's cursor plus a change counter, so the winit thread can tell a
+/// new image from one it has already turned into a cursor.
 pub struct CursorState {
     pub cursor: ClientCursor,
     pub generation: u64,
@@ -43,7 +42,7 @@ pub fn shared() -> SharedCursor {
     }))
 }
 
-/// Sets the client's cursor, counting the change.
+/// Sets the client's cursor, incrementing the change counter.
 pub fn set(shared: &SharedCursor, cursor: ClientCursor) {
     if let Ok(mut state) = shared.lock() {
         if state.cursor != cursor {
@@ -55,12 +54,12 @@ pub fn set(shared: &SharedCursor, cursor: ClientCursor) {
 
 pub const MOUSE_CURSOR_CHANNEL: &str = "flutter/mousecursor";
 
-/// The cursor a `flutter/mousecursor` message asks for, if it is the
-/// `activateSystemCursor` call: `None` for anything else, `Some(None)` for
-/// the `none` kind, which hides it.
+/// The cursor requested by a `flutter/mousecursor` message, if it's an
+/// `activateSystemCursor` call. Returns `None` for any other message, and
+/// `Some(None)` for the `none` kind, which hides the cursor.
 ///
-/// The channel speaks Flutter's standard method codec: the method's name,
-/// then its arguments, here a map with `device` and `kind`.
+/// The channel uses Flutter's standard method codec: the method name, then its
+/// arguments, here a map with `device` and `kind`.
 pub fn shell_cursor(message: &[u8]) -> Option<Option<CursorIcon>> {
     let mut reader = Reader {
         bytes: message,
@@ -84,7 +83,8 @@ pub fn shell_cursor(message: &[u8]) -> Option<Option<CursorIcon>> {
     Some(icon_for(&kind))
 }
 
-/// Flutter's names for system cursors, as `SystemMouseCursors` has them.
+/// Maps Flutter's system cursor names, as in `SystemMouseCursors`, to cursor
+/// icons.
 fn icon_for(kind: &str) -> Option<CursorIcon> {
     Some(match kind {
         "none" => return None,
@@ -124,12 +124,12 @@ fn icon_for(kind: &str) -> Option<CursorIcon> {
     })
 }
 
-/// The reply to a method call that succeeded with nothing to return: the
-/// success envelope, then null.
+/// The reply for a method call that succeeded with no result: the success
+/// envelope, then null.
 pub const SUCCESS_NULL: [u8; 2] = [0, 0];
 
-/// The values of Flutter's standard message codec this channel uses; what
-/// it does not look into (null, booleans, numbers) is read past as `Other`.
+/// The Flutter standard codec values this channel needs. Everything it doesn't
+/// inspect (null, booleans, numbers) is skipped as `Other`.
 enum Value {
     Other,
     String(String),
@@ -154,7 +154,8 @@ impl Reader<'_> {
         Some(slice)
     }
 
-    /// A length: one byte under 254, else 254 and a u16, or 255 and a u32.
+    /// Reads a size: one byte below 254, otherwise 254 then a u16, or 255 then
+    /// a u32.
     fn size(&mut self) -> Option<usize> {
         Some(match self.byte()? {
             254 => u16::from_le_bytes(self.take(2)?.try_into().ok()?) as usize,
@@ -202,7 +203,7 @@ mod tests {
         out
     }
 
-    /// `activateSystemCursor({device: 0, kind: kind})`, as Flutter encodes it.
+    /// Encodes `activateSystemCursor({device: 0, kind: kind})` as Flutter does.
     fn activate(kind: &str) -> Vec<u8> {
         let mut out = string("activateSystemCursor");
         out.extend([13, 2]);

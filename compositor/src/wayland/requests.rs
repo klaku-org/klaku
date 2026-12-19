@@ -1,10 +1,10 @@
-//! Acting on what the shell asks for.
+//! Carrying out the shell's requests.
 //!
-//! Every request here turns into an xdg-toplevel message. Note the asymmetry
-//! with input: the shell *asks*, and the client decides. A close request may
-//! produce a save-changes dialog rather than an exit, and a configure is a
-//! suggestion the client acknowledges at its own pace. Nothing here should
-//! update shell state directly — the change comes back as a commit.
+//! Every request here becomes an xdg-toplevel message. Note the asymmetry with
+//! input: the shell *asks*, and the client decides. A close request may produce
+//! a save-changes dialog instead of an exit, and a configure is a suggestion
+//! the client acknowledges at its own pace. Nothing here should update shell
+//! state directly; the change comes back as a commit.
 
 use log::debug;
 use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;

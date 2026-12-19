@@ -1,4 +1,4 @@
-//! Thin safe-ish wrapper over the Flutter embedder API.
+//! A thin, mostly safe wrapper over the Flutter embedder API.
 
 use log::debug;
 use std::ffi::{c_void, CString};
@@ -10,17 +10,17 @@ use crate::embedder as ffi;
 use crate::tasks::{post_task, runs_task_on_current_thread, TaskQueue};
 use crate::textures::{RenderContext, TEXTURE_FORMAT_RGBA8, TEXTURE_TARGET_2D};
 
-/// Called on the engine's platform thread when the shell sends on a channel;
-/// what it returns is the reply, none for "not implemented".
+/// Called on the engine's platform thread when the shell sends a message on a
+/// channel. Returns the reply, or `None` for "not implemented".
 pub type PlatformMessageHandler = Box<dyn Fn(&str, &[u8]) -> Option<Vec<u8>> + Send + Sync>;
 
 pub struct Engine {
     handle: ffi::FlutterEngine,
     /// Kept alive for as long as the engine may call back into it.
     _ctx: Arc<RenderContext>,
-    /// Leaked deliberately: the engine holds a raw pointer to it for the
-    /// lifetime of the process, and reclaiming it would mean proving no
-    /// callback is in flight.
+    /// Deliberately leaked: the engine holds a raw pointer to it for the life
+    /// of the process, and freeing it would require proving no callback is in
+    /// flight.
     _messages: &'static MessageContext,
 }
 
@@ -337,8 +337,8 @@ impl Engine {
         unsafe { ffi::FlutterEngineSendPointerEvent(self.handle, &event, 1) };
     }
 
-    /// A key to the shell, as Flutter's `HardwareKeyboard` takes it: its
-    /// physical and logical ids and, pressed, what it types.
+    /// Sends a key event to the shell in the form Flutter's `HardwareKeyboard`
+    /// expects: physical and logical ids, plus the typed character on key down.
     pub fn send_key_event(
         &self,
         kind: ffi::FlutterKeyEventType,

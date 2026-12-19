@@ -107,14 +107,14 @@ fn copy_shm(buffer: &WlBuffer, crop: Option<Rectangle<i32, Logical>>) -> Option<
     .flatten()
 }
 
-/// A buffer of `width` by `height` ARGB8888 pixels, `stride` bytes a row,
-/// starting `offset` bytes into `pool`, as RGBA. None when the buffer does
-/// not fit in the pool or its sizes make no sense: every one of them is the
-/// client's to choose, so each sum is checked, and an overflow is a buffer
-/// refused, not a read out of bounds.
+/// Converts a buffer of `width` × `height` ARGB8888 pixels, `stride` bytes per
+/// row, starting `offset` bytes into `pool`, to RGBA. Returns `None` if the
+/// buffer doesn't fit in the pool or its sizes are invalid: every size is
+/// client-controlled, so each sum is checked, and an overflow rejects the
+/// buffer instead of reading out of bounds.
 ///
-/// The pool may hold several buffers, so this one is read from its offset;
-/// read from the start, a client keeping two buffers in a pool would show
+/// A pool can hold several buffers, so this one is read from its offset.
+/// Reading from the start, a client keeping two buffers in one pool would show
 /// the other one, or memory nothing has drawn in.
 fn shm_to_rgba(
     pool: &[u8],
@@ -152,7 +152,7 @@ fn shm_to_rgba(
 mod tests {
     use super::shm_to_rgba;
 
-    /// One pixel, B,G,R,A in memory.
+    /// One pixel, stored as B, G, R, A.
     const PIXEL: [u8; 4] = [1, 2, 3, 4];
 
     #[test]

@@ -1,19 +1,19 @@
-//! Opt-in frame accounting, for when the shell is not repainting and it is not
-//! obvious which stage stopped.
+//! Opt-in frame accounting, for when the shell stops repainting and it isn't
+//! obvious which stage stalled.
 //!
-//! Set `KLAKU_FRAME_DEBUG=1` and a line is printed every second with the
-//! per-second rate of each stage of the pipeline:
+//! Set `KLAKU_FRAME_DEBUG=1` to print a line every second with the per-second
+//! rate of each pipeline stage:
 //!
 //! ```text
 //! [frames/s] commits=55 syncs=55 present=55 texcb=110
 //! ```
 //!
-//! Reading it: `commits` is clients handing us buffers, `syncs` is the winit
-//! thread noticing, `present` is the engine producing a frame, and `texcb` is
-//! it sampling a client's texture while doing so. The stage where the numbers
-//! fall off is the one that is broken. Healthy is what is shown above: every
-//! commit becomes a frame, and `texcb` is a multiple of `present` because
-//! every composited surface is sampled once per frame.
+//! `commits` counts clients handing over buffers, `syncs` the winit thread
+//! noticing, `present` the engine producing a frame, and `texcb` the engine
+//! sampling a client texture while doing so. The stage where the numbers drop
+//! is the broken one. The line above is healthy: every commit becomes a frame,
+//! and `texcb` is a multiple of `present` because every composited surface is
+//! sampled once per frame.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::OnceLock;

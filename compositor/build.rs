@@ -67,9 +67,10 @@ fn main() {
     .expect("failed to write the key table");
 }
 
-/// The characters a key types on a US layout, unshifted, by Flutter's
-/// physical name: what a key types when the client is not told otherwise.
-/// Flutter's logical keys do not give these by name (its `Quote` is `"`).
+/// The character each key types on a US layout, unshifted, by Flutter's
+/// physical key name: what a key types when the client hasn't been told
+/// otherwise. Flutter's logical key names don't map to these (its `Quote` is
+/// `"`).
 const US_LAYOUT: &[(&str, char)] = &[
     ("Backquote", '`'),
     ("Minus", '-'),
@@ -85,7 +86,7 @@ const US_LAYOUT: &[(&str, char)] = &[
     ("Space", ' '),
 ];
 
-/// The US character of the key Flutter calls `name`, if it types one.
+/// The US-layout character for the key Flutter calls `name`, if it types one.
 fn us_character(name: &str) -> Option<char> {
     if let Some(&(_, c)) = US_LAYOUT.iter().find(|(n, _)| *n == name) {
         return Some(c);
@@ -100,9 +101,9 @@ fn us_character(name: &str) -> Option<char> {
     }
 }
 
-/// `src/keys.rs`'s `KEYS`, as Rust: every key Flutter has both a Linux
-/// (evdev) code and a USB HID usage for, by evdev code, with its logical id
-/// where it does not type a character.
+/// Generates `src/keys.rs`'s `KEYS` table as Rust source: every key for which
+/// Flutter has both a Linux (evdev) code and a USB HID usage, sorted by evdev
+/// code, with its logical id when it doesn't type a character.
 fn key_table(data: &Path) -> String {
     let read = |file: &str| -> serde_json::Value {
         let path = data.join(file);

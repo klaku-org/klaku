@@ -40,9 +40,9 @@ struct State {
     wm_base: Option<xdg_wm_base::XdgWmBase>,
     seat: Option<wl_seat::WlSeat>,
     /// Bound so the compositor is asked for server-side decorations. A client
-    /// that never binds this is telling the compositor it draws its own, and
-    /// the shell then leaves its chrome off — correct for GTK, wrong for a
-    /// client like this one that draws nothing but a gradient.
+    /// that never binds this tells the compositor it draws its own, and the
+    /// shell then omits its chrome. That's correct for GTK, but wrong for a
+    /// client like this one, which draws nothing but a gradient.
     decoration_manager: Option<zxdg_decoration_manager_v1::ZxdgDecorationManagerV1>,
     configured: bool,
     closed: bool,
@@ -54,9 +54,9 @@ struct State {
     pointer_events: u32,
     key_events: u32,
     /// Set once the compositor has configured the popup, which must happen
-    /// before a buffer may be attached to it.
+    /// before a buffer can be attached.
     popup_configured: bool,
-    /// Set when the compositor dismissed the popup — a click outside it.
+    /// Set when the compositor dismissed the popup, e.g. on a click outside it.
     popup_done: bool,
     /// Set when the compositor is ready for the next frame.
     frame_done: bool,
@@ -530,9 +530,9 @@ fn new_buffer(
     )
 }
 
-/// A flat panel with a border, drawn where the popup buffer lives in the pool.
-/// Deliberately unlike the toplevel's gradient so the two are distinguishable
-/// in a screenshot.
+/// A flat bordered panel, drawn where the popup's buffer lives in the pool.
+/// Deliberately unlike the toplevel's gradient, so the two are easy to tell
+/// apart in a screenshot.
 fn draw_popup(map: &mut MmapMut) {
     let (width, height) = POPUP;
     for y in 0..height {

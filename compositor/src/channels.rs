@@ -1,9 +1,9 @@
 //! The wire format between the compositor and the shell.
 //!
 //! Kept in one place so both directions are visible together, and so the Dart
-//! side has a single file to mirror. JSON over platform channels: the traffic
-//! is control-plane only — window lists and layout, not per-frame data — so
-//! the encoding cost is irrelevant and legibility is worth a lot.
+//! side has a single file to mirror. It's JSON over platform channels: the
+//! traffic is control-plane only (window lists and layout, not per-frame data),
+//! so encoding cost doesn't matter and legibility is worth a lot.
 
 use serde::{Deserialize, Serialize};
 
@@ -16,22 +16,23 @@ pub const LAYOUT_CHANNEL: &str = "klaku/layout";
 /// Shell → compositor: act on a window.
 pub const REQUESTS_CHANNEL: &str = "klaku/requests";
 
-/// Compositor → shell: a client asked for a drag it cannot perform itself.
+/// Compositor → shell: a client requested a move or resize it can't perform
+/// itself.
 pub const GESTURES_CHANNEL: &str = "klaku/gestures";
 
 #[derive(Debug, Serialize)]
 pub struct WindowsMessage {
     pub windows: Vec<WindowEntry>,
-    /// Ordered parents before children, so a submenu can be placed against a
-    /// menu the shell has already resolved.
+    /// Parents before children, so a submenu can be positioned against a menu
+    /// the shell has already placed.
     pub popups: Vec<PopupEntry>,
-    /// Parents before children, as popups.
+    /// Parents before children, like `popups`.
     pub subsurfaces: Vec<SubsurfaceEntry>,
 }
 
-/// A part of a window or popup on a surface of its own, drawn just above
-/// its parent at its offset from the parent surface's top-left, the whole
-/// buffer: a subsurface has no window geometry. Zero-sized while hidden.
+/// Part of a window or popup on its own surface, drawn directly above its
+/// parent at its offset from the parent surface's top-left. The whole buffer is
+/// shown, since subsurfaces have no window geometry. Zero-sized while hidden.
 #[derive(Debug, Serialize)]
 pub struct SubsurfaceEntry {
     #[serde(rename = "textureId")]
@@ -45,12 +46,12 @@ pub struct SubsurfaceEntry {
     pub height: i32,
 }
 
-/// A menu, tooltip, or combo box list hanging off a window or another popup.
+/// A menu, tooltip or dropdown attached to a window or another popup.
 ///
-/// Carries no title or decoration flag because a popup gets neither. What it
-/// does carry that a window does not is a parent and an offset: the client's
-/// positioner decided where this belongs relative to its parent, and only the
-/// shell knows where the parent ended up on screen.
+/// It has no title or decoration flag, since popups get neither. What it has
+/// that a window doesn't is a parent and an offset: the client's positioner
+/// decided where it goes relative to its parent, and only the shell knows where
+/// the parent ended up on screen.
 #[derive(Debug, Serialize)]
 pub struct PopupEntry {
     #[serde(rename = "textureId")]
@@ -62,8 +63,8 @@ pub struct PopupEntry {
     pub y: i32,
     pub width: i32,
     pub height: i32,
-    /// Visible region within the buffer, as on [`WindowEntry`]. Menus carry
-    /// their own drop shadow just as toplevels do.
+    /// The visible region within the buffer, as on [`WindowEntry`]. Menus
+    /// include their own drop shadow just as toplevels do.
     #[serde(rename = "cropX")]
     pub crop_x: i32,
     #[serde(rename = "cropY")]
@@ -82,7 +83,7 @@ pub struct WindowEntry {
     #[serde(rename = "appId")]
     pub app_id: String,
     /// Buffer size in pixels, which is also the surface's logical size while
-    /// buffer scale is 1.
+    /// the buffer scale is 1.
     pub width: i32,
     pub height: i32,
     /// True when the shell should draw a title bar for this window.
@@ -161,10 +162,10 @@ impl ContentRect {
 
 /// A client asking the shell to move or resize its window.
 ///
-/// A client that draws its own title bar cannot move itself: only the shell
-/// knows where windows are. Dragging a GTK headerbar sends
-/// `xdg_toplevel.move`, and dragging its edge `xdg_toplevel.resize`; this is
-/// either on its way to the shell, which carries it out.
+/// A client that draws its own title bar can't move itself, since only the
+/// shell knows where windows are. Dragging a GTK header bar sends
+/// `xdg_toplevel.move`, and dragging its edge `xdg_toplevel.resize`; this
+/// message carries either to the shell, which performs it.
 #[derive(Debug, Serialize)]
 pub struct GestureMessage {
     /// `move` or `resize`.
@@ -172,19 +173,19 @@ pub struct GestureMessage {
     pub kind: &'static str,
     #[serde(rename = "textureId")]
     pub texture_id: i64,
-    /// For a resize, the edge or corner held, named as the shell's
-    /// `WindowEdge` names it: `northWest`, `south`…
+    /// For a resize, the edge or corner being dragged, named as the shell's
+    /// `WindowEdge` names it: `northWest`, `south`, ….
     #[serde(skip_serializing_if = "Option::is_none")]
     pub edge: Option<&'static str>,
-    /// Distinguishes repeats; two identical requests are two separate drags.
+    /// Distinguishes repeats: two identical requests are two separate drags.
     pub serial: u64,
 }
 
-/// Something the shell wants done to a client window.
+/// An action the shell wants performed on a client window.
 ///
-/// These become xdg-toplevel requests. The shell can ask; only the client can
-/// agree — a close request is a request, and a well-behaved app may show a
-/// "save changes?" dialog instead of exiting.
+/// These become xdg-toplevel requests. The shell can only ask; the client
+/// decides. A close request is just a request, and a well-behaved app may show
+/// a "save changes?" dialog instead of exiting.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum ShellRequest {
@@ -232,8 +233,8 @@ mod tests {
         ));
     }
 
-    /// A client that draws its shadow round its window: the point is in its
-    /// window, offset by the shadow, not in its whole buffer.
+    /// A client that draws its shadow around its window: the point maps into
+    /// its window, offset by the shadow, not into its whole buffer.
     #[test]
     fn surface_local_mapping_lands_in_the_window_within_the_buffer() {
         let rect = ContentRect {

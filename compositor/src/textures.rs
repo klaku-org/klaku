@@ -1,8 +1,8 @@
 //! Uploading client pixels into GL textures the engine can composite.
 //!
 //! Everything here runs on the engine's raster thread, inside the external
-//! texture callback, with the GL context already current. That is the one
-//! place we are allowed to touch GL, so it is the one place that does.
+//! texture callback, with the GL context already current. That's the only place
+//! GL may be used, so it's the only place that uses it.
 
 use log::{debug, warn};
 use std::collections::HashMap;
@@ -206,8 +206,8 @@ pub struct RenderContext {
     egl_display: EGLDisplay,
     image_target_texture: ImageTargetTexture2D,
     destroy_image: DestroyImage,
-    /// Last, so it is dropped after the textures and the display wrapper
-    /// that lean on it.
+    /// Declared last, so it's dropped after the textures and the display
+    /// wrapper that depend on it.
     pub gl: Arc<Gl>,
 }
 

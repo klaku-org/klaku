@@ -1,11 +1,11 @@
-//! Keys as Flutter names them, by Linux's evdev code, so the shell's key
-//! events carry the ids its `HardwareKeyboard` expects. The table is made at
-//! build time from the key data in the Flutter SDK the flake pins
-//! (`dev/tools/gen_keycodes/data`), so it follows Flutter as it changes.
+//! Keys as Flutter identifies them, looked up by Linux evdev code, so the
+//! shell's key events carry the ids its `HardwareKeyboard` expects. The table
+//! is generated at build time from the key data in the Flutter SDK the flake
+//! pins (`dev/tools/gen_keycodes/data`), so it stays in sync with Flutter.
 
-/// A key: its evdev code, Flutter's physical id (the USB HID usage), its
-/// name (`KeyA`, `ArrowLeft`, `MetaLeft`), and Flutter's logical id where
-/// it is not a character's.
+/// A key: its evdev code, Flutter's physical id (the USB HID usage), its name
+/// (`KeyA`, `ArrowLeft`, `MetaLeft`), and Flutter's logical id for keys that
+/// don't type a character.
 pub struct Key {
     pub evdev: u32,
     pub physical: u64,
@@ -16,8 +16,8 @@ pub struct Key {
 }
 
 impl Key {
-    /// Flutter's logical id: a character's code point (lower case, as a
-    /// shortcut names it), or the key's own id.
+    /// Flutter's logical id: the character's code point (lowercase, as
+    /// shortcuts name it), or the key's own id.
     pub fn logical(&self) -> u64 {
         match self.base {
             Some(c) => c as u64,
@@ -42,8 +42,8 @@ impl Key {
         KEYS.iter().find(|k| k.name == name)
     }
 
-    /// Whether it is a modifier, which the shell hears whoever has the
-    /// keyboard, so it always knows what is held.
+    /// Whether it's a modifier. The shell receives modifiers regardless of
+    /// focus, so it always knows what's held.
     pub fn is_modifier(&self) -> bool {
         matches!(
             self.name,

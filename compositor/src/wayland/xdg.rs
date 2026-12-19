@@ -1,19 +1,19 @@
-//! xdg-shell and xdg-decoration: the window-management protocol.
+//! xdg-shell and xdg-decoration: the window management protocols.
 //!
-//! Split out of [`super::handlers`] because this is where our coverage map
-//! lives. Every request in the protocol appears below, including the ones we
-//! do not act on yet — those call [`ServerState::unhandled`] rather than
-//! inheriting Smithay's default body.
+//! Split out of [`super::handlers`] because this is our coverage map. Every
+//! request in the protocol appears below, including ones we don't act on yet;
+//! those call [`ServerState::unhandled`] instead of inheriting Smithay's
+//! default implementation.
 //!
-//! That is deliberate. Smithay gives most of `XdgShellHandler` a default
-//! implementation, so an unimplemented request is indistinguishable from a
-//! handled one: the client's menu simply never opens and nothing says why.
-//! Writing the stubs out costs a few lines and turns every gap into a log
-//! line the first time a real app hits it.
+//! That's deliberate. Smithay provides default implementations for most of
+//! `XdgShellHandler`, so an unimplemented request is indistinguishable from a
+//! handled one: the client's menu simply never opens, and nothing says why.
+//! Writing out the stubs costs a few lines and turns every gap into a log line
+//! the first time a real app hits it.
 //!
-//! Requests with no callback at all cannot be covered here. `set_max_size`
-//! and `set_min_size` land in `SurfaceCachedState` without ever reaching the
-//! handler, so the fact that we ignore them is recorded in TODO.txt instead.
+//! Requests with no callback at all can't be covered here. `set_max_size` and
+//! `set_min_size` land in `SurfaceCachedState` without reaching the handler, so
+//! ignoring them is tracked in `apps/desktop/todo.md` instead.
 
 use log::{debug, warn};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -32,10 +32,10 @@ use super::state::{ServerState, DEFAULT_SIZE};
 use crate::KlakuEvent;
 
 impl ServerState {
-    /// Records a protocol request we receive but do not act on.
+    /// Records a protocol request we receive but don't act on.
     ///
-    /// Deduplicated per surface: `set_parent` and friends can arrive on every
-    /// configure, and a log line per frame would bury everything else.
+    /// Deduplicated per surface: `set_parent` and similar requests can arrive
+    /// on every configure, and a log line per frame would bury everything else.
     pub fn unhandled(&mut self, request: &'static str, surface: &wl_surface::WlSurface) {
         let surface_id = surface.id().protocol_id();
         if self.unhandled_requests.insert((request, surface_id)) {
@@ -74,8 +74,8 @@ impl XdgShellHandler for ServerState {
     }
 
     /// The client wants its window moved. Only the shell knows where windows
-    /// are, so this is forwarded rather than handled: the compositor does not
-    /// own placement.
+    /// are, so the request is forwarded rather than handled: the compositor
+    /// doesn't own placement.
     fn move_request(&mut self, surface: ToplevelSurface, _seat: wl_seat::WlSeat, _serial: Serial) {
         let surface_id = surface.wl_surface().id().protocol_id();
         let texture_id = self
@@ -104,12 +104,12 @@ impl XdgShellHandler for ServerState {
         debug!("toplevel gone (surface {surface_id})");
     }
 
-    /// Menus, tooltips, combo boxes.
+    /// Menus, tooltips, dropdowns.
     ///
     /// The positioner has already resolved anchor, gravity and offset into a
-    /// rectangle relative to the parent's window geometry, so all we keep is
-    /// that offset — the shell turns it into a screen position, since only it
-    /// knows where the parent was painted.
+    /// rectangle relative to the parent's window geometry, so only that offset
+    /// is kept. The shell turns it into a screen position, since only it knows
+    /// where the parent was painted.
     fn new_popup(&mut self, surface: PopupSurface, positioner: PositionerState) {
         let surface_id = surface.wl_surface().id().protocol_id();
 
@@ -157,14 +157,15 @@ impl XdgShellHandler for ServerState {
 
     /// A popup asking to own the pointer until dismissed.
     ///
-    /// We do not install a Wayland popup grab. Dismissal is what a grab is
-    /// observably for, and that is handled explicitly on button press in
+    /// We don't install a Wayland popup grab. Dismissal is what a grab is
+    /// observably for, and that's handled explicitly on button press in
     /// [`super::input`], which already knows which surface the pointer was
-    /// over. What a grab also does is let a held button travel: a menu
-    /// opened by a press is chosen from by letting go over an item. The
+    /// over. What a grab also does is let a held button carry over: a menu
+    /// opened by a press can be chosen from by releasing over an item. The
     /// press began an implicit grab on the window it landed on, which would
-    /// keep the pointer, and the release, there; it is ended, so the
-    /// pointer follows the router onto the menu and lets go on the item.
+    /// keep the pointer (and the release) there; it's ended here, so the
+    /// pointer follows the router onto the menu and the release lands on the
+    /// item.
     fn grab(&mut self, _surface: PopupSurface, _seat: wl_seat::WlSeat, serial: Serial) {
         if let Some(pointer) = self.seat.get_pointer() {
             if pointer.is_grabbed() {
@@ -177,8 +178,8 @@ impl XdgShellHandler for ServerState {
         }
     }
 
-    /// The client moved a popup that is already up — a submenu flipping to the
-    /// other side of its parent as it nears a screen edge, usually.
+    /// The client moved a popup that's already shown, usually a submenu
+    /// flipping to the other side of its parent near a screen edge.
     fn reposition_request(
         &mut self,
         surface: PopupSurface,
@@ -214,8 +215,8 @@ impl XdgShellHandler for ServerState {
     }
 
     /// A client dragging its own resize edge, as a Klaku app's grips do:
-    /// forwarded to the shell, which resizes the window as it does by its
-    /// own grips, as [`Self::move_request`] is.
+    /// forwarded to the shell, which resizes the window as it does with its own
+    /// grips, like [`Self::move_request`].
     fn resize_request(
         &mut self,
         surface: ToplevelSurface,
@@ -256,10 +257,10 @@ impl XdgShellHandler for ServerState {
 
     /// The maximize button in a client's own title bar.
     ///
-    /// The configure is still sent because the protocol requires an answer;
-    /// what is missing is the resize that should accompany it. The shell's own
-    /// maximize path does not come through here — it arrives as a
-    /// `ShellRequest`, which is why maximize appears to work.
+    /// The configure is still sent because the protocol requires a response;
+    /// what's missing is the resize that should go with it. The shell's own
+    /// maximize doesn't come through here: it arrives as a `ShellRequest`,
+    /// which is why maximize appears to work.
     fn maximize_request(&mut self, surface: ToplevelSurface) {
         self.unhandled("xdg_toplevel.set_maximized", surface.wl_surface());
         surface.send_configure();
@@ -284,14 +285,14 @@ impl XdgShellHandler for ServerState {
         surface.send_configure();
     }
 
-    /// Needs a minimized lifecycle the compositor can apply. The shell already
-    /// has one; nothing connects the two.
+    /// Needs a minimized state the compositor can apply. The shell already has
+    /// one; nothing connects the two yet.
     fn minimize_request(&mut self, surface: ToplevelSurface) {
         self.unhandled("xdg_toplevel.set_minimized", surface.wl_surface());
     }
 
-    /// Right-click on a client's title bar. The menu belongs to the
-    /// compositor, so this is ours to draw and we draw nothing.
+    /// A right-click on a client's title bar. The window menu belongs to the
+    /// compositor, so it's ours to draw, and we currently draw nothing.
     fn show_window_menu(
         &mut self,
         surface: ToplevelSurface,
@@ -303,7 +304,7 @@ impl XdgShellHandler for ServerState {
     }
 
     /// Dialogs declare their parent here. We render them as independent
-    /// windows, so they neither stay above the parent nor move with it.
+    /// windows, so they neither stay above their parent nor move with it.
     fn parent_changed(&mut self, surface: ToplevelSurface) {
         self.unhandled("xdg_toplevel.set_parent", surface.wl_surface());
     }
@@ -317,14 +318,13 @@ impl XdgShellHandler for ServerState {
 
 /// Who draws the title bar.
 ///
-/// We ask for server-side so the shell's chrome is the only chrome. A client
-/// may refuse — GTK in particular always draws its own — and then the shell
-/// must not draw a second title bar on top of it.
+/// We ask for server-side decorations so the shell's chrome is the only chrome.
+/// A client may refuse (GTK always draws its own), and then the shell must not
+/// draw a second title bar over it.
 ///
-/// A client that never binds this protocol is declaring the same thing: the
-/// spec says an absent decoration object means the client decorates itself.
-/// That is why [`crate::surfaces::ClientWindow`] defaults to not
-/// server-decorated.
+/// A client that never binds this protocol is saying the same thing: the spec
+/// says that without a decoration object, the client decorates itself. That's
+/// why [`crate::surfaces::ClientWindow`] defaults to not server-decorated.
 impl XdgDecorationHandler for ServerState {
     fn new_decoration(&mut self, toplevel: ToplevelSurface) {
         toplevel.with_pending_state(|state| {

@@ -1,9 +1,10 @@
-//! Shared state between the Wayland server thread and the render side.
+//! State shared between the Wayland server thread and the render side.
 //!
 //! The server thread never touches GL, and the raster thread never touches
-//! Wayland objects. They meet here: the server copies committed pixels in, the
-//! external-texture callback reads them out and uploads. A mutex is plenty at
-//! this scale, and it keeps the GL context bound to exactly one thread.
+//! Wayland objects. They meet here: the server copies committed pixels in, and
+//! the external texture callback reads them out and uploads them. A mutex is
+//! plenty at this scale, and it keeps the GL context bound to exactly one
+//! thread.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -12,11 +13,11 @@ use smithay::backend::allocator::dmabuf::Dmabuf;
 
 use crate::channels::{PopupEntry, SubsurfaceEntry, WindowEntry, WindowsMessage};
 
-/// How a client handed us its pixels.
+/// How a client delivered its pixels.
 ///
-/// `Shm` costs a CPU copy per frame plus a swizzle. `Dma` is the GPU buffer
-/// itself: nothing is copied, the raster thread imports it as an EGLImage and
-/// samples it directly.
+/// `Shm` costs a CPU copy and a swizzle per frame. `Dma` is the GPU buffer
+/// itself: nothing is copied, and the raster thread imports it as an EGLImage
+/// and samples it directly.
 pub enum Content {
     None,
     Shm(Vec<u8>),
@@ -29,26 +30,27 @@ impl Content {
     }
 }
 
-/// The pixels a client last committed, plus what the uploader needs to notice
-/// that they changed.
+/// The pixels a client last committed, plus what the uploader needs to detect
+/// changes.
 ///
-/// Shared by windows and popups because compositing does not care which it is:
-/// a menu is a buffer with a texture id like any other. Only placement and
-/// chrome differ, and those live on the types below.
+/// Shared by windows and popups because compositing doesn't distinguish them: a
+/// menu is a buffer with a texture id like any other. Only placement and chrome
+/// differ, and those live on the types below.
 pub struct Buffered {
-    /// Also the Flutter external texture id.
+    /// Also used as the Flutter external texture id.
     pub texture_id: i64,
     pub width: i32,
     pub height: i32,
     pub content: Content,
-    /// Visible bounds within the buffer: x, y, width, height.
+    /// The visible bounds within the buffer: x, y, width, height.
     ///
     /// Clients that draw their own decorations put the drop shadow inside the
     /// buffer and mark the rest with `set_window_geometry`. Menus do this as
-    /// much as toplevels do, which is why it lives on the buffer rather than
-    /// on the window.
+    /// much as toplevels do, which is why it's on the buffer rather than the
+    /// window.
     pub crop: (i32, i32, i32, i32),
-    /// Bumped on every commit; the uploader compares against what it last saw.
+    /// Incremented on every commit; the uploader compares it with what it last
+    /// saw.
     pub generation: u64,
 }
 
@@ -65,14 +67,14 @@ impl Buffered {
     }
 }
 
-/// One client toplevel.
+/// One client toplevel window.
 pub struct ClientWindow {
     pub buf: Buffered,
     pub title: String,
     pub app_id: String,
     /// True when the client accepted server-side decorations, so the shell
-    /// should draw a title bar. Clients that never negotiate (GTK) are
-    /// assumed to draw their own.
+    /// should draw a title bar. Clients that never negotiate (GTK) are assumed
+    /// to draw their own.
     pub server_decorated: bool,
 }
 
@@ -87,36 +89,36 @@ impl ClientWindow {
     }
 }
 
-/// A menu, tooltip, or combo box list.
+/// A menu, tooltip or dropdown.
 ///
-/// Popups are not windows: they carry no title, take no chrome, and are placed
+/// Popups aren't windows: they have no title, get no chrome, and are positioned
 /// against their parent rather than in the work area. The parent may itself be
-/// a popup — that is a submenu — so the shell resolves the chain.
+/// a popup (a submenu), so the shell resolves the chain.
 pub struct ClientPopup {
     pub buf: Buffered,
-    /// Texture of the surface this popup hangs off.
+    /// The texture of the surface this popup is attached to.
     pub parent_texture_id: i64,
     /// Top-left relative to the parent's window geometry, in logical pixels.
-    /// The positioner already resolved anchor, gravity and offset into this.
+    /// The positioner has already resolved anchor, gravity and offset into
+    /// this.
     pub x: i32,
     pub y: i32,
-    /// Creation order. Dismissal walks it: clicking in a menu closes the
+    /// Creation order, used for dismissal: clicking in a menu closes the
     /// submenus it opened, and clicking outside closes all of them.
     pub seq: u64,
 }
 
-/// A part of a window, or of a popup, drawn on a surface of its own: a
-/// popover, a video, an embedded view.
+/// Part of a window or popup drawn on its own surface: a popover, a video, an
+/// embedded view.
 ///
-/// It is placed against its parent's surface (not its window geometry), and
-/// drawn just above it, so it stays with its window in the stack.
+/// It's positioned against its parent's surface (not its window geometry) and
+/// drawn directly above it, so it stays with its window in the stacking order.
 pub struct ClientSubsurface {
     pub buf: Buffered,
-    /// Texture of the surface it belongs to: a window, a popup or another
+    /// The texture of the surface it belongs to: a window, a popup or another
     /// subsurface.
     pub parent_texture_id: i64,
-    /// Top-left relative to the parent surface's own top-left, in logical
-    /// pixels.
+    /// Top-left relative to the parent surface's top-left, in logical pixels.
     pub x: i32,
     pub y: i32,
     /// Creation order, so a subsurface's parent is always sent before it.
@@ -128,16 +130,16 @@ pub struct Registry {
     next_texture_id: i64,
     /// Keyed by the wl_surface's protocol id.
     windows: HashMap<u32, ClientWindow>,
-    /// Popups, keyed the same way. Kept apart from windows so nothing that
-    /// walks the window list — the dock, the panel's open count — has to
+    /// Popups, keyed the same way. Kept separate from windows so nothing that
+    /// walks the window list (such as the panel's window entries) has to
     /// remember to skip menus.
     popups: HashMap<u32, ClientPopup>,
     next_popup_seq: u64,
     /// Subsurfaces, keyed the same way.
     subsurfaces: HashMap<u32, ClientSubsurface>,
     next_subsurface_seq: u64,
-    /// Set when a window is added, removed, or retitled — i.e. when Dart needs
-    /// a new window list. Pixel updates alone do not set this.
+    /// Set when a window is added, removed or retitled, i.e. when Dart needs a
+    /// new window list. Pixel updates alone don't set it.
     pub list_dirty: bool,
 }
 
@@ -248,8 +250,8 @@ impl Registry {
         }
     }
 
-    /// The surface took its buffer away, which is how a subsurface (a
-    /// popover, say) is hidden: nothing to draw until it attaches another.
+    /// Handles a surface detaching its buffer, which is how a subsurface (e.g.
+    /// a popover) is hidden: there's nothing to draw until it attaches another.
     pub fn unmap(&mut self, surface_id: u32) {
         if let Some(buf) = self.buffer_mut(surface_id) {
             if buf.width != 0 || buf.height != 0 {
@@ -261,8 +263,8 @@ impl Registry {
         }
     }
 
-    /// Texture id for a surface, whichever kind it is. Used to resolve a
-    /// popup's or a subsurface's parent, which may be any.
+    /// The texture id for a surface of any kind. Used to resolve a popup's or
+    /// subsurface's parent, which can be any kind.
     pub fn texture_of(&self, surface_id: u32) -> Option<i64> {
         self.windows
             .get(&surface_id)
@@ -271,7 +273,7 @@ impl Registry {
             .or_else(|| self.subsurfaces.get(&surface_id).map(|s| s.buf.texture_id))
     }
 
-    /// The buffer for any surface we composite.
+    /// The buffer for any composited surface.
     pub fn buffer_mut(&mut self, surface_id: u32) -> Option<&mut Buffered> {
         if let Some(w) = self.windows.get_mut(&surface_id) {
             return Some(&mut w.buf);
@@ -282,9 +284,9 @@ impl Registry {
         self.subsurfaces.get_mut(&surface_id).map(|s| &mut s.buf)
     }
 
-    /// Popups to dismiss when the pointer goes down over `texture_id`, deepest
-    /// first. A press inside a popup closes only what that popup opened; a
-    /// press anywhere else closes the whole chain.
+    /// The popups to dismiss when the pointer goes down over `texture_id`,
+    /// deepest first. A press inside a popup closes only the popups it opened;
+    /// a press anywhere else closes the whole chain.
     pub fn popups_to_dismiss(&self, texture_id: Option<i64>) -> Vec<u32> {
         let below = texture_id
             .and_then(|id| self.popups.values().find(|p| p.buf.texture_id == id))
@@ -305,7 +307,7 @@ impl Registry {
         !self.popups.is_empty()
     }
 
-    /// Buffer for a texture id, whichever kind of surface owns it.
+    /// The buffer for a texture id, whichever kind of surface owns it.
     pub fn by_texture(&self, texture_id: i64) -> Option<&Buffered> {
         self.windows
             .values()
@@ -335,7 +337,7 @@ impl Registry {
         }
     }
 
-    /// Returns true when the title actually changed.
+    /// Sets a window's title. Returns true if it changed.
     pub fn set_title(&mut self, surface_id: u32, title: String) -> bool {
         let Some(w) = self.windows.get_mut(&surface_id) else {
             return false;
@@ -443,7 +445,7 @@ pub fn shared() -> SharedRegistry {
 mod tests {
     use super::*;
 
-    /// Surface ids stand in for real wl_surfaces; only the parent/seq
+    /// Surface ids stand in for real wl_surfaces; only the parent and sequence
     /// bookkeeping is under test.
     fn menu_chain() -> (Registry, i64, i64, i64) {
         let mut reg = Registry::new();
@@ -469,8 +471,8 @@ mod tests {
         assert!(reg.popups_to_dismiss(Some(submenu)).is_empty());
     }
 
-    /// Popups are composited like windows but must not appear anywhere that
-    /// counts windows -- the dock, the panel's open count.
+    /// Popups are composited like windows, but must not appear anywhere windows
+    /// are counted, such as the panel.
     #[test]
     fn popups_are_not_windows() {
         let (reg, _, _, submenu) = menu_chain();
