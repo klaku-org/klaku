@@ -1,5 +1,7 @@
 use std::env;
-use std::path::PathBuf;
+use std::fmt::Write as _;
+use std::fs;
+use std::path::{Path, PathBuf};
 
 fn main() {
     // The flake's shell sets this to the engine pinned to its Flutter's
@@ -50,4 +52,98 @@ fn main() {
     bindings
         .write_to_file(out.join("embedder.rs"))
         .expect("failed to write embedder bindings");
+
+    // The key table, from the Flutter SDK the flake pins, so it always
+    // matches the engine it is sent to.
+    println!("cargo:rerun-if-env-changed=FLUTTER_ROOT");
+    let flutter = PathBuf::from(
+        env::var("FLUTTER_ROOT")
+            .expect("FLUTTER_ROOT is not set: build inside the flake's shell (nix develop)"),
+    );
+    fs::write(
+        out.join("keys.g.rs"),
+        key_table(&flutter.join("dev/tools/gen_keycodes/data")),
+    )
+    .expect("failed to write the key table");
+}
+
+/// The characters a key types on a US layout, unshifted, by Flutter's
+/// physical name: what a key types when the client is not told otherwise.
+/// Flutter's logical keys do not give these by name (its `Quote` is `"`).
+const US_LAYOUT: &[(&str, char)] = &[
+    ("Backquote", '`'),
+    ("Minus", '-'),
+    ("Equal", '='),
+    ("BracketLeft", '['),
+    ("BracketRight", ']'),
+    ("Backslash", '\\'),
+    ("Semicolon", ';'),
+    ("Quote", '\''),
+    ("Comma", ','),
+    ("Period", '.'),
+    ("Slash", '/'),
+    ("Space", ' '),
+];
+
+/// The US character of the key Flutter calls `name`, if it types one.
+fn us_character(name: &str) -> Option<char> {
+    if let Some(&(_, c)) = US_LAYOUT.iter().find(|(n, _)| *n == name) {
+        return Some(c);
+    }
+    let rest = name
+        .strip_prefix("Key")
+        .or_else(|| name.strip_prefix("Digit"))?;
+    let mut chars = rest.chars();
+    match (chars.next(), chars.next()) {
+        (Some(c), None) if c.is_ascii_alphanumeric() => Some(c.to_ascii_lowercase()),
+        _ => None,
+    }
+}
+
+/// `src/keys.rs`'s `KEYS`, as Rust: every key Flutter has both a Linux
+/// (evdev) code and a USB HID usage for, by evdev code, with its logical id
+/// where it does not type a character.
+fn key_table(data: &Path) -> String {
+    let read = |file: &str| -> serde_json::Value {
+        let path = data.join(file);
+        println!("cargo:rerun-if-changed={}", path.display());
+        serde_json::from_str(&fs::read_to_string(&path).expect("Flutter's key data is missing"))
+            .expect("Flutter's key data is not JSON")
+    };
+    let physical = read("physical_key_data.g.json");
+    let logical = read("logical_key_data.g.json");
+
+    let mut keys: Vec<(u64, u64, &str, u64, Option<char>)> = physical
+        .as_object()
+        .expect("physical key data is an object")
+        .values()
+        .filter_map(|key| {
+            let codes = &key["scanCodes"];
+            let name = key["names"]["name"].as_str()?;
+            let base = us_character(name);
+            let logical = match base {
+                Some(_) => 0,
+                None => logical[name]["value"].as_u64().unwrap_or(0),
+            };
+            Some((
+                codes["linux"].as_u64()?,
+                codes["usb"].as_u64()?,
+                name,
+                logical,
+                base,
+            ))
+        })
+        .collect();
+    keys.sort_by_key(|key| key.0);
+
+    let mut out = String::from("pub static KEYS: &[Key] = &[\n");
+    for (evdev, physical, name, logical, base) in keys {
+        writeln!(
+            out,
+            "    Key {{ evdev: {evdev}, physical: {physical:#x}, name: {name:?}, logical: {logical:#x}, base: {base:?} }},"
+        )
+        .unwrap();
+    }
+    out.push_str("];\n");
+    out
 }

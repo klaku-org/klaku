@@ -135,7 +135,8 @@ so it always knows what is held; it has, alone, whatever is pressed with
 Super held, Alt+Tab, and every key while no window is in use. A key goes up
 where it went down. The shell is sent Flutter's key events
 (`FlutterEngineSendKeyEvent`), with the physical and logical ids from
-`src/keys.rs`, generated from Flutter's own tables by evdev code; each is
+`src/keys.rs`, by evdev code, a table `build.rs` makes from the key data
+in the flake's Flutter SDK; each is
 followed by the raw message on `flutter/keyevent` a toolkit's embedder
 sends, without which the framework holds the event and never hands it on.
 Text input into the shell (`flutter/textinput`) is not served yet.
