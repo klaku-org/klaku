@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/src/foundation/_features.dart' show isWindowingEnabled;
 import 'package:flutter/widgets.dart';
+import 'package:klaku_app/klaku_app.dart' show AskForAccess;
 
 import 'src/data/repositories/note_store.dart';
 import 'src/data/repositories/settings_store.dart';
@@ -17,7 +18,7 @@ import 'src/ui/app/app_view_model.dart';
 import 'src/ui/core/notes_theme.dart';
 import 'src/ui/mobile/mobile_app.dart';
 import 'src/ui/mobile/mobile_app_view_model.dart';
-import 'src/ui/mobile/storage_access_page.dart';
+import 'src/ui/mobile/storage_access_view.dart';
 
 /// On the desktop, `klaku-notes` brings up the notes list; `klaku-notes
 /// --new` starts a note; `klaku-notes ~/Notes/Groceries.md` opens that note.
@@ -108,11 +109,11 @@ Future<void> _runAndroid() async {
   final shown = storage.defaultNotesDir.path.substring(storage.sharedDir.path.length + 1);
   runApp(
     notesApp(
-      StorageAccessPage(
-        notesFolder: shown,
+      AskForAccess(
         hasAccess: storage.hasAccess,
-        askForAccess: storage.askForAccess,
+        ask: storage.askForAccess,
         onGranted: run,
+        builder: (_, onAsk) => StorageAccessView(notesFolder: shown, onAllow: onAsk),
       ),
     ),
   );

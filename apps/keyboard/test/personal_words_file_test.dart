@@ -3,8 +3,8 @@ import 'dart:io' as io;
 
 import 'package:file/local.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:klaku_app/klaku_app.dart' show JsonFile;
 import 'package:klaku_keyboard/src/data/repositories/personal_words_store.dart';
-import 'package:klaku_keyboard/src/data/services/json_file.dart';
 
 void main() {
   // The keyboard and the app are two engines over one file: the app's list

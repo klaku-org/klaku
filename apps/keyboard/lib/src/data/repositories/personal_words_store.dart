@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:klaku_app/klaku_app.dart' show JsonFile;
 
 import '../../domain/personal_words.dart';
-import '../services/json_file.dart';
 
 /// The words learned from the person typing, kept in their file at each
 /// change. The keyboard and the app each have one over the same file, and

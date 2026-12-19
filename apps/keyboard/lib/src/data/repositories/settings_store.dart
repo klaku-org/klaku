@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../services/json_file.dart';
+import 'package:klaku_app/klaku_app.dart' show JsonFile;
 
 /// The keyboard's settings, kept in their file at each change: whether it
 /// corrects a word as it is ended. The app sets them; the keyboard reads

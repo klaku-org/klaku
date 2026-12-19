@@ -6,7 +6,6 @@ import 'package:klaku_ui/klaku_ui.dart';
 import 'src/data/repositories/personal_words_store.dart';
 import 'src/data/repositories/settings_store.dart';
 import 'src/data/services/environment.dart';
-import 'src/data/services/json_file.dart';
 import 'src/data/services/native_environment.dart';
 import 'src/data/services/text_input.dart';
 import 'src/data/services/word_list.dart';

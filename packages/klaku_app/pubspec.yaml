@@ -18,6 +18,8 @@ dependencies:
 
   # The XDG desktop portal's settings, over the session bus, on Linux.
   dbus: ^0.8.1
+  # A JSON file an app keeps, on the disk or in memory for tests and the web.
+  file: ^7.0.1
   klaku_agent: any
   klaku_ui: any
   # The window, made see-through for a sidebar to be frosted.

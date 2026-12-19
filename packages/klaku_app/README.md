@@ -12,6 +12,10 @@ Klaku app has that the design system does not do itself.
   over either. The design system holds any accent to its contrast.
 - **At the system's contrast**: the portal's `contrast` on Linux; Flutter
   tells the rest.
+- **What an app keeps**: `JsonFile`, a settings or layout file read
+  leniently and written atomically (`writeAtomically`), and `configHome`,
+  the XDG config folder; `AskForAccess`, a screen asking for an access
+  until the system gives it, checked again as the app resumes.
 
 Nothing is read under `flutter test`; a test gives `KlakuApp` an
 `AppearanceSource` of its own. `test/app_test.dart` reads a portal over a

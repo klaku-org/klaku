@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_keyboard/src/data/repositories/personal_words_store.dart';
 import 'package:klaku_keyboard/src/data/repositories/settings_store.dart';
-import 'package:klaku_keyboard/src/data/services/json_file.dart';
 import 'package:klaku_keyboard/src/data/services/keyboard_setup.dart';
 import 'package:klaku_keyboard/src/data/services/text_input.dart';
 import 'package:klaku_keyboard/src/domain/field.dart';

@@ -1,6 +1,7 @@
 import 'dart:io' show Platform;
 
 import 'package:file/local.dart';
+import 'package:klaku_app/klaku_app.dart' show configHome;
 
 import 'android_apps.dart';
 import 'android_opener.dart';
@@ -42,7 +43,7 @@ FilesEnvironment desktopEnvironment() {
       trash: trash.files,
       media: env['USER'] == null ? null : '/run/media/${env['USER']}',
     ),
-    settings: SettingsFile(fs.file('${env['XDG_CONFIG_HOME'] ?? '$home/.config'}/klaku/files/settings.json')),
+    settings: SettingsFile(fs.file('${configHome(env)}/klaku/files/settings.json')),
     opener: XdgOpener(fs),
     ejector: const UdisksEjector(),
   );

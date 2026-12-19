@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io' show FileSystemMoveEvent;
 
 import 'package:file/file.dart';
+import 'package:klaku_app/klaku_app.dart' show JsonFile, writeAtomically;
 
 /// Where notes are kept, and nothing about what a note is: a folder of
 /// files on a [FileSystem] — the disk's on the desktop and the phone, one in
@@ -79,7 +80,7 @@ class NoteFiles {
 
   bool exists(String name) => _file(name).existsSync();
 
-  Future<void> writeNote(String name, String text) => _writeAtomically(_file(name), text);
+  Future<void> writeNote(String name, String text) => writeAtomically(_file(name), text);
 
   Future<void> deleteNote(String name) async {
     try {
@@ -104,22 +105,12 @@ class NoteFiles {
 
   /// Each note's layout by file name, or nothing when there is no layout to
   /// read.
-  Future<Map<String, Object?>> readLayouts() async {
-    try {
-      final json = jsonDecode(await fs.file(layoutPath).readAsString());
-      if (json is Map<String, Object?> && json['notes'] is Map<String, Object?>) {
-        return json['notes']! as Map<String, Object?>;
-      }
-    } on FileSystemException {
-      // No layout yet.
-    } on FormatException {
-      // A cache that cannot be read is an empty cache.
-    }
-    return const {};
-  }
+  Future<Map<String, Object?>> readLayouts() async => switch (await JsonFile(fs.file(layoutPath)).readMap()) {
+    {'notes': final Map<String, Object?> notes} => notes,
+    _ => const {},
+  };
 
-  Future<void> writeLayouts(Map<String, Object?> layouts) =>
-      _writeAtomically(fs.file(layoutPath), const JsonEncoder.withIndent('  ').convert({'notes': layouts}));
+  Future<void> writeLayouts(Map<String, Object?> layouts) => JsonFile(fs.file(layoutPath)).write({'notes': layouts});
 
   /// Where the note [name] is.
   String pathOf(String name) => fs.path.join(folder, name);
@@ -151,16 +142,6 @@ class NoteFiles {
   File _file(String name) => fs.file(pathOf(name));
 
   static String _reason(FileSystemException e) => e.osError?.message ?? e.message;
-
-  /// Writes beside the target and renames over it, so a crash mid-write leaves
-  /// the old note rather than half of the new one.
-  static Future<void> _writeAtomically(File file, String contents) async {
-    await file.parent.create(recursive: true);
-    // Hidden, so neither this app nor a file manager takes it for a note.
-    final temp = file.parent.childFile('.${file.basename}.tmp');
-    await temp.writeAsString(contents, flush: true);
-    await temp.rename(file.path);
-  }
 }
 
 /// A short name for the folder at [absolutePath] that is the same in every

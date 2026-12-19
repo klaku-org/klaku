@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:file/file.dart';
 import 'package:flutter/painting.dart';
+import 'package:klaku_app/klaku_app.dart' show JsonFile;
 import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/app.dart';
@@ -265,23 +266,13 @@ class FolderFiles {
 
   /// How [folder]'s tiles are arranged; as none is, where it has not been,
   /// or its file cannot be read.
-  Future<FolderLayout> readLayout(String folder) async {
-    try {
-      return FolderLayout.fromJson(jsonDecode(await fs.file(fs.path.join(folder, layoutName)).readAsString()));
-    } on FileSystemException {
-      return const FolderLayout();
-    } on FormatException {
-      return const FolderLayout();
-    }
-  }
+  Future<FolderLayout> readLayout(String folder) async => FolderLayout.fromJson(await _layoutFile(folder).read());
 
-  /// Keeps [layout] in [folder], written beside its file and moved over, so
-  /// a write cut short leaves the last one whole.
-  Future<void> writeLayout(String folder, FolderLayout layout) async {
-    final temp = fs.file(fs.path.join(folder, '.tmp'));
-    await temp.writeAsString(const JsonEncoder.withIndent('  ').convert(layout.toJson()), flush: true);
-    await temp.rename(fs.path.join(folder, layoutName));
-  }
+  /// Keeps [layout] in [folder], which it does not make again if it has
+  /// gone.
+  Future<void> writeLayout(String folder, FolderLayout layout) => _layoutFile(folder).write(layout.toJson());
+
+  JsonFile _layoutFile(String folder) => JsonFile(fs.file(fs.path.join(folder, layoutName)), makesFolder: false);
 
   /// That something in [path] changed: made, written, renamed, deleted. A
   /// file system that cannot watch says nothing, as when nothing changes.

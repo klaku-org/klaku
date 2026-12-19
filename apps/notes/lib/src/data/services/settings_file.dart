@@ -1,23 +1,20 @@
-import 'dart:convert';
-
 import 'package:file/file.dart';
+import 'package:klaku_app/klaku_app.dart' show JsonFile;
 
 import '../../domain/note_color.dart';
 import '../../domain/settings.dart';
 
-/// The app's settings, in a JSON file: `settings.json` in the config folder
-/// on the desktop.
-///
-/// Read leniently, like the layout: a missing or broken file is no settings,
-/// a value this version cannot read is that setting's default, and keys it
-/// does not know are kept as they are for the version that does.
+/// The app's settings, in `settings.json` in the config folder on the
+/// desktop. A value this version cannot read is that setting's default, and
+/// keys it does not know are kept for the version that does.
 class SettingsFile {
-  SettingsFile(this.file);
+  SettingsFile(this.file) : _json = JsonFile(file);
 
   final File file;
+  final JsonFile _json;
 
   Future<Settings> read() async {
-    final json = await _read();
+    final json = await _json.readMap();
     final notesDir = json['notesDir'];
     return Settings(
       notesDir: notesDir is String && notesDir.isNotEmpty ? notesDir : null,
@@ -27,7 +24,7 @@ class SettingsFile {
   }
 
   Future<void> write(Settings settings) async {
-    final json = await _read()
+    final json = await _json.readMap()
       ..['defaultColor'] = settings.defaultColor.name
       ..['textSize'] = settings.textSize.name;
     if (settings.notesDir case final dir?) {
@@ -35,21 +32,6 @@ class SettingsFile {
     } else {
       json.remove('notesDir');
     }
-    await file.parent.create(recursive: true);
-    final temp = file.fileSystem.file('${file.path}.tmp');
-    await temp.writeAsString(const JsonEncoder.withIndent('  ').convert(json), flush: true);
-    await temp.rename(file.path);
-  }
-
-  Future<Map<String, Object?>> _read() async {
-    try {
-      final json = jsonDecode(await file.readAsString());
-      if (json is Map<String, Object?>) return json;
-    } on FileSystemException {
-      // No settings yet.
-    } on FormatException {
-      // Unreadable settings are no settings.
-    }
-    return {};
+    await _json.write(json);
   }
 }

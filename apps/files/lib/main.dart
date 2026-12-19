@@ -7,7 +7,7 @@ import 'package:klaku_window/klaku_window.dart';
 import 'src/data/services/android_storage.dart';
 import 'src/data/services/environment.dart';
 import 'src/data/services/native_environment.dart';
-import 'src/ui/access/storage_access_page.dart';
+import 'src/ui/access/storage_access_view.dart';
 import 'src/ui/folder/folder_page.dart';
 import 'src/ui/folder/folder_view_model.dart';
 import 'src/ui/home/home_page.dart';
@@ -80,10 +80,11 @@ Future<void> _runAndroid(Future<void> Function(FilesEnvironment environment, And
     KlakuApp(
       id: 'files',
       title: 'Klaku Files',
-      home: StorageAccessPage(
+      home: AskForAccess(
         hasAccess: storage.hasAccess,
-        askForAccess: storage.askForAccess,
+        ask: storage.askForAccess,
         onGranted: () => run(environment, storage),
+        builder: (_, onAsk) => StorageAccessView(onAllow: onAsk),
       ),
     ),
   );

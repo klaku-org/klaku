@@ -1,9 +1,10 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
+import 'package:file/local.dart';
 import 'package:flutter/services.dart';
 
+import 'json_file.dart';
 import 'settings.dart';
 
 /// The file on Linux and Android; memory elsewhere, and under `flutter
@@ -11,7 +12,7 @@ import 'settings.dart';
 SettingsSource platformSettings() {
   if (Platform.environment.containsKey('FLUTTER_TEST')) return MemorySettings();
   if (Platform.isLinux) {
-    final config = Platform.environment['XDG_CONFIG_HOME'] ?? '${Platform.environment['HOME']}/.config';
+    final config = configHome(Platform.environment);
     return FileSettings(() async => config);
   }
   if (Platform.isAndroid) return FileSettings(_androidConfig);
@@ -43,24 +44,15 @@ class FileSettings implements SettingsSource {
 
   final _written = StreamController<KlakuSettings>.broadcast();
 
-  Future<File?> _file() async {
+  Future<JsonFile?> _file() async {
     final dir = await config();
-    return dir == null ? null : File('$dir/klaku/settings.json');
-  }
-
-  Future<Map<String, Object?>> _json(File file) async {
-    try {
-      final json = jsonDecode(await file.readAsString());
-      return json is Map<String, Object?> ? json : {};
-    } on Exception {
-      return {};
-    }
+    return dir == null ? null : JsonFile(const LocalFileSystem().file('$dir/klaku/settings.json'));
   }
 
   @override
   Stream<KlakuSettings> watch() {
     late final StreamController<KlakuSettings> out;
-    StreamSubscription<FileSystemEvent>? changes;
+    StreamSubscription<void>? changes;
     StreamSubscription<KlakuSettings>? written;
     KlakuSettings? last;
     var cancelled = false;
@@ -75,19 +67,14 @@ class FileSettings implements SettingsSource {
       written = _written.stream.listen(emit);
       final file = await _file();
       if (file == null) return emit(KlakuSettings.defaults);
-      emit(KlakuSettings.fromJson(await _json(file)));
+      emit(KlakuSettings.fromJson(await file.readMap()));
       if (cancelled) return;
-      // The folder, not the file: a write replaces the file by renaming.
-      try {
-        await file.parent.create(recursive: true);
-        if (cancelled) return;
-        changes = file.parent
-            .watch()
-            .where((e) => e.path == file.path)
-            .listen((_) async => emit(KlakuSettings.fromJson(await _json(file))), onError: (_) {});
-      } on FileSystemException {
-        // A folder that cannot be watched: what this app writes still shows.
-      }
+      // A folder that cannot be watched is an error on the stream, ignored:
+      // what this app writes still shows.
+      changes = file.changes.listen(
+        (_) async => emit(KlakuSettings.fromJson(await file.readMap())),
+        onError: (Object _) {},
+      );
     }
 
     out = StreamController<KlakuSettings>(
@@ -106,11 +93,6 @@ class FileSettings implements SettingsSource {
     _written.add(settings);
     final file = await _file();
     if (file == null) return;
-    final json = await _json(file)
-      ..addAll(settings.toJson());
-    await file.parent.create(recursive: true);
-    final temp = File('${file.path}.tmp');
-    await temp.writeAsString(const JsonEncoder.withIndent('  ').convert(json));
-    await temp.rename(file.path);
+    await file.merge(settings.toJson());
   }
 }
