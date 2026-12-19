@@ -3,13 +3,13 @@ import 'package:flutter/foundation.dart';
 import 'exact.dart';
 import 'number_format.dart';
 
-/// What a sum comes to, as far as it is written.
+/// The result of evaluating a sum as far as it's been written.
 sealed class Evaluation {
   const Evaluation();
 }
 
-/// A sum worked out. [worked] is false for a number alone, which needs no
-/// answer under it.
+/// A successfully evaluated sum. [worked] is false for a bare number, which
+/// doesn't need a result shown under it.
 @immutable
 class Value extends Evaluation {
   const Value(this.value, {this.worked = true});
@@ -27,8 +27,8 @@ class Value extends Evaluation {
   String toString() => 'Value($value)';
 }
 
-/// A sum not finished yet, `12 +`, or nothing at all: no answer, but nothing
-/// wrong either.
+/// A sum that isn't finished yet, like `12 +`, or is empty: no result, but no
+/// error either.
 class Incomplete extends Evaluation {
   const Incomplete();
 
@@ -36,7 +36,7 @@ class Incomplete extends Evaluation {
   String toString() => 'Incomplete()';
 }
 
-/// A sum that has no answer, and [message] says why, to a person.
+/// A sum with no result. [message] explains why, for display.
 @immutable
 class Invalid extends Evaluation {
   const Invalid(this.message);
@@ -56,14 +56,14 @@ class Invalid extends Evaluation {
   String toString() => 'Invalid($message)';
 }
 
-/// Works out [source]: numbers with `+ − × ÷`, `%`, brackets and signs, the
-/// ASCII `- * /` too, by the usual precedence.
+/// Evaluates [source]: numbers with `+ − × ÷`, `%`, brackets and signs (ASCII
+/// `- * /` are accepted too), using standard operator precedence.
 ///
-/// - `x%` is x hundredths, but after `+` or `−` it is that share of what
-///   comes before it, as on a till: `200 + 10%` is 220.
-/// - A number before a bracket multiplies it: `2(3 + 4)` is 14.
-/// - Brackets left open at the end are closed: `(2 + 3` is 5.
-/// - Commas between thousands are read past: `1,000`.
+/// - `x%` means x hundredths, but after `+` or `−` it means that percentage of
+///   the preceding value, as on a cash register: `200 + 10%` is 220.
+/// - A number directly before a bracket multiplies it: `2(3 + 4)` is 14.
+/// - Brackets still open at the end are closed: `(2 + 3` is 5.
+/// - Thousands separators are ignored: `1,000`.
 Evaluation evaluate(String source) {
   final tokens = _tokenize(source);
   if (tokens == null) return Invalid.notASum;
@@ -82,9 +82,9 @@ Evaluation evaluate(String source) {
   }
 }
 
-/// [source] spaced as it reads best: `12 + 3 × (−4)`, a space either side of
-/// an operator and none inside brackets or after a sign. As it was, if it
-/// is not made of a sum's parts.
+/// Reformats [source] with standard spacing, e.g. `12 + 3 × (−4)`: one space on
+/// each side of an operator, none inside brackets or after a sign. Returns
+/// [source] unchanged if it isn't made of sum tokens.
 String tidy(String source) {
   final tokens = _tokenize(source);
   if (tokens == null) return source;
@@ -100,8 +100,8 @@ String tidy(String source) {
   return buffer.toString();
 }
 
-/// Whether a `+` or `−` after [token] would be between two operands rather
-/// than a sign.
+/// Whether a `+` or `−` following [token] is a binary operator rather than a
+/// sign.
 bool _endsOperand(_Token token) =>
     token.kind == _Kind.number || token.kind == _Kind.close || token.kind == _Kind.percent;
 
@@ -112,7 +112,8 @@ class _Token {
 
   final _Kind kind;
 
-  /// As it is shown: operators in their own signs, `×` for `*`.
+  /// The display form, with operators in their typographic symbols (`×` for
+  /// `*`).
   final String text;
   final Exact? value;
 }
@@ -121,7 +122,8 @@ final _number = RegExp(r'(\d[\d,]*)?(\.\d*)?([eE][+\-−]?\d+)?');
 
 const _operators = {'+': '+', '-': minus, minus: minus, '*': '×', '×': '×', 'x': '×', '/': '÷', '÷': '÷'};
 
-/// [source] in tokens; null if something in it is not a sum's.
+/// Splits [source] into tokens. Returns null if it contains anything that isn't
+/// part of a sum.
 List<_Token>? _tokenize(String source) {
   final tokens = <_Token>[];
   var i = 0;
@@ -154,14 +156,15 @@ List<_Token>? _tokenize(String source) {
   return tokens;
 }
 
-/// The end came where more was wanted.
+/// The input ended where more was expected.
 class _Incomplete implements Exception {}
 
-/// Something came where it cannot be.
+/// A token appeared where it isn't allowed.
 class _Invalid implements Exception {}
 
-/// A recursive descent over the tokens. Each level gives its value and
-/// whether it was a percentage alone, which `+` and `−` take as a share.
+/// A recursive-descent parser over the tokens. Each level returns its value and
+/// whether it was a bare percentage, which `+` and `−` treat as a share of the
+/// left operand.
 class _Parser {
   _Parser(this.tokens);
 

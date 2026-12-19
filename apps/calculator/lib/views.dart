@@ -1,5 +1,5 @@
-/// The calculator's screen drawn from values alone, with the sums to make
-/// them from: what the Widgetbook shows it by.
+/// The calculator's views, which draw from plain values, plus the types needed
+/// to build those values. Used by the Widgetbook.
 library;
 
 export 'src/domain/exact.dart' show Exact;

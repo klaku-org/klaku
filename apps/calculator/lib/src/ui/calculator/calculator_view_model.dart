@@ -6,13 +6,14 @@ import '../../domain/number_format.dart';
 import '../../domain/sum.dart';
 import 'calculator_state.dart';
 
-/// The calculator: the sum being written, its answer as it goes, and the
-/// tape of sums done.
+/// The calculator's state: the sum being typed, its live result, and the tape
+/// of completed sums.
 ///
-/// [input] is the sum, typed into its field or put in by the keypad; both go
-/// through [formatter], which keeps it to a sum's characters, in their own
-/// signs (`×` for `*`). When a sum is done its answer stays up, and an
-/// operator typed next goes on from it.
+/// [input] holds the sum, whether typed into the field or entered with the
+/// keypad. Both go through [formatter], which restricts it to sum characters
+/// and converts operators to their typographic symbols (`×` for `*`). After a
+/// sum completes, its result stays shown, and an operator typed next continues
+/// from that result.
 class CalculatorViewModel extends ChangeNotifier {
   CalculatorViewModel() {
     input.addListener(_inputChanged);
@@ -27,27 +28,28 @@ class CalculatorViewModel extends ChangeNotifier {
   Exact? _done;
   Invalid? _error;
 
-  /// The sums done, oldest first.
+  /// Completed sums, oldest first.
   List<TapeEntry> get tape => List.unmodifiable(_tape);
 
-  /// The answer to show: the sum's as it is written, or the last one done
-  /// while nothing new is.
+  /// The result to show: the current sum's, or the last completed sum's while
+  /// nothing new has been typed.
   Exact? get answer => switch (_live) {
     Value(:final value, worked: true) => value,
     _ when _text.trim().isEmpty => _done,
     _ => null,
   };
 
-  /// Whether [answer] is a sum done, not one still being written.
+  /// Whether [answer] is from a completed sum rather than the one being typed.
   bool get settled => _done != null && _text.trim().isEmpty;
 
-  /// Why the sum just asked for has no answer, until it is changed.
+  /// Why the last sum submitted has no result. Cleared when the sum changes.
   Invalid? get error => _error;
 
-  /// All of the above, for the view to draw.
+  /// The current state, for the view to draw.
   CalculatorState get state => CalculatorState(sum: _text, tape: tape, answer: answer, settled: settled, error: error);
 
-  /// [answer] as other apps should get it: no commas, a hyphen for minus.
+  /// [answer] formatted for other apps: no thousands separators, and a hyphen
+  /// for minus.
   String? get copyText => switch (answer) {
     final answer? => formatNumber(answer, grouped: false, sign: '-'),
     null => null,
@@ -55,10 +57,9 @@ class CalculatorViewModel extends ChangeNotifier {
 
   static const unfinished = Invalid('Not finished');
 
-  /// Puts [key], as the keypad has it, in place of the selection. An
-  /// operator after another replaces it, unless it is a minus making the
-  /// next number negative: `2 ×` then `+` is `2 +`, but `2 ×` then `−` is
-  /// `2 × −`.
+  /// Inserts a keypad [key], replacing the selection. An operator typed right
+  /// after another replaces it, unless it's a minus making the next number
+  /// negative: `2 ×` then `+` gives `2 +`, but `2 ×` then `−` gives `2 × −`.
   void insert(String key) {
     var value = _current;
     final selection = value.selection;
@@ -75,8 +76,8 @@ class CalculatorViewModel extends ChangeNotifier {
     _replaceSelection(value, key);
   }
 
-  /// An opening bracket where a number would start, a closing one where one
-  /// is open and something stands to close.
+  /// Inserts an opening bracket where a number could start, or a closing
+  /// bracket where one is open and there's something to close.
   void bracket() {
     final value = _current;
     final before = value.text.substring(0, value.selection.start).trimRight();
@@ -86,9 +87,9 @@ class CalculatorViewModel extends ChangeNotifier {
     _replaceSelection(value, closes ? ')' : '(');
   }
 
-  /// Makes the number before the cursor negative, or positive again: a minus
-  /// before it goes, a plus or minus between it and what is before it
-  /// turns, and otherwise a minus goes in.
+  /// Toggles the sign of the number before the cursor: removes a leading minus,
+  /// flips a `+` or `−` between it and the previous operand, or otherwise
+  /// inserts a minus.
   void toggleSign() {
     final value = _current;
     final text = value.text;
@@ -118,7 +119,7 @@ class CalculatorViewModel extends ChangeNotifier {
     );
   }
 
-  /// Takes back the character before the cursor, or the selection.
+  /// Deletes the character before the cursor, or the selection.
   void backspace() {
     final value = _current;
     final selection = value.selection;
@@ -132,7 +133,8 @@ class CalculatorViewModel extends ChangeNotifier {
     );
   }
 
-  /// Clears the sum; with nothing written, the answer left up too.
+  /// Clears the sum. If the sum is already empty, also clears the result left
+  /// on screen.
   void clear() {
     if (_text.isEmpty) {
       _done = null;
@@ -143,9 +145,9 @@ class CalculatorViewModel extends ChangeNotifier {
     }
   }
 
-  /// Works the sum out: onto the tape with it, its answer left up, and the
-  /// field clear for the next. A number alone is taken as the answer but
-  /// not kept on the tape.
+  /// Evaluates the sum: adds it to the tape, leaves its result on screen, and
+  /// clears the field for the next sum. A bare number is taken as the result
+  /// but not added to the tape.
   void equals() {
     if (_text.trim().isEmpty) return;
     switch (evaluate(_text)) {
@@ -161,7 +163,7 @@ class CalculatorViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Puts [entry]'s answer in the sum, at the cursor.
+  /// Inserts [entry]'s result into the sum at the cursor.
   void reuse(TapeEntry entry) => _replaceSelection(_current, formatNumber(entry.value, grouped: false));
 
   void clearTape() {
@@ -178,8 +180,8 @@ class CalculatorViewModel extends ChangeNotifier {
   static const _binary = {'+', minus, '×', '÷'};
   static const _numberChars = '0123456789.,eE';
 
-  /// The input, with a selection to edit at: at the end if the field has
-  /// none, as before it is first focused.
+  /// The input value with a valid selection to edit at: at the end of the text
+  /// if the field has none, as before it's first focused.
   TextEditingValue get _current {
     final value = input.value;
     if (value.selection.isValid) return value;
@@ -206,8 +208,9 @@ class CalculatorViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Keeps [proposed] to a sum's characters in their own signs, and takes an
-  /// operator first after a sum is done as going on from its answer.
+  /// Restricts [proposed] to sum characters with typographic operators, and
+  /// treats an operator typed first after a completed sum as continuing from
+  /// its result.
   TextEditingValue _format(TextEditingValue old, TextEditingValue proposed) {
     final buffer = StringBuffer();
     var base = proposed.selection.baseOffset;

@@ -7,17 +7,16 @@ import 'package:klaku_window/klaku_window.dart';
 import '../../domain/number_format.dart';
 import 'calculator_state.dart';
 
-/// The calculator's one screen, drawn from [state] alone: a display over
-/// the keypad, as Apple's calculators have it, everything in it set to the
-/// right: the tape of sums done rising faintly above, the sum being
-/// written, and its answer, large.
+/// The calculator's only screen, drawn from [state] alone: a display above the
+/// keypad, everything right-aligned. The tape of completed sums fades upwards
+/// above the current sum, with its result shown large below it.
 ///
-/// The sum's field keeps the focus, so typing always goes to it; the keypad
-/// and the tape put into it without taking the focus away, and give it back
-/// to the field if it has gone. On a phone the keypad is the keyboard, and
-/// the system's does not come up. On the web the field waits to be pressed,
-/// or a key: a page that took the focus as it loaded would pull the page
-/// it is in to it.
+/// The sum field keeps the focus, so typing always goes into it. The keypad and
+/// the tape insert into the field without taking focus, and return focus to the
+/// field if it was lost. On a phone the keypad replaces the system keyboard,
+/// which never appears. On the web the field waits for a click or key press
+/// before taking focus, because focusing on load would scroll the embedding
+/// page to it.
 class CalculatorView extends StatefulWidget {
   const CalculatorView({
     required this.state,
@@ -40,13 +39,13 @@ class CalculatorView extends StatefulWidget {
 
   final CalculatorState state;
 
-  /// The sum's field, which the keypad's presses edit too.
+  /// The sum field's controller, which keypad presses also edit.
   final TextEditingController input;
 
-  /// Keeps what is typed to a sum's characters.
+  /// Restricts typed input to characters valid in a sum.
   final TextInputFormatter? formatter;
 
-  /// A key put in as the keypad has it: a digit, an operator, `%`, `.`.
+  /// Inserts a keypad key: a digit, an operator, `%` or `.`.
   final ValueChanged<String> onInsert;
   final VoidCallback onBracket;
   final VoidCallback onToggleSign;
@@ -55,15 +54,15 @@ class CalculatorView extends StatefulWidget {
   final VoidCallback onEquals;
   final ValueChanged<TapeEntry> onReuse;
 
-  /// Copies the answer, offered while there is one.
+  /// Copies the result. Offered only while there is one.
   final VoidCallback onCopy;
 
-  /// Clears the tape, offered while it has sums.
+  /// Clears the tape. Offered only while it has entries.
   final VoidCallback onClearTape;
 
-  /// What a frameless window needs from the page in place of a frame: a
-  /// close button, a header to move it by, and edges to resize it from.
-  /// Each is left out when null.
+  /// What a frameless window needs from the page instead of a frame: a close
+  /// button, a header to drag it by, and edges to resize it from. Each is
+  /// omitted when null.
   final VoidCallback? onClose;
   final VoidCallback? onBeginMove;
   final ValueChanged<WindowEdge>? onBeginResize;
@@ -81,7 +80,8 @@ class _CalculatorViewState extends State<CalculatorView> {
     super.dispose();
   }
 
-  /// [child], a press on which focuses the sum, so typing goes there next.
+  /// Wraps [child] so that pressing it focuses the sum field, and typing goes
+  /// there next.
   Widget _focusesSum(Widget child) => Listener(
     onPointerDown: (_) {
       if (!_field.hasFocus) _field.requestFocus();
@@ -134,10 +134,11 @@ class _CalculatorViewState extends State<CalculatorView> {
   }
 }
 
-/// Everything above the keys, as one display set to the right: the tape,
-/// faint, rising from the sum; the sum as it is written; and its answer,
-/// large: muted while the sum is being written, in the ink once done, in
-/// danger when it has none. No rules part them, and the sum has no box.
+/// Everything above the keys, as one right-aligned display: the tape, faint,
+/// above the sum; the sum as typed; and its result, large. The result is muted
+/// while the sum is being typed, full-strength once completed, and in the
+/// danger color if there's an error. No dividers separate them, and the sum has
+/// no border.
 class _Display extends StatelessWidget {
   const _Display({required this.view, required this.focusNode});
 
@@ -223,8 +224,8 @@ class _Display extends StatelessWidget {
   }
 }
 
-/// The sums done, faint, the latest nearest the sum being written. A line
-/// pressed puts its answer in the sum.
+/// Completed sums, faint, with the most recent closest to the current sum.
+/// Pressing an entry inserts its result into the sum.
 class _Tape extends StatelessWidget {
   const _Tape({required this.entries, required this.onReuse});
 
@@ -251,7 +252,8 @@ class _TapeLine extends StatelessWidget {
 
   final TapeEntry entry;
 
-  /// Where it is on the tape, the first sum done 0: `tape.0`.
+  /// The entry's position on the tape, starting at 0 for the oldest, used in
+  /// its identifier: `tape.0`.
   final int number;
   final VoidCallback onPressed;
 
@@ -290,10 +292,9 @@ class _TapeLine extends StatelessWidget {
   }
 }
 
-/// The keys, on the design system's keypad: digits as what is typed, the
-/// other functions on the canvas, operations tinted with the accent and
-/// equals filled with it. They never take the focus; the sum's field keeps
-/// it.
+/// The keys, on the design system's keypad: digits as input keys, other
+/// functions on the canvas color, operators tinted with the accent, and equals
+/// filled with it. Keys never take focus; the sum field keeps it.
 class _Keypad extends StatelessWidget {
   const _Keypad({required this.view});
 
@@ -358,5 +359,5 @@ class _Keypad extends StatelessWidget {
   }
 }
 
-/// Figures of one width, so the digits of a sum and its answer line up.
+/// Fixed-width digits, so the digits of a sum and its result line up.
 const _figures = [FontFeature.tabularFigures()];

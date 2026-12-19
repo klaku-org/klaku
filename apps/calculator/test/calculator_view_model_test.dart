@@ -19,7 +19,8 @@ void main() {
     }
   }
 
-  /// Types [text] into the field as a keyboard would, through its formatter.
+  /// Types [text] into the field the way a keyboard would, through its
+  /// formatter.
   void type(String text) {
     final old = vm.input.value;
     final at = old.selection.isValid ? old.selection.end : old.text.length;

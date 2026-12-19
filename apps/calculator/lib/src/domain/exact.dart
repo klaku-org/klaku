@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 
-/// A number held exactly, as a fraction of two whole numbers of any size:
-/// 0.1 + 0.2 is 0.3, and 1 ÷ 3 × 3 is 1.
+/// A number stored exactly, as a fraction of two arbitrary-size integers, so
+/// 0.1 + 0.2 is 0.3 and 1 ÷ 3 × 3 is 1.
 ///
-/// Always in lowest terms, the sign on the numerator, so equal numbers are
-/// equal fractions.
+/// Always kept in lowest terms with the sign on the numerator, so equal numbers
+/// have equal fractions.
 @immutable
 class Exact implements Comparable<Exact> {
   factory Exact(BigInt numerator, [BigInt? denominator]) {
@@ -26,8 +26,9 @@ class Exact implements Comparable<Exact> {
 
   factory Exact.fromInt(int value) => Exact(BigInt.from(value));
 
-  /// [source] as written in a sum: digits with at most one point, and
-  /// optionally an exponent, `1.5e-3`. Null if it is not one.
+  /// Parses a number as written in a sum: digits with at most one decimal point
+  /// and an optional exponent, e.g. `1.5e-3`. Returns null if [source] isn't
+  /// one.
   static Exact? tryParse(String source) {
     final match = _decimal.firstMatch(source);
     if (match == null) return null;
@@ -75,8 +76,8 @@ class Exact implements Comparable<Exact> {
 
   Exact abs() => isNegative ? -this : this;
 
-  /// Whether it can be written in decimals without end: a denominator with
-  /// no prime factor but 2 and 5.
+  /// Whether the decimal expansion ends, i.e. the denominator has no prime
+  /// factors other than 2 and 5.
   bool get terminates {
     var rest = denominator;
     for (final factor in [BigInt.two, BigInt.from(5)]) {

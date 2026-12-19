@@ -5,16 +5,16 @@ import 'package:klaku_window/klaku_window.dart';
 import 'calculator_view.dart';
 import 'calculator_view_model.dart';
 
-/// The calculator's screen at work: [CalculatorView], drawn from the view
-/// model as it changes, its presses going to it, and the window's moves to
+/// The calculator screen: draws [CalculatorView] from the view model's state as
+/// it changes, sends key presses to the view model, and window moves to
 /// [window].
 class CalculatorPage extends StatelessWidget {
   const CalculatorPage({required this.viewModel, this.window = const FramedWindow(), super.key});
 
   final CalculatorViewModel viewModel;
 
-  /// The window the page fills. Frameless, the page draws its frame: the
-  /// header moves and closes it, and its edges resize it.
+  /// The window the page fills. If frameless, the page draws its own frame: the
+  /// header moves and closes the window, and the edges resize it.
   final AppWindow window;
 
   @override

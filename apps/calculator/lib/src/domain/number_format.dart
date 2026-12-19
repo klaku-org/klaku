@@ -1,19 +1,20 @@
 import 'exact.dart';
 
-/// The sign before a negative number in what is shown and typed: a minus,
-/// not a hyphen, as the keypad's.
+/// The sign shown before negative numbers: a true minus sign (U+2212), not a
+/// hyphen, matching the keypad.
 const minus = '−';
 
-/// [value] in decimals, as a person reads it: `1,234.5`, `0.333333333333333`.
+/// Formats [value] in decimal for reading, e.g. `1,234.5` or
+/// `0.333333333333333`.
 ///
-/// A number that ends in decimals is written out whole while it is at most
-/// [_exactDigits] significant digits; any other is rounded to
-/// [_roundedDigits]. Past what reads plainly it is written with an
-/// exponent, `1.5e30`, which a sum can take back in.
+/// A terminating decimal is written in full if it has at most [_exactDigits]
+/// significant digits; anything else is rounded to [_roundedDigits]. Numbers
+/// too large or too small to read comfortably use an exponent, e.g. `1.5e30`,
+/// which a sum can parse back.
 ///
-/// [grouped] puts commas between thousands, for reading; without them it
-/// can be typed again. [sign] is what goes before a negative number: a
-/// hyphen, for copying to other apps.
+/// [grouped] adds thousands separators for display; without them the result can
+/// be typed back in. [sign] is the negative sign to use; pass a hyphen when
+/// copying to other apps.
 String formatNumber(Exact value, {bool grouped = true, String sign = minus}) {
   if (value.isZero) return '0';
   final magnitude = value.abs();
@@ -49,13 +50,13 @@ String formatNumber(Exact value, {bool grouped = true, String sign = minus}) {
 const _exactDigits = 24;
 const _roundedDigits = 15;
 
-/// The least and the most exponent written without one.
+/// The smallest and largest exponents written without exponent notation.
 const _smallest = -10;
 const _largest = 21;
 
 final _ten = BigInt.from(10);
 
-/// The power of ten of [value]'s first digit: 2 for 123, -2 for 0.012.
+/// The power of ten of [value]'s leading digit: 2 for 123, -2 for 0.012.
 int _exponent(Exact value) {
   var e = value.numerator.toString().length - value.denominator.toString().length;
   // Off by at most one from the digit counts alone.
@@ -74,8 +75,9 @@ int _exponent(Exact value) {
 bool _atLeastTenTo(Exact value, int e) =>
     e >= 0 ? value.numerator >= value.denominator * _ten.pow(e) : value.numerator * _ten.pow(-e) >= value.denominator;
 
-/// [value]'s significant digits, if its decimals end, with no zeros at
-/// either end: `15` for 0.015 or 1500.
+/// [value]'s significant digits with leading and trailing zeros removed, if its
+/// decimal expansion terminates, e.g. `15` for both 0.015 and 1500. Null
+/// otherwise.
 String? _exactDigitsOf(Exact value) {
   if (!value.terminates) return null;
   var scaled = value;
@@ -85,7 +87,8 @@ String? _exactDigitsOf(Exact value) {
   return scaled.numerator.toString().replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'^0+'), '');
 }
 
-/// [digits], the first in the place of 10^[e], with a point where it goes.
+/// Places a decimal point in [digits], whose first digit is in the 10^[e]
+/// place.
 String _plain(String digits, int e, {required bool grouped}) {
   if (e < 0) return '0.${'0' * (-e - 1)}$digits';
   final whole = digits.length > e + 1 ? digits.substring(0, e + 1) : digits.padRight(e + 1, '0');

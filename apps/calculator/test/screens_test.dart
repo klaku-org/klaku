@@ -6,8 +6,7 @@ import 'package:klaku_calculator/src/ui/calculator/calculator_view_model.dart';
 import 'package:klaku_ui/testing.dart';
 import 'package:klaku_window/klaku_window.dart';
 
-/// Every screen of the calculator, light and dark, as goldens in
-/// `test/screens/`.
+/// Goldens of every calculator screen, light and dark, in `test/screens/`.
 void main() {
   testScreens('empty, then with a tape', (tester, scheme) async {
     tester.view.physicalSize = const Size(360, 640);

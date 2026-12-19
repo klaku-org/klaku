@@ -6,8 +6,8 @@ import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_calculator/src/ui/calculator/calculator_page.dart';
 import 'package:klaku_calculator/src/ui/calculator/calculator_view_model.dart';
 
-/// The calculator as an agent has it: read and worked by its semantics
-/// alone, through the names the page gives its controls.
+/// The calculator as an agent sees it: read and operated through its semantics
+/// alone, using the identifiers the page gives its controls.
 void main() {
   Future<void> pumpPage(WidgetTester tester) async {
     tester.view.physicalSize = const Size(360, 640);
