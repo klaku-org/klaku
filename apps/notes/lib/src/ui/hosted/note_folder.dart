@@ -1,10 +1,12 @@
 import 'package:file/file.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:klaku_ui/klaku_ui.dart' show KPage;
 
 import '../../data/repositories/note_store.dart';
 import '../../data/services/note_files.dart';
 import '../core/fixed_note_host.dart';
+import '../core/notes_theme.dart';
 import '../note/note_page.dart';
 import '../note/note_view_model.dart';
 
@@ -48,7 +50,8 @@ class NoteFolder {
 }
 
 /// One note open in another app, drawn by [build] at whatever size it is
-/// given. Notifies listeners when its [path] changes.
+/// given, or by [buildPage] as a page. Notifies listeners when its [path]
+/// changes.
 class OpenNote extends ChangeNotifier {
   OpenNote._(this._store, this._id, {required this.onClose})
     : _view = NoteViewModel(book: _store, id: _id, host: const FixedNoteHost(), autofocus: true) {
@@ -88,6 +91,14 @@ class OpenNote extends ChangeNotifier {
       bindings: {const SingleActivator(LogicalKeyboardKey.escape): onClose},
       child: NotePage(viewModel: _view, onDelete: _delete, onClose: onClose),
     ),
+  );
+
+  /// The note as a page of its own, as on a phone: its paper fills the page,
+  /// which gives way to the keyboard. Drawn by this or by [build], not both.
+  Widget buildPage() => ListenableBuilder(
+    listenable: _view,
+    builder: (context, page) => KPage(background: _view.note?.color.swatchIn(context).paper, child: page!),
+    child: build(),
   );
 
   Future<void> _delete() async {

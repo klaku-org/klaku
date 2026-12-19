@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_notes/notes.dart';
+import 'package:klaku_ui/klaku_ui.dart' show KPage;
 
 void main() {
   late MemoryFileSystem fs;
@@ -75,5 +76,15 @@ void main() {
     await settle(tester);
     expect(note.path, '/Notes/Eggs.md');
     expect(names(), ['Eggs.md', 'Groceries.md', 'photo.jpg']);
+  });
+
+  testWidgets('a note shown as a page is on its own paper', (tester) async {
+    final note = (await folder.note('/Notes/Groceries.md', onClose: () {}))!;
+    addTearDown(note.dispose);
+    await tester.pumpWidget(KlakuApp(id: 'test', home: note.buildPage()));
+    await tester.pump();
+    final page = tester.widget<KPage>(find.byType(KPage));
+    expect(page.background, isNotNull);
+    expect(find.text('# Groceries\nmilk'), findsOneWidget);
   });
 }
