@@ -1,0 +1,21 @@
+# Cocogitto: commit messages are checked against this by .githooks/commit-msg
+# (`cog verify`). The scopes are the parts of the repository; a change
+# across several takes none. `version` is the scope of cog's own bump
+# commits.
+ignore_merge_commits = true
+ignore_fixup_commits = true
+scopes = [
+  "calculator",
+  "desktop",
+  "files",
+  "keyboard",
+  "notes",
+  "compositor",
+  "klaku_agent",
+  "klaku_app",
+  "klaku_ui",
+  "klaku_window",
+  "widgetbook",
+  "site",
+  "version",
+]

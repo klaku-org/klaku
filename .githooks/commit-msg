@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Checks a commit message against the conventional commit format and the
+# scopes in cog.toml. Git's own merge and fixup messages pass.
+#
+# The flake's shell points git here (core.hooksPath). Skip once with
+# `git commit --no-verify`.
+set -euo pipefail
+
+if ! command -v cog >/dev/null; then
+  echo "commit-msg: no cog; enter the flake's shell (nix develop), or commit with --no-verify" >&2
+  exit 1
+fi
+
+cd "$(git rev-parse --show-toplevel)"
+exec cog verify --file "$1"
