@@ -48,6 +48,11 @@ Each with its reason; changing one is a decision too, recorded here.
 - **The shell runs on its own too**, over invented windows
   (`InventedSource`), for work on its look in a plain window and in the
   Widgetbook.
+- **The shell runs in a web page too**, with Klaku's apps as widgets in
+  its own tree (`HostedSource`), not as separate Flutter builds in frames:
+  one engine and one set of fonts, and one semantics tree for agents. Each
+  app draws its own frame, as it does in the compositor, and sees its
+  window as its screen.
 - **One output.** Several monitors (`FlutterEngineAddView`, a view each)
   come after the MVP.
 - **Open to agents.** The shell is a Klaku app: under `KLAKU_AGENT=1` the

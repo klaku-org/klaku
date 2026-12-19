@@ -10,14 +10,16 @@ import 'desktop_state.dart';
 /// The desktop: the desk with its windows, the popups above them, and the panel
 /// along the bottom listing the windows and the time.
 ///
-/// Each window's content is its program's texture, framed by a title bar if the
-/// program doesn't draw one. After each frame the view reports where every
+/// Each window's content is its program's texture, or the widget [content]
+/// gives for it, framed by a title bar if the program doesn't draw one. After
+/// each frame the view reports where every
 /// window's content and popup was drawn ([onContent]), which is how the
 /// compositor knows what's under the pointer. It also forwards every pointer
 /// move ([onPointerMove]), which a window being moved or resized follows.
 class DesktopView extends StatefulWidget {
   const DesktopView({
     required this.state,
+    this.content,
     this.onFocus,
     this.onClose,
     this.onMinimize,
@@ -37,6 +39,13 @@ class DesktopView extends StatefulWidget {
   });
 
   final DesktopState state;
+
+  /// The widget a window shows, by window id, where the shell hosts the app
+  /// itself rather than showing another program's texture. Null for a window
+  /// it doesn't host. A minimized window's widget stays mounted, so the app
+  /// keeps its state.
+  final Widget? Function(int id)? content;
+
   final ValueChanged<int>? onFocus;
   final ValueChanged<int>? onClose;
   final ValueChanged<int>? onMinimize;
@@ -196,15 +205,20 @@ class _DesktopViewState extends State<DesktopView> {
                   return Stack(
                     clipBehavior: Clip.hardEdge,
                     children: [
-                      for (final window in state.windows)
-                        if (!window.minimized) ...[
-                          Positioned.fromRect(
-                            key: ValueKey(window.id),
-                            // The grips' band around the frame: the window's
-                            // edges are its program's, the band the desktop's.
-                            rect: window.frame.inflate(DesktopView.grips),
+                      for (final window in state.windows) ...[
+                        Positioned.fromRect(
+                          key: ValueKey(window.id),
+                          // The grips' band around the frame: the window's
+                          // edges are its program's, the band the desktop's.
+                          rect: window.frame.inflate(DesktopView.grips),
+                          // Hidden while minimized rather than removed, so a
+                          // hosted app keeps its state.
+                          child: Visibility(
+                            visible: !window.minimized,
+                            maintainState: true,
                             child: _Window(
                               window: window,
+                              hosted: widget.content?.call(window.id),
                               onFocus: widget.onFocus,
                               onClose: widget.onClose,
                               onMinimize: widget.onMinimize,
@@ -214,9 +228,11 @@ class _DesktopViewState extends State<DesktopView> {
                               onPainted: _paintedAt,
                             ),
                           ),
-                          // Just above their window, under any window above it.
+                        ),
+                        // Just above their window, under any window above it.
+                        if (!window.minimized)
                           for (final part in window.parts) _surface(part),
-                        ],
+                      ],
                       for (final popup in state.popups) _surface(popup),
                     ],
                   );
@@ -250,6 +266,7 @@ class _Window extends StatelessWidget {
   const _Window({
     required this.window,
     required this.onPainted,
+    this.hosted,
     this.onFocus,
     this.onClose,
     this.onMinimize,
@@ -260,6 +277,10 @@ class _Window extends StatelessWidget {
 
   final DesktopWindow window;
   final void Function(int id, Rect rect) onPainted;
+
+  /// The app the shell hosts in this window, shown in place of a texture.
+  final Widget? hosted;
+
   final ValueChanged<int>? onFocus;
   final ValueChanged<int>? onClose;
   final ValueChanged<int>? onMinimize;
@@ -297,13 +318,15 @@ class _Window extends StatelessWidget {
               child: _Painted(
                 id: id,
                 onPainted: onPainted,
-                child: _Content(
-                  id: id,
-                  live: window.live,
-                  buffer: window.buffer,
-                  crop: window.crop,
-                  title: window.title,
-                ),
+                child: hosted != null
+                    ? _HostedFocus(focused: window.focused, child: hosted!)
+                    : _Content(
+                        id: id,
+                        live: window.live,
+                        buffer: window.buffer,
+                        crop: window.crop,
+                        title: window.title,
+                      ),
               ),
             ),
           ],
@@ -415,6 +438,50 @@ class _Content extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A hosted app's keys: its focus scope takes the keyboard whenever its window
+/// becomes the focused one, however that happened (a press, the panel,
+/// Alt+Tab), as a program's window does in the compositor.
+class _HostedFocus extends StatefulWidget {
+  const _HostedFocus({required this.focused, required this.child});
+
+  final bool focused;
+  final Widget child;
+
+  @override
+  State<_HostedFocus> createState() => _HostedFocusState();
+}
+
+class _HostedFocusState extends State<_HostedFocus> {
+  final _scope = FocusScopeNode(debugLabel: 'hosted window');
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.focused) _take();
+  }
+
+  @override
+  void didUpdateWidget(_HostedFocus old) {
+    super.didUpdateWidget(old);
+    if (widget.focused && !old.focused) _take();
+  }
+
+  /// After the frame, so a press inside the app that focused the window keeps
+  /// the focus it gave its own field.
+  void _take() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted && widget.focused && !_scope.hasFocus) _scope.requestFocus();
+  });
+
+  @override
+  void dispose() {
+    _scope.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FocusScope(node: _scope, child: widget.child);
 }
 
 /// The panel: every window, the focused one marked, and the time.

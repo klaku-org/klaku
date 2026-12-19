@@ -54,6 +54,23 @@ Dart heap is the JIT's.
   on the design system's parts; it is to be shown and chosen, like the
   home's.
 
+## On the web
+
+The desktop in a page (`main_web.dart`) hosts Files and Calculator.
+
+- **Notes**, which opens a window per note through its own
+  `WindowPlatform`: move that interface into `klaku_window`, serve it from
+  `HostedSource`, and delete Notes' `DeskPlatform` and `Desk`, the second
+  window manager its web demo carries.
+- **A way to open an app** once its window is closed; the launcher above,
+  on the web too.
+- **The page's title** is the last hosted app's: each app's `WidgetsApp`
+  sets it. The desktop's should win.
+- **Placement.** A new window opens where `Desk` puts it, over the last.
+- **A page on klaku.org** for it, once it is to be shown.
+- **Keeping work** in the browser's storage, if it is to be more than a
+  demo.
+
 ## Nix
 
 - **`nix run .#desktop`**: `klaku-desktop-run` as a flake app, for those

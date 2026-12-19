@@ -62,6 +62,7 @@ site/src/calculator/demo/
 site/src/files/demo/
 site/src/keyboard/demo/
 site/src/design/demo/
+site/src/desktop/demo/
 
 # What a failed golden test leaves beside its goldens, to look at, not keep.
 **/test/failures/

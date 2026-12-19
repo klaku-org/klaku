@@ -15,6 +15,8 @@ dependencies:
     sdk: flutter
 
   klaku_app: any
+  klaku_calculator: any
+  klaku_files: any
 
   klaku_ui: any
   klaku_window: any

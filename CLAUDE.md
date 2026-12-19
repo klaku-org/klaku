@@ -24,7 +24,8 @@ fails a view with no story. The steps for a new screen are the
 app's `Environment` (`lib/src/data/services/environment.dart`), made once
 per platform: Android's and the desktop's in `native_environment.dart`,
 the web demo's in `main_web.dart` or the class itself; Klaku Desktop's,
-the compositor's windows or invented ones. The calculator has
+the compositor's windows, invented ones, or on the web Klaku's apps
+hosted in its own tree. The calculator has
 no services, so it has no Environment; Notes on a phone, a different app
 (pages, shared storage), still makes what it runs over in `main.dart`.
 

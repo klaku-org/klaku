@@ -11,6 +11,7 @@
     "demo:calculator": "cd ../apps/calculator && flutter build web --no-web-resources-cdn --pwa-strategy=none --base-href /calculator/demo/ -o ../../site/src/calculator/demo",
     "demo:files": "cd ../apps/files && flutter build web --no-web-resources-cdn --pwa-strategy=none -t lib/main_web.dart --base-href /files/demo/ -o ../../site/src/files/demo",
     "demo:keyboard": "cd ../apps/keyboard && flutter build web --no-web-resources-cdn --pwa-strategy=none --base-href /keyboard/demo/ -o ../../site/src/keyboard/demo && cd ../../site && node scripts/fallback-fonts.mjs src/keyboard/demo",
+    "demo:desktop": "cd ../apps/desktop && flutter build web --no-web-resources-cdn --pwa-strategy=none -t lib/main_web.dart --base-href /desktop/demo/ -o ../../site/src/desktop/demo",
     "demo:design": "cd ../packages/klaku_ui/widgetbook && flutter build web --no-web-resources-cdn --pwa-strategy=none --base-href /design/demo/ -o ../../../site/src/design/demo"
   },
   "devDependencies": {

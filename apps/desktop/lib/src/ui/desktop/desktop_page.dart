@@ -5,9 +5,12 @@ import 'desktop_view_model.dart';
 
 /// The running desktop: the view, given the view model's state and callbacks.
 class DesktopPage extends StatelessWidget {
-  const DesktopPage({required this.viewModel, super.key});
+  const DesktopPage({required this.viewModel, this.content, super.key});
 
   final DesktopViewModel viewModel;
+
+  /// See [DesktopView.content].
+  final Widget? Function(int id)? content;
 
   @override
   Widget build(BuildContext context) {
@@ -15,6 +18,7 @@ class DesktopPage extends StatelessWidget {
       listenable: viewModel,
       builder: (context, _) => DesktopView(
         state: viewModel.state,
+        content: content,
         onFocus: viewModel.onFocus,
         onClose: viewModel.onClose,
         onMinimize: viewModel.onMinimize,

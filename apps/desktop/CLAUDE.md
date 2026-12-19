@@ -9,10 +9,16 @@ windows and the time. `lib/src/domain` has what the compositor reports
 `lib/src/data/services` where windows come from (`WindowSource`): the
 compositor's channels (`CompositorSource`) when `KLAKU_COMPOSITOR=1`, or
 invented windows (`InventedSource`), chosen in `native_environment.dart`;
-`lib/src/ui/desktop` the page, the view and the view model, which holds
-a window being moved or resized. The view shows where each content was
-painted (`onContent`), which the compositor routes input by.
+or, in a web page, Klaku's apps hosted as widgets in the shell's own tree
+(`HostedSource`, opened in `main_web.dart`), each app's root
+(`KlakuCalculatorApp`, `KlakuFilesApp`) given an `AppWindow` that hands
+its moves, resizes and closing to the desk; `lib/src/ui/desktop` the
+page, the view and the view model, which holds a window being moved or
+resized. The view shows where each content was painted (`onContent`),
+which the compositor routes input by.
 
-Run in the compositor with `klaku-desktop-run` (hot reload attached), or on
-its own over invented windows with `flutter run -d linux` here. The plan
-for the MVP is `plan.md`; open work in `todo.md`.
+Run in the compositor with `klaku-desktop-run` (hot reload attached), on
+its own over invented windows with `flutter run -d linux` here, or in a
+browser with `flutter run -d chrome -t lib/main_web.dart` (`npm run
+demo:desktop` in `site` builds it into the site). The plan for the MVP is
+`plan.md`; open work in `todo.md`.
