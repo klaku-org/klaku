@@ -18,6 +18,10 @@ class _Board {
 
   /// Whether tile C accepts a tile dropped on it, as a folder accepts a file.
   bool cTakes = false;
+
+  /// The tile open in place, drawn as a text field.
+  String? open;
+  final typed = TextEditingController();
   final into = <(String, String)>[];
 
   Future<void> pump(WidgetTester tester) => tester.pumpWidget(
@@ -44,12 +48,15 @@ class _Board {
               onMenu: (id, _) => menus.add(id),
               onDropInto: cTakes ? (id, other) => into.add((id, other)) : null,
               canDropInto: (id, other) => other == 'C',
-              tileBuilder: (context, id) => KAppTile(
-                label: id,
-                size: layout.places[id]!.size,
-                swatch: KSwatchName.sky,
-                onPressed: () => opened.add(id),
-              ),
+              open: open,
+              tileBuilder: (context, id) => id == open
+                  ? KTextField(controller: typed, placeholder: 'Take a note', maxLines: null, expands: true)
+                  : KAppTile(
+                      label: id,
+                      size: layout.places[id]!.size,
+                      swatch: KSwatchName.sky,
+                      onPressed: () => opened.add(id),
+                    ),
             ),
           ),
         ),
@@ -234,6 +241,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(board.layout.places['a'], const KTilePlace(KTileSize.small, 0, 1));
     semantics.dispose();
+  });
+
+  testWidgets('an open tile takes its own pointer: held, it stays put, and typed into, it takes the words', (
+    tester,
+  ) async {
+    board.open = 'C';
+    await board.pump(tester);
+    final field = find.byType(KTextField);
+    final gesture = await tester.startGesture(tester.getCenter(field));
+    await tester.pump(KTileBoard.hold + const Duration(milliseconds: 50));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(board.controller.editing, isFalse);
+    expect(board.layout.places['C'], const KTilePlace(KTileSize.medium, 2, 1));
+
+    await tester.tap(field);
+    await tester.enterText(field, 'milk');
+    expect(board.typed.text, 'milk');
+    expect(find.bySemanticsLabel('Take a note'), findsOneWidget);
   });
 
   testWidgets('a narrower board shows the tiles fitted to its columns', (tester) async {

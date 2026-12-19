@@ -88,6 +88,7 @@ class KTileBoard extends StatefulWidget {
     this.onHoldHole,
     this.onDropInto,
     this.canDropInto,
+    this.open,
     this.sizes = KTileSize.values,
     super.key,
   });
@@ -130,6 +131,12 @@ class KTileBoard extends StatefulWidget {
 
   /// Whether tile [into] accepts tile [id]. When null, every tile does.
   final bool Function(String id, String into)? canDropInto;
+
+  /// The tile open in place, such as a note being edited where it sits, or
+  /// null. It is used as it is drawn: it takes its own pointer and keeps its
+  /// own semantics, so it is never held, picked up or moved, and arranging
+  /// leaves it as it is.
+  final String? open;
 
   /// The sizes the resize corner cycles through, in order.
   final List<KTileSize> sizes;
@@ -614,6 +621,7 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
     final size = Size(cells.span(width), cells.span(place.size.rows));
 
     Widget tile = widget.tileBuilder(context, id);
+    if (id == widget.open) return _open(id, tile, at, size);
     // The tree keeps one shape, arranging or not, held or not, so a hold that
     // becomes a drag keeps its recognizer, and the tile its state.
     tile = IgnorePointer(ignoring: editing, child: tile);
@@ -701,6 +709,19 @@ class _KTileBoardState extends State<KTileBoard> with SingleTickerProviderStateM
       child: tile,
     );
   }
+
+  /// The [KTileBoard.open] tile at [at], [size] big: placed as the others are,
+  /// with none of their gestures, scaling or merged semantics.
+  Widget _open(String id, Widget tile, Offset at, Size size) => AnimatedPositioned(
+    key: ValueKey(id),
+    duration: KMotion.of(context).slow,
+    curve: KMotion.enter,
+    left: at.dx,
+    top: at.dy,
+    width: size.width,
+    height: size.height,
+    child: tile,
+  );
 
   /// Long-press gesture: the tile lifts and follows the finger in one motion.
   Map<Type, GestureRecognizerFactory> _holding(String id) => {
