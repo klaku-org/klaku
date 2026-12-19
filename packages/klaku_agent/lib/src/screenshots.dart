@@ -10,12 +10,12 @@ abstract final class Screenshots {
   /// Every window as last drawn, its longest side no more than [longest]
   /// pixels (a phone's window is twice that, and an agent reads no finer).
   static Future<List<Map<String, Object?>>> windows({int longest = 1600}) async => [
-        for (final view in RendererBinding.instance.renderViews)
-          // The window's root layer, which a paint never replaces; protected
-          // for painting, read here only to draw it again into a picture.
-          // ignore: invalid_use_of_protected_member
-          if (view.layer case final OffsetLayer layer) await _shot(view, layer, longest),
-      ];
+    for (final view in RendererBinding.instance.renderViews)
+      // The window's root layer, which a paint never replaces; protected
+      // for painting, read here only to draw it again into a picture.
+      // ignore: invalid_use_of_protected_member
+      if (view.layer case final OffsetLayer layer) await _shot(view, layer, longest),
+  ];
 
   /// Every window again and again, for what moves (a page opening, a list
   /// scrolling): a picture each [every] for [during], the first at once,
@@ -35,9 +35,13 @@ abstract final class Screenshots {
       for (final shot in await windows(longest: longest)) {
         shots.add({...shot, 't': t});
       }
-      // Kept to the beat, however long a picture took.
-      final wait = every * (n + 1) - clock.elapsed;
-      if (wait > Duration.zero) await Future<void>.delayed(wait);
+      // Kept to the beat, however long a picture took. A timer may fire a
+      // little before the stopwatch reaches the beat, so it is waited for
+      // again until it has.
+      final beat = every * (n + 1);
+      while (clock.elapsed < beat) {
+        await Future<void>.delayed(beat - clock.elapsed);
+      }
     }
     return shots;
   }
