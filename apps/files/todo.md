@@ -13,8 +13,12 @@ decided later, behind the same small interface.
    and place of each tile, in the folder's `.layout.json`, shared through
    `klaku_app` (`FolderLayout`, `FolderLayoutFile`). Notes keeps a note's
    colour there, so Files and Notes show the same one.
-2. **`packages/klaku_notes`**: Notes' domain, store and the note view,
-   drawn at whatever bounds it is given; the app a thin shell over it.
+2. **`package:klaku_notes/notes.dart`**: what Files needs of Notes, as the
+   desktop takes Files and the Calculator from `files.dart` and
+   `calculator.dart`. A store any app can open over any folder and a
+   note's tile summary (`markdownSummary`) are there; the note view, which
+   already fills whatever bounds it is given, and a host for it come with
+   step 3.
 3. **Files hosts notes** through one interface, a projection: a note's
    tile drawn by `klaku_notes` for every markdown file, "New note" opening
    a live note in place (nothing written until it has text), and a note

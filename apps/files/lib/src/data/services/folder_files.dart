@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:file/file.dart';
 import 'package:flutter/painting.dart';
 import 'package:klaku_app/klaku_app.dart' show FolderLayout, FolderLayoutFile;
+import 'package:klaku_notes/notes.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/app.dart';
@@ -30,9 +31,6 @@ class FolderFiles {
   /// How many bytes of a text file are read for its tile: enough for its title
   /// and first lines.
   static const _peek = 2048;
-
-  /// Maximum excerpt length, in characters.
-  static const _excerpt = 200;
 
   static const _pictures = {'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'};
   static const _texts = {'md', 'txt', 'markdown'};
@@ -126,7 +124,8 @@ class FolderFiles {
     await for (final chunk in file.openRead(0, _peek)) {
       bytes.addAll(chunk);
     }
-    final (:title, :excerpt) = peekText(utf8.decode(bytes, allowMalformed: true));
+    // Drawn as a note, which it is to Klaku Notes.
+    final (:title, :excerpt) = markdownSummary(utf8.decode(bytes, allowMalformed: true));
     return TextEntry(name: name, title: title, excerpt: excerpt, modified: modified);
   }
 
@@ -159,18 +158,6 @@ class FolderFiles {
   static String _extensionOf(String name) {
     final dot = name.lastIndexOf('.');
     return dot <= 0 ? '' : name.substring(dot + 1).toLowerCase();
-  }
-
-  /// A text file's title (its first line, if that's a `# ` heading) and an
-  /// excerpt of what follows as a single line, with markdown syntax removed.
-  static ({String? title, String excerpt}) peekText(String text) {
-    final lines = const LineSplitter().convert(text).map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
-    String? title;
-    if (lines.isNotEmpty && lines.first.startsWith('# ')) title = lines.removeAt(0).substring(2).trim();
-    final words = lines
-        .map((l) => l.replaceFirst(RegExp(r'^(#+|[-*+]|\d+\.|>)\s+'), '').replaceFirst(RegExp(r'^\[[ xX]\]\s+'), ''))
-        .join(' ');
-    return (title: title, excerpt: words.length > _excerpt ? '${words.substring(0, _excerpt).trimRight()}…' : words);
   }
 
   /// A human-readable file size, e.g. `24 KB` or `3.1 MB`.

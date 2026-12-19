@@ -40,12 +40,6 @@ void main() {
     expect(await files.list('$home/Nowhere'), isEmpty);
   });
 
-  test('a text with no heading has no title, and a long one is cut', () {
-    expect(FolderFiles.peekText('Just a line\n\n> quoted\n- [x] done').excerpt, 'Just a line quoted done');
-    expect(FolderFiles.peekText('Just a line').title, isNull);
-    expect(FolderFiles.peekText('a' * 300).excerpt, endsWith('…'));
-  });
-
   test('sizes are said as people say them', () {
     expect(FolderFiles.sizeInWords(1), '1 byte');
     expect(FolderFiles.sizeInWords(24500), '25 KB');
