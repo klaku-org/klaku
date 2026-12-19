@@ -270,4 +270,17 @@ void main() {
       expect(markdownTitle('   '), isNull);
     });
   });
+
+  group('markdownSummary', () {
+    test('a title, and the words after it without their markers', () {
+      final summary = markdownSummary('# Groceries\n- [x] **milk**\n- eggs\n\n> ask _Sam_');
+      expect(summary.title, 'Groceries');
+      expect(summary.excerpt, 'milk eggs ask Sam');
+    });
+
+    test('a text with no title is all excerpt, and a long one is cut', () {
+      expect(markdownSummary('Just a line\n\n> quoted\n- [x] done'), (title: null, excerpt: 'Just a line quoted done'));
+      expect(markdownSummary('a' * 300).excerpt, '${'a' * 200}…');
+    });
+  });
 }

@@ -7,6 +7,8 @@ branch, from before the workspace. Paths below are in `apps/notes`.
 
 ## Layout
 
+- `lib/notes.dart`: what an app showing notes among other files needs,
+  for Klaku Files: what a note's tile shows (`markdownSummary`).
 - `lib/src/domain`: the immutable `Note`, `NoteColor`, and the
   markdown parser (`markdown/`), whose nodes know their source offsets.
 - `lib/src/data/services`: I/O with no rules. Files go through

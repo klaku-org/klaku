@@ -72,3 +72,41 @@ String? markdownHeading(String source) {
   }
   return null;
 }
+
+/// What a tile shows of a note: its title, if it has one ([markdownHeading]),
+/// and the text after it as plain words on one line, cut at [length]
+/// characters with an ellipsis.
+({String? title, String excerpt}) markdownSummary(String source, {int length = 200}) {
+  final words = <String>[];
+  void add(String text) {
+    final line = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (line.isNotEmpty) words.add(line);
+  }
+
+  void fromBlocks(List<Block> blocks) {
+    for (final block in blocks) {
+      switch (block) {
+        case Heading(:final content) || Paragraph(:final content):
+          add(plainText(source, content));
+        case ListItem(:final children) || Quote(:final children):
+          fromBlocks(children);
+        case CodeBlock(:final codeStart, :final codeEnd):
+          add(source.substring(codeStart, codeEnd));
+        case Table(:final header, :final rows):
+          for (final row in [header, ...rows]) {
+            for (final cell in row.cells) {
+              add(plainText(source, cell.content));
+            }
+          }
+        case Rule():
+          break;
+      }
+    }
+  }
+
+  final blocks = parseMarkdown(source);
+  final title = markdownHeading(source);
+  fromBlocks(title == null ? blocks : blocks.skip(1).toList());
+  final excerpt = words.join(' ');
+  return (title: title, excerpt: excerpt.length > length ? '${excerpt.substring(0, length).trimRight()}…' : excerpt);
+}
