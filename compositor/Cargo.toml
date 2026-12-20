@@ -5,6 +5,11 @@ edition = "2021"
 description = "The Klaku desktop's compositor: embeds the Flutter engine, which draws the desktop, and serves Wayland clients as textures in it."
 license-file = "../LICENSE"
 
+# A library, which main.rs runs. Its doc comments are not examples, and
+# bindgen's copy of the engine header's C comments would fail as doctests.
+[lib]
+doctest = false
+
 [dependencies]
 env_logger = { version = "0.11", default-features = false }
 log = "0.4"
