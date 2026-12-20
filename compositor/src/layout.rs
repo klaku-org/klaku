@@ -1,12 +1,12 @@
 //! Where the shell reports each client's content is on screen.
 //!
-//! Written by the engine's platform thread when the shell publishes, and read
+//! Written on the shell's thread when it publishes (`api::show_content`), and read
 //! by the winit thread on every pointer event. It's small, rarely written and
 //! often read, so a mutex is the right tool.
 
 use std::sync::{Arc, Mutex};
 
-use crate::channels::{ContentRect, LayoutMessage};
+use crate::api::ContentRect;
 
 #[derive(Default)]
 pub struct Layout {
@@ -34,10 +34,10 @@ impl Layout {
 pub struct SharedLayout(Arc<Mutex<Layout>>);
 
 impl SharedLayout {
-    pub fn apply(&self, message: LayoutMessage) {
+    pub fn apply(&self, windows: Vec<ContentRect>, focused: Option<i64>) {
         if let Ok(mut layout) = self.0.lock() {
-            layout.windows = message.windows;
-            layout.focused = message.focused;
+            layout.windows = windows;
+            layout.focused = focused;
         }
     }
 

@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex};
 
 use smithay::backend::allocator::dmabuf::Dmabuf;
 
-use crate::channels::{PopupEntry, SubsurfaceEntry, WindowEntry, WindowsMessage};
+use crate::api::{Crop, Popup, Subsurface, Window, Windows};
 
 /// How a client delivered its pixels.
 ///
@@ -63,6 +63,18 @@ impl Buffered {
             content: Content::None,
             crop: (0, 0, 0, 0),
             generation: 0,
+        }
+    }
+
+    /// The visible bounds, or the whole buffer while no window geometry is
+    /// set.
+    fn visible(&self) -> Crop {
+        let (x, y, width, height) = self.crop;
+        Crop {
+            x,
+            y,
+            width: if width > 0 { width } else { self.width },
+            height: if height > 0 { height } else { self.height },
         }
     }
 }
@@ -359,31 +371,21 @@ impl Registry {
         }
     }
 
-    /// The payload for the `klaku/windows` channel.
-    pub fn to_message(&self) -> WindowsMessage {
-        WindowsMessage {
+    /// Every window, popup and subsurface, as the shell is sent them
+    /// (`api::windows`).
+    pub fn to_windows(&self) -> Windows {
+        Windows {
             windows: self
                 .windows
                 .values()
-                .map(|w| WindowEntry {
+                .map(|w| Window {
                     texture_id: w.buf.texture_id,
                     title: w.title.clone(),
                     app_id: w.app_id.clone(),
                     width: w.buf.width,
                     height: w.buf.height,
                     server_decorated: w.server_decorated,
-                    crop_x: w.buf.crop.0,
-                    crop_y: w.buf.crop.1,
-                    crop_width: if w.buf.crop.2 > 0 {
-                        w.buf.crop.2
-                    } else {
-                        w.buf.width
-                    },
-                    crop_height: if w.buf.crop.3 > 0 {
-                        w.buf.crop.3
-                    } else {
-                        w.buf.height
-                    },
+                    crop: w.buf.visible(),
                 })
                 .collect(),
             popups: {
@@ -393,25 +395,14 @@ impl Registry {
                 popups.sort_by_key(|p| p.seq);
                 popups
                     .into_iter()
-                    .map(|p| PopupEntry {
+                    .map(|p| Popup {
                         texture_id: p.buf.texture_id,
                         parent_texture_id: p.parent_texture_id,
                         x: p.x,
                         y: p.y,
                         width: p.buf.width,
                         height: p.buf.height,
-                        crop_x: p.buf.crop.0,
-                        crop_y: p.buf.crop.1,
-                        crop_width: if p.buf.crop.2 > 0 {
-                            p.buf.crop.2
-                        } else {
-                            p.buf.width
-                        },
-                        crop_height: if p.buf.crop.3 > 0 {
-                            p.buf.crop.3
-                        } else {
-                            p.buf.height
-                        },
+                        crop: p.buf.visible(),
                     })
                     .collect()
             },
@@ -421,7 +412,7 @@ impl Registry {
                 subsurfaces.sort_by_key(|s| s.seq);
                 subsurfaces
                     .into_iter()
-                    .map(|s| SubsurfaceEntry {
+                    .map(|s| Subsurface {
                         texture_id: s.buf.texture_id,
                         parent_texture_id: s.parent_texture_id,
                         x: s.x,
@@ -476,7 +467,7 @@ mod tests {
     #[test]
     fn popups_are_not_windows() {
         let (reg, _, _, submenu) = menu_chain();
-        let message = reg.to_message();
+        let message = reg.to_windows();
         assert_eq!(message.windows.len(), 1);
         assert_eq!(message.popups.len(), 2);
         // Parents before children, so the shell resolves in one pass.

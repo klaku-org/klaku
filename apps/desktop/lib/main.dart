@@ -7,14 +7,15 @@ import 'src/ui/desktop/desktop_view_model.dart';
 
 /// Runs the desktop shell: inside the compositor it shows real program windows;
 /// run as a standalone app it shows invented ones.
-void main() {
-  // The compositor's channels are opened before the app runs.
+Future<void> main() async {
+  // The compositor is connected to before the app runs.
   WidgetsFlutterBinding.ensureInitialized();
+  final environment = await nativeEnvironment();
   runApp(
     KlakuApp(
       id: 'desktop',
       title: 'Klaku Desktop',
-      home: DesktopPage(viewModel: DesktopViewModel(nativeEnvironment())),
+      home: DesktopPage(viewModel: DesktopViewModel(environment)),
     ),
   );
 }

@@ -22,6 +22,15 @@ fn main() {
     println!("cargo:rustc-link-lib=dylib=flutter_engine");
     println!("cargo:rustc-link-arg-bins=-Wl,-rpath,{}", lib.display());
 
+    // The shell, in this process, finds the API it calls (src/api.rs) with
+    // dlsym, which sees only an executable's dynamic symbols. Every entry
+    // point flutter_rust_bridge exports is named frb_*, but for the one its
+    // allo-isolate dependency exports, which hands Rust the way to post to a
+    // Dart port.
+    for symbol in ["frb_*", "store_dart_post_cobject"] {
+        println!("cargo:rustc-link-arg-bin=klaku_compositor=-Wl,--export-dynamic-symbol={symbol}");
+    }
+
     // The engine's ICU data, found beside it unless KLAKU_ICU_DATA says
     // otherwise at run time.
     println!(

@@ -16,10 +16,6 @@ use winit::keyboard::{KeyCode, PhysicalKey};
 use winit::platform::scancode::PhysicalKeyExtScancode;
 use winit::window::{CursorIcon, CustomCursor, Window, WindowId};
 
-use crate::channels::{
-    GestureMessage, LayoutMessage, ShellRequest, GESTURES_CHANNEL, LAYOUT_CHANNEL,
-    REQUESTS_CHANNEL, WINDOWS_CHANNEL,
-};
 use crate::cursor::{self, ClientCursor, SharedCursor};
 use crate::embedder;
 use crate::engine::Engine;
@@ -56,7 +52,6 @@ pub struct App {
     window: Option<Window>,
 
     registry: SharedRegistry,
-    layout: SharedLayout,
     /// The cursor clients last requested.
     client_cursor: SharedCursor,
     /// The cursor the shell last requested; `None` hides it.
@@ -71,7 +66,6 @@ pub struct App {
     shell_keys: HashSet<u32>,
     frame_available: Arc<AtomicBool>,
     to_client: Sender<ClientInput>,
-    to_requests: Sender<ShellRequest>,
     router: Router,
     tasks: Arc<TaskQueue>,
     /// Used by the engine's message handler to wake this loop.
@@ -84,9 +78,6 @@ pub struct App {
     /// Flutter requires an explicit pointer-added event before any movement.
     pointer_added: bool,
     modifiers: Modifiers,
-    /// Incremented for each forwarded gesture, so the shell can tell repeats
-    /// apart.
-    gesture_serial: u64,
 }
 
 impl App {
@@ -98,7 +89,6 @@ impl App {
         client_cursor: SharedCursor,
         frame_available: Arc<AtomicBool>,
         to_client: Sender<ClientInput>,
-        to_requests: Sender<ShellRequest>,
         tasks: Arc<TaskQueue>,
         proxy: EventLoopProxy<KlakuEvent>,
     ) -> Self {
@@ -108,16 +98,14 @@ impl App {
             engine: None,
             gl: None,
             registry,
-            router: Router::new(layout.clone()),
+            router: Router::new(layout),
             client_cursor,
             shell_cursor: Some(CursorIcon::Default),
             over_client: false,
             shown: None,
             shell_keys: HashSet::new(),
-            layout,
             frame_available,
             to_client,
-            to_requests,
             tasks,
             proxy,
             registered: HashSet::new(),
@@ -125,7 +113,6 @@ impl App {
             buttons: 0,
             pointer_added: false,
             modifiers: Modifiers::default(),
-            gesture_serial: 0,
         }
     }
 
@@ -145,7 +132,7 @@ impl App {
             let ids = reg.texture_ids();
             let changed = reg.list_dirty;
             reg.list_dirty = false;
-            (reg.to_message(), ids, changed)
+            (reg.to_windows(), ids, changed)
         };
 
         // A texture must be registered before the shell paints a Texture
@@ -168,10 +155,7 @@ impl App {
         }
 
         if list_changed {
-            match serde_json::to_vec(&message) {
-                Ok(payload) => engine.send_platform_message(WINDOWS_CHANNEL, &payload),
-                Err(e) => warn!("could not encode window list: {e}"),
-            }
+            crate::bridge::send_windows(message);
         }
 
         if self.frame_available.swap(false, Ordering::AcqRel) {
@@ -204,25 +188,6 @@ impl App {
     fn sync_focus(&mut self) {
         if let Some(event) = self.router.focus_change() {
             self.send_to_client(event);
-        }
-    }
-
-    /// Forwards a client's move (no `edge`) or resize request to the shell to
-    /// carry out.
-    fn forward_gesture(&mut self, texture_id: i64, edge: Option<&'static str>) {
-        let Some(engine) = self.engine.as_ref() else {
-            return;
-        };
-        self.gesture_serial += 1;
-        let message = GestureMessage {
-            kind: if edge.is_some() { "resize" } else { "move" },
-            texture_id,
-            edge,
-            serial: self.gesture_serial,
-        };
-        match serde_json::to_vec(&message) {
-            Ok(payload) => engine.send_platform_message(GESTURES_CHANNEL, &payload),
-            Err(e) => warn!("could not encode gesture: {e}"),
         }
     }
 
@@ -487,9 +452,7 @@ impl App {
         let ctx = RenderContext::new(Arc::clone(&gl), Arc::clone(&self.registry))
             .map_err(|e| format!("render context failed: {e}"))?;
         let messages = ShellMessages {
-            layout: self.layout.clone(),
             proxy: self.proxy.clone(),
-            to_requests: self.to_requests.clone(),
         };
         let engine = Engine::run(
             Arc::new(ctx),
@@ -525,10 +488,6 @@ impl ApplicationHandler<KlakuEvent> for App {
             KlakuEvent::WaylandUpdate => self.sync_to_engine(),
             KlakuEvent::EngineTask => self.run_due_tasks(event_loop),
             KlakuEvent::LayoutChanged => self.sync_focus(),
-            KlakuEvent::MoveRequest(texture_id) => self.forward_gesture(texture_id, None),
-            KlakuEvent::ResizeRequest(texture_id, edge) => {
-                self.forward_gesture(texture_id, Some(edge))
-            }
             KlakuEvent::Synthetic(input) => match input {
                 Synthetic::Move(x, y) => {
                     self.pointer_moved(x, y);
@@ -628,44 +587,17 @@ impl ApplicationHandler<KlakuEvent> for App {
     }
 }
 
-/// Handles the shell's channel messages on the engine's platform thread: where
-/// it painted each client, window requests, and its own cursor.
+/// Handles the framework's own channel messages on the engine's platform
+/// thread. The shell's calls to the compositor do not come here: they go
+/// through the bridge (`api.rs`).
 struct ShellMessages {
-    layout: SharedLayout,
     proxy: EventLoopProxy<KlakuEvent>,
-    to_requests: Sender<ShellRequest>,
 }
 
 impl ShellMessages {
     /// The reply to a message on `channel`, or `None` for "not implemented".
     fn handle(&self, channel: &str, payload: &[u8]) -> Option<Vec<u8>> {
         match channel {
-            // Where the shell painted each client's content.
-            LAYOUT_CHANNEL => {
-                match serde_json::from_slice::<LayoutMessage>(payload) {
-                    Ok(message) => {
-                        self.layout.apply(message);
-                        // Focus follows the shell at once, not at the next
-                        // input event: a window can be focused with the
-                        // pointer perfectly still.
-                        let _ = self.proxy.send_event(KlakuEvent::LayoutChanged);
-                    }
-                    Err(e) => warn!("bad layout message: {e}"),
-                }
-                None
-            }
-            // Something to happen to a window.
-            REQUESTS_CHANNEL => {
-                match serde_json::from_slice::<ShellRequest>(payload) {
-                    Ok(request) => {
-                        if self.to_requests.send(request).is_err() {
-                            warn!("wayland thread is gone; request dropped");
-                        }
-                    }
-                    Err(e) => warn!("bad shell request: {e}"),
-                }
-                None
-            }
             // The shell's own cursor: a grip's arrows, a button's hand.
             cursor::MOUSE_CURSOR_CHANNEL => {
                 let icon = cursor::shell_cursor(payload)?;

@@ -5,7 +5,8 @@ edition = "2021"
 description = "The Klaku desktop's compositor: embeds the Flutter engine, which draws the desktop, and serves Wayland clients as textures in it."
 license-file = "../LICENSE"
 
-# A library, which main.rs runs. Its doc comments are not examples, and
+# A library so that flutter_rust_bridge_codegen can read the API the shell
+# calls (src/api.rs); main.rs runs it. Its doc comments are not examples, and
 # bindgen's copy of the engine header's C comments would fail as doctests.
 [lib]
 doctest = false
@@ -22,6 +23,7 @@ wayland-protocols = { version = "0.32", features = ["client"] }
 memmap2 = "0.9.11"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
+flutter_rust_bridge = "=2.13.0"
 
 [build-dependencies]
 bindgen = "0.70"
@@ -29,6 +31,8 @@ serde_json = "1.0.151"
 
 [lints.rust]
 unsafe_op_in_unsafe_fn = "warn"
+# flutter_rust_bridge_codegen sets it while it reads the crate.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(frb_expand)"] }
 
 [lints.clippy]
 undocumented_unsafe_blocks = "warn"

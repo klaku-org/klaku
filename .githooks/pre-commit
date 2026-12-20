@@ -4,8 +4,10 @@
 # changes test that app and the Widgetbook, which shows its views; a shared
 # package's, the workspace's pubspec or lockfile, or the flake test
 # everything that could lean on them; the compositor's, or the flake's,
-# lint and test the compositor. The site alone tests nothing. Run over the
-# working tree, as it is.
+# lint and test the compositor; a change to the API the compositor gives the
+# shell (compositor/src/api.rs) generates its bridge again, failing if what
+# was staged was stale. The site alone tests nothing. Run over the working
+# tree, as it is.
 #
 # The flake's shell points git here (core.hooksPath). Skip once with
 # `git commit --no-verify`.
@@ -43,6 +45,16 @@ if [ ${#dart_files[@]} -gt 0 ]; then
   echo "pre-commit: checking the format of ${#dart_files[@]} Dart files"
   dart format --output=none --set-exit-if-changed "${dart_files[@]}" >/dev/null ||
     { echo "pre-commit: unformatted; run dart format on them" >&2; exit 1; }
+fi
+
+if git diff --cached --name-only | grep -qx 'compositor/src/api.rs'; then
+  echo "pre-commit: generating the shell's API again from compositor/src/api.rs"
+  generated=(compositor/src/frb_generated.rs apps/desktop/lib/src/rust)
+  (cd compositor && flutter_rust_bridge_codegen generate >/dev/null)
+  if ! git diff --quiet -- "${generated[@]}" || [ -n "$(git ls-files --others --exclude-standard -- "${generated[@]}")" ]; then
+    echo "pre-commit: the generated API was stale; it is now generated again, stage it" >&2
+    exit 1
+  fi
 fi
 
 if [ "$compositor" = 1 ]; then

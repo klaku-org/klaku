@@ -88,19 +88,46 @@ there makes every engine GL call fail with `EGL_BAD_ACCESS`.
 surfacelessly on a second thread for texture uploads; the dmabuf import
 path uploads from it.
 
-## The shell's channels
+## The shell's API
 
-JSON over platform channels, both directions in `src/channels.rs`, read and
-written on the Dart side by `apps/desktop`'s `CompositorSource`. The
-traffic is a window list and rectangles, never pixels.
+The shell calls the compositor directly: `src/api.rs` defines, in Rust,
+the types and functions between them, and `flutter_rust_bridge_codegen`
+generates both sides of the bridge from it, `src/frb_generated.rs` and
+the shell's `apps/desktop/lib/src/rust/`, which `CompositorSource` uses.
+Both are checked against one definition when they compile, and at start
+the shell checks that the two were generated together. The traffic is a
+window list and rectangles, never pixels.
 
-- `klaku/windows`, out: every window, popup and subsurface, with its
+- `windows`, a stream out: every window, popup and subsurface, with its
   buffer size, its window geometry within the buffer, and whether we
-  decorate it.
-- `klaku/layout`, in: where the shell drew each client's content, bottom
+  decorate it. A stream opened late, as after a hot restart, is sent the
+  last list first.
+- `move_requests` and `resize_requests`, streams out: a client asking to
+  be moved, or resized from an edge.
+- `show_content`, in: where the shell drew each client's content, bottom
   to top, in physical pixels, and which window has the keyboard.
-- `klaku/requests`, in: close, resize, maximize.
-- `klaku/gestures`, out: a client asking to be moved or resized.
+- `close`, `resize` and `maximize`, in.
+
+The shell runs in this process, so it finds the bridge with `dlsym` on the
+process itself, not in a library. That only sees an executable's dynamic
+symbols, so `build.rs` exports the bridge's entry points (`frb_*`, and
+`store_dart_post_cobject`) and nothing else. The calls run on Dart's
+thread, and reach the rest of the compositor through `src/bridge.rs`: a
+mutex for the layout, a channel to the Wayland thread for requests. The
+streams are fed from the winit and Wayland threads, since a sink can be
+added to from any thread.
+
+After changing `src/api.rs`, run `flutter_rust_bridge_codegen generate`
+here (it reads `flutter_rust_bridge.yaml`, and runs `cargo expand`, which
+is why the compositor is a library that `main.rs` runs). The generated
+files are checked in so the shell builds without the codegen, and the
+pre-commit hook generates them again when `src/api.rs` is staged, failing
+if they were stale. The codegen and the crate are pinned to the same
+version, as is the Dart package.
+
+Flutter's own channels (`flutter/keyevent`, `flutter/mousecursor`,
+`flutter/textinput`) stay platform messages: they are the engine's
+protocol, not ours.
 
 ## Input
 
@@ -175,8 +202,8 @@ which is the shell's business and no concern of the client's.
 called `FlutterEngineRun`* — the winit thread, which is parked in the event
 loop. With no custom task runner the engine queues platform messages there
 and the embedder never hears from Dart at all, with no error anywhere.
-`src/tasks.rs` supplies the platform task runner that makes the channels
-work.
+`src/tasks.rs` supplies the platform task runner that makes Flutter's own
+channels work.
 
 ## Buffers
 
@@ -199,7 +226,7 @@ assertion in cairo and exits.
 A part of a window on a surface of its own: GTK 3's popovers (its menus),
 a video. Each is registered at its first commit once its parent is known
 (a window, a popup or another subsurface), has a texture of its own, and
-goes to the shell on `klaku/windows` with its offset from its parent's
+goes to the shell in its window list (`api::windows`) with its offset from its parent's
 *surface* (the whole buffer, shadow and all, not the window geometry).
 The shell draws it just above its own window, under any window above that
 one, and shows its rectangle with the rest, so a click on a menu item goes
@@ -283,7 +310,7 @@ is reported to the shell and applied when drawing the texture.
 
 Such a client also cannot move itself: only the shell knows where windows
 are. Dragging a GTK headerbar sends `xdg_toplevel.move`, which is forwarded
-to the shell on `klaku/gestures` for it to carry out.
+to the shell on `api::move_requests` for it to carry out.
 
 ## dmabuf
 

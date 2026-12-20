@@ -10,7 +10,28 @@ use log::debug;
 use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
 
 use super::state::ServerState;
-use crate::channels::ShellRequest;
+
+/// An action the shell asked for on a client's window (`api::close`,
+/// `api::resize`, `api::maximize`), carried to this thread.
+#[derive(Debug, Clone)]
+pub enum ShellRequest {
+    Close {
+        texture_id: i64,
+    },
+    /// Size in **physical** pixels, matching what the client renders into.
+    Resize {
+        texture_id: i64,
+        width: i32,
+        height: i32,
+    },
+    Maximize {
+        texture_id: i64,
+        maximized: bool,
+        /// Size to restore to, or fill, in physical pixels.
+        width: i32,
+        height: i32,
+    },
+}
 
 impl ServerState {
     pub fn handle_shell_request(&mut self, request: ShellRequest) {

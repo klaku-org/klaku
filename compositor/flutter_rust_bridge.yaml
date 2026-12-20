@@ -1,0 +1,12 @@
+# What flutter_rust_bridge_codegen reads and writes: the API the shell calls
+# (src/api.rs), bridged into src/frb_generated.rs and the shell's Dart in
+# apps/desktop/lib/src/rust/. Run `flutter_rust_bridge_codegen generate` here
+# after changing src/api.rs; see README.md, "The shell's API".
+rust_input: crate::api
+rust_root: .
+dart_output: ../apps/desktop/lib/src/rust
+dart_entrypoint_class_name: CompositorApi
+dart_format_line_length: 120
+# The shell's web build hosts Klaku's apps itself and never reaches the
+# compositor.
+web: false

@@ -12,6 +12,8 @@ mod requests;
 mod state;
 mod xdg;
 
+pub use requests::ShellRequest;
+
 use log::{info, warn};
 use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
@@ -23,7 +25,6 @@ use smithay::reexports::wayland_server::{Display, DisplayHandle};
 use smithay::wayland::socket::ListeningSocketSource;
 use winit::event_loop::EventLoopProxy;
 
-use crate::channels::ShellRequest;
 use crate::cursor::SharedCursor;
 use crate::input::ClientInput;
 use crate::surfaces::SharedRegistry;

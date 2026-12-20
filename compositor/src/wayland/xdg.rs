@@ -86,7 +86,7 @@ impl XdgShellHandler for ServerState {
 
         if let Some(texture_id) = texture_id {
             debug!("client asked to move texture {texture_id}");
-            let _ = self.proxy.send_event(KlakuEvent::MoveRequest(texture_id));
+            crate::bridge::send_move(texture_id);
         }
     }
 
@@ -224,16 +224,17 @@ impl XdgShellHandler for ServerState {
         _serial: Serial,
         edges: xdg_toplevel::ResizeEdge,
     ) {
+        use crate::api::Edge;
         use xdg_toplevel::ResizeEdge;
         let edge = match edges {
-            ResizeEdge::Top => "north",
-            ResizeEdge::Bottom => "south",
-            ResizeEdge::Left => "west",
-            ResizeEdge::Right => "east",
-            ResizeEdge::TopLeft => "northWest",
-            ResizeEdge::TopRight => "northEast",
-            ResizeEdge::BottomLeft => "southWest",
-            ResizeEdge::BottomRight => "southEast",
+            ResizeEdge::Top => Edge::North,
+            ResizeEdge::Bottom => Edge::South,
+            ResizeEdge::Left => Edge::West,
+            ResizeEdge::Right => Edge::East,
+            ResizeEdge::TopLeft => Edge::NorthWest,
+            ResizeEdge::TopRight => Edge::NorthEast,
+            ResizeEdge::BottomLeft => Edge::SouthWest,
+            ResizeEdge::BottomRight => Edge::SouthEast,
             _ => return,
         };
         let surface_id = surface.wl_surface().id().protocol_id();
@@ -243,10 +244,8 @@ impl XdgShellHandler for ServerState {
             .find(|(_, t)| t.wl_surface().id().protocol_id() == surface_id)
             .map(|(id, _)| *id);
         if let Some(texture_id) = texture_id {
-            debug!("client asked to resize texture {texture_id} by {edge}");
-            let _ = self
-                .proxy
-                .send_event(KlakuEvent::ResizeRequest(texture_id, edge));
+            debug!("client asked to resize texture {texture_id} by {edge:?}");
+            crate::bridge::send_resize(texture_id, edge);
         }
     }
 

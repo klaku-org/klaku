@@ -7,7 +7,8 @@ placed against their parents, and the panel along the foot with the
 windows and the time. `lib/src/domain` has what the compositor reports
 (`Client`, `Popup`) and the window manager as plain state (`Desk`);
 `lib/src/data/services` where windows come from (`WindowSource`): the
-compositor's channels (`CompositorSource`) when `KLAKU_COMPOSITOR=1`, or
+compositor's API (`CompositorSource`, over `lib/src/rust/`, generated
+from `compositor/src/api.rs`) when `KLAKU_COMPOSITOR=1`, or
 invented windows (`InventedSource`), chosen in `native_environment.dart`;
 or, in a web page, Klaku's apps hosted as widgets in the shell's own tree
 (`HostedSource`, opened in `main_web.dart` through `runWebDesktop`), each

@@ -98,6 +98,11 @@
             pkgs.rust-analyzer
             pkgs.pkg-config
             pkgs.rustPlatform.bindgenHook
+            # The shell's API (compositor/src/api.rs), bridged into Dart; the
+            # codegen reads the crate through cargo expand, and is the version
+            # the crate and the Dart package are pinned to.
+            pkgs.flutter_rust_bridge_codegen
+            pkgs.cargo-expand
             pkgs.libGL
             pkgs.wayland
             pkgs.libxkbcommon

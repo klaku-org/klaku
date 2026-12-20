@@ -218,14 +218,11 @@ impl Router {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::channels::{ContentRect, LayoutMessage};
+    use crate::api::ContentRect;
 
     fn layout_with(rects: Vec<ContentRect>, focused: Option<i64>) -> SharedLayout {
         let layout = SharedLayout::default();
-        layout.apply(LayoutMessage {
-            windows: rects,
-            focused,
-        });
+        layout.apply(rects, focused);
         layout
     }
 
