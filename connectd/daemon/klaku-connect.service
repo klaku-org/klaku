@@ -1,0 +1,13 @@
+# Klaku Connect's service, as a systemd user unit: copy it into
+# ~/.config/systemd/user/, point ExecStart at the binary, and
+# `systemctl --user enable --now klaku-connect`.
+[Unit]
+Description=Klaku Connect: this device and the devices paired with it
+After=network-online.target
+
+[Service]
+ExecStart=%h/.local/bin/klaku-connect serve
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

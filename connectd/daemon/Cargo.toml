@@ -1,0 +1,18 @@
+[package]
+name = "klaku_connect_daemon"
+version.workspace = true
+description = "Klaku Connect's service on the desktop, and a command line to use it."
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "klaku-connect"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+klaku_connectd = { path = "../core" }
+serde_json = "1.0.151"
+tokio = { version = "1.53.1", features = ["rt-multi-thread", "macros", "net", "io-util", "signal"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }

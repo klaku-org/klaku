@@ -26,6 +26,15 @@ for each stream, its wire format in the module's doc comment.
   protocol.
 - `relays.rs`: n0's relays and name servers, or none for tests.
 
+`daemon` is the `klaku-connect` binary: `serve` runs the service on the
+desktop, its socket in `$XDG_RUNTIME_DIR/klaku/connect` and its state in
+`$XDG_DATA_HOME/klaku/connect`, and `whoami`, `name`, `invite`, `pair`,
+`devices` and `ping` use a running one through its socket, as an app
+would. `daemon/klaku-connect.service` is its systemd user unit. Two on
+one machine, for trying pairing by hand: `cargo run -- --socket a.sock
+serve --state a`, and the same with `b`, then the commands with the
+same `--socket`.
+
 Tests are Cucumber features in `core/tests/`, one runner each, between
 services on one machine with no relays. A scenario tagged `@todo`
 records a case not built yet and is skipped. Run `cargo test` and

@@ -1990,6 +1990,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "klaku_connect_daemon"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "klaku_connectd",
+ "serde_json",
+ "tokio",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "klaku_connectd"
 version = "0.1.0"
 dependencies = [
