@@ -64,12 +64,14 @@ pub async fn ping(endpoint: &Endpoint, device: DeviceId, address: EndpointAddr) 
     Ok(Ping { round_trip, path })
 }
 
-/// The path `connection` is sending on now.
+/// The path `connection` is sending on now: the one selected, or, while
+/// none is marked yet, direct if any direct path is open.
 fn path_of(connection: &Connection) -> Path {
-    let direct = connection
-        .paths()
-        .iter()
-        .any(|path| path.is_selected() && path.is_ip());
+    let paths = connection.paths();
+    let direct = match paths.iter().find(|path| path.is_selected()) {
+        Some(selected) => selected.is_ip(),
+        None => paths.iter().any(|path| path.is_ip()),
+    };
     if direct { Path::Direct } else { Path::Relayed }
 }
 
