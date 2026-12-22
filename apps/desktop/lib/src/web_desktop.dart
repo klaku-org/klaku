@@ -23,7 +23,7 @@ Future<void> runWebDesktop(Future<void> Function(HostedSource windows) open) asy
       id: 'desktop',
       title: 'Klaku Desktop',
       density: KDensity.compact,
-      home: windows.host(DesktopPage(viewModel: desktop, content: windows.content)),
+      home: DesktopPage(viewModel: desktop, content: windows.content),
     ),
   );
   await open(windows);
