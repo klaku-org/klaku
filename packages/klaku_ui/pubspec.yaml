@@ -17,6 +17,9 @@ dependencies:
   flutter:
     sdk: flutter
 
+  # QR codes' encoding, for KQrCode.
+  qr: ^3.0.2
+
   # For lib/testing.dart, which only tests import.
   flutter_test:
     sdk: flutter

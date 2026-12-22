@@ -213,8 +213,9 @@ over a `KTileLayout` of `KTilePlace`s), `KPivot` over `KPager` (with
 `KMenuController`), `KTooltip`, `KDialog` with `showKDialog` and
 `showKConfirm`, `KPage`, `KNarrowest`, `KReachScroll`, `KList`, `KTimeAgo`,
 `KToday` (the time large and the day under it, for a home screen or a
-desktop), `KWallpaper` (a picture behind a whole screen) and `KFrosted`
-(a surface over it, frosted, or solid where `KTransparency` is off);
+desktop), `KWallpaper` (a picture behind a whole screen), `KFrosted`
+(a surface over it, frosted, or solid where `KTransparency` is off) and
+`KQrCode` (dark on the light page in either scheme, so any camera reads it);
 feedback: `KToast` (with `showKToast`, one at a time in `KToasts`, the
 layer over the navigator that `KApp` sets, so a toast is over a dialog),
 `KMessage`, `KProgress` (running dots where how far is not known, shown only once `KMotion.waitDelay` has passed), `KEmpty`, `KBadge`, each of a `KIntent` (neutral, accent, danger)

@@ -27,6 +27,7 @@ export 'src/components/page.dart';
 export 'src/components/pager.dart';
 export 'src/components/picture_swatch.dart';
 export 'src/components/pivot.dart';
+export 'src/components/qr_code.dart';
 export 'src/components/selection.dart';
 export 'src/components/sheet.dart';
 export 'src/components/sidebar.dart';

@@ -21,6 +21,7 @@ void main() {
     'components/feedback/every-state',
     'components/containers/every-state',
     'components/kemojipicker/every-emoji-and-a-field-to-open-them',
+    'components/kqrcode/an-invitation',
     'components/ktoday/now',
     'components/kwallpaper/a-picture-behind-pages',
     'files-and-places/ktrail/a-folder-in-folders',

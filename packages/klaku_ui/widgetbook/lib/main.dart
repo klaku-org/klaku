@@ -64,6 +64,25 @@ class KlakuWidgetbook extends StatelessWidget {
             ],
           ),
           WidgetbookComponent(
+            name: 'KQrCode',
+            useCases: [
+              WidgetbookUseCase(
+                name: 'an invitation',
+                builder: (_) => _page(
+                  const Center(
+                    child: SizedBox(
+                      width: 240,
+                      child: KQrCode(
+                        data: 'C72P2SCDMEF2AG7CACQIIT4ZAJOCDGSFTFS6OIQLM2V4JQGRSMYQ',
+                        semanticLabel: 'Invitation',
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          WidgetbookComponent(
             name: 'KToday',
             useCases: [WidgetbookUseCase(name: 'now', builder: (_) => _page(const KToday()))],
           ),
