@@ -23,3 +23,9 @@
   (`core/src/presence.rs`). That is a cost in battery on a phone with
   many devices away; whether to dial at all while the screen is off, or
   only wait to be dialled, is untried.
+- **How long a ticket is.** A ticket from a device with hosted relays
+  runs to about 270 characters, because it carries every address the
+  device has and its relay's URL. That fits a QR code, but it is too
+  long to read aloud. Carrying only the id, the relay and the secret,
+  and leaving the rest to the name servers, would shorten it to around
+  100.
