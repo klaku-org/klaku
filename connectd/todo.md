@@ -29,3 +29,9 @@
   long to read aloud. Carrying only the id, the relay and the secret,
   and leaving the rest to the name servers, would shorten it to around
   100.
+- **A direct path between the phone and the desktop.** Tried on the
+  phone (an LG G7 on Android 10), pairing, presence across restarts of
+  either side, pings both ways and answering in forced Doze all worked,
+  but every ping went through a relay, since the phone was on a VPN.
+  Whether two devices on one network reach each other directly is still
+  to see on a phone.

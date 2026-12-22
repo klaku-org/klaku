@@ -4,8 +4,8 @@
 which every Klaku app on the device shares. It holds the device's key,
 the devices it has paired with and which of them are online, and hands
 each incoming connection to whatever handles its protocol. Apps never
-link Iroh; they reach the service over a local socket. The plan,
-and what is left of it, is `plan.md`; open decisions are in `todo.md`.
+link Iroh; they reach the service over a local socket. Why it is
+built as it is, in `README.md`; open decisions in `todo.md`.
 
 A Cargo workspace of its own. `core` is the `klaku_connectd` library,
 which knows nothing of Android or Flutter. Its interface is `Service`
