@@ -59,6 +59,9 @@ no services, so it has no Environment.
   itself, and `AppScreen`, a screen laid out by input and by width.
 - `packages/klaku_app`: **`KlakuApp`**, every app's root, in the system's
   accent and Klaku's own settings.
+- `packages/klaku_connect`: **Klaku Connect's client**, in plain Dart:
+  the devices paired with this one, and streams to apps on them, through
+  the service's socket.
 - `packages/klaku_agent`: every app **open to agents**, on the desktop or
   a phone: its semantics tree and its windows as drawn, over a socket, and
   the `klaku` command and MCP server that read, see and act on it.

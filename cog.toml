@@ -20,6 +20,7 @@ scopes = [
   "connectd",
   "klaku_agent",
   "klaku_app",
+  "klaku_connect",
   "klaku_ui",
   "klaku_window",
   "widgetbook",
@@ -52,6 +53,9 @@ path = "packages/klaku_agent"
 
 [monorepo.packages.klaku_app]
 path = "packages/klaku_app"
+
+[monorepo.packages.klaku_connect]
+path = "packages/klaku_connect"
 
 # The Widgetbook, in packages/klaku_ui/widgetbook, is versioned with it.
 [monorepo.packages.klaku_ui]

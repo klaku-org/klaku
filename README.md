@@ -14,6 +14,7 @@ No accounts, local files, open source.
 | [`packages/klaku_ui`](packages/klaku_ui) | the design system every app draws with, and its Widgetbook |
 | [`packages/klaku_app`](packages/klaku_app) | `KlakuApp`, every app's root; the files an app keeps |
 | [`packages/klaku_window`](packages/klaku_window) | frameless windows, and screens laid out by input and width |
+| [`packages/klaku_connect`](packages/klaku_connect) | Klaku Connect's client: paired devices, and streams to apps on them |
 | [`packages/klaku_agent`](packages/klaku_agent) | every app open to AI agents through its semantics tree, and the `klaku` MCP server |
 | [`site`](site) | [klaku.org](https://klaku.org) (11ty), and the apps' web demos |
 
