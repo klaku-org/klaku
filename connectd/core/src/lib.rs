@@ -13,6 +13,7 @@ mod ping;
 mod presence;
 mod relays;
 mod service;
+pub mod socket;
 mod store;
 mod streams;
 

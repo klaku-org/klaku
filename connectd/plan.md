@@ -30,7 +30,8 @@ It is done when:
   is.
   - `connectd/core`, the `klaku_connectd` library: identity, endpoint,
     pairing, the device store, the router, ping, streams between apps,
-    and the local socket that clients talk to. It knows nothing of Android or Flutter.
+    and the local socket that clients talk to. It knows nothing of
+    Android or Flutter.
   - `connectd/daemon`, the `klaku-connect` binary: the core as a systemd user
     service on the desktop (`klaku-connect serve`), and the POC's desktop
     interface (`klaku-connect invite | pair <ticket> | devices | ping

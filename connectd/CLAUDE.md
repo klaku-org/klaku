@@ -4,12 +4,14 @@
 which every Klaku app on the device shares. It holds the device's key,
 the devices it has paired with and which of them are online, and hands
 each incoming connection to whatever handles its protocol. Apps never
-link Iroh; they will reach the service over a local socket. The plan,
+link Iroh; they reach the service over a local socket. The plan,
 and what is left of it, is `plan.md`; open decisions are in `todo.md`.
 
 A Cargo workspace of its own. `core` is the `klaku_connectd` library,
-which knows nothing of Android, Flutter or the socket. Its whole
-interface is `Service` (`src/service.rs`):
+which knows nothing of Android or Flutter. Its interface is `Service`
+(`src/service.rs`), and `socket` (`src/socket.rs`), which serves it to
+apps: JSON lines on a control connection, and a connection of its own
+for each stream, its wire format in the module's doc comment.
 
 - `identity.rs`: the device key in the state folder, owner-only.
 - `store.rs`: the paired devices and settings, in SQLite (Diesel, with

@@ -5,6 +5,7 @@
 // needs.
 #![allow(dead_code)]
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use cucumber::gherkin;
@@ -20,9 +21,10 @@ use tempfile::TempDir;
 /// stream fails the suite instead of stalling it.
 pub const PATIENCE: Duration = Duration::from_secs(30);
 
-/// A device: a service, and the state it keeps between openings.
+/// A device: a service, shared so a socket can serve it too, and the state
+/// it keeps between openings.
 pub struct TestDevice {
-    pub service: Service,
+    pub service: Arc<Service>,
     pub state: TempDir,
 }
 
@@ -33,7 +35,10 @@ impl TestDevice {
         let service = Service::open_with(state.path().to_path_buf(), Relays::None)
             .await
             .expect("the service opens");
-        TestDevice { service, state }
+        TestDevice {
+            service: Arc::new(service),
+            state,
+        }
     }
 
     /// Opens a service on state that is thrown away with the test.
