@@ -109,8 +109,6 @@ Type-led, flat and square, on a grid.
   more columns of them, not smaller ones, so a small tile's name fits.
   Held, a tile lifts; set down on others, it pushes them down; a row left
   empty closes up, and nothing else moves to fill a hole.
-  A tile can be open in place (`KTileBoard.open`), a note edited where it
-  sits: it takes its own pointer, so it is never held or moved.
   A tile shows something live only where the app has it to show, and
   changes in place: tiles that flipped and slid drew the eye to all of them
   at once.
