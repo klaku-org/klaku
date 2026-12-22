@@ -126,6 +126,11 @@ impl Store {
         }
     }
 
+    /// Whether someone has chosen what this device calls itself.
+    pub fn has_chosen_name(&mut self) -> Result<bool> {
+        Ok(self.setting(DEVICE_NAME)?.is_some())
+    }
+
     /// Chooses what this device calls itself.
     pub fn set_device_name(&mut self, name: &str) -> Result<()> {
         use schema::settings::dsl::{settings, value};

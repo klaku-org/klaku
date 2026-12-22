@@ -154,6 +154,12 @@ impl Service {
         locked(&self.store).device_name()
     }
 
+    /// Whether someone has chosen what this device calls itself, rather
+    /// than it going by the machine's name.
+    pub fn has_chosen_name(&self) -> Result<bool> {
+        locked(&self.store).has_chosen_name()
+    }
+
     /// Chooses what this device calls itself.
     pub fn set_device_name(&self, name: &str) -> Result<()> {
         locked(&self.store).set_device_name(name)

@@ -35,6 +35,13 @@ one machine, for trying pairing by hand: `cargo run -- --socket a.sock
 serve --state a`, and the same with `b`, then the commands with the
 same `--socket`.
 
+`android` is the `klaku_connectd_android` library Klaku Connect's
+foreground service loads (`apps/connect`): `Native.start` and
+`Native.stop` over JNI, the socket abstract (`@klaku-connect`), and each
+caller checked by asking Kotlin whether its app is signed with Klaku's
+key. Built by Gradle through `cargo ndk`; by hand, `cargo ndk -t
+arm64-v8a build -p klaku_connectd_android`.
+
 Tests are Cucumber features in `core/tests/`, one runner each, between
 services on one machine with no relays. A scenario tagged `@todo`
 records a case not built yet and is skipped. Run `cargo test` and

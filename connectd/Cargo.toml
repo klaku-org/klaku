@@ -2,7 +2,11 @@
 # which knows nothing of any platform, and the hosts that run it.
 [workspace]
 resolver = "3"
-members = ["core", "daemon"]
+members = ["core", "daemon", "android"]
+
+# The Android library ships in every APK, so it goes without its symbols.
+[profile.release]
+strip = true
 
 [workspace.package]
 version = "0.1.0"
