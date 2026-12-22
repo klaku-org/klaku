@@ -71,12 +71,19 @@ pub extern "system" fn Java_org_klaku_connect_Native_start<'caller>(
         let state = state.try_to_string(env)?;
         let name = name.try_to_string(env)?;
         if KOTLIN.get().is_none() {
+            // The service's own news, and others' warnings: Iroh enters a span
+            // for each packet, which arrives here as a record, and the netlink
+            // crate warns of every interface type Android has that it lacks.
             android_logger::init_once(
                 android_logger::Config::default()
                     .with_tag("klaku-connect")
-                    .with_max_level(log::LevelFilter::Info),
+                    .with_max_level(log::LevelFilter::Info)
+                    .with_filter(
+                        android_logger::FilterBuilder::new()
+                            .parse("warn,klaku_connectd=info,klaku_connectd_android=info,netlink_packet_route=error")
+                            .build(),
+                    ),
             );
-            let _ = tracing_log::LogTracer::init();
             let vm = env.get_java_vm()?;
             let native = env.new_global_ref(native)?;
             let context = CONTEXT.get_or_init(|| {
