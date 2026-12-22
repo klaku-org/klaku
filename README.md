@@ -1,7 +1,7 @@
 # Klaku
 
 A family of small apps, written in Flutter, that look and work as one:
-Linux first, then Android. No accounts, local files, open source.
+No accounts, local files, open source.
 
 | | |
 |---|---|
