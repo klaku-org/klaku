@@ -12,9 +12,16 @@
       url = "github:nix-community/nixGL";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Rust with the standard library built for Android, which nixpkgs'
+    # rustc lacks, for Klaku Connect's service on the phone (connectd/).
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, nixgl }:
+  outputs = { self, nixpkgs, nixgl, rust-overlay }:
     let
       systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
@@ -24,6 +31,7 @@
         let
           pkgs = import nixpkgs {
             inherit system;
+            overlays = [ rust-overlay.overlays.default ];
             # The Android SDK is unfree, and Google's licence has to be
             # accepted to build it.
             config = {
@@ -48,6 +56,24 @@
             cmakeVersions = [ "3.22.1" ];
           };
           androidSdk = "${android.androidsdk}/libexec/android-sdk";
+
+          # Rust, the version nixpkgs' rustc is so the compositor builds as
+          # it did, with the standard library for the phones' ABIs as well.
+          rust = pkgs.rust-bin.stable.${pkgs.rustc.version}.default.override {
+            extensions = [ "clippy" "rustfmt" "rust-src" ];
+            targets = [ "aarch64-linux-android" "armv7-linux-androideabi" "x86_64-linux-android" ];
+          };
+
+          # `klaku-connect`: Klaku Connect's service and its command line
+          # (connectd/), built and run from the working tree.
+          connectCli = pkgs.writeShellApplication {
+            name = "klaku-connect";
+            runtimeInputs = [ pkgs.gitMinimal ];
+            text = ''
+              root="$(git rev-parse --show-toplevel)"
+              exec cargo run --quiet --manifest-path "$root/connectd/Cargo.toml" --bin klaku-connect -- "$@"
+            '';
+          };
 
           # nixGLIntel is the Mesa wrapper (Intel, AMD, nouveau).
           nixGLIntel = nixgl.packages.${system}.nixGLIntel;
@@ -91,11 +117,6 @@
           # What the compositor (compositor/) builds and links against: the
           # engine, EGL and GLES, Wayland, xkbcommon, and bindgen's clang.
           compositorInputs = [
-            pkgs.cargo
-            pkgs.rustc
-            pkgs.clippy
-            pkgs.rustfmt
-            pkgs.rust-analyzer
             pkgs.pkg-config
             pkgs.rustPlatform.bindgenHook
             # The shell's API (compositor/src/api.rs), bridged into Dart; the
@@ -129,10 +150,11 @@
           default = pkgs.mkShell ({
             # Node is for the website in site/ (11ty); cocogitto checks commit
             # messages and versions each app and package (cog.toml).
-            nativeBuildInputs = [ flutter pkgs.nodejs pkgs.cocogitto agentCli desktopWeb ]
+            nativeBuildInputs = [ flutter pkgs.nodejs pkgs.cocogitto agentCli desktopWeb rust pkgs.rust-analyzer connectCli ]
               ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux ([ nixGLIntel (appRun "calculator") (appRun "keyboard") (appRun "files") ] ++ compositorInputs)
               # scrcpy shows the phone in a window, to watch and tap it from here.
-              ++ lib.optionals withAndroid [ android.platform-tools pkgs.jdk21 pkgs.scrcpy ];
+              # cargo-ndk builds connectd's Android library with the SDK's NDK.
+              ++ lib.optionals withAndroid [ android.platform-tools pkgs.jdk21 pkgs.scrcpy pkgs.cargo-ndk ];
 
             # Plain `dart` finds the Flutter SDK only through this.
             FLUTTER_ROOT = "${flutter}";
@@ -150,6 +172,7 @@
           } // lib.optionalAttrs withAndroid {
             ANDROID_HOME = androidSdk;
             ANDROID_SDK_ROOT = androidSdk;
+            ANDROID_NDK_HOME = "${androidSdk}/ndk/28.2.13676358";
             JAVA_HOME = pkgs.jdk21.home;
             # scrcpy brings an adb of its own; two versions kill each other's
             # server, and with it `flutter run`'s. It takes the SDK's from here.
