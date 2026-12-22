@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:file/file.dart';
 import 'package:flutter/painting.dart';
 import 'package:klaku_app/klaku_app.dart' show FolderLayout, FolderLayoutFile;
-import 'package:klaku_notes/notes.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/app.dart';
@@ -28,9 +27,12 @@ class FolderFiles {
   /// for its icon. Null if this isn't a phone, or the app isn't installed.
   final InstalledApp? Function(String component)? androidAppOf;
 
-  /// How many bytes of a text file are read for its tile: enough for its title
-  /// and first lines.
+  /// How many bytes of a text file are read for its tile: enough for its first
+  /// lines.
   static const _peek = 2048;
+
+  /// The most characters of a text file its tile shows.
+  static const _excerpt = 200;
 
   static const _pictures = {'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'};
   static const _texts = {'md', 'txt', 'markdown'};
@@ -124,9 +126,9 @@ class FolderFiles {
     await for (final chunk in file.openRead(0, _peek)) {
       bytes.addAll(chunk);
     }
-    // Drawn as a note, which it is to Klaku Notes.
-    final (:title, :excerpt) = markdownSummary(utf8.decode(bytes, allowMalformed: true));
-    return TextEntry(name: name, title: title, excerpt: excerpt, modified: modified);
+    final text = utf8.decode(bytes, allowMalformed: true).replaceAll(RegExp(r'\s+'), ' ').trim();
+    final excerpt = text.length > _excerpt ? '${text.substring(0, _excerpt).trimRight()}…' : text;
+    return TextEntry(name: name, excerpt: excerpt, modified: modified);
   }
 
   Future<AppEntry?> _app(String name, File file, DateTime modified) async {

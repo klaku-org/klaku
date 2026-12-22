@@ -175,7 +175,7 @@ class FolderStore extends ChangeNotifier {
 
   /// Applies [change] immediately, dropping entries that no longer exist, and
   /// saves it in the folder, applied to the layout there: another app showing
-  /// the folder (Notes, coloring a note) may have changed it since it was read.
+  /// the folder (another app, recoloring a tile) may have changed it since it was read.
   /// If the folder isn't writable, the layout is kept in memory until the
   /// folder is closed.
   Future<void> _keep(FolderLayout Function(FolderLayout layout) change) async {

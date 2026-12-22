@@ -4,7 +4,7 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/entry.dart';
 
-/// Adds something to a folder: a note, a folder or an app. [cell] is the empty
+/// Adds something to a folder: a folder or an app. [cell] is the empty
 /// cell (column, row) long-pressed for it, or null when started from a button.
 /// [anchor] is the widget that asked, for positioning a sheet when using a
 /// mouse.
@@ -56,9 +56,8 @@ Widget entryTile(
       onContextMenu: onContextMenu,
       semanticIdentifier: id,
     ),
-    TextEntry(:final name, :final title, :final excerpt) => KFileTile.text(
+    TextEntry(:final name, :final excerpt) => KFileTile.text(
       name: name,
-      title: title,
       excerpt: excerpt,
       swatch: swatch,
       size: size,
@@ -117,7 +116,7 @@ Widget entryIcon(Entry entry) => switch (entry) {
   ),
   PictureEntry(:final image?) => KFileIcon(image: image),
   FolderEntry() => KFileIcon(swatch: swatchOf(entry), icon: KIcons.folder),
-  TextEntry() => KFileIcon(swatch: swatchOf(entry), icon: KIcons.stickyNote),
+  TextEntry() => KFileIcon(swatch: swatchOf(entry), icon: KIcons.letterText),
   PictureEntry() ||
   DocumentEntry() => entry.extension.isEmpty ? const KFileIcon(icon: KIcons.file) : KFileIcon(type: entry.extension),
 };
@@ -125,7 +124,7 @@ Widget entryIcon(Entry entry) => switch (entry) {
 /// The mark a folder's tile shows for one of its items.
 KFileIcon markIcon(EntryMark mark) => switch (mark) {
   EntryMark.folder => const KFileIcon(swatch: KSwatchName.sky, icon: KIcons.folder),
-  EntryMark.text => const KFileIcon(swatch: KSwatchName.butter, icon: KIcons.stickyNote),
+  EntryMark.text => const KFileIcon(swatch: KSwatchName.butter, icon: KIcons.letterText),
   EntryMark.picture => const KFileIcon(swatch: KSwatchName.rose, icon: KIcons.image),
   EntryMark.document => const KFileIcon(icon: KIcons.fileText),
   EntryMark.app => const KFileIcon(swatch: KSwatchName.lilac, icon: KIcons.appWindow),

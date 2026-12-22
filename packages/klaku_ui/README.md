@@ -8,7 +8,7 @@ Material or Cupertino, and `test/foundation_test.dart` keeps it that way.
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
-void main() => runApp(const KlakuApp(id: 'notes', title: 'Klaku Notes', home: NotesPage()));
+void main() => runApp(const KlakuApp(id: 'files', title: 'Klaku Files', home: FilesPage()));
 ```
 
 `KlakuApp` (package:klaku_app) is an app's root: this package's `KApp`,
@@ -395,7 +395,7 @@ hard bands there.
 `KIcons` is generated from Lucide by `tool/generate_icons.dart`, which also
 says how to take a new Lucide. It names only glyphs the font has, and is
 marked `@staticIconProvider`, so a release build keeps only the icons an app
-uses (3KB of the font, for Notes). Lucide draws a 2px stroke; it cannot be
+uses (a few KB of the font for an app). Lucide draws a 2px stroke; it cannot be
 made finer in a font.
 
 ## Decisions
@@ -429,5 +429,5 @@ made finer in a font.
 - `KTextField`'s selection handles and toolbar on a phone are not yet
   tried on a device, and it has no magnifier.
 - A web build warns that Cupertino's icon font is missing. Nothing here or
-  in Notes uses it, and the build completes; it comes from Flutter's
+  in the apps uses it, and the build completes; it comes from Flutter's
   constant scan.

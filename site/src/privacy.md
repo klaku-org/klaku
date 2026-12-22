@@ -1,36 +1,14 @@
 ---
 layout: base.njk
 title: Privacy
-description: Klaku apps collect nothing. Your notes stay on your device, as files you can see.
+description: Klaku apps collect nothing. What you make stays on your device.
 permalink: /privacy/
 ---
 
 Klaku apps collect nothing about you. No accounts, no analytics, no crash
 reports, no ads. What you make stays on your device.
 
-Last changed December 11, 2026.
-
-## Klaku Notes
-
-Each note is a plain text file in a folder on your device: `~/Notes` on a
-computer, `Documents/Notes` on Android, or another folder you choose. Its
-settings, and where each note sits on screen, are kept on your device too.
-None of it is sent anywhere. On Android the app does not even ask to use
-the internet.
-
-### Storage access on Android
-
-Klaku Notes asks for access to your files (on Android 11 and later, "All
-files access") so it can keep your notes in an ordinary folder. That way
-you can open them in other apps and sync them with your own tools. The app
-uses this access only to read and write notes in your notes folder. It does
-not look at, copy or send any other file.
-
-### Syncing
-
-Klaku Notes does not sync notes itself. If you sync your notes folder with
-another app, such as Syncthing or a cloud drive, that app's privacy policy
-covers what it does with them.
+Last changed December 21, 2026.
 
 ## Klaku Keyboard
 

@@ -56,7 +56,7 @@ Dart heap is the JIT's.
 
 ## On the web
 
-The desktop in a page (`main_web.dart`) hosts Files, Calculator and Notes.
+The desktop in a page (`main_web.dart`) hosts Files and Calculator.
 
 - **An app's own windows** (`HostedSource.platform`) are placed by the desk
   alone: `WindowRole` and a saved position are not used, and the app cannot

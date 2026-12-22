@@ -85,8 +85,8 @@ class HostedSource implements WindowSource {
   }
 
   /// The windows of app [appId], one that opens its own through a
-  /// [WindowPlatform], as Klaku Notes opens one a note: each is one of the
-  /// desktop's, showing what the app presents in it.
+  /// [WindowPlatform]: each is one of the desktop's, showing what the app
+  /// presents in it.
   WindowPlatform platform(String appId) => _HostedPlatform(this, appId);
 
   /// Runs [root], the root of an app that opens its windows through a

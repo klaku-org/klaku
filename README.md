@@ -5,7 +5,6 @@ Linux first, then Android. No accounts, local files, open source.
 
 | | |
 |---|---|
-| [`apps/notes`](apps/notes) | **Notes**: sticky notes, kept as markdown files in a folder you choose |
 | [`apps/calculator`](apps/calculator) | **Calculator**: a sum typed or tapped, worked out exactly, kept on a tape |
 | [`apps/files`](apps/files) | **Files**: a file manager of tiles, and a phone's home screen |
 | [`apps/keyboard`](apps/keyboard) | **Keyboard**: an Android keyboard that suggests, corrects and learns words |
@@ -24,7 +23,7 @@ The flake has everything: Flutter, Rust, the Android SDK, Node.
 ```sh
 nix develop
 flutter pub get            # anywhere: one workspace, one lockfile
-klaku-notes-run            # or klaku-calculator-run, klaku-files-run
+klaku-files-run            # or klaku-calculator-run
 klaku-desktop-run          # the desktop, nested in a window, with hot reload
 klaku-desktop-web          # the desktop in a browser, at localhost:8090, with hot reload
 flutter analyze            # the whole workspace, from the root

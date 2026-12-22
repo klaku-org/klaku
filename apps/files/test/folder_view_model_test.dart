@@ -5,9 +5,7 @@ import 'package:klaku_files/src/data/services/opener.dart';
 import 'package:klaku_files/src/domain/entry.dart';
 import 'package:klaku_files/src/domain/place.dart';
 import 'package:klaku_files/src/ui/folder/entries.dart';
-import 'package:klaku_files/src/ui/folder/folder_state.dart';
 import 'package:klaku_files/src/ui/folder/folder_view_model.dart';
-import 'package:klaku_ui/klaku_ui.dart' show KTileSize;
 
 /// A fake ejector that ejects nothing and records what it was asked to eject.
 class _Ejector implements Ejector {
@@ -72,15 +70,15 @@ void main() {
 
   test('folders come first, and the rest in the order asked', () async {
     await vm.go('$home/Desktop');
-    expect(vm.state.entries.map((e) => e.name), ['Trips', 'Groceries.md', 'Lease 2026.pdf', 'Notes.desktop']);
+    expect(vm.state.entries.map((e) => e.name), ['Trips', 'Calculator.desktop', 'Groceries.md', 'Lease 2026.pdf']);
     vm.sort(EntrySort.name, false);
-    expect(vm.state.entries.map((e) => e.name), ['Trips', 'Notes.desktop', 'Lease 2026.pdf', 'Groceries.md']);
+    expect(vm.state.entries.map((e) => e.name), ['Trips', 'Lease 2026.pdf', 'Groceries.md', 'Calculator.desktop']);
   });
 
-  test('a search narrows the folder by name, a note\'s title or an app\'s', () async {
+  test('a search narrows the folder by name or an app\'s', () async {
     await vm.go('$home/Desktop');
-    vm.search('notes');
-    expect(vm.state.entries.map((e) => e.name), ['Notes.desktop']);
+    vm.search('calc');
+    expect(vm.state.entries.map((e) => e.name), ['Calculator.desktop']);
     expect(vm.state.total, 4);
     await vm.go('$home/Documents');
     expect(vm.state.query, isEmpty);
@@ -112,15 +110,15 @@ void main() {
     vm.notices.listen(notices.add);
     await vm.moveInto({'Groceries.md', 'Lease 2026.pdf'}, 'Trips');
     await pumpEventQueue();
-    expect(vm.state.entries.map((e) => e.name), ['Trips', 'Notes.desktop']);
+    expect(vm.state.entries.map((e) => e.name), ['Trips', 'Calculator.desktop']);
     expect(notices.last.message, '2 items moved to Trips');
     notices.last.onAction!();
     await pumpEventQueue();
     expect(vm.state.entries.map((e) => e.name), containsAll(['Groceries.md', 'Lease 2026.pdf']));
 
-    await vm.moveTo({'Notes.desktop'}, '$home/.local/share/Trash/files');
+    await vm.moveTo({'Calculator.desktop'}, '$home/.local/share/Trash/files');
     await pumpEventQueue();
-    expect(notices.last.message, 'Notes.desktop moved to the trash');
+    expect(notices.last.message, 'Calculator.desktop moved to the trash');
   });
 
   test('a folder never goes into itself, and the reason is told', () async {
@@ -168,56 +166,5 @@ void main() {
     await vm.eject(const Place(name: 'Stick', path: '/run/media/you/Stick', kind: PlaceKind.device, removable: true));
     expect(ejector.ejected, ['/run/media/you/Stick']);
     expect(vm.state.name, 'Home');
-  });
-
-  group('a note edited in its tile', () {
-    setUp(() => vm.go('$home/Desktop'));
-
-    Entry named(String name) => vm.state.entries.firstWhere((e) => e.name == name);
-
-    test('opens there, drawn large without being kept so, and closes back to its tile', () async {
-      await vm.edit(named('Groceries.md'));
-      expect(vm.editing, isNotNull);
-      expect(vm.state.editing, 'Groceries.md');
-      expect(vm.state.layout(4).places['Groceries.md']!.size, KTileSize.large);
-      expect(opener.opened, isEmpty);
-
-      vm.stopEditing();
-      expect(vm.editing, isNull);
-      expect(vm.state.layout(4).places['Groceries.md']!.size, KTileSize.medium);
-    });
-
-    test('what is not a note opens in its app', () async {
-      await vm.edit(named('Lease 2026.pdf'));
-      expect(vm.editing, isNull);
-      expect(opener.opened, ['$home/Desktop/Lease 2026.pdf']);
-    });
-
-    test('a new note has a tile of its own, last, and nothing is written for it', () async {
-      final before = vm.state.entries.map((e) => e.name).toList();
-      await vm.newNote();
-      expect(vm.state.editing, FolderState.unwritten);
-      expect(vm.state.entries.map((e) => e.name), [...before, FolderState.unwritten]);
-      expect(vm.state.layout(4).places[FolderState.unwritten]!.size, KTileSize.large);
-      vm.stopEditing();
-      await vm.store.reload();
-      expect(vm.state.entries.map((e) => e.name), before);
-      expect(opener.opened, isEmpty);
-    });
-
-    test('opened to be shown over the folder, it has no tile', () async {
-      await vm.edit(named('Groceries.md'), inTile: false);
-      expect(vm.editing, isNotNull);
-      expect(vm.state.editing, isNull);
-      await vm.newNote(inTile: false);
-      expect(vm.state.entries.map((e) => e.name), isNot(contains(FolderState.unwritten)));
-    });
-
-    test('another folder opened, it is closed', () async {
-      await vm.edit(named('Groceries.md'));
-      await vm.go(home);
-      expect(vm.editing, isNull);
-      expect(vm.state.editing, isNull);
-    });
   });
 }

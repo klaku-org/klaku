@@ -17,7 +17,7 @@ declares (`klaku_screenshot` gives the pictures themselves). `--every <ms>
 --for <ms>` on `shot` makes a series, for what moves, taken in the app at
 its own pace (`Screenshots.series`); on `act`, from the moment of the
 action. It finds the phone's apps over `adb` (their sockets in
-`/proc/net/unix`), named `notes.4242@<serial>`, and reaches each through
+`/proc/net/unix`), named `files.4242@<serial>`, and reaches each through
 a port `adb forward` opens for the one request.
 
 Each app's `test/agent_test.dart` runs `expectAgentReady` (`testing.dart`:

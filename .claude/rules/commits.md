@@ -20,7 +20,7 @@ Messages are conventional commits: `type(scope): subject`, and
 - The type is `feat`, `fix`, `refactor`, `perf`, `docs`, `test`,
   `build`, `ci`, `style`, `chore` or `revert`.
 - The scope is the part changed, named as its folder: an app
-  (`notes`), a package (`klaku_ui`), `compositor`, `widgetbook` or
+  (`files`), a package (`klaku_ui`), `compositor`, `widgetbook` or
   `site`. A change across several parts takes no scope. The list is
   `scopes` in `cog.toml`; a new app or package is added there.
 - A change that breaks what depends on it has a `!` after the scope.

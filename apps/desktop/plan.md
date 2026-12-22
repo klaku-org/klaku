@@ -103,7 +103,7 @@ invented windows, and the Widgetbook has its states.
 
 The compositor on its winit backend, a window on the desktop you are in
 (nixGL off NixOS). It builds both halves, starts the shell open to agents,
-starts the clients asked for (`--with foot,test,notes,calculator,files`)
+starts the clients asked for (`--with foot,test,calculator,files`)
 on its socket, and attaches `flutter attach -d linux` to the shell's VM
 service: **`r` hot-reloads the window manager, clients still connected**
 (measured: one library, under 200 ms). A Rust change needs the command
@@ -232,7 +232,7 @@ client.
 
 Done so far, tried by pointer and key input from the compositor's
 socket: moving by the shell's title bar and by a program's own header
-(gedit's, Notes'), resizing by the shell's grips (in a band outside the
+(gedit's), resizing by the shell's grips (in a band outside the
 window) and by a program's own edges, clicks into programs that draw their
 own frame, the window in use told so, GTK 3's menus (subsurfaces), menus
 chosen by holding the button, buffers held until replaced (without which
@@ -242,7 +242,7 @@ Super+arrows: maximize, put away, halves). To do: text into the shell;
 xdg-activation; the clipboard and drag and drop; scale 1 and 2
 (fractional-scale, viewporter); the first NixOS test.
 
-**Done when** Firefox, foot and Notes are used together and text copies
+**Done when** Firefox, foot and Files are used together and text copies
 between them.
 
 ### M4: the shell

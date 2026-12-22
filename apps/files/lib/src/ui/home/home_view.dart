@@ -65,7 +65,7 @@ class HomeView extends StatefulWidget {
   final ValueChanged<Entry>? onMove;
   final ValueChanged<Entry>? onTrash;
 
-  /// Adds a note, folder or app. See [AddHere].
+  /// Adds a folder or app. See [AddHere].
   final AddHere? onAdd;
 
   /// Shows home's settings (whether surfaces are frosted).

@@ -7,7 +7,6 @@ import '../../domain/entry.dart';
 import '../add/add_here_view.dart';
 import '../core/move_dialog.dart';
 import '../core/name_dialog.dart';
-import '../note/note_route.dart';
 import 'home_settings_view.dart';
 import 'home_view.dart';
 import 'home_view_model.dart';
@@ -55,10 +54,6 @@ class _HomePageState extends State<HomePage> {
     title: 'add here',
     builder: (sheet) => AddHereView(
       folder: 'Documents/Desktop',
-      onNote: () {
-        Navigator.of(sheet).pop();
-        showNote(context, _vm.desktop, () => _vm.desktop.newNote(inTile: false));
-      },
       onFolder: () {
         Navigator.of(sheet).pop();
         showNameDialog(
@@ -100,10 +95,7 @@ class _HomePageState extends State<HomePage> {
     builder: (context, _) => HomeView(
       key: _view,
       state: _vm.state,
-      // A note opens over home; anything else in its app.
-      onOpen: (entry) => entry is TextEntry
-          ? showNote(context, _vm.desktop, () => _vm.desktop.edit(entry, inTile: false))
-          : _vm.open(entry),
+      onOpen: _vm.open,
       onLaunch: _vm.launch,
       onSearch: _vm.search,
       onPin: _vm.pin,

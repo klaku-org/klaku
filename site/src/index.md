@@ -9,7 +9,6 @@ No accounts. Works offline. Open source.
 
 ## Apps
 
-- [Notes](/notes/)
 - [Calculator](/calculator/)
 - [Files](/files/)
 - [Keyboard](/keyboard/)

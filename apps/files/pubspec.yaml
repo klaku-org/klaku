@@ -14,8 +14,6 @@ dependencies:
     sdk: flutter
 
   klaku_app: any
-  # Notes shown among the files: what a note's tile shows.
-  klaku_notes: any
   file: ^7.0.1
   clock: any
   klaku_ui: any

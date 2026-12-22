@@ -1,17 +1,11 @@
 # Todo
 
-- **Every app's folders from one place.** `configHome` is shared, but
-  Notes' `AppDirs` still resolves its own folders, and nothing about them is
-  Notes' alone: it was only the first app to need them.
+- **Every app's folders from one place.**
   - `stateHome` beside `configHome`: `$XDG_STATE_HOME`, or
-    `~/.local/state`. Notes keeps its window layout there today; any app
-    that remembers where its windows were, or what was open, needs it too.
-  - Windows decided once, here. `AppDirs` falls back from `HOME` to
-    `USERPROFILE`, which puts settings in `C:\Users\…\.config`, not where
-    Windows keeps them (`%APPDATA%`, and `%LOCALAPPDATA%` for state).
-    Notes and the Calculator both have Windows runners. Until Windows is
-    supported, drop the fallback rather than half-handle it; when it is,
-    resolve the two folders properly in `configHome` and `stateHome`.
-  - Notes' `AppDirs` on top of them, keeping only what is Notes' own: the
-    `klaku/notes` folder in each, moving files from where earlier versions
-    kept them (`adoptOld`), and the folder for its single-instance socket.
+    `~/.local/state`, for any app that remembers where its windows were,
+    or what was open.
+  - Windows decided once, here: the Calculator has a Windows runner.
+    Settings belong in `%APPDATA%`, and state in `%LOCALAPPDATA%`, not in
+    `C:\Users\…\.config`. Until Windows is supported, nothing falls back
+    from `HOME` to `USERPROFILE`; when it is, resolve the two folders
+    properly in `configHome` and `stateHome`.

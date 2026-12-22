@@ -22,18 +22,17 @@ void main() {
   test('a folder is read as what each thing in it is, hidden things left out', () async {
     await fs.file('$home/Desktop/.layout.json').writeAsString('{}');
     final entries = {for (final e in await files.list('$home/Desktop')) e.name: e};
-    expect(entries.keys, unorderedEquals(['Groceries.md', 'Trips', 'Lease 2026.pdf', 'Notes.desktop']));
+    expect(entries.keys, unorderedEquals(['Groceries.md', 'Trips', 'Lease 2026.pdf', 'Calculator.desktop']));
 
     final groceries = entries['Groceries.md'] as TextEntry;
-    expect(groceries.title, 'Groceries');
-    expect(groceries.excerpt, 'oat milk lemons rice something for Friday');
+    expect(groceries.excerpt, '# Groceries - oat milk - lemons - rice - something for Friday');
 
     final trips = entries['Trips'] as FolderEntry;
     expect(trips.count, 4);
     expect(trips.contents, [EntryMark.text, EntryMark.folder, EntryMark.text, EntryMark.document]);
 
     expect((entries['Lease 2026.pdf'] as DocumentEntry).detail, '9 bytes');
-    expect((entries['Notes.desktop'] as AppEntry).label, 'Notes');
+    expect((entries['Calculator.desktop'] as AppEntry).label, 'Calculator');
   });
 
   test('a folder gone reads as empty', () async {

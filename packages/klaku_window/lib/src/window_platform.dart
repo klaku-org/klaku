@@ -2,8 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'window_edge.dart';
 
-/// Where an app that opens many windows, as Klaku Notes opens one per note,
-/// gets them: the system's own windows on a desktop, or windows a shell
+/// Where an app that opens many windows gets them: the system's own windows on a desktop, or windows a shell
 /// hosts in its own tree, as Klaku Desktop does in a web page.
 abstract interface class WindowPlatform {
   /// Whether windows have no system frame, so their content must provide its

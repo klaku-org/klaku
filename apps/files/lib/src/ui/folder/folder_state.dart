@@ -21,7 +21,6 @@ class FolderState {
     this.query = '',
     this.sortBy = EntrySort.name,
     this.ascending = true,
-    this.editing,
   });
 
   /// The folder's own name, shown as its title.
@@ -54,32 +53,19 @@ class FolderState {
   final EntrySort sortBy;
   final bool ascending;
 
-  /// The note open in its tile, edited where it sits, or null. Its tile is
-  /// drawn large while it is, without being kept at that size.
-  final String? editing;
-
-  /// [editing] for a note with no file in the folder yet: one just started,
-  /// or emptied. A name no file can have.
-  static const unwritten = '/new note';
-
   /// The entry named [name], if there is one.
   Entry? entry(String name) => entries.where((e) => e.name == name).firstOrNull;
 
-  /// Tile positions on a board [columns] wide, the note being [editing] drawn
-  /// large. Search results are packed in order, since there's no arrangement
-  /// to preserve.
+  /// Tile positions on a board [columns] wide. Search results are packed in
+  /// order, since there's no arrangement to preserve.
   KTileLayout layout(int columns) {
     final layoutOf = this.layoutOf;
-    final layout = layoutOf != null && query.isEmpty
+    return layoutOf != null && query.isEmpty
         ? layoutOf(columns)
         : KTileLayout.packed(columns, [for (final entry in entries) (entry.name, sizeOf(entry))]);
-    return switch (editing) {
-      final editing? => layout.resized(editing, KTileSize.large),
-      null => layout,
-    };
   }
 
-  /// The default tile size for [entry]: medium for pictures, notes, folders and
+  /// The default tile size for [entry]: medium for pictures, text, folders and
   /// documents, which preview their contents; small for apps.
   static KTileSize sizeOf(Entry entry) => switch (entry) {
     FolderEntry() || TextEntry() || PictureEntry() || DocumentEntry() => KTileSize.medium,

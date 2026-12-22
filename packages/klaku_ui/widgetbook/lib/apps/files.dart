@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_files/views.dart';
-import 'package:klaku_notes/views.dart' show Note, NoteView;
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -88,13 +87,7 @@ final files = WidgetbookFolder(
                 KTone.raised(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: KSpace.s16),
-                    child: AddHereView(
-                      folder: 'Documents/Desktop',
-                      onNote: ignore,
-                      onFolder: ignore,
-                      onApp: ignore,
-                      onFile: ignore,
-                    ),
+                    child: AddHereView(folder: 'Documents/Desktop', onFolder: ignore, onApp: ignore, onFile: ignore),
                   ),
                 ),
               ],
@@ -146,22 +139,6 @@ final files = WidgetbookFolder(
           builder: (context) => _window(context, (look) => FolderState(name: 'Letters', trail: _homeTrail, look: look)),
         ),
         WidgetbookUseCase(name: 'its sidebar shut', builder: (context) => _window(context, _trips, sidebarOpen: false)),
-        WidgetbookUseCase(
-          name: 'a note edited in its tile',
-          builder: (context) => _window(
-            context,
-            (look) => _withEditing(_trips(look), 'Packing.md'),
-            look: FolderLook.tiles,
-            editor: NoteView(
-              note: Note(id: 'packing', text: '# Packing\n\nPassports, adapter, the good walking shoes, sun cream'),
-              active: true,
-              onTextChanged: ignore,
-              onColorChanged: ignore,
-              onDelete: ignore,
-              onClose: ignore,
-            ),
-          ),
-        ),
       ],
     ),
   ],
@@ -238,8 +215,7 @@ FolderState _trips(FolderLook look) => FolderState(
     ),
     TextEntry(
       name: 'Packing.md',
-      title: 'Packing',
-      excerpt: 'Passports, adapter, the good walking shoes, sun cream',
+      excerpt: '# Packing Passports, adapter, the good walking shoes, sun cream',
       modified: _ago(const Duration(hours: 3)),
     ),
     DocumentEntry(name: 'Tickets.pdf', detail: '2 pages', modified: _ago(const Duration(days: 15))),
@@ -248,8 +224,7 @@ FolderState _trips(FolderLook look) => FolderState(
     PictureEntry(name: 'Harbour.jpg', image: const _Picture.harbour(), modified: _ago(const Duration(days: 20))),
     TextEntry(
       name: 'Itinerary.md',
-      title: 'Itinerary',
-      excerpt: 'Fri: train 08:14 · Sat: Belém · Sun: Sintra if dry',
+      excerpt: '# Itinerary Fri: train 08:14 · Sat: Belém · Sun: Sintra if dry',
       modified: _ago(const Duration(days: 1)),
     ),
   ],
@@ -259,7 +234,7 @@ FolderState _lisbon(FolderLook look) => FolderState(
   name: 'Lisbon',
   trail: const [
     Crumb(name: 'Phone', path: '', folders: ['Documents', 'Download', 'Music', 'Pictures']),
-    Crumb(name: 'Documents', path: 'Documents', folders: ['Desktop', 'Notes']),
+    Crumb(name: 'Documents', path: 'Documents', folders: ['Desktop', 'Letters']),
     ..._toTrips,
     Crumb(name: 'Trips', path: 'Documents/Desktop/Trips', folders: ['Lisbon', 'Porto 2024', 'Skye']),
   ],
@@ -343,7 +318,6 @@ Widget _window(
   FolderState Function(FolderLook look) state, {
   bool sidebarOpen = true,
   FolderLook look = FolderLook.list,
-  Widget? editor,
 }) {
   final shown = context.knobs.object.dropdown(
     label: 'show as',
@@ -353,17 +327,16 @@ Widget _window(
   );
   final frameless = context.knobs.boolean(label: 'frameless window', initialValue: true);
   final sidebar = context.knobs.boolean(label: 'sidebar open', initialValue: sidebarOpen);
-  return framed(_desk, _SortedWindow(state: state(shown), frameless: frameless, sidebarOpen: sidebar, editor: editor));
+  return framed(_desk, _SortedWindow(state: state(shown), frameless: frameless, sidebarOpen: sidebar));
 }
 
 /// A window whose table sorts when its headers are pressed.
 class _SortedWindow extends StatefulWidget {
-  const _SortedWindow({required this.state, required this.frameless, this.sidebarOpen = true, this.editor});
+  const _SortedWindow({required this.state, required this.frameless, this.sidebarOpen = true});
 
   final FolderState state;
   final bool frameless;
   final bool sidebarOpen;
-  final Widget? editor;
 
   @override
   State<_SortedWindow> createState() => _SortedWindowState();
@@ -393,10 +366,8 @@ class _SortedWindowState extends State<_SortedWindow> {
         query: state.query,
         sortBy: _by,
         ascending: _ascending,
-        editing: state.editing,
       ),
       places: _places,
-      editor: widget.editor,
       onOpen: ignore,
       onGo: ignore,
       onBack: ignore,
@@ -446,8 +417,7 @@ const _places = [
 final _desktop = <Entry>[
   TextEntry(
     name: 'Groceries.md',
-    title: 'Groceries',
-    excerpt: 'Oat milk, lemons, rice, something for Friday',
+    excerpt: '# Groceries - oat milk - lemons - rice - something for Friday',
     modified: _ago(const Duration(minutes: 40)),
   ),
   PictureEntry(name: 'Allotment.jpg', image: const _Picture.field(), modified: _ago(const Duration(days: 70))),
@@ -472,7 +442,6 @@ final _desktop = <Entry>[
     android: 'org.example.camera/.Camera',
     swatch: KSwatchName.lilac,
   ),
-  const AppEntry(name: 'Notes.desktop', label: 'Notes', icon: KIcons.stickyNote, swatch: KSwatchName.butter),
   DocumentEntry(name: 'Lease 2026.pdf', detail: '3 pages', modified: _ago(const Duration(days: 17))),
 ];
 
@@ -518,7 +487,3 @@ Widget _home(List<Entry> entries, {int page = 0, String query = '', ImageProvide
   onAdd: (_, _) async {},
   onSettings: ignore,
 );
-
-/// [state] with [name] being edited in its tile.
-FolderState _withEditing(FolderState state, String name) =>
-    FolderState(name: state.name, trail: state.trail, entries: state.entries, look: state.look, editing: name);

@@ -14,7 +14,7 @@ worked around.
 Each app and package has its own version, from 0.1.0, which `cog bump
 --auto` raises from the commits that touched it since its last tag, writing
 its `CHANGELOG.md` and the version in its `pubspec.yaml` (or the
-compositor's `Cargo.toml`) and tagging it (`notes-0.2.0`); see `cog.toml`.
+compositor's `Cargo.toml`) and tagging it (`files-0.2.0`); see `cog.toml`.
 
 How every app looks is in `packages/klaku_ui/README.md`, under "The
 look"; read it before changing a screen.
@@ -37,11 +37,8 @@ per platform: Android's and the desktop's in `native_environment.dart`,
 the web demo's in `main_web.dart` or the class itself; Klaku Desktop's,
 the compositor's windows, invented ones, or on the web Klaku's apps
 hosted in its own tree. The calculator has
-no services, so it has no Environment; Notes on a phone, a different app
-(pages, shared storage), still makes what it runs over in `main.dart`.
+no services, so it has no Environment.
 
-- `apps/notes`: **Klaku Notes**, sticky notes: on the desktop one window per
-  note, on Android a note to take down, the notes being found in Files.
 - `apps/calculator`: **Klaku Calculator**, a sum typed or tapped, worked out
   exactly and kept on a tape.
 - `apps/files`: **Klaku Files**, a file manager of tiles that is also a

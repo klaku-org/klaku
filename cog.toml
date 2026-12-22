@@ -1,6 +1,6 @@
 # Cocogitto: commit messages are checked against this by .githooks/commit-msg
 # (`cog verify`), and `cog bump --auto` versions each package below from
-# the commits that touched its folder since its last tag (`notes-0.2.0`):
+# the commits that touched its folder since its last tag (`files-0.2.0`):
 # it writes the package's CHANGELOG.md and its version
 # (tool/set-version.sh), commits them and tags. There is no version for
 # the repository as a whole. The scopes are the parts of the repository;
@@ -16,7 +16,6 @@ scopes = [
   "desktop",
   "files",
   "keyboard",
-  "notes",
   "compositor",
   "klaku_agent",
   "klaku_app",
@@ -38,9 +37,6 @@ path = "apps/files"
 
 [monorepo.packages.keyboard]
 path = "apps/keyboard"
-
-[monorepo.packages.notes]
-path = "apps/notes"
 
 [monorepo.packages.compositor]
 path = "compositor"

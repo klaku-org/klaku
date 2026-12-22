@@ -15,8 +15,8 @@ Linux first, and are open source, private, local-first and independent.
 - Say what a person gets (plain files, no accounts, works with other
   apps), never how it is built: no frameworks, file formats, paths or
   implementation detail. That belongs in the READMEs.
-- Keep copy short. Apps are listed by plain name ("Notes", not "Klaku
-  Notes") with no description after. An app that explains itself, such as
+- Keep copy short. Apps are listed by plain name ("Files", not "Klaku
+  Files") with no description after. An app that explains itself, such as
   the calculator, gets only its demo. No feature lists unless asked.
 - No roadmap ("next", "coming", "for now"), no rationale paragraphs, and
   no vendor names.

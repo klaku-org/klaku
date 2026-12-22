@@ -185,8 +185,7 @@ class FolderLayout {
 
 /// A folder's hidden `.layout.json`, which holds its [FolderLayout].
 ///
-/// More than one app writes it, Files and Notes among them, and each may be
-/// running. So a write is an [update]: the change is applied to the file as it
+/// More than one app may write it, and each may be running. So a write is an [update]: the change is applied to the file as it
 /// is on disk at that moment, not to the copy the app read earlier, and keys
 /// this version doesn't know are written back untouched. An app keeping data of
 /// its own here does so under a key named for its id.

@@ -1,15 +1,9 @@
 # Todo
 
-## Notes in Files
-
-- **A new note goes last**, as a new folder does, rather than in the cell
-  held for it: `AddHere`'s cell is not used yet.
-- **Another app's tile.** Files builds Notes in, from
-  `package:klaku_notes/notes.dart`; how an app built on its own would put
-  its tile in Files (a description it gives, or a surface it draws) is
-  still to be decided, behind an interface as small as `NoteFolder`.
-
 ## First version
+
+- **A new folder goes last**, rather than in the cell held for it:
+  `AddHere`'s cell is not used yet.
 
 - **Dragging on a phone's list**: a row is held for its menu, so moving
   there is "Move to…" alone; tiles go into a folder's tile, and rows in
@@ -50,12 +44,12 @@
   `Wallpaper`. A live wallpaper on a phone is not drawn: home shows the
   picture Android hands over instead.
 - **Klaku's settings on a phone** are each app's own, as Android keeps
-  apps apart: transparency turned off on home is not off in Notes. One
+  apps apart: transparency turned off on home is not off in the Calculator. One
   place for them all (a Klaku settings app, or a provider every app reads).
 - **Live tiles** where home has the data itself: the calendar's next
   thing, what is playing (a media session), notification counts, Klaku's
   own apps.
-- **Search across more than apps**: people, notes, settings, a sum.
+- **Search across more than apps**: people, files, settings, a sum.
 - **Tabs in the window**, a folder each (the canvas
   "Files window header", board I): the tabs take the top row, and the
   trail and the folder's commands go down into a row of their own.

@@ -16,8 +16,8 @@ Future<void> writeSampleHome(FileSystem fs, String home) async {
   await write('Desktop/Trips/Lisbon/Places to eat.md', 'Taberna da Rua das Flores; O Velho Eurico, book ahead\n');
   await write('Desktop/Lease 2026.pdf', '%PDF-1.7\n');
   await write(
-    'Desktop/Notes.desktop',
-    '[Desktop Entry]\nType=Application\nName=Notes\nExec=klaku-notes\nIcon=org.klaku.Notes\n',
+    'Desktop/Calculator.desktop',
+    '[Desktop Entry]\nType=Application\nName=Calculator\nExec=klaku-calculator\nIcon=org.klaku.Calculator\n',
   );
   await write('Documents/Letters/To the council.md', '# To the council\n\nAbout the bins on Leith Walk.\n');
   await write('Documents/Taxes 2025.ods', 'PK');

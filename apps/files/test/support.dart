@@ -1,14 +1,10 @@
-import 'package:flutter/widgets.dart';
 import 'package:klaku_files/views.dart';
-import 'package:klaku_notes/views.dart' show Note, NoteView;
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_ui/testing.dart';
 
-/// A desktop folder as the tests draw it, with one item of each kind, and
-/// [editing] the note open in its tile.
-FolderState trips({FolderLook look = FolderLook.tiles, String? editing}) => FolderState(
+/// A desktop folder as the tests draw it, with one item of each kind.
+FolderState trips({FolderLook look = FolderLook.tiles}) => FolderState(
   name: 'Trips',
-  editing: editing,
   trail: const [
     Crumb(name: 'Desktop', path: 'Documents/Desktop', folders: ['Letters', 'Recipes', 'Trips']),
   ],
@@ -22,8 +18,7 @@ FolderState trips({FolderLook look = FolderLook.tiles, String? editing}) => Fold
     ),
     TextEntry(
       name: 'Packing.md',
-      title: 'Packing',
-      excerpt: 'Passports, adapter, the good walking shoes, sun cream',
+      excerpt: '# Packing Passports, adapter, the good walking shoes, sun cream',
       modified: _ago(hours: 3),
     ),
     DocumentEntry(name: 'Tickets.pdf', detail: '2 pages', modified: _ago(days: 15)),
@@ -32,8 +27,7 @@ FolderState trips({FolderLook look = FolderLook.tiles, String? editing}) => Fold
     PictureEntry(name: 'Harbour.jpg', modified: _ago(days: 20)),
     TextEntry(
       name: 'Itinerary.md',
-      title: 'Itinerary',
-      excerpt: 'Fri: train 08:14 · Sat: Belém · Sun: Sintra if dry',
+      excerpt: '# Itinerary Fri: train 08:14 · Sat: Belém · Sun: Sintra if dry',
       modified: _ago(days: 1),
     ),
   ],
@@ -50,8 +44,7 @@ FolderState desktop() => FolderState(
   entries: [
     TextEntry(
       name: 'Groceries.md',
-      title: 'Groceries',
-      excerpt: 'Oat milk, lemons, rice, something for Friday',
+      excerpt: '# Groceries - oat milk - lemons - rice - something for Friday',
       modified: _ago(hours: 1),
     ),
     const FolderEntry(
@@ -75,7 +68,6 @@ FolderState desktop() => FolderState(
       android: 'org.example.camera/.Camera',
       swatch: KSwatchName.lilac,
     ),
-    const AppEntry(name: 'Notes.desktop', label: 'Notes', icon: KIcons.stickyNote, swatch: KSwatchName.butter),
     DocumentEntry(name: 'Lease 2026.pdf', detail: '3 pages', modified: _ago(days: 17)),
   ],
 );
@@ -102,13 +94,3 @@ const places = [
   Place(name: 'Trips', path: '~/Desktop/Trips', kind: PlaceKind.folder),
   Place(name: 'Sandisk 32 GB', path: '/run/media/sandisk', kind: PlaceKind.device, removable: true),
 ];
-
-/// The note `Packing.md` in [trips], as it is drawn while edited in its tile.
-Widget packingNote() => NoteView(
-  note: Note(id: 'packing', text: '# Packing\n\nPassports, adapter, the good walking shoes, sun cream'),
-  active: true,
-  onTextChanged: (_) {},
-  onColorChanged: (_) {},
-  onDelete: () {},
-  onClose: () {},
-);

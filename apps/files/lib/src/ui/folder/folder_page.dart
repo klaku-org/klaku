@@ -8,7 +8,6 @@ import '../../domain/entry.dart';
 import '../add/add_here_view.dart';
 import '../core/move_dialog.dart';
 import '../core/name_dialog.dart';
-import '../note/note_route.dart';
 import 'folder_view.dart';
 import 'folder_view_model.dart';
 
@@ -61,8 +60,7 @@ class _FolderPageState extends State<FolderPage> {
     if (entry is FolderEntry) {
       Navigator.of(context).push(FolderPage.route(widget.environment, _vm.store.pathOf(entry.name)));
     } else {
-      // A note opens over the folder; anything else in its app.
-      showNote(context, _vm, () => _vm.edit(entry, inTile: false));
+      _vm.open(entry);
     }
   }
 
@@ -86,10 +84,6 @@ class _FolderPageState extends State<FolderPage> {
     title: 'add here',
     builder: (sheet) => AddHereView(
       folder: _shortened(_vm.store.path ?? ''),
-      onNote: () {
-        Navigator.of(sheet).pop();
-        showNote(context, _vm, () => _vm.newNote(inTile: false));
-      },
       onFolder: () {
         Navigator.of(sheet).pop();
         showNameDialog(context, title: 'New folder', action: 'Make', initial: 'New folder', onName: _vm.newFolder);

@@ -34,8 +34,8 @@ class FilesEnvironment {
   });
 
   /// An in-memory home folder with some sample files, opened with [opener]:
-  /// nothing opens, unless a shell hosting Files has an app for it, as the
-  /// desktop's demo has Notes. For the web demo and tests.
+  /// nothing opens, unless a shell hosting Files has an app for it. For the
+  /// web demo and tests.
   static Future<FilesEnvironment> sample({Opener opener = const NoOpener()}) async {
     final fs = MemoryFileSystem();
     const home = '/home/you';

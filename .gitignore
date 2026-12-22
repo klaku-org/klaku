@@ -57,7 +57,6 @@ pubspec_overrides.yaml
 node_modules/
 site/_site/
 # The web demos, built by `npm run demo` (Flutter builds, not kept).
-site/src/notes/demo/
 site/src/calculator/demo/
 site/src/files/demo/
 site/src/keyboard/demo/

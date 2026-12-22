@@ -7,20 +7,20 @@ import 'agent_dir.dart';
 /// Dart, used by the `klaku` command and its MCP server.
 abstract final class AgentClient {
   /// The names of the listening apps: `calculator.4242` on this desktop, or
-  /// `notes.4242@<serial>` on a phone connected over USB (serial as
+  /// `files.4242@<serial>` on a phone connected over USB (serial as
   /// `adb devices` lists it). Sockets that refuse connections were left behind
   /// by apps that have exited, and are deleted.
   static Future<List<String>> apps() async => [for (final app in await _apps()) app.name];
 
   /// Sends [request] to the app matching [name] (`calculator`,
-  /// `calculator.4242`, `notes@<serial>` or `notes.4242@<serial>`) and returns
+  /// `calculator.4242`, `files@<serial>` or `files.4242@<serial>`) and returns
   /// its reply: the app and its windows' trees, or screenshots of them.
   ///
   /// Throws an [AgentFailure] if the app couldn't fulfil the request.
   static Future<Map<String, Object?>> ask(String name, Map<String, Object?> request) async {
     final apps = await _apps();
     final matches = apps.where((a) {
-      // Without its process: `notes`, or `notes@<serial>` on a phone.
+      // Without its process: `files`, or `files@<serial>` on a phone.
       final short = a.name.replaceFirst(RegExp(r'\.[\d.]+'), '');
       return name == a.name || name == short || name == short.split('@').first;
     }).toList();

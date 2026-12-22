@@ -13,13 +13,13 @@ import 'window_source.dart';
 class InventedSource implements WindowSource {
   InventedSource([List<Client>? windows]) : _clients = ValueNotifier(Clients(windows: windows ?? invented));
 
-  /// A note, a folder and a terminal; the terminal draws its own frame.
+  /// A calculator, a folder and a terminal; the terminal draws its own frame.
   static final invented = [
     Client(
       id: 1,
-      title: 'Groceries',
-      appId: 'org.klaku.Notes',
-      buffer: Size(480, 560),
+      title: 'Calculator',
+      appId: 'org.klaku.Calculator',
+      buffer: Size(340, 520),
       serverDecorated: true,
       live: false,
     ),

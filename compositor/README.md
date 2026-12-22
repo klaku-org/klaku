@@ -14,7 +14,7 @@ libraries:
 
 ```sh
 klaku-desktop-run --with foot,test     # nested in a window, hot reload attached
-klaku-desktop-run --with notes --no-attach
+klaku-desktop-run --with files --no-attach
 ```
 
 It builds the shell (`flutter build bundle`) and this crate, starts the

@@ -13,7 +13,6 @@ import 'apps/desktop.dart';
 import 'apps/files.dart';
 import 'apps/frame.dart';
 import 'apps/keyboard.dart';
-import 'apps/notes.dart';
 import 'klaku_addon.dart';
 
 /// The design system's Widgetbook: every component in every state, plus each
@@ -123,7 +122,7 @@ class KlakuWidgetbook extends StatelessWidget {
         ],
       ),
       // Each app's screens, drawn by its views from values alone.
-      WidgetbookCategory(name: 'Apps', children: [calculator, desktop, files, keyboard, notes]),
+      WidgetbookCategory(name: 'Apps', children: [calculator, desktop, files, keyboard]),
     ],
   );
 }

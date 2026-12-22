@@ -14,7 +14,7 @@ writeShellApplication {
       cat <<'EOF'
     klaku-desktop-run [--with CLIENTS] [--no-attach] [--release-rust]
 
-      --with foot,test,notes,calculator,files,...
+      --with foot,test,calculator,files,...
                      clients started on the desktop once it is up: these,
                      or any program on the PATH
       --no-attach    leave the shell running, no hot reload
@@ -101,7 +101,7 @@ writeShellApplication {
       case "$client" in
         foot) on_desktop foot ;;
         test) on_desktop "$bin/test_client" ;;
-        notes|calculator|files) klaku_app "$client" ;;
+        calculator|files) klaku_app "$client" ;;
         "") ;;
         # Anything else on the PATH: `--with gedit` in a shell that has it.
         *) if command -v "$client" >/dev/null; then on_desktop "$client"; else echo "no client called $client" >&2; fi ;;

@@ -1,12 +1,12 @@
 ---
 name: phone-deploy
-description: Builds Klaku's Android apps (Notes, Calculator, Files, Keyboard) as release builds and installs them on the phone on USB, keeping their data. Use when asked to put, load or install builds on the phone.
+description: Builds Klaku's Android apps (Calculator, Files, Keyboard) as release builds and installs them on the phone on USB, keeping their data. Use when asked to put, load or install builds on the phone.
 ---
 
 # The apps on the phone
 
 The phone keeps what the apps learned: Files' home and its tiles, the
-keyboard's words and its choice as the input method, Notes' storage
+keyboard's words and its choice as the input method, Files' storage
 permission. An install that uninstalls first loses all of it.
 
 **Never `flutter install`, or `adb uninstall`**: they wipe the app's data.
@@ -18,7 +18,7 @@ Always `adb install -r`, which replaces the app and keeps it.
    than the last change to it or to what it uses
    (`ls -l apps/*/build/app/outputs/flutter-apk/app-release.apk` against
    `git log -1 --format=%ci -- apps/<app> packages pubspec.lock`). A change
-   to `packages/` reaches every app. Unsure: build all four.
+   to `packages/` reaches every app. Unsure: build all three.
 3. Build each, from `apps/<app>`: `flutter build apk --release`.
 4. Install each: `adb install -r
    apps/<app>/build/app/outputs/flutter-apk/app-release.apk`. A signature
@@ -35,8 +35,8 @@ If an app's data was ever lost, it is put back so:
   then `adb shell ime set org.klaku.keyboard/.KeyboardService`.
 - Files as home: `adb shell cmd package set-home-activity
   org.klaku.files/.HomeActivity`.
-- Notes and Files' storage: all-files access, given from the app on first
-  start (`adb shell appops set org.klaku.<app> MANAGE_EXTERNAL_STORAGE
-  allow` on Android 11 and later; `adb shell pm grant org.klaku.<app>
+- Files' storage: all-files access, given from the app on first
+  start (`adb shell appops set org.klaku.files MANAGE_EXTERNAL_STORAGE
+  allow` on Android 11 and later; `adb shell pm grant org.klaku.files
   android.permission.READ_EXTERNAL_STORAGE` and `WRITE_EXTERNAL_STORAGE`
   before).

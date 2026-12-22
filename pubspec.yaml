@@ -13,7 +13,6 @@ workspace:
   - apps/desktop
   - apps/files
   - apps/keyboard
-  - apps/notes
   - packages/klaku_agent
   - packages/klaku_app
   - packages/klaku_ui

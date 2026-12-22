@@ -130,7 +130,7 @@
             # Node is for the website in site/ (11ty); cocogitto checks commit
             # messages and versions each app and package (cog.toml).
             nativeBuildInputs = [ flutter pkgs.nodejs pkgs.cocogitto agentCli desktopWeb ]
-              ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux ([ nixGLIntel (appRun "notes") (appRun "calculator") (appRun "keyboard") (appRun "files") ] ++ compositorInputs)
+              ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux ([ nixGLIntel (appRun "calculator") (appRun "keyboard") (appRun "files") ] ++ compositorInputs)
               # scrcpy shows the phone in a window, to watch and tap it from here.
               ++ lib.optionals withAndroid [ android.platform-tools pkgs.jdk21 pkgs.scrcpy ];
 

@@ -78,10 +78,7 @@ void main() {
   });
 
   testWidgets('what can be added', (tester) async {
-    await show(
-      tester,
-      AddHereView(folder: 'Documents/Desktop', onNote: () {}, onFolder: () {}, onApp: () {}, onFile: () {}),
-    );
+    await show(tester, AddHereView(folder: 'Documents/Desktop', onFolder: () {}, onApp: () {}, onFile: () {}));
     await expectAgentReady(tester);
   });
 
@@ -105,23 +102,5 @@ void main() {
       );
       await expectAgentReady(tester);
     }
-  });
-
-  testWidgets('a note edited in its tile', (tester) async {
-    await show(
-      tester,
-      FilesWindowView(
-        folder: trips(editing: 'Packing.md'),
-        editor: packingNote(),
-        places: places,
-        onOpen: (_) {},
-        onGo: (_) {},
-        onSearch: (_) {},
-        onLook: (_) {},
-        onClose: () {},
-      ),
-      size: const Size(1024, 680),
-    );
-    await expectAgentReady(tester);
   });
 }

@@ -56,22 +56,19 @@ final class FolderEntry extends Entry {
       FolderEntry(name: name, count: count, contents: contents, modified: modified, swatch: swatch);
 }
 
-/// A text file the user wrote: a note, a plain text file.
+/// A plain text file, such as Markdown.
 final class TextEntry extends Entry {
-  const TextEntry({required super.name, required this.excerpt, this.title, super.modified, super.swatch});
+  const TextEntry({required super.name, required this.excerpt, super.modified, super.swatch});
 
-  /// Its first heading, if it starts with one: a note's title.
-  final String? title;
-
-  /// The text after the title.
+  /// The start of its text, on one line.
   final String excerpt;
 
   @override
-  String get kind => 'Note';
+  String get kind => 'Text';
 
   @override
   TextEntry withSwatch(KSwatchName? swatch) =>
-      TextEntry(name: name, title: title, excerpt: excerpt, modified: modified, swatch: swatch);
+      TextEntry(name: name, excerpt: excerpt, modified: modified, swatch: swatch);
 }
 
 /// An image: a photo or picture.
