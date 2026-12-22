@@ -1,6 +1,6 @@
 ---
 name: phone-deploy
-description: Builds Klaku's Android apps (Calculator, Files, Keyboard) as release builds and installs them on the phone on USB, keeping their data. Use when asked to put, load or install builds on the phone.
+description: Builds Klaku's Android apps (Calculator, Connect, Files, Keyboard) as release builds and installs them on the phone on USB, keeping their data. Use when asked to put, load or install builds on the phone.
 ---
 
 # The apps on the phone
@@ -18,7 +18,8 @@ Always `adb install -r`, which replaces the app and keeps it.
    than the last change to it or to what it uses
    (`ls -l apps/*/build/app/outputs/flutter-apk/app-release.apk` against
    `git log -1 --format=%ci -- apps/<app> packages pubspec.lock`). A change
-   to `packages/` reaches every app. Unsure: build all three.
+   to `packages/` reaches every app, and one to `connectd/` reaches
+   Connect. Unsure: build all four.
 3. Build each, from `apps/<app>`: `flutter build apk --release`.
 4. Install each: `adb install -r
    apps/<app>/build/app/outputs/flutter-apk/app-release.apk`. A signature

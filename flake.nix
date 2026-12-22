@@ -151,7 +151,7 @@
             # Node is for the website in site/ (11ty); cocogitto checks commit
             # messages and versions each app and package (cog.toml).
             nativeBuildInputs = [ flutter pkgs.nodejs pkgs.cocogitto agentCli desktopWeb rust pkgs.rust-analyzer connectCli ]
-              ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux ([ nixGLIntel (appRun "calculator") (appRun "keyboard") (appRun "files") ] ++ compositorInputs)
+              ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux ([ nixGLIntel (appRun "calculator") (appRun "connect") (appRun "keyboard") (appRun "files") ] ++ compositorInputs)
               # scrcpy shows the phone in a window, to watch and tap it from here.
               # cargo-ndk builds connectd's Android library with the SDK's NDK.
               ++ lib.optionals withAndroid [ android.platform-tools pkgs.jdk21 pkgs.scrcpy pkgs.cargo-ndk ];

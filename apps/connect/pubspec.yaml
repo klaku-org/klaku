@@ -1,0 +1,28 @@
+name: klaku_connect_app
+description: "Klaku Connect: this device and the devices paired with it, which every Klaku app reaches."
+publish_to: 'none'
+
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.3
+
+# One of the apps in the Klaku workspace; see the root pubspec.
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  klaku_app: any
+  klaku_connect: any
+
+  klaku_ui: any
+  klaku_window: any
+
+dev_dependencies:
+  klaku_agent: any
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0

@@ -1,0 +1,49 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:klaku_app/klaku_app.dart';
+import 'package:klaku_connect_app/src/ui/connect_view_model.dart';
+import 'package:klaku_connect_app/src/ui/devices/devices_page.dart';
+import 'package:klaku_ui/testing.dart';
+
+import 'fake_connect.dart';
+
+/// Goldens of every screen, light and dark, in `test/screens/`.
+void main() {
+  Future<void> pump(WidgetTester tester, FakeConnect? connect) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final vm = ConnectViewModel(fakeEnvironment(connect));
+    addTearDown(vm.dispose);
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        home: DevicesPage(viewModel: vm),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testScreens('devices, then pinged, then pairing', (tester, scheme) async {
+    await pump(tester, FakeConnect(paired: [laptop, desktop]));
+    await expectScreen(tester, 'devices', scheme);
+
+    await tester.tap(find.text('laptop'));
+    await tester.pumpAndSettle();
+    await expectScreen(tester, 'pinged', scheme);
+
+    await tester.tap(find.bySemanticsIdentifier('pair'));
+    await tester.pumpAndSettle();
+    await expectScreen(tester, 'pair', scheme);
+  });
+
+  testScreens('no devices yet', (tester, scheme) async {
+    await pump(tester, FakeConnect());
+    await expectScreen(tester, 'empty', scheme);
+  });
+
+  testScreens('not running', (tester, scheme) async {
+    await pump(tester, null);
+    await expectScreen(tester, 'not_running', scheme);
+  });
+}

@@ -6,6 +6,7 @@ No accounts, local files, open source.
 | | |
 |---|---|
 | [`apps/calculator`](apps/calculator) | **Calculator**: a sum typed or tapped, worked out exactly, kept on a tape |
+| [`apps/connect`](apps/connect) | **Connect**: this device and the devices paired with it, which every app reaches |
 | [`apps/files`](apps/files) | **Files**: a file manager of tiles, and a phone's home screen |
 | [`apps/keyboard`](apps/keyboard) | **Keyboard**: an Android keyboard that suggests, corrects and learns words |
 | [`apps/desktop`](apps/desktop) | **Desktop**: the shell of a Linux desktop environment, drawn by Flutter |
@@ -25,7 +26,7 @@ The flake has everything: Flutter, Rust, the Android SDK, Node.
 ```sh
 nix develop
 flutter pub get            # anywhere: one workspace, one lockfile
-klaku-files-run            # or klaku-calculator-run
+klaku-files-run            # or klaku-calculator-run, klaku-connect-run
 klaku-desktop-run          # the desktop, nested in a window, with hot reload
 klaku-desktop-web          # the desktop in a browser, at localhost:8090, with hot reload
 flutter analyze            # the whole workspace, from the root

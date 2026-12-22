@@ -16,7 +16,7 @@ of it.
 It is done when:
 
 - a phone and a desktop pair once, from a ticket shown on one and
-  scanned or pasted on the other;
+  pasted on the other;
 - each lists the other as online, and still does after either restarts;
 - a ping from either reaches the other and reports its round trip, and
   whether it went directly or through a relay, both on one network and
@@ -41,8 +41,9 @@ It is done when:
     `stop()`, and a callback into Kotlin, `isKlakuApp(uid)`.
 - `apps/connect`, **Klaku Connect**: the Android app. A foreground service
   starts the core through JNI. Its screens are pairing (show a ticket as
-  a QR code and text, scan or paste one) and devices (each with its name,
-  whether it is online, and a Ping button).
+  a QR code and text, paste one; scanning is in
+  `apps/connect/todo.md`) and devices (each with its name,
+  whether it is online, and a ping on pressing it).
 - `packages/klaku_connect`: the Dart client. `KlakuConnect.connect(app:)`,
   `devices`, `invite`, `pair`, `open(device, protocol)`,
   `accept(protocol)`. Returns null from `connect` when no service is

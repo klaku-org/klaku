@@ -41,6 +41,8 @@ no services, so it has no Environment.
 
 - `apps/calculator`: **Klaku Calculator**, a sum typed or tapped, worked out
   exactly and kept on a tape.
+- `apps/connect`: **Klaku Connect**, which runs Klaku Connect's service on a
+  phone and shows it: the devices paired with this one, and pairing.
 - `apps/files`: **Klaku Files**, a file manager of tiles that is also a
   phone's home.
 - `apps/keyboard`: **Klaku Keyboard**, an Android keyboard that suggests,

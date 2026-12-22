@@ -13,6 +13,7 @@ monorepo_version_separator = "-"
 pre_package_bump_hooks = ["../../tool/set-version.sh {{version}}"]
 scopes = [
   "calculator",
+  "connect",
   "desktop",
   "files",
   "keyboard",
@@ -30,6 +31,9 @@ scopes = [
 
 [monorepo.packages.calculator]
 path = "apps/calculator"
+
+[monorepo.packages.connect]
+path = "apps/connect"
 
 [monorepo.packages.desktop]
 path = "apps/desktop"

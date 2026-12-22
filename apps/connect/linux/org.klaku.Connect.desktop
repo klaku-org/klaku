@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Klaku Connect
+Comment=Work out sums, and keep them on a tape
+Exec=klaku-connect-app
+Icon=org.klaku.Connect
+Terminal=false
+Categories=Network;Utility;
+Keywords=devices;pair;sync;
+StartupWMClass=org.klaku.Connect

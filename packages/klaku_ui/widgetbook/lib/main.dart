@@ -9,6 +9,7 @@ import 'package:klaku_window/klaku_window.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 import 'apps/calculator.dart';
+import 'apps/connect.dart';
 import 'apps/desktop.dart';
 import 'apps/files.dart';
 import 'apps/frame.dart';
@@ -141,7 +142,7 @@ class KlakuWidgetbook extends StatelessWidget {
         ],
       ),
       // Each app's screens, drawn by its views from values alone.
-      WidgetbookCategory(name: 'Apps', children: [calculator, desktop, files, keyboard]),
+      WidgetbookCategory(name: 'Apps', children: [calculator, connect, desktop, files, keyboard]),
     ],
   );
 }
