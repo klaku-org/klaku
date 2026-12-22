@@ -23,6 +23,9 @@ pub enum Error {
     #[error("this device has not paired with {0}")]
     UnknownDevice(DeviceId),
 
+    #[error("the stream did not open: {0}")]
+    StreamFailed(String),
+
     #[error("the ping did not come back: {0}")]
     PingFailed(String),
 

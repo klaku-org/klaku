@@ -29,8 +29,8 @@ It is done when:
 - `connectd/`: the Rust, in a Cargo workspace of its own, as `compositor/`
   is.
   - `connectd/core`, the `klaku_connectd` library: identity, endpoint,
-    pairing, the device store, the router, `ping/1`, and the local
-    socket that clients talk to. It knows nothing of Android or Flutter.
+    pairing, the device store, the router, ping, streams between apps,
+    and the local socket that clients talk to. It knows nothing of Android or Flutter.
   - `connectd/daemon`, the `klaku-connect` binary: the core as a systemd user
     service on the desktop (`klaku-connect serve`), and the POC's desktop
     interface (`klaku-connect invite | pair <ticket> | devices | ping
@@ -84,9 +84,11 @@ Each with its reason; changing one is a decision too, recorded here.
   line names it, and which carries only that stream's bytes after that.
   There is no multiplexing to write.
 - **Protocol names are Klaku's, not Iroh's.** An app names a protocol
-  (`ping/1`); the service registers it with Iroh as
-  `klaku/<app>/<protocol>`. Devices are `Device`s with an id and a name,
-  never Iroh's types, so apps stay put as Iroh's API moves.
+  (`remote/1`). Every app's streams share one Iroh protocol,
+  `klaku/stream/1`, and each begins with a header naming the app and its
+  protocol, because Iroh's router fixes the protocols it answers when it
+  starts, while apps come and go. Devices are `Device`s with an id and a
+  name, never Iroh's types, so apps stay put as Iroh's API moves.
 - **Discovery through n0's name servers, for now.** It is Iroh's `N0`
   preset, which the earlier engine already used for its hosted relays,
   and it finds a paired device again after its address changes, from

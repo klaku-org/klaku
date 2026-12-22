@@ -14,6 +14,7 @@ mod presence;
 mod relays;
 mod service;
 mod store;
+mod streams;
 
 pub use device::{Device, DeviceId, Ticket};
 pub use error::{Error, Result};
@@ -21,3 +22,4 @@ pub use identity::key_path;
 pub use ping::{Path, Ping};
 pub use relays::Relays;
 pub use service::Service;
+pub use streams::{Link, Protocol};

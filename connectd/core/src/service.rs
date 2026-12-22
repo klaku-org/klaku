@@ -7,12 +7,13 @@ use futures::stream::{self, BoxStream, StreamExt};
 use iroh::endpoint::Connection;
 use iroh::protocol::{AcceptError, ProtocolHandler, Router};
 use iroh::{Endpoint, EndpointAddr, SecretKey};
-use tokio::sync::watch;
+use tokio::sync::{mpsc, watch};
 use tokio::task::JoinHandle;
 
 use crate::pairing::{self, Introduction, Invitations};
 use crate::presence::{self, KeepingInTouch, Presence};
 use crate::store::Store;
+use crate::streams::{self, Link, Listeners, Protocol};
 use crate::{Device, DeviceId, Error, Ping, Relays, Result, Ticket, identity, ping};
 
 /// One device's connection service: its identity, the devices it has
@@ -34,6 +35,7 @@ pub struct Service {
     changed: watch::Sender<()>,
     presence: Arc<Presence>,
     invitations: Arc<Invitations>,
+    listeners: Arc<Listeners>,
     keeping_in_touch: Arc<KeepingInTouch>,
     /// Starts keeping in touch with each device as it is paired with.
     pairing_watch: JoinHandle<()>,
@@ -67,6 +69,7 @@ impl Service {
         let (changed, _) = watch::channel(());
         let presence = Presence::new(changed.clone());
         let invitations = Arc::new(Invitations::default());
+        let listeners = Arc::new(Listeners::default());
         let keeping_in_touch = Arc::new(KeepingInTouch::new(
             endpoint.clone(),
             Arc::clone(&presence),
@@ -89,6 +92,13 @@ impl Service {
                 },
             )
             .accept(
+                streams::ALPN,
+                streams::Answering {
+                    store: Arc::clone(&store),
+                    listeners: Arc::clone(&listeners),
+                },
+            )
+            .accept(
                 ping::ALPN,
                 ping::Answering {
                     store: Arc::clone(&store),
@@ -108,6 +118,7 @@ impl Service {
             changed,
             presence,
             invitations,
+            listeners,
             keeping_in_touch,
             pairing_watch,
             router,
@@ -198,6 +209,22 @@ impl Service {
     pub async fn ping(&self, device: DeviceId) -> Result<Ping> {
         let address = address_of(&self.store, device)?.ok_or(Error::UnknownDevice(device))?;
         ping::ping(&self.endpoint, device, address).await
+    }
+
+    /// Opens a stream to the app listening for `protocol` on `device`.
+    ///
+    /// The other device answers only once something is written: a stream
+    /// nobody listens for, or to a device that has not paired with this
+    /// one, is closed when it is first read.
+    pub async fn open_stream(&self, device: DeviceId, protocol: &Protocol) -> Result<Link> {
+        let address = address_of(&self.store, device)?.ok_or(Error::UnknownDevice(device))?;
+        streams::open(&self.endpoint, device, address, protocol).await
+    }
+
+    /// Listens for streams to `protocol` from paired devices, replacing
+    /// whoever listened for it before, until the receiver is dropped.
+    pub fn listen(&self, protocol: Protocol) -> mpsc::Receiver<Link> {
+        self.listeners.listen(protocol)
     }
 
     /// Stops listening and keeping in touch.

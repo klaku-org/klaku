@@ -19,6 +19,9 @@ interface is `Service` (`src/service.rs`):
 - `presence.rs`: a connection held open to each paired device, on
   `klaku/presence/1`, which is what "online" means.
 - `ping.rs`: a timed echo to a paired device, on `klaku/ping/1`.
+- `streams.rs`: streams between apps on paired devices, all on
+  `klaku/stream/1`, each opening with a header naming its app and
+  protocol.
 - `relays.rs`: n0's relays and name servers, or none for tests.
 
 Tests are Cucumber features in `core/tests/`, one runner each, between

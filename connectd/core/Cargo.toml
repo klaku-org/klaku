@@ -45,3 +45,7 @@ harness = false
 [[test]]
 name = "ping"
 harness = false
+
+[[test]]
+name = "streams"
+harness = false
