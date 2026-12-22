@@ -8,10 +8,8 @@ draws Files' folders on a phone and in a
 window, and the keyboard app's settings and words; `WindowTitle`
 (a header the window moves by, its close last), `WindowBar`,
 `ResizeFrame` and `WindowEdge`, and `AppWindow`, the
-one window of an app that has one (frameless on Linux, where its runner
-opens it undecorated), and `WindowPlatform`, where an app that
-opens many windows gets them (`PlatformWindow`), in
-`klaku_window.dart`, which runs anywhere; and
+one window of an app (frameless on Linux, where its runner opens it
+undecorated), in `klaku_window.dart`, which runs anywhere; and
 `gtk.dart`, the GTK calls behind them over `dart:ffi`, for the desktop
 alone. On Linux it is an FFI plugin too: `linux/see_through.cc` makes a
 window see-through where the compositor blurs behind it (Wayland's

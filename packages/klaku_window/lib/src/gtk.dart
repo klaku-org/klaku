@@ -1,14 +1,9 @@
 import 'dart:ffi' as ffi;
-import 'dart:io';
-import 'dart:ui';
-
-import 'package:ffi/ffi.dart';
 
 import 'window_edge.dart';
 
-/// GTK calls that Flutter doesn't make for us, on a `GtkWindow*` taken from
-/// `WindowControllerLinux.windowHandle` or from the runner via
-/// [applicationWindow].
+/// GTK calls that Flutter doesn't make for us, on the `GtkWindow*` the runner
+/// opened ([applicationWindow]).
 ///
 /// The runner has already loaded GTK into the process, so symbols are looked up
 /// in the process rather than in a library of our own.
@@ -26,18 +21,6 @@ abstract final class Gtk {
         ffi.Void Function(ffi.Pointer<ffi.Void>, ffi.Int, ffi.Int, ffi.Int, ffi.Int, ffi.Uint32),
         void Function(ffi.Pointer<ffi.Void>, int, int, int, int, int)
       >('gtk_window_begin_resize_drag');
-
-  static final _move = _lib
-      .lookupFunction<
-        ffi.Void Function(ffi.Pointer<ffi.Void>, ffi.Int, ffi.Int),
-        void Function(ffi.Pointer<ffi.Void>, int, int)
-      >('gtk_window_move');
-
-  static final _getPosition = _lib
-      .lookupFunction<
-        ffi.Void Function(ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Int>, ffi.Pointer<ffi.Int>),
-        void Function(ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Int>, ffi.Pointer<ffi.Int>)
-      >('gtk_window_get_position');
 
   static final _close = _lib
       .lookupFunction<ffi.Void Function(ffi.Pointer<ffi.Void>), void Function(ffi.Pointer<ffi.Void>)>(
@@ -82,21 +65,6 @@ abstract final class Gtk {
     return windows.cast<ffi.Pointer<ffi.Void>>().value;
   }
 
-  static void move(ffi.Pointer<ffi.Void> window, Offset position) =>
-      _move(window, position.dx.round(), position.dy.round());
-
-  static Offset position(ffi.Pointer<ffi.Void> window) {
-    final x = calloc<ffi.Int>(), y = calloc<ffi.Int>();
-    try {
-      _getPosition(window, x, y);
-      return Offset(x.value.toDouble(), y.value.toDouble());
-    } finally {
-      calloc
-        ..free(x)
-        ..free(y);
-    }
-  }
-
   /// klaku_window's own native library (`linux/see_through.cc`), bundled with
   /// the app.
   static final _own = ffi.DynamicLibrary.open('libklaku_window.so');
@@ -115,16 +83,4 @@ abstract final class Gtk {
   /// has an alpha channel, but it's filled black under the app unless the
   /// effect is applied.
   static bool seeThrough(ffi.Pointer<ffi.Void> window) => _seeThrough(window) != 0;
-
-  /// Whether GTK is using X11 (including XWayland) rather than Wayland.
-  ///
-  /// Read from the environment GTK picks its backend from. Under Wayland
-  /// `gtk_window_move` is ignored and `gtk_window_get_position` returns 0,0, so
-  /// this decides whether window positions mean anything.
-  static bool get isX11 {
-    final env = Platform.environment;
-    final backend = env['GDK_BACKEND'];
-    if (backend != null && backend.isNotEmpty) return backend.split(',').first == 'x11';
-    return (env['WAYLAND_DISPLAY'] ?? '').isEmpty;
-  }
 }
