@@ -5,6 +5,10 @@
   The alternatives: remember each device's home relay and dial through
   it, with mDNS on the local network, which tells nobody new anything
   but misses a device whose relay changed; or a name server Klaku hosts.
+  Without relays, two devices that both restart no longer find each other,
+  since each binds a new port (`core/tests/presence.feature`, `@todo`).
+  Binding the port a device last used would fix that on a network whose
+  addresses have not changed.
 - **Whether a Klaku ticket is Iroh's ticket.** Klaku's is postcard in
   upper-case base32, readable aloud and fitting a QR code's alphanumeric
   mode. Iroh's `EndpointTicket` is lower case with a kind prefix, so any
@@ -14,3 +18,8 @@
   only while every device honours it; rotating whatever it was given
   (later, a share's namespace) is enforced by the data but costs sending
   everything again. A person should be told which one they got.
+- **How often an unreachable device is dialled.** Each paired device is
+  dialled again after a pause that doubles up to a minute
+  (`core/src/presence.rs`). That is a cost in battery on a phone with
+  many devices away; whether to dial at all while the screen is off, or
+  only wait to be dialled, is untried.

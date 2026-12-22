@@ -14,7 +14,7 @@ worked around.
 Each app and package has its own version, from 0.1.0, which `cog bump
 --auto` raises from the commits that touched it since its last tag, writing
 its `CHANGELOG.md` and the version in its `pubspec.yaml` (or the
-compositor's `Cargo.toml`) and tagging it (`files-0.2.0`); see `cog.toml`.
+compositor's or `connectd`'s `Cargo.toml`) and tagging it (`files-0.2.0`); see `cog.toml`.
 
 How every app looks is in `packages/klaku_ui/README.md`, under "The
 look"; read it before changing a screen.
@@ -50,6 +50,9 @@ no services, so it has no Environment.
 - `compositor`: the desktop's **Wayland compositor**, in Rust, embedding
   the Flutter engine that draws the shell; `klaku-desktop-run` runs it
   nested, with hot reload.
+- `connectd`: **Klaku Connect**'s service, in Rust: one Iroh endpoint per
+  device, which every app shares, holding its identity, the devices it
+  is paired with and connections to them.
 - `packages/klaku_ui`: the **design system** every app draws with, on
   Flutter's widgets layer, and its Widgetbook.
 - `packages/klaku_window`: the frame a **frameless window** draws for

@@ -4,7 +4,8 @@
 # changes test that app and the Widgetbook, which shows its views; a shared
 # package's, the workspace's pubspec or lockfile, or the flake test
 # everything that could lean on them; the compositor's, or the flake's,
-# lint and test the compositor; a change to the API the compositor gives the
+# lint and test the compositor; Klaku Connect's service's (connectd/),
+# lint and test it; a change to the API the compositor gives the
 # shell (compositor/src/api.rs) generates its bridge again, failing if what
 # was staged was stale. The site alone tests nothing. Run over the working
 # tree, as it is.
@@ -23,10 +24,14 @@ fi
 
 all=(packages/klaku_agent packages/klaku_app packages/klaku_ui packages/klaku_ui/widgetbook packages/klaku_window apps/calculator apps/desktop apps/files apps/keyboard)
 compositor=0
+connectd=0
 targets=()
 while IFS= read -r path; do
   case "$path" in
     compositor/* | nix/* | flake.nix | flake.lock) compositor=1 ;;
+  esac
+  case "$path" in
+    connectd/* | flake.nix | flake.lock) connectd=1 ;;
   esac
   case "$path" in
     packages/* | pubspec.yaml | pubspec.lock | flake.nix | flake.lock)
@@ -60,6 +65,11 @@ fi
 if [ "$compositor" = 1 ]; then
   echo "pre-commit: linting and testing compositor"
   (cd compositor && cargo clippy --quiet --all-targets -- -D warnings && cargo test --quiet)
+fi
+
+if [ "$connectd" = 1 ]; then
+  echo "pre-commit: linting and testing connectd"
+  (cd connectd && cargo clippy --quiet --all-targets -- -D warnings && cargo test --quiet)
 fi
 
 [ ${#targets[@]} -eq 0 ] && exit 0

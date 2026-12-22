@@ -10,6 +10,7 @@ No accounts, local files, open source.
 | [`apps/keyboard`](apps/keyboard) | **Keyboard**: an Android keyboard that suggests, corrects and learns words |
 | [`apps/desktop`](apps/desktop) | **Desktop**: the shell of a Linux desktop environment, drawn by Flutter |
 | [`compositor`](compositor) | the desktop's Wayland compositor, in Rust, embedding the Flutter engine |
+| [`connectd`](connectd) | Klaku Connect's service, in Rust: this device's identity, its paired devices, and connections to them over Iroh |
 | [`packages/klaku_ui`](packages/klaku_ui) | the design system every app draws with, and its Widgetbook |
 | [`packages/klaku_app`](packages/klaku_app) | `KlakuApp`, every app's root; the files an app keeps |
 | [`packages/klaku_window`](packages/klaku_window) | frameless windows, and screens laid out by input and width |
@@ -32,7 +33,8 @@ flutter test               # from an app's or package's folder
 
 The shell points git at `.githooks`, whose pre-commit checks the format of
 the Dart files staged, then analyzes and tests whatever the commit touches
-(and lints and tests the compositor when it is touched).
+(and lints and tests the compositor, or Klaku Connect's service, when
+it is touched).
 
 Each app and package has a README or `CLAUDE.md` with its layout and how
 to run it, and a `todo.md` where it has open work.

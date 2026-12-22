@@ -17,6 +17,7 @@ scopes = [
   "files",
   "keyboard",
   "compositor",
+  "connectd",
   "klaku_agent",
   "klaku_app",
   "klaku_ui",
@@ -40,6 +41,10 @@ path = "apps/keyboard"
 
 [monorepo.packages.compositor]
 path = "compositor"
+pre_bump_hooks = ["../tool/set-version.sh {{version}}"]
+
+[monorepo.packages.connectd]
+path = "connectd"
 pre_bump_hooks = ["../tool/set-version.sh {{version}}"]
 
 [monorepo.packages.klaku_agent]

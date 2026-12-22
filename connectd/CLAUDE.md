@@ -1,0 +1,28 @@
+# connectd
+
+**Klaku Connect**'s service, in Rust: one Iroh endpoint per device,
+which every Klaku app on the device shares. It holds the device's key,
+the devices it has paired with and which of them are online, and hands
+each incoming connection to whatever handles its protocol. Apps never
+link Iroh; they will reach the service over a local socket. The plan,
+and what is left of it, is `plan.md`; open decisions are in `todo.md`.
+
+A Cargo workspace of its own. `core` is the `klaku_connectd` library,
+which knows nothing of Android, Flutter or the socket. Its whole
+interface is `Service` (`src/service.rs`):
+
+- `identity.rs`: the device key in the state folder, owner-only.
+- `store.rs`: the paired devices and settings, in SQLite (Diesel, with
+  `migrations/`).
+- `pairing.rs`: invitations, each a ticket with a one-time secret that
+  expires, on `klaku/pair/1`.
+- `presence.rs`: a connection held open to each paired device, on
+  `klaku/presence/1`, which is what "online" means.
+- `ping.rs`: a timed echo to a paired device, on `klaku/ping/1`.
+- `relays.rs`: n0's relays and name servers, or none for tests.
+
+Tests are Cucumber features in `core/tests/`, one runner each, between
+services on one machine with no relays. A scenario tagged `@todo`
+records a case not built yet and is skipped. Run `cargo test` and
+`cargo clippy --all-targets` here, in the flake's shell; the pre-commit
+hook runs both when `connectd/` is touched.

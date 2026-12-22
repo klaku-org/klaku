@@ -71,3 +71,6 @@ site/src/desktop/demo/
 
 # The compositor's Rust build (compositor/).
 compositor/target/
+
+# Klaku Connect's service's Rust build (connectd/).
+connectd/target/
