@@ -1,8 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
-
 import '../../domain/setup_step.dart';
+import 'keyboard.g.dart';
 
 export '../../domain/setup_step.dart';
 
@@ -22,27 +21,27 @@ abstract interface class KeyboardSetup {
   Future<void> choose();
 }
 
-/// Android's input method settings, reached over a channel to `MainActivity`.
-class AndroidKeyboardSetup implements KeyboardSetup {
-  AndroidKeyboardSetup({MethodChannel? channel})
-    : _channel = channel ?? const MethodChannel('org.klaku.keyboard/setup') {
-    _channel.setMethodCallHandler((call) async {
-      if (call.method == 'changed') _changes.add(null);
-    });
+/// Android's input method settings, reached through `MainActivity`.
+class AndroidKeyboardSetup implements KeyboardSetup, SetupFlutterApi {
+  AndroidKeyboardSetup({SetupHostApi? host}) : _host = host ?? SetupHostApi() {
+    SetupFlutterApi.setUp(this);
   }
 
-  final MethodChannel _channel;
+  final SetupHostApi _host;
   final _changes = StreamController<void>.broadcast();
 
   @override
-  Future<SetupStep> step() async => SetupStep.values.byName(await _channel.invokeMethod<String>('step') ?? 'off');
+  void changed() => _changes.add(null);
+
+  @override
+  Future<SetupStep> step() async => SetupStep.values.byName(await _host.step());
 
   @override
   Stream<void> get changes => _changes.stream;
 
   @override
-  Future<void> turnOn() => _channel.invokeMethod('turnOn');
+  Future<void> turnOn() => _host.turnOn();
 
   @override
-  Future<void> choose() => _channel.invokeMethod('choose');
+  Future<void> choose() => _host.choose();
 }

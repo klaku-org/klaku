@@ -14,7 +14,10 @@ tones held.
 `KeyboardService` (Kotlin) is the input method: it starts a Flutter
 engine of its own at `keyboardMain` in `lib/main.dart` (its root in
 `lib/keyboard.dart`'s spec), keeps it, and
-draws it in the keyboard's window; `AndroidTextInput` is its channel,
+draws it in the keyboard's window; `AndroidTextInput` is its side in
+Dart, through the calls Pigeon generates from `pigeons/keyboard.dart`
+(which the setup's `AndroidKeyboardSetup` and `MainActivity` use too;
+`dart run pigeon --input pigeons/keyboard.dart` after changing it),
 `ControllerTextInput` a field in the page, for the desktop and tests.
 Its words (not its keys' letters) are `lib/l10n`'s ARB files, English
 and German, generated into `lib/src/l10n/generated` by `flutter gen-l10n`

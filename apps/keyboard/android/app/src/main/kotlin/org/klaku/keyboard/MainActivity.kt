@@ -7,12 +7,22 @@ import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
-import io.flutter.plugin.common.MethodChannel
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 /** The app as opened from the launcher: setting the keyboard up, which
  *  only the system's own screens can do, and a field to try it in. */
-class MainActivity : FlutterActivity() {
-    private var setup: MethodChannel? = null
+class MainActivity : FlutterActivity(), SetupHostApi {
+    private var setup: SetupFlutterApi? = null
+
+    /** Where calls into Dart run, cancelled with the activity. */
+    private val scope = MainScope()
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         moveOldFiles(this)
@@ -21,31 +31,21 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        setup = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "org.klaku.keyboard/setup").apply {
-            setMethodCallHandler { call, result ->
-                when (call.method) {
-                    "step" -> result.success(step())
-                    "turnOn" -> {
-                        startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
-                        result.success(null)
-                    }
-                    "choose" -> {
-                        getSystemService(InputMethodManager::class.java).showInputMethodPicker()
-                        result.success(null)
-                    }
-                    else -> result.notImplemented()
-                }
-            }
-        }
+        SetupHostApi.setUp(flutterEngine.dartExecutor.binaryMessenger, this)
+        setup = SetupFlutterApi(flutterEngine.dartExecutor.binaryMessenger)
     }
+
+    override fun turnOn() = startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
+
+    override fun choose() = getSystemService(InputMethodManager::class.java).showInputMethodPicker()
 
     /** Back from the system's settings, or its list of keyboards closed. */
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) setup?.invokeMethod("changed", null)
+        if (hasFocus) setup?.let { api -> scope.launch { runCatching { api.changed() } } }
     }
 
-    private fun step(): String {
+    override fun step(): String {
         val id = ComponentName(this, KeyboardService::class.java).flattenToShortString()
         val enabled = getSystemService(InputMethodManager::class.java).enabledInputMethodList.any { it.id == id }
         val chosen = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD) == id

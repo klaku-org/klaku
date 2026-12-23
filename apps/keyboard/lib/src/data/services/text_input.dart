@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/field.dart';
+import 'keyboard.g.dart';
 
 /// An event from the platform about the field being typed into.
 sealed class InputEvent {
@@ -59,58 +59,57 @@ abstract interface class TextInput {
   void heightIs(double height);
 }
 
-/// The field on Android: `KeyboardService`'s input connection, over a channel.
-class AndroidTextInput implements TextInput {
-  AndroidTextInput({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('org.klaku.keyboard/input') {
-    _channel.setMethodCallHandler((call) async {
-      final arguments = (call.arguments as Map?)?.cast<String, Object?>() ?? const {};
-      final before = arguments['before'] as String? ?? '';
-      switch (call.method) {
-        case 'start':
-          _events.add(FieldStarted(_field(arguments), before));
-        case 'cursor':
-          _events.add(CursorMoved(before));
-      }
-    });
+/// The field on Android: `KeyboardService`'s input connection.
+class AndroidTextInput implements TextInput, InputFlutterApi {
+  AndroidTextInput({InputHostApi? host}) : _host = host ?? InputHostApi() {
+    InputFlutterApi.setUp(this);
     // The keyboard may have been shown before Dart was listening, the
     // engine started by the field that showed it.
-    _channel.invokeMethod('ready');
+    _host.ready();
   }
 
-  final MethodChannel _channel;
+  final InputHostApi _host;
   final _events = StreamController<InputEvent>.broadcast();
 
-  static Field _field(Map<String, Object?> arguments) => Field(
-    kind: FieldKind.values.byName(arguments['kind'] as String? ?? 'text'),
-    caps: Caps.values.byName(arguments['caps'] as String? ?? 'none'),
-    enter: Enter.values.byName(arguments['enter'] as String? ?? 'enter'),
-    suggests: arguments['suggests'] as bool? ?? true,
+  @override
+  void start(FieldInfo field, String before) => _events.add(
+    FieldStarted(
+      Field(
+        kind: FieldKind.values.byName(field.kind),
+        caps: Caps.values.byName(field.caps),
+        enter: Enter.values.byName(field.enter),
+        suggests: field.suggests,
+      ),
+      before,
+    ),
   );
+
+  @override
+  void cursor(String before) => _events.add(CursorMoved(before));
 
   @override
   Stream<InputEvent> get events => _events.stream;
 
   @override
-  Future<void> write(String text, {int replacing = 0}) =>
-      _channel.invokeMethod('write', {'text': text, 'replacing': replacing});
+  Future<void> write(String text, {int replacing = 0}) => _host.write(text, replacing);
 
   @override
-  Future<void> backspace() => _channel.invokeMethod('backspace');
+  Future<void> backspace() => _host.backspace();
 
   @override
-  Future<void> enter() => _channel.invokeMethod('enter');
+  Future<void> enter() => _host.enter();
 
   @override
-  void tap() => _channel.invokeMethod('tap');
+  void tap() => _host.tap();
 
   @override
-  void chooseKeyboard() => _channel.invokeMethod('choose');
+  void chooseKeyboard() => _host.choose();
 
   @override
-  void heightIs(double height) => _channel.invokeMethod('height', height);
+  void heightIs(double height) => _host.height(height);
 
   @override
-  Future<double> emojiVersion() async => (await _channel.invokeMethod<num>('emoji'))?.toDouble() ?? 0;
+  Future<double> emojiVersion() => _host.emojiVersion();
 }
 
 /// A field in the page itself, backed by [controller]: for trying the keyboard
