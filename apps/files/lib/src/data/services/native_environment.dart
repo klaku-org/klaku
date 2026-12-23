@@ -8,9 +8,9 @@ import 'android_storage.dart';
 import 'android_wallpaper.dart';
 import 'app_icons.dart';
 import 'environment.dart';
+import 'files_prefs.dart';
 import 'folder_files.dart';
 import 'places.dart';
-import 'settings_file.dart';
 import 'trash.dart';
 import 'udisks_ejector.dart';
 import 'xdg_opener.dart';
@@ -43,7 +43,7 @@ FilesEnvironment desktopEnvironment(KlakuPlatform platform) {
       trash: trash.files,
       media: env['USER'] == null ? null : '/run/media/${env['USER']}',
     ),
-    settings: SettingsFile(platform.folders.config.childFile('settings.json')),
+    settings: FilesPrefs.of(platform),
     opener: XdgOpener(fs),
     ejector: const UdisksEjector(),
     klaku: platform.settings,
@@ -65,7 +65,7 @@ FilesEnvironment androidEnvironment(KlakuPlatform platform, AndroidStorage stora
     files: FolderFiles(fs, androidAppOf: apps.known),
     trash: trash,
     places: XdgPlaces(fs: fs, home: home, trash: trash.files, folders: XdgPlaces.androidFolders),
-    settings: SettingsFile(platform.folders.config.childFile('settings.json')),
+    settings: FilesPrefs.of(platform),
     opener: AndroidOpener(fs: fs, files: storage, apps: apps),
     desktop: '$home/Documents/Desktop',
     apps: apps,

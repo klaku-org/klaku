@@ -4,14 +4,13 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/entry.dart';
 
+export '../../domain/look.dart' show FolderLook;
+
 /// Adds something to a folder: a folder or an app. [cell] is the empty
 /// cell (column, row) long-pressed for it, or null when started from a button.
 /// [anchor] is the widget that asked, for positioning a sheet when using a
 /// mouse.
 typedef AddHere = Future<void> Function(BuildContext anchor, (int, int)? cell);
-
-/// How a folder's items are shown: as positioned tiles, or as a list.
-enum FolderLook { tiles, list }
 
 /// A folder list's sort order: its table's columns.
 enum EntrySort { name, kind, modified }

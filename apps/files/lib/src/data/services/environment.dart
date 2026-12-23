@@ -2,11 +2,11 @@ import 'package:klaku_app/klaku_app.dart';
 
 import 'app_source.dart';
 import 'ejector.dart';
+import 'files_prefs.dart';
 import 'folder_files.dart';
 import 'opener.dart';
 import 'places.dart';
 import 'sample_home.dart';
-import 'settings_file.dart';
 import 'trash.dart';
 import 'wallpaper.dart';
 
@@ -47,7 +47,7 @@ class FilesEnvironment {
       files: FolderFiles(fs),
       trash: trash,
       places: XdgPlaces(fs: fs, home: home, trash: trash.files),
-      settings: SettingsFile(klaku.folders.config.childFile('settings.json')),
+      settings: FilesPrefs.of(klaku),
       opener: opener,
       klaku: klaku.settings,
     );
@@ -60,8 +60,8 @@ class FilesEnvironment {
   final Trash trash;
   final XdgPlaces places;
 
-  /// Settings persisted between runs.
-  final SettingsFile settings;
+  /// Settings persisted between runs, keyed by [FilesPrefs].
+  final Prefs settings;
   final Opener opener;
 
   /// Ejects removable devices.

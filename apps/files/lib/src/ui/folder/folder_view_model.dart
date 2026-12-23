@@ -5,11 +5,11 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../data/repositories/folder_store.dart';
 import '../../data/services/environment.dart';
+import '../../data/services/files_prefs.dart';
 import '../../data/services/folder_files.dart';
 import '../../data/services/trash.dart';
 import '../../domain/entry.dart';
 import '../../domain/place.dart';
-import '../../domain/settings.dart';
 import 'entries.dart';
 import 'folder_state.dart';
 
@@ -33,16 +33,19 @@ class FolderViewModel extends ChangeNotifier {
   FolderViewModel(this.environment)
     : store = FolderStore(files: environment.files, home: environment.home, named: {environment.trash.files: 'Trash'}) {
     store.addListener(notifyListeners);
+    _settingsFailures = environment.settings.failures.listen(
+      (error) => _tell(FilesNotice('Could not keep the settings: $error')),
+    );
   }
 
   final FilesEnvironment environment;
   final FolderStore store;
 
   final _notices = StreamController<FilesNotice>.broadcast();
+  late final StreamSubscription<Object> _settingsFailures;
   final _back = <String>[];
   final _forward = <String>[];
   var _places = const <Place>[];
-  var _settings = const FilesSettings();
   var _look = FolderLook.list;
   var _sortBy = EntrySort.name;
   var _ascending = true;
@@ -107,8 +110,8 @@ class FolderViewModel extends ChangeNotifier {
   /// Reads the settings and places, and opens the folder at [path], for a
   /// phone's single-folder page.
   Future<void> startAt(String path) async {
-    _settings = await environment.settings.read();
-    _look = _settings.tiles ? FolderLook.tiles : FolderLook.list;
+    await environment.settings.load();
+    _look = environment.settings.get(FilesPrefs.look);
     await Future.wait([store.open(path), _readPlaces()]);
   }
 
@@ -119,7 +122,7 @@ class FolderViewModel extends ChangeNotifier {
     final read = await environment.places.read();
     _places = [
       ...read.where((p) => !p.isDevice),
-      for (final path in _settings.kept)
+      for (final path in environment.settings.get(FilesPrefs.kept))
         if (await fs.isDirectory(path)) Place(name: fs.path.basename(path), path: path, kind: PlaceKind.folder),
       ...read.where((p) => p.isDevice),
     ];
@@ -143,36 +146,23 @@ class FolderViewModel extends ChangeNotifier {
   }
 
   /// Whether the folder at [path] is in the sidebar.
-  bool isKept(String path) => _settings.kept.contains(path);
+  bool isKept(String path) => environment.settings.get(FilesPrefs.kept).contains(path);
 
   /// Adds the folder [entry], in the open folder, to the sidebar.
   Future<void> keep(Entry entry) async {
     final path = store.pathOf(entry.name);
     if (entry is! FolderEntry || isKept(path)) return;
-    await _saveSettings(_settings.copyWith(kept: [..._settings.kept, path]));
+    environment.settings.set(FilesPrefs.kept, [...environment.settings.get(FilesPrefs.kept), path]);
     await _readPlaces();
   }
 
   /// Removes [place] from the sidebar. The folder itself isn't touched.
   Future<void> unkeep(Place place) async {
-    await _saveSettings(
-      _settings.copyWith(
-        kept: [
-          for (final p in _settings.kept)
-            if (p != place.path) p,
-        ],
-      ),
-    );
+    environment.settings.set(FilesPrefs.kept, [
+      for (final p in environment.settings.get(FilesPrefs.kept))
+        if (p != place.path) p,
+    ]);
     await _readPlaces();
-  }
-
-  Future<void> _saveSettings(FilesSettings settings) async {
-    _settings = settings;
-    try {
-      await environment.settings.write(settings);
-    } on Exception catch (e) {
-      _tell(FilesNotice('Could not keep the settings: $e'));
-    }
   }
 
   /// Opens the folder at [path], pushing the current one onto the back history.
@@ -238,7 +228,7 @@ class FolderViewModel extends ChangeNotifier {
   void showAs(FolderLook look) {
     _look = look;
     notifyListeners();
-    _saveSettings(_settings.copyWith(tiles: look == FolderLook.tiles));
+    environment.settings.set(FilesPrefs.look, look);
   }
 
   void sort(EntrySort by, bool ascending) {
@@ -346,6 +336,7 @@ class FolderViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _settingsFailures.cancel();
     store.removeListener(notifyListeners);
     store.dispose();
     _notices.close();
