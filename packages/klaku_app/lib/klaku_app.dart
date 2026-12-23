@@ -10,3 +10,4 @@ export 'src/json_file.dart';
 export 'src/platform.dart' hide klakuSettings;
 export 'src/prefs.dart';
 export 'src/settings.dart';
+export 'src/view_model.dart';

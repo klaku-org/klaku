@@ -32,6 +32,12 @@ Klaku app has that the design system does not do itself.
   Klaku's own settings, shared by every app, are a `Prefs` of
   `KlakuPrefs` on `KlakuPlatform.settings`, in `klaku/settings.json` in
   the shared config folder.
+- **Its view models and pages**: `KViewModel`, what every view model
+  shares (`start`, typed `notices`, work tracked by key with `run`, and
+  nothing told after `dispose`), and `ViewModelScope`, which builds a
+  page from its view model as it changes and shows its notices as
+  toasts: made, started and disposed by the scope, or given to it with
+  `.value` by whoever owns it.
 - **What an app keeps**: `JsonFile`, a settings or layout file read
   leniently and written atomically (`writeAtomically`), and `configHome`,
   the XDG config folder; `FolderLayout`, what a folder keeps about its
