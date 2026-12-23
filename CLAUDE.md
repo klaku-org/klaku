@@ -26,8 +26,10 @@ what each is.
 Every app's screens are split the same way. A `<screen>_view.dart` draws
 from values alone: a state (`<screen>_state.dart`, where it has many) and
 `on…` callbacks, a null one leaving its command out. A `<screen>_page.dart`
-is thin: it listens to the view model and hands the view its state and
-callbacks. Each app's `lib/views.dart` exports its views for the
+is thin: a `ViewModelScope` (`klaku_app`) over the view model, a
+`KViewModel`, handing the view its state and callbacks and showing the
+view model's notices as toasts; the scope makes, starts and disposes the
+view model, or is given it with `.value` by whoever owns it. Each app's `lib/views.dart` exports its views for the
 Widgetbook, and its `test/layering_test.dart` fails one that reaches a view
 model, a page, `data/` or the platform; the Widgetbook's `apps_test.dart`
 fails a view with no story. The steps for a new screen are the

@@ -14,9 +14,15 @@ runs it (see the root `CLAUDE.md`). A new screen, or a new state of one:
    the view's own (focus, a menu open, a field's controller where nothing
    else edits it) stays in the view. It draws with `klaku_ui` alone; a
    piece the design system lacks is added there, not made in the app.
-2. `<screen>_page.dart`: thin. A `ListenableBuilder` over the view model,
-   handing the view its state and callbacks; the platform (clipboard,
-   dialogs over services, the window) is wired here, not in the view.
+2. `<screen>_page.dart`: thin. A `ViewModelScope` (`klaku_app`) over the
+   view model, a `KViewModel`, handing the view its state and callbacks:
+   `ViewModelScope(create: …)` where the page owns the view model (it is
+   made, started and disposed with the page), `.value` where `main`, a
+   host or the page beneath owns it. Its notices, a sealed type of the
+   app's own, become toasts through `toast:`, the notice's type written on
+   its parameter. Work in progress is the view model's `run` and
+   `running`, not flags of its own. The platform (clipboard, dialogs over
+   services, the window) is wired here, not in the view.
 3. Export the view, its state and the domain types a story needs from the
    app's `lib/views.dart`. `test/layering_test.dart` fails a view that
    reaches a view model, a page, `data/` or the platform.
