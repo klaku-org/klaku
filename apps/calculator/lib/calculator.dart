@@ -13,17 +13,22 @@ export 'src/ui/calculator/calculator_view_model.dart' show CalculatorViewModel;
 
 /// The calculator's root: the app, its page, and the window it fills.
 class KlakuCalculatorApp extends StatelessWidget {
-  const KlakuCalculatorApp({required this.viewModel, this.window = const FramedWindow(), super.key});
+  const KlakuCalculatorApp({required this.viewModel, this.window = const FramedWindow(), this.platform, super.key});
 
   final CalculatorViewModel viewModel;
 
   /// The window the calculator fills. If frameless, it draws its own frame.
   final AppWindow window;
 
+  /// The platform the calculator runs on, whose window it fills. Without
+  /// one, it fills [window]. See [KlakuApp.platform].
+  final KlakuPlatform? platform;
+
   @override
   Widget build(BuildContext context) => KlakuApp(
     id: 'calculator',
     title: 'Klaku Calculator',
-    home: CalculatorPage(viewModel: viewModel, window: window),
+    platform: platform,
+    home: CalculatorPage(viewModel: viewModel, window: platform?.window ?? window),
   );
 }
