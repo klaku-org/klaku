@@ -52,8 +52,10 @@ Klaku app has that the design system does not do itself.
   the XDG config folder; `FolderLayout`, what a folder keeps about its
   files in its hidden `.layout.json` (each tile's size, colour and place),
   shared by every app that shows them and written by `FolderLayoutFile` as
-  a change to the file as it is then; `AskForAccess`, a screen asking for an access
-  until the system gives it, checked again as the app resumes.
+  a change to the file as it is then; `AskForAccess`, a gate showing
+  what it guards once the system gives an access the app needs, and until
+  then a screen asking for it, checked again as the app resumes (an
+  `AppRoot`'s `builder` puts it around every screen).
 
 Nothing is read under `flutter test`; a test gives `KlakuApp` a
 `KlakuPlatform.memory`, with an `AppearanceSource` of its own where it
