@@ -6,6 +6,7 @@ import 'package:klaku_app/klaku_app.dart';
 import 'src/data/services/environment.dart';
 import 'src/data/services/native_environment.dart'
     if (dart.library.js_interop) 'src/data/services/web_environment.dart';
+import 'src/l10n/generated/desktop_strings.dart';
 import 'src/ui/desktop/desktop_page.dart';
 import 'src/ui/desktop/desktop_view_model.dart';
 
@@ -18,6 +19,7 @@ final desktopApp = KlakuAppSpec<DesktopEnvironment>(
   title: 'Klaku Desktop',
   uses: const {Capability.windows},
   environment: nativeEnvironment,
+  strings: DesktopStrings.delegate,
   entries: {
     'main': (start) =>
         AppRoot.home(DesktopPage(viewModel: DesktopViewModel(start.environment), content: start.environment.content)),

@@ -9,6 +9,7 @@ import '../../data/services/environment.dart';
 import '../../data/services/window_source.dart';
 import '../../domain/client.dart';
 import '../../domain/desk.dart';
+import '../strings.dart';
 import 'desktop_state.dart';
 
 /// The desktop's window management: turns the compositor's reports into a
@@ -202,7 +203,7 @@ class DesktopViewModel extends KViewModel<Never> {
       description:
           'The windows on the desktop, top first, each with its program, whether it has focus, and whether it '
           'is minimized.',
-      label: (_) => 'windows',
+      label: (context) => stringsOf(context).windows,
       effect: CommandEffect.read,
       result: {
         'type': 'array',
@@ -229,7 +230,7 @@ class DesktopViewModel extends KViewModel<Never> {
     AppCommand(
       id: 'focus',
       description: 'Brings a window to the top and gives it focus, restoring it if minimized.',
-      label: (_) => 'focus',
+      label: (context) => stringsOf(context).focus,
       effect: CommandEffect.change,
       arguments: const [_window],
       run: (args) => onFocus(_windowOf(args)),
@@ -237,7 +238,7 @@ class DesktopViewModel extends KViewModel<Never> {
     AppCommand(
       id: 'close',
       description: 'Closes a window, as its close button does; its program may lose what it has not saved.',
-      label: (_) => 'Close',
+      label: (context) => KLocalizations.of(context).close,
       effect: CommandEffect.destroy,
       arguments: const [_window],
       run: (args) => onClose(_windowOf(args)),

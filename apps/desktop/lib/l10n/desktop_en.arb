@@ -1,0 +1,11 @@
+{
+  "@@locale": "en",
+  "windows": "windows",
+  "@windows": {
+    "description": "The command that lists the windows, as a person sees it named. Lowercase in English."
+  },
+  "focus": "bring to front",
+  "@focus": {
+    "description": "The command that brings a window to the top and gives it focus. Lowercase in English."
+  }
+}
