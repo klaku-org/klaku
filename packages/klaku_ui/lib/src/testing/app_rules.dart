@@ -23,6 +23,13 @@ const _platform = ['dart:io', 'dart:ffi', 'package:file/local.dart', 'package:fl
 ///   system. A line that needs one must explain why with a `// klaku:` comment
 ///   on it or the line above. `data/` and `domain/` are exempt, since they use
 ///   time for other reasons.
+/// - UI code writes no words: a word a person reads or hears is a message in
+///   the app's ARB files. A line that must write one says why with a
+///   `// klaku:` comment.
+/// - Only the services (`lib/src/data/services/`) and the views ask which
+///   platform this is (`defaultTargetPlatform`, `kIsWeb`, `Platform.`): the
+///   platform chooses the services, and a view may lay itself out for it.
+/// - No platform channel is written by hand: Pigeon generates them.
 void testAppRules({required List<String> platformFree}) {
   test('nothing above the services imports the platform', () {
     expect([
@@ -47,6 +54,60 @@ void testAppRules({required List<String> platformFree}) {
   test('what draws chooses meaning, never looks', () {
     expect(lookOffenders(Directory('lib')), isEmpty);
   });
+
+  test('UI code writes no words', () {
+    expect(wordOffenders(Directory('lib/src/ui')), isEmpty);
+  });
+
+  test('only the services and the views ask which platform this is', () {
+    expect([
+      for (final file in _dartFiles(['lib']))
+        if (!_generated(file.path) && !file.path.contains('/data/services/') && !file.path.endsWith('_view.dart'))
+          for (final (i, line) in file.readAsLinesSync().indexed)
+            if (_platformCheck.hasMatch(line) && !line.trimLeft().startsWith('//')) '${file.path}:${i + 1} $line',
+    ], isEmpty);
+  });
+
+  test('no platform channel is written by hand', () {
+    expect([
+      for (final file in _dartFiles(['lib']))
+        if (!_generated(file.path))
+          for (final (i, line) in file.readAsLinesSync().indexed)
+            if (_channel.hasMatch(line)) '${file.path}:${i + 1} $line',
+    ], isEmpty);
+  });
+}
+
+final _platformCheck = RegExp(r'\b(defaultTargetPlatform|kIsWeb)\b|\bPlatform\.');
+final _channel = RegExp(r'\b(Method|Event|BasicMessage)Channel\(');
+
+/// Whether [path] is a generated file: what Pigeon or gen-l10n wrote.
+bool _generated(String path) => path.endsWith('.g.dart') || path.contains('/l10n/generated/');
+
+/// A string literal passed where a person reads or hears it.
+final _shownWords = RegExp(
+  r"(?:Text\(|\b(?:label|title|message|placeholder|semanticLabel|tooltip|help|question|confirmLabel|reason|action|body|hint|disabledReason): )'([^']*)'",
+);
+
+/// Lines in [root]'s code that write words a person reads or hears, rather
+/// than taking them from the app's ARB files. See [testAppRules].
+List<String> wordOffenders(Directory root) {
+  final offenders = <String>[];
+  for (final file in _dartFiles([root.path])) {
+    final lines = file.readAsLinesSync();
+    for (final (i, line) in lines.indexed) {
+      final excused = line.contains('// klaku:') || (i > 0 && lines[i - 1].contains('// klaku:'));
+      if (excused || line.trimLeft().startsWith('//')) continue;
+      for (final match in _shownWords.allMatches(line)) {
+        // What is left once the values put in it are taken out.
+        final words = match[1]!.replaceAll(RegExp(r'\$\{[^}]*\}|\$\w+'), '');
+        if (RegExp(r'\p{L}', unicode: true).hasMatch(words)) {
+          offenders.add('${file.path}:${i + 1} writes words: put them in the app\'s ARB files\n    ${line.trim()}');
+        }
+      }
+    }
+  }
+  return offenders;
 }
 
 final _lookOfItsOwn = RegExp(r'^package:(flutter/(material|cupertino)\.dart|(material|cupertino)_ui)');
@@ -62,7 +123,7 @@ List<String> lookOffenders(Directory root) {
   final offenders = <String>[];
   for (final file in _dartFiles([root.path])) {
     final path = file.path;
-    if (path.contains('/data/') || path.contains('/domain/') || path.endsWith('.g.dart')) continue;
+    if (path.contains('/data/') || path.contains('/domain/') || _generated(path)) continue;
     final lines = file.readAsLinesSync();
     for (final (i, line) in lines.indexed) {
       final excused = line.contains('// klaku:') || (i > 0 && lines[i - 1].contains('// klaku:'));

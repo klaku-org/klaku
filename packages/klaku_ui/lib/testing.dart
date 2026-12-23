@@ -8,7 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-export 'src/testing/app_rules.dart' show lookOffenders, testAppRules;
+export 'src/testing/app_rules.dart' show lookOffenders, testAppRules, wordOffenders;
 export 'src/testing/strings.dart' show testStrings;
 
 /// Loads the fonts used by [KTypography] styles and [KIcons], so goldens show

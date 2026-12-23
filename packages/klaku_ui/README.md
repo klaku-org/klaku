@@ -392,9 +392,11 @@ every interactive component named for agents on the node acted on
 languages (`words_test`); and goldens of every component in light, dark,
 touch and right to left. Goldens are drawn on Linux; tests load the real
 fonts (`package:klaku_ui/testing.dart`), where `testAppRules` is too: the
-rules each app's `test/layering_test.dart` holds it to, among them no
-colour, size or duration of its own (`apps_rules_test` holds klaku_window
-to that). The test renderer draws shadows without blur, so they show as
+rules each app's `test/layering_test.dart` holds it to: views that reach
+no view model, page, data or platform; no colour, size or duration of its
+own (`apps_rules_test` holds klaku_window to that); no word written into
+its UI code rather than its ARB files; no asking which platform this is
+outside its services and views; and no platform channel written by hand. The test renderer draws shadows without blur, so they show as
 hard bands there.
 
 ## Icons
