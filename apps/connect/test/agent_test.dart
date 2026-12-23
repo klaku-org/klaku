@@ -72,4 +72,21 @@ void main() {
     await pump(tester, null);
     await expectAgentReady(tester);
   });
+
+  test('each of its commands does what it says', () async {
+    final vm = ConnectViewModel(fakeEnvironment(FakeConnect(paired: [laptop, desktop])));
+    addTearDown(vm.dispose);
+    await vm.start();
+    await expectCommands(vm.commands, {
+      'devices': {},
+      'ping': {'device': 'device:${laptop.id}'},
+      'invite': {},
+      'pair': {'ticket': goodTicket},
+      'forget': {'device': desktop.id},
+    });
+    final devices = vm.commands.firstWhere((c) => c.id == 'devices');
+    expect([for (final d in (await devices({}))! as List) (d as Map)['name']], ['laptop']);
+    final ping = vm.commands.firstWhere((c) => c.id == 'ping');
+    await expectLater(ping({'device': 'nobody'}), throwsA(isA<CommandError>()));
+  });
 }

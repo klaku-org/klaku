@@ -100,7 +100,9 @@ class DevicesView extends StatelessWidget {
                       KListRow(
                         title: Text(device.name),
                         subtitle: Text(_subtitle(device)),
-                        semanticIdentifier: 'device.${device.id.substring(0, 8)}',
+                        // What an agent passes to a command that takes a
+                        // device.
+                        semanticIdentifier: 'device:${device.id}',
                         onPressed: onOpen == null ? null : () => onOpen!(device.id),
                       ),
                   ]),

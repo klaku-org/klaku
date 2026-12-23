@@ -136,6 +136,85 @@ class ConnectViewModel extends KViewModel<String> {
     }
   }
 
+  static const _device = EntityArg('device', 'device', 'A device paired with this one.');
+  static const _ticket = StringArg('ticket', "The other device's invitation, as it shows it.");
+
+  /// [id] as an entity, named as its row shows it.
+  AppEntity _entity(DeviceRow row) => AppEntity(kind: 'device', id: row.id, name: row.name);
+
+  /// [id]'s row, or a [CommandError] if it is not paired.
+  DeviceRow _paired(String id) => device(id) ?? (throw CommandError('No device $id is paired with this one'));
+
+  @override
+  List<AppCommand> get commands => [
+    AppCommand(
+      id: 'devices',
+      description: 'The devices paired with this one, each with whether it is online and its last ping.',
+      label: (_) => 'devices',
+      effect: CommandEffect.read,
+      result: {
+        'type': 'array',
+        'items': {
+          ...AppEntity.schema('device'),
+          'properties': {
+            ...(AppEntity.schema('device')['properties']! as Map<String, Object?>),
+            'online': {'type': 'boolean'},
+            'ping': {'type': 'string'},
+          },
+        },
+      },
+      run: (_) => [
+        for (final row in devices.devices) {..._entity(row).toJson(), 'online': row.online, 'ping': ?row.ping},
+      ],
+    ),
+    AppCommand(
+      id: 'ping',
+      description: 'Pings a paired device, answering how long it took and whether directly or through a relay.',
+      label: (_) => 'Ping',
+      effect: CommandEffect.read,
+      arguments: const [_device],
+      result: const {'type': 'string'},
+      run: (args) async {
+        final id = _paired(args(_device)).id;
+        await ping(id);
+        return _pings[id];
+      },
+    ),
+    AppCommand(
+      id: 'invite',
+      description: 'Makes an invitation another device can pair with, for ten minutes, answering it.',
+      label: (_) => 'Pair',
+      effect: CommandEffect.change,
+      result: const {'type': 'string'},
+      run: (_) async {
+        await invite();
+        return _pair.ticket ?? (throw CommandError(_pair.error ?? 'The service did not answer'));
+      },
+    ),
+    AppCommand(
+      id: 'pair',
+      description: 'Pairs with the device that made an invitation, answering once it is paired.',
+      label: (_) => 'Pair',
+      effect: CommandEffect.change,
+      arguments: const [_ticket],
+      run: (args) async {
+        if (!await pairWith(args(_ticket))) throw CommandError(_pair.error ?? 'It could not pair');
+        return null;
+      },
+    ),
+    AppCommand(
+      id: 'forget',
+      description: 'Forgets a paired device, which forgets this one in turn.',
+      label: (_) => 'Forget',
+      effect: CommandEffect.destroy,
+      arguments: const [_device],
+      run: (args) async {
+        if (!await forget(_paired(args(_device)).id)) throw const CommandError('It could not be forgotten');
+        return null;
+      },
+    ),
+  ];
+
   /// Lets go of the service, if it was reached.
   Future<void> _letGo() async {
     await _watching?.cancel();
