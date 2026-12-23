@@ -26,6 +26,7 @@ class KlakuAppSpec<E> {
     required this.entries,
     this.uses = const {},
     this.commands,
+    this.strings,
     this.size,
     this.density,
     this.seeThrough = false,
@@ -50,6 +51,10 @@ class KlakuAppSpec<E> {
   /// environment, such as its settings' commands ([Prefs.commands]). A
   /// screen's own are its view model's.
   final List<AppCommand> Function(E environment)? commands;
+
+  /// The delegate of the app's own words, which `flutter gen-l10n` makes
+  /// from its `lib/l10n`.
+  final LocalizationsDelegate<Object?>? strings;
 
   /// The size a new window opens at, in logical pixels, where the app
   /// chooses it.
@@ -84,6 +89,7 @@ class KlakuAppSpec<E> {
         seeThrough: seeThrough,
         builder: builder,
         commands: commands,
+        localizationsDelegates: [?strings],
         home: home,
       ),
       AppRoutes(:final onGenerateRoute, :final navigatorKey, :final builder) => KlakuApp(
@@ -94,6 +100,7 @@ class KlakuAppSpec<E> {
         seeThrough: seeThrough,
         builder: builder,
         commands: commands,
+        localizationsDelegates: [?strings],
         onGenerateRoute: onGenerateRoute,
         navigatorKey: navigatorKey,
       ),
