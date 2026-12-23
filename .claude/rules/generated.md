@@ -1,7 +1,8 @@
 # Generated files
 
 Never edit or reformat a generated file by hand (`*.g.dart`, bindings,
-tables, a `CHANGELOG.md`). Change its source or its generator, and
+tables, the words `flutter gen-l10n` writes into `l10n/generated`, a
+`CHANGELOG.md`). Change its source or its generator, and
 generate it again. Exclude generated files when running `dart format`
 over a folder.
 

@@ -16,6 +16,7 @@ analyzer:
     - "**/macos/**"
     - "**/web/**"
     - "**/*.g.dart"
+    - "**/l10n/generated/**"
     - site/**
 
 linter:
