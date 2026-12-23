@@ -1,19 +1,21 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/entry.dart';
 import '../add/add_here_view.dart';
 import '../core/move_dialog.dart';
 import '../core/name_dialog.dart';
+import '../core/notice_toast.dart';
 import 'home_settings_view.dart';
 import 'home_view.dart';
 import 'home_view_model.dart';
 
 /// Files as a phone's home screen: [HomeView] over [viewModel]. A folder on the
 /// desktop opens as a page on top, which the Home button closes. Notices show
-/// as toasts.
+/// as toasts. The view model is made and started by whoever runs home.
 class HomePage extends StatefulWidget {
   const HomePage({required this.viewModel, super.key});
 
@@ -25,7 +27,6 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final _view = GlobalKey<HomeViewState>();
-  StreamSubscription<void>? _notices;
   StreamSubscription<void>? _toDesktop;
 
   HomeViewModel get _vm => widget.viewModel;
@@ -33,9 +34,6 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    _notices = _vm.notices.listen((n) {
-      if (mounted) showKToast(context, KToast(message: n.message, action: n.action, onAction: n.onAction));
-    });
     // Home pressed: whatever is open over home, a sheet or a dialog, closes.
     _toDesktop = _vm.toDesktop.listen((_) {
       if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
@@ -44,7 +42,6 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
-    _notices?.cancel();
     _toDesktop?.cancel();
     super.dispose();
   }
@@ -75,10 +72,10 @@ class _HomePageState extends State<HomePage> {
   Future<void> _settings() => showKSheet<void>(
     context: context,
     title: 'settings',
-    builder: (sheet) => ListenableBuilder(
-      listenable: _vm,
-      builder: (context, _) =>
-          HomeSettingsView(transparency: _vm.state.transparency, onTransparency: _vm.setTransparency),
+    builder: (sheet) => ViewModelScope.value(
+      value: _vm,
+      builder: (context, vm) =>
+          HomeSettingsView(transparency: vm.state.transparency, onTransparency: vm.setTransparency),
     ),
   );
 
@@ -90,8 +87,9 @@ class _HomePageState extends State<HomePage> {
   );
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _vm,
+  Widget build(BuildContext context) => ViewModelScope.value(
+    value: _vm,
+    toast: noticeToast,
     builder: (context, _) => HomeView(
       key: _view,
       state: _vm.state,

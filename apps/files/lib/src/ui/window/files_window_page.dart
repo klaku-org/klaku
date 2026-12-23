@@ -1,13 +1,13 @@
-import 'dart:async';
-
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
 import '../add/add_here_view.dart';
 import '../core/move_dialog.dart';
 import '../core/name_dialog.dart';
+import '../core/notice_toast.dart';
 import '../folder/folder_view_model.dart';
 import 'files_window_view.dart';
 
@@ -28,23 +28,7 @@ class FilesWindowPage extends StatefulWidget {
 }
 
 class _FilesWindowPageState extends State<FilesWindowPage> {
-  StreamSubscription<FilesNotice>? _notices;
-
   FolderViewModel get vm => widget.viewModel;
-
-  @override
-  void initState() {
-    super.initState();
-    _notices = vm.notices.listen((n) {
-      if (mounted) showKToast(context, KToast(message: n.message, action: n.action, onAction: n.onAction));
-    });
-  }
-
-  @override
-  void dispose() {
-    _notices?.cancel();
-    super.dispose();
-  }
 
   Future<void> _add(BuildContext anchor, (int, int)? cell) => showKSheet<void>(
     context: anchor,
@@ -88,9 +72,10 @@ class _FilesWindowPageState extends State<FilesWindowPage> {
       },
       child: Focus(
         autofocus: true,
-        child: ListenableBuilder(
-          listenable: vm,
-          builder: (context, _) => FilesWindowView(
+        child: ViewModelScope.value(
+          value: vm,
+          toast: noticeToast,
+          builder: (context, vm) => FilesWindowView(
             folder: vm.state,
             places: vm.places,
             onOpen: vm.open,

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../data/repositories/folder_store.dart';
@@ -28,20 +29,24 @@ class FilesNotice {
 
 /// Files' logic over one folder at a time: which folder is open and how it's
 /// shown, the back/forward history, and operations on its contents. Opens at
-/// the home folder.
-class FolderViewModel extends ChangeNotifier {
-  FolderViewModel(this.environment)
+/// [at], or the home folder. Its notices are messages for the person, as they
+/// occur.
+class FolderViewModel extends KViewModel<FilesNotice> {
+  FolderViewModel(this.environment, {this.at})
     : store = FolderStore(files: environment.files, home: environment.home, named: {environment.trash.files: 'Trash'}) {
     store.addListener(notifyListeners);
     _settingsFailures = environment.settings.failures.listen(
-      (error) => _tell(FilesNotice('Could not keep the settings: $error')),
+      (error) => tell(FilesNotice('Could not keep the settings: $error')),
     );
   }
 
   final FilesEnvironment environment;
   final FolderStore store;
 
-  final _notices = StreamController<FilesNotice>.broadcast();
+  /// The folder [start] opens, for a phone's single-folder page; the home
+  /// folder when null.
+  final String? at;
+
   late final StreamSubscription<Object> _settingsFailures;
   final _back = <String>[];
   final _forward = <String>[];
@@ -50,9 +55,6 @@ class FolderViewModel extends ChangeNotifier {
   var _sortBy = EntrySort.name;
   var _ascending = true;
   var _query = '';
-
-  /// Messages for the user, as they occur.
-  Stream<FilesNotice> get notices => _notices.stream;
 
   /// The sidebar places.
   List<Place> get places => _places;
@@ -104,8 +106,9 @@ class FolderViewModel extends ChangeNotifier {
 
   static int _byName(Entry a, Entry b) => a.name.toLowerCase().compareTo(b.name.toLowerCase());
 
-  /// Reads the settings and places, and opens the home folder.
-  Future<void> start() => startAt(environment.home);
+  /// Reads the settings and places, and opens [at], or the home folder.
+  @override
+  Future<void> start() => startAt(at ?? environment.home);
 
   /// Reads the settings and places, and opens the folder at [path], for a
   /// phone's single-folder page.
@@ -138,9 +141,9 @@ class FolderViewModel extends ChangeNotifier {
     }
     try {
       await environment.ejector.eject(place.path);
-      _tell(FilesNotice('${place.name} can be taken out'));
+      tell(FilesNotice('${place.name} can be taken out'));
     } on Exception catch (e) {
-      _tell(FilesNotice('Could not eject ${place.name}: $e'));
+      tell(FilesNotice('Could not eject ${place.name}: $e'));
     }
     await _readPlaces();
   }
@@ -206,7 +209,7 @@ class FolderViewModel extends ChangeNotifier {
     try {
       await environment.opener.open(path);
     } on Exception catch (e) {
-      _tell(FilesNotice('Could not open ${entry.name}: $e'));
+      tell(FilesNotice('Could not open ${entry.name}: $e'));
     }
   }
 
@@ -250,13 +253,13 @@ class FolderViewModel extends ChangeNotifier {
       try {
         thrown.add(await environment.trash.throwAway(store.pathOf(name)));
       } on Exception catch (e) {
-        _tell(FilesNotice('Could not move $name to the trash: $e'));
+        tell(FilesNotice('Could not move $name to the trash: $e'));
       }
     }
     await store.reload();
     if (thrown.isEmpty) return;
     final what = thrown.length == 1 ? environment.files.fs.path.basename(thrown.single.from) : '${thrown.length} items';
-    _tell(FilesNotice('$what moved to the trash', action: 'undo', onAction: () => _putBack(thrown)));
+    tell(FilesNotice('$what moved to the trash', action: 'undo', onAction: () => _putBack(thrown)));
   }
 
   /// Moves [names] into the folder at [path], with an undo. If [path] is the
@@ -268,14 +271,14 @@ class FolderViewModel extends ChangeNotifier {
     try {
       moved = await store.move(names, path);
     } on FolderFilesException catch (e) {
-      return _tell(FilesNotice(e.message));
+      return tell(FilesNotice(e.message));
     } on Exception catch (e) {
-      return _tell(FilesNotice('Could not move that: $e'));
+      return tell(FilesNotice('Could not move that: $e'));
     }
     if (moved.isEmpty) return;
     final what = moved.length == 1 ? p.basename(moved.single.$1) : '${moved.length} items';
     final where = p.equals(path, environment.home) ? 'Home' : p.basename(path);
-    _tell(FilesNotice('$what moved to $where', action: 'undo', onAction: () => _moveBack(moved)));
+    tell(FilesNotice('$what moved to $where', action: 'undo', onAction: () => _moveBack(moved)));
   }
 
   /// Moves [names] into [folder], a subfolder of the open folder.
@@ -286,7 +289,7 @@ class FolderViewModel extends ChangeNotifier {
       try {
         await environment.files.putBack(to, from);
       } on Exception catch (e) {
-        _tell(FilesNotice('$e'));
+        tell(FilesNotice('$e'));
       }
     }
     await store.reload();
@@ -314,7 +317,7 @@ class FolderViewModel extends ChangeNotifier {
       try {
         await environment.trash.putBack(t);
       } on Exception catch (e) {
-        _tell(FilesNotice('Could not put ${environment.files.fs.path.basename(t.from)} back: $e'));
+        tell(FilesNotice('Could not put ${environment.files.fs.path.basename(t.from)} back: $e'));
       }
     }
     await store.reload();
@@ -324,14 +327,10 @@ class FolderViewModel extends ChangeNotifier {
     try {
       await change();
     } on FolderFilesException catch (e) {
-      _tell(FilesNotice(e.message));
+      tell(FilesNotice(e.message));
     } on Exception catch (e) {
-      _tell(FilesNotice('That could not be done: $e'));
+      tell(FilesNotice('That could not be done: $e'));
     }
-  }
-
-  void _tell(FilesNotice notice) {
-    if (!_notices.isClosed) _notices.add(notice);
   }
 
   @override
@@ -339,7 +338,6 @@ class FolderViewModel extends ChangeNotifier {
     _settingsFailures.cancel();
     store.removeListener(notifyListeners);
     store.dispose();
-    _notices.close();
     super.dispose();
   }
 }

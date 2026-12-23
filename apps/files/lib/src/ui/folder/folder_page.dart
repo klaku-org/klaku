@@ -1,6 +1,5 @@
-import 'dart:async';
-
 import 'package:flutter/widgets.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../data/services/environment.dart';
@@ -8,6 +7,7 @@ import '../../domain/entry.dart';
 import '../add/add_here_view.dart';
 import '../core/move_dialog.dart';
 import '../core/name_dialog.dart';
+import '../core/notice_toast.dart';
 import 'folder_view.dart';
 import 'folder_view_model.dart';
 
@@ -38,23 +38,9 @@ class FolderPage extends StatefulWidget {
 }
 
 class _FolderPageState extends State<FolderPage> {
-  late final _vm = FolderViewModel(widget.environment)..startAt(widget.path);
-  StreamSubscription<FilesNotice>? _notices;
-
-  @override
-  void initState() {
-    super.initState();
-    _notices = _vm.notices.listen((n) {
-      if (mounted) showKToast(context, KToast(message: n.message, action: n.action, onAction: n.onAction));
-    });
-  }
-
-  @override
-  void dispose() {
-    _notices?.cancel();
-    _vm.dispose();
-    super.dispose();
-  }
+  /// Made, started and disposed by the scope in [build], before anything
+  /// here can be pressed.
+  late FolderViewModel _vm;
 
   void _open(Entry entry) {
     if (entry is FolderEntry) {
@@ -106,8 +92,9 @@ class _FolderPageState extends State<FolderPage> {
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _vm,
+  Widget build(BuildContext context) => ViewModelScope(
+    create: () => _vm = FolderViewModel(widget.environment, at: widget.path),
+    toast: noticeToast,
     builder: (context, _) => FolderView(
       state: _vm.state,
       onOpen: _open,

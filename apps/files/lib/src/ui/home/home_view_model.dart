@@ -15,9 +15,14 @@ import 'home_state.dart';
 /// Files as a phone's home screen: the desktop folder, handled like any folder,
 /// and the installed apps, which can be searched, launched and pinned to the
 /// desktop as files that launch them.
-class HomeViewModel extends ChangeNotifier {
+///
+/// Its notices are messages for the person, as they occur: the desktop's and
+/// home's own.
+class HomeViewModel extends KViewModel<FilesNotice> {
   HomeViewModel(this.environment) : desktop = FolderViewModel(environment), _catalog = AppCatalog(environment.apps) {
     desktop.addListener(notifyListeners);
+    _desktopNotices = desktop.notices.listen(tell);
+    environment.klaku.watch(KlakuPrefs.transparency).addListener(notifyListeners);
     _catalog.addListener(_appsChanged);
     _home = environment.homePresses.listen((_) {
       search('');
@@ -33,14 +38,10 @@ class HomeViewModel extends ChangeNotifier {
   final AppCatalog _catalog;
   late final StreamSubscription<void> _home;
   final _toDesktop = StreamController<void>.broadcast();
-  final _notices = StreamController<FilesNotice>.broadcast();
-  StreamSubscription<FilesNotice>? _desktopNotices;
+  late final StreamSubscription<FilesNotice> _desktopNotices;
   var _query = '';
   ImageProvider? _wallpaper;
   StreamSubscription<void>? _wallpaperChanges;
-
-  /// Messages for the user, as they occur: the desktop's and home's own.
-  Stream<FilesNotice> get notices => _notices.stream;
 
   /// Emits whenever home should return to the desktop: when the Home button is
   /// pressed while home is showing.
@@ -67,12 +68,11 @@ class HomeViewModel extends ChangeNotifier {
 
   /// Creates the desktop folder if missing, opens it, and reads the installed
   /// apps.
+  @override
   Future<void> start() async {
-    _desktopNotices = desktop.notices.listen(_tell);
     final path = environment.desktop!;
     await environment.files.fs.directory(path).create(recursive: true);
-    _wallpaperChanges = environment.wallpaper.changes.listen((_) => unawaited(_readWallpaper()));
-    environment.klaku.watch(KlakuPrefs.transparency).addListener(notifyListeners);
+    _wallpaperChanges ??= environment.wallpaper.changes.listen((_) => unawaited(_readWallpaper()));
     await Future.wait([desktop.startAt(path), _catalog.load(), _readWallpaper()]);
   }
 
@@ -108,7 +108,7 @@ class HomeViewModel extends ChangeNotifier {
     try {
       await environment.opener.open(desktop.store.pathOf(entry.name));
     } on Exception catch (e) {
-      _tell(FilesNotice('Could not open ${entry.name}: $e'));
+      tell(FilesNotice('Could not open ${entry.name}: $e'));
     }
   }
 
@@ -116,7 +116,7 @@ class HomeViewModel extends ChangeNotifier {
     try {
       await _catalog.launch(app);
     } on Exception catch (e) {
-      _tell(FilesNotice('Could not start ${app.label}: $e'));
+      tell(FilesNotice('Could not start ${app.label}: $e'));
     }
   }
 
@@ -124,14 +124,10 @@ class HomeViewModel extends ChangeNotifier {
   Future<void> pin(InstalledApp app) async {
     try {
       await desktop.store.newApp(DesktopFile.forAndroid(name: app.label, component: app.id));
-      _tell(FilesNotice('${app.label} is on home'));
+      tell(FilesNotice('${app.label} is on home'));
     } on Exception catch (e) {
-      _tell(FilesNotice('Could not put ${app.label} on home: $e'));
+      tell(FilesNotice('Could not put ${app.label} on home: $e'));
     }
-  }
-
-  void _tell(FilesNotice notice) {
-    if (!_notices.isClosed) _notices.add(notice);
   }
 
   @override
@@ -140,12 +136,11 @@ class HomeViewModel extends ChangeNotifier {
     desktop.dispose();
     _catalog.removeListener(_appsChanged);
     _catalog.dispose();
-    _desktopNotices?.cancel();
+    _desktopNotices.cancel();
     _home.cancel();
     _wallpaperChanges?.cancel();
     environment.klaku.watch(KlakuPrefs.transparency).removeListener(notifyListeners);
     _toDesktop.close();
-    _notices.close();
     super.dispose();
   }
 }
