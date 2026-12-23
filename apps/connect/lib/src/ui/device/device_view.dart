@@ -3,6 +3,7 @@ import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
 import '../devices/devices_state.dart';
+import '../strings.dart';
 
 /// One paired device, drawn from plain values: whether it is online, how
 /// its last ping went, and forgetting it.
@@ -37,6 +38,7 @@ class DeviceView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
     final grid = KLayoutGrid.of(context);
+    final strings = stringsOf(context);
     return ResizeFrame(
       enabled: onBeginResize != null,
       onResize: onBeginResize ?? (_) {},
@@ -58,17 +60,17 @@ class DeviceView extends StatelessWidget {
                     Semantics(
                       identifier: 'device.status',
                       child: Text(
-                        [device.online ? 'Online' : 'Offline', ?device.ping].join(' · '),
+                        deviceStatus(strings, online: device.online, ping: device.ping),
                         style: theme.typography.body,
                       ),
                     ),
                     SizedBox(height: KSpace.s16),
                     if (onPing case final onPing?)
-                      KButton(label: 'Ping', semanticIdentifier: 'ping', onPressed: onPing),
+                      KButton(label: strings.ping, semanticIdentifier: 'ping', onPressed: onPing),
                     if (onForget case final onForget?) ...[
                       SizedBox(height: KSpace.s32),
                       KButton(
-                        label: 'Forget',
+                        label: strings.forget,
                         variant: KButtonVariant.danger,
                         semanticIdentifier: 'forget',
                         onPressed: onForget,

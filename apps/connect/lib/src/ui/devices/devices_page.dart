@@ -4,6 +4,7 @@ import 'package:klaku_app/klaku_app.dart';
 import '../connect_view_model.dart';
 import '../device/device_page.dart';
 import '../pair/pair_page.dart';
+import '../strings.dart';
 import 'devices_view.dart';
 
 /// The running devices screen: draws [DevicesView] from the view model, with a
@@ -23,7 +24,12 @@ class DevicesPage extends StatelessWidget {
     final frameless = window.frameless;
     return ViewModelScope(
       create: () => viewModel,
-      toast: (context, String notice) => KToast(message: notice),
+      toast: (context, ConnectNotice notice) => KToast(
+        message: switch (notice) {
+          Forgot(:final name) => stringsOf(context).forgot(name),
+          ForgetFailed(:final name, :final detail) => stringsOf(context).couldNotForget(name, detail),
+        },
+      ),
       builder: (context, vm) => DevicesView(
         state: vm.devices,
         onPair: () => Navigator.of(context).push(PairPage.route(vm, window)),

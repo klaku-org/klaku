@@ -1,0 +1,196 @@
+{
+  "@@locale": "en",
+  "devices": "devices",
+  "@devices": {
+    "description": "The first screen's title, the devices paired with this one. Lowercase in English."
+  },
+  "pairDevice": "Pair a device",
+  "@pairDevice": {
+    "description": "Tooltip of the button that opens pairing."
+  },
+  "notRunningReason": "Klaku Connect is not running",
+  "@notRunningReason": {
+    "description": "Why pairing cannot be opened."
+  },
+  "reaching": "Reaching the service",
+  "@reaching": {
+    "description": "While the app reaches the service."
+  },
+  "notRunning": "not running",
+  "@notRunning": {
+    "description": "Title when no service answers. Lowercase in English."
+  },
+  "startService": "{service, select, byApp{The service did not start. Open the app again to try once more.} other{Start it with klaku-connect serve, or its systemd unit.}}",
+  "@startService": {
+    "description": "What to do when no service answers, by how it runs: started by the app (byApp), or a daemon.",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "tryAgain": "Try again",
+  "@tryAgain": {
+    "description": "Button that reaches the service again."
+  },
+  "thisDevice": "This device is {name}",
+  "@thisDevice": {
+    "description": "This device's name, under the title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unnamed": "unnamed",
+  "@unnamed": {
+    "description": "This device's name before it is known."
+  },
+  "noDevices": "no devices yet",
+  "@noDevices": {
+    "description": "Title when no device is paired. Lowercase in English."
+  },
+  "noDevicesMessage": "Pair another device to reach it from every Klaku app.",
+  "@noDevicesMessage": {
+    "description": "Under the title when no device is paired."
+  },
+  "online": "Online",
+  "@online": {
+    "description": "A paired device that can be reached now."
+  },
+  "offline": "Offline",
+  "@offline": {
+    "description": "A paired device that cannot be reached now."
+  },
+  "pinged": "{milliseconds} ms, {direct, select, true{direct} other{through a relay}}",
+  "@pinged": {
+    "description": "How a ping went: its round trip, and whether directly or through a relay.",
+    "placeholders": {
+      "milliseconds": {
+        "type": "String"
+      },
+      "direct": {
+        "type": "String"
+      }
+    }
+  },
+  "noAnswer": "No answer",
+  "@noAnswer": {
+    "description": "A ping that was not answered."
+  },
+  "ping": "Ping",
+  "@ping": {
+    "description": "Button that pings a paired device."
+  },
+  "forget": "Forget",
+  "@forget": {
+    "description": "Button, and command, that forgets a paired device."
+  },
+  "forgetTitle": "Forget {name}?",
+  "@forgetTitle": {
+    "description": "Asks before forgetting a paired device.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "forgetMessage": "It forgets this device too. Pairing again takes a new invitation.",
+  "@forgetMessage": {
+    "description": "What forgetting a paired device does."
+  },
+  "forgot": "{name} forgot this device",
+  "@forgot": {
+    "description": "A paired device forgot this one.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotForget": "Could not forget {name}: {detail}",
+  "@couldNotForget": {
+    "description": "Forgetting failed; detail is the service's reason, as it gives it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "scan": "scan",
+  "@scan": {
+    "description": "The scanning screen's title. Lowercase in English."
+  },
+  "pointCamera": "Point the camera at the code the other device shows.",
+  "@pointCamera": {
+    "description": "How to scan."
+  },
+  "camera": "Camera",
+  "@camera": {
+    "description": "Screen reader label of the camera's preview."
+  },
+  "cameraProblem": "{problem, select, denied{Klaku Connect may not use the camera. Allow it in the phone’s settings, or paste the invitation.} unsupported{This device has no camera to scan with. Paste the invitation.} other{The camera did not start. Paste the invitation instead.}}",
+  "@cameraProblem": {
+    "description": "Why the camera cannot scan, by its reason.",
+    "placeholders": {
+      "problem": {
+        "type": "String"
+      }
+    }
+  },
+  "pair": "pair",
+  "@pair": {
+    "description": "The pairing screen's title. Lowercase in English."
+  },
+  "showThis": "Show this to the other device, or send it the text under it.",
+  "@showThis": {
+    "description": "How to let another device pair with this one."
+  },
+  "invitation": "This device’s invitation",
+  "@invitation": {
+    "description": "Screen reader label of this device's invitation, as a code."
+  },
+  "copy": "Copy",
+  "@copy": {
+    "description": "Button that copies the invitation."
+  },
+  "copied": "Copied",
+  "@copied": {
+    "description": "Told once the invitation is copied."
+  },
+  "makingInvitation": "Making an invitation",
+  "@makingInvitation": {
+    "description": "While the invitation is made."
+  },
+  "pairWithAnother": "Pair with another device",
+  "@pairWithAnother": {
+    "description": "The field for another device's invitation."
+  },
+  "pasteInvitation": "Paste the invitation it shows.",
+  "@pasteInvitation": {
+    "description": "Under the invitation field, with no camera."
+  },
+  "pasteOrScan": "Paste the invitation it shows, or scan its code.",
+  "@pasteOrScan": {
+    "description": "Under the invitation field, with a camera."
+  },
+  "itsInvitation": "Its invitation",
+  "@itsInvitation": {
+    "description": "Placeholder of the invitation field."
+  },
+  "pairing": "Pairing…",
+  "@pairing": {
+    "description": "While pairing."
+  },
+  "pairButton": "Pair",
+  "@pairButton": {
+    "description": "Button that pairs with the invitation typed."
+  },
+  "scanCode": "Scan its code",
+  "@scanCode": {
+    "description": "Button that opens the camera."
+  }
+}

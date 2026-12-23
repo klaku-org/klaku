@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:klaku_connect_app/src/domain/ping.dart';
+import 'package:klaku_connect_app/src/domain/service.dart';
 import 'package:klaku_connect_app/src/ui/connect_view_model.dart';
 import 'package:klaku_connect_app/src/ui/devices/devices_state.dart';
 
@@ -10,7 +12,7 @@ void main() {
     addTearDown(vm.dispose);
     await vm.start();
     expect(vm.devices.status, ConnectStatus.notRunning);
-    expect(vm.devices.notRunning, contains('klaku-connect serve'));
+    expect(vm.devices.service, ServiceRun.daemon);
   });
 
   test('with one, it shows this device and the devices paired with it', () async {
@@ -41,7 +43,7 @@ void main() {
     await vm.start();
     await pumpEventQueue();
     await vm.ping(laptop.id);
-    expect(vm.devices.devices.single.ping, '4.5 ms, direct');
+    expect(vm.devices.devices.single.ping, const Pinged(Duration(microseconds: 4500), direct: true));
   });
 
   test('pairing makes an invitation, and pairs with another', () async {

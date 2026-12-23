@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:klaku_app/klaku_app.dart';
 
 import '../connect_view_model.dart';
+import '../strings.dart';
 import 'device_view.dart';
 
 /// The running page of one paired device: pings it, asks before forgetting
@@ -27,11 +28,12 @@ class _DevicePageState extends State<DevicePage> {
   bool _leaving = false;
 
   Future<void> _forget(String name) async {
+    final strings = stringsOf(context);
     final confirmed = await showKConfirm(
       context,
-      title: 'Forget $name?',
-      message: 'It forgets this device too. Pairing again takes a new invitation.',
-      confirmLabel: 'Forget',
+      title: strings.forgetTitle(name),
+      message: strings.forgetMessage,
+      confirmLabel: strings.forget,
       danger: true,
     );
     if (confirmed) await widget.viewModel.forget(widget.id);

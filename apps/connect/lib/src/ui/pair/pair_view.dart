@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
+import '../strings.dart';
 import 'pair_state.dart';
 
 /// Pairing, drawn from plain values: this device's invitation as a QR code
@@ -57,12 +58,13 @@ class _PairViewState extends State<PairView> {
     final grid = KLayoutGrid.of(context);
     final state = widget.state;
     final muted = theme.typography.bodySmall.copyWith(color: theme.colors.inkMuted);
+    final strings = stringsOf(context);
     return ResizeFrame(
       enabled: widget.onBeginResize != null,
       onResize: widget.onBeginResize ?? (_) {},
       child: KPage(
         child: AppScreen(
-          title: 'pair',
+          title: strings.pair,
           onBack: widget.onBack,
           onClose: widget.onClose,
           onDragStart: widget.onBeginMove,
@@ -75,13 +77,13 @@ class _PairViewState extends State<PairView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Show this to the other device, or send it the text under it.', style: muted),
+                    Text(strings.showThis, style: muted),
                     SizedBox(height: KSpace.s16),
                     if (state.ticket case final ticket?) ...[
                       Center(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 280),
-                          child: KQrCode(data: ticket, semanticLabel: 'This device’s invitation'),
+                          child: KQrCode(data: ticket, semanticLabel: strings.invitation),
                         ),
                       ),
                       SizedBox(height: KSpace.s16),
@@ -92,23 +94,21 @@ class _PairViewState extends State<PairView> {
                       SizedBox(height: KSpace.s8),
                       if (widget.onCopy case final onCopy?)
                         KButton(
-                          label: 'Copy',
+                          label: strings.copy,
                           icon: KIcons.copy,
                           semanticIdentifier: 'copy',
                           onPressed: () => onCopy(ticket),
                         ),
                     ] else
-                      const Center(child: KProgress(label: 'Making an invitation')),
+                      Center(child: KProgress(label: strings.makingInvitation)),
                     SizedBox(height: KSpace.s32),
                     KField(
-                      label: 'Pair with another device',
-                      help: widget.onScan == null
-                          ? 'Paste the invitation it shows.'
-                          : 'Paste the invitation it shows, or scan its code.',
+                      label: strings.pairWithAnother,
+                      help: widget.onScan == null ? strings.pasteInvitation : strings.pasteOrScan,
                       error: state.error,
                       child: KTextField(
                         controller: _theirs,
-                        placeholder: 'Its invitation',
+                        placeholder: strings.itsInvitation,
                         semanticIdentifier: 'theirs',
                         maxLines: 3,
                         minLines: 1,
@@ -121,14 +121,14 @@ class _PairViewState extends State<PairView> {
                       runSpacing: KSpace.s8,
                       children: [
                         KButton(
-                          label: state.pairing ? 'Pairing…' : 'Pair',
+                          label: state.pairing ? strings.pairing : strings.pairButton,
                           variant: KButtonVariant.primary,
                           semanticIdentifier: 'pair.go',
                           onPressed: state.pairing || widget.onPair == null ? null : _pair,
                         ),
                         if (widget.onScan case final onScan?)
                           KButton(
-                            label: 'Scan its code',
+                            label: strings.scanCode,
                             icon: KIcons.scan,
                             semanticIdentifier: 'scan',
                             onPressed: state.pairing ? null : onScan,

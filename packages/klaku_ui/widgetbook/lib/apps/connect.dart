@@ -23,7 +23,12 @@ final connect = WidgetbookFolder(
                 status: ConnectStatus.ready,
                 name: 'Pixel',
                 devices: [
-                  DeviceRow(id: 'b0b0b0b0b0', name: 'laptop', online: true, ping: '4.5 ms, direct'),
+                  DeviceRow(
+                    id: 'b0b0b0b0b0',
+                    name: 'laptop',
+                    online: true,
+                    ping: Pinged(Duration(microseconds: 4500), direct: true),
+                  ),
                   DeviceRow(id: 'c0c0c0c0c0', name: 'desktop', online: false),
                 ],
               ),
@@ -46,10 +51,7 @@ final connect = WidgetbookFolder(
           builder: (context) => framed(
             phone,
             DevicesView(
-              state: const DevicesState(
-                status: ConnectStatus.notRunning,
-                notRunning: 'Start it with klaku-connect serve, or its systemd unit.',
-              ),
+              state: const DevicesState(status: ConnectStatus.notRunning, service: ServiceRun.daemon),
               onRetry: ignore,
             ),
           ),
@@ -64,7 +66,12 @@ final connect = WidgetbookFolder(
           builder: (context) => framed(
             phone,
             const DeviceView(
-              device: DeviceRow(id: 'b0b0b0b0b0', name: 'laptop', online: true, ping: '4.5 ms, direct'),
+              device: DeviceRow(
+                id: 'b0b0b0b0b0',
+                name: 'laptop',
+                online: true,
+                ping: Pinged(Duration(microseconds: 4500), direct: true),
+              ),
               onBack: ignore,
               onPing: ignore,
               onForget: ignore,
@@ -76,7 +83,7 @@ final connect = WidgetbookFolder(
           builder: (context) => framed(
             phone,
             const DeviceView(
-              device: DeviceRow(id: 'c0c0c0c0c0', name: 'desktop', online: false, ping: 'No answer'),
+              device: DeviceRow(id: 'c0c0c0c0c0', name: 'desktop', online: false, ping: NoAnswer()),
               onBack: ignore,
               onPing: ignore,
               onForget: ignore,
@@ -127,14 +134,8 @@ final connect = WidgetbookFolder(
         ),
         WidgetbookUseCase(
           name: 'a camera that cannot be used',
-          builder: (context) => framed(
-            phone,
-            const ScanView(
-              camera: SizedBox.shrink(),
-              error: 'Klaku Connect may not use the camera. Allow it in the phone’s settings, or paste the invitation.',
-              onBack: ignore,
-            ),
-          ),
+          builder: (context) =>
+              framed(phone, const ScanView(camera: SizedBox.shrink(), error: CameraProblem.denied, onBack: ignore)),
         ),
       ],
     ),

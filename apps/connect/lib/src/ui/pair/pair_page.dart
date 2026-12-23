@@ -5,6 +5,7 @@ import 'package:klaku_app/klaku_app.dart';
 import '../../data/services/environment.dart';
 import '../connect_view_model.dart';
 import '../scan/scan_page.dart';
+import '../strings.dart';
 import 'pair_view.dart';
 
 /// The running pairing screen: makes an invitation as it opens, copies it to
@@ -33,7 +34,7 @@ class _PairPageState extends State<PairPage> {
 
   Future<void> _copy(String ticket) async {
     await Clipboard.setData(ClipboardData(text: ticket));
-    if (mounted) showKToast(context, const KToast(message: 'Copied'));
+    if (mounted) showKToast(context, KToast(message: stringsOf(context).copied));
   }
 
   Future<void> _pair(String ticket) async {

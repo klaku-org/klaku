@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+import '../../domain/ping.dart';
+import '../../domain/service.dart';
+
 /// Whether the app has reached the service.
 enum ConnectStatus { connecting, notRunning, ready }
 
@@ -10,7 +13,7 @@ class DevicesState {
     this.status = ConnectStatus.connecting,
     this.name,
     this.devices = const [],
-    this.notRunning = '',
+    this.service = ServiceRun.daemon,
   });
 
   final ConnectStatus status;
@@ -20,8 +23,9 @@ class DevicesState {
 
   final List<DeviceRow> devices;
 
-  /// What to do when no service answers.
-  final String notRunning;
+  /// How the service runs here, which says what to do when it does not
+  /// answer.
+  final ServiceRun service;
 }
 
 /// A paired device, as its row shows it.
@@ -34,6 +38,6 @@ class DeviceRow {
   final String name;
   final bool online;
 
-  /// How the last ping went, as words: "4.5 ms, direct", or why it failed.
-  final String? ping;
+  /// How the last ping went, if it was pinged.
+  final PingResult? ping;
 }

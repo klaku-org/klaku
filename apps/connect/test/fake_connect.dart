@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_connect/klaku_connect.dart';
 import 'package:klaku_connect_app/src/data/services/environment.dart';
+import 'package:klaku_connect_app/src/domain/camera.dart';
+import 'package:klaku_connect_app/src/domain/service.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 /// A service in memory: a device called [name], paired with [paired], whose
@@ -99,26 +101,23 @@ class FakeConnect implements KlakuConnect {
 
 /// An environment whose service is [connect], or none, and whose camera is
 /// [scanner], or none.
-ConnectEnvironment fakeEnvironment(FakeConnect? connect, {Scanner? scanner}) => ConnectEnvironment(
-  connect: () async => connect,
-  notRunning: 'Start it with klaku-connect serve.',
-  scanner: scanner,
-);
+ConnectEnvironment fakeEnvironment(FakeConnect? connect, {Scanner? scanner}) =>
+    ConnectEnvironment(connect: () async => connect, service: ServiceRun.daemon, scanner: scanner);
 
 /// An invitation shaped as a real one is, which [FakeConnect] pairs with.
 const goodTicket = 'GOODGOODGOODGOODGOODGOODGOODGOOD';
 
 /// A camera that reads [codes] in order as it opens, or fails with [error].
-Scanner fakeScanner({List<String> codes = const [], String? error}) =>
+Scanner fakeScanner({List<String> codes = const [], CameraProblem? error}) =>
     ({required onCode, required onError}) => _FakeCamera(codes: codes, error: error, onCode: onCode, onError: onError);
 
 class _FakeCamera extends StatefulWidget {
   const _FakeCamera({required this.codes, required this.error, required this.onCode, required this.onError});
 
   final List<String> codes;
-  final String? error;
+  final CameraProblem? error;
   final ValueChanged<String> onCode;
-  final ValueChanged<String> onError;
+  final ValueChanged<CameraProblem> onError;
 
   @override
   State<_FakeCamera> createState() => _FakeCameraState();

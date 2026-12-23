@@ -3,6 +3,7 @@ import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
 import '../../data/services/environment.dart';
+import '../../domain/camera.dart';
 import 'scan_view.dart';
 
 /// The running scanning screen: goes back with the first invitation the
@@ -24,7 +25,7 @@ class ScanPage extends StatefulWidget {
 }
 
 class _ScanPageState extends State<ScanPage> {
-  String? _error;
+  CameraProblem? _error;
   bool _read = false;
 
   /// An invitation is upper-case base32 without padding; anything else in
@@ -38,8 +39,8 @@ class _ScanPageState extends State<ScanPage> {
     Navigator.of(context).pop(code);
   }
 
-  void _onError(String message) {
-    if (mounted && message != _error) setState(() => _error = message);
+  void _onError(CameraProblem problem) {
+    if (mounted && problem != _error) setState(() => _error = problem);
   }
 
   @override

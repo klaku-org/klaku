@@ -13,6 +13,11 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
+  # The words' plurals and choices, which the code gen-l10n makes from
+  # lib/l10n uses.
+  flutter_localizations:
+    sdk: flutter
+  intl: any
 
   klaku_app: any
   klaku_connect: any
@@ -28,3 +33,7 @@ dev_dependencies:
     sdk: flutter
 
   flutter_lints: ^6.0.0
+
+flutter:
+  # The words, from l10n.yaml.
+  generate: true

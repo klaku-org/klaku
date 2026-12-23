@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_agent/testing.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_connect_app/src/data/services/environment.dart';
+import 'package:klaku_connect_app/src/domain/camera.dart';
 import 'package:klaku_connect_app/src/ui/connect_view_model.dart';
 import 'package:klaku_connect_app/src/ui/devices/devices_page.dart';
 
@@ -56,7 +57,7 @@ void main() {
   });
 
   testWidgets('a camera that cannot be used is ready for an agent', (tester) async {
-    await pump(tester, FakeConnect(), scanner: fakeScanner(error: 'The camera did not start.'));
+    await pump(tester, FakeConnect(), scanner: fakeScanner(error: CameraProblem.failed));
     await tester.tap(find.bySemanticsIdentifier('pair'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.bySemanticsIdentifier('scan'));

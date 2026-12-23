@@ -2,6 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
+import '../../domain/camera.dart';
+import '../strings.dart';
+
 /// Scanning another device's invitation, drawn from plain values: the
 /// camera's preview in a square, or why the camera cannot be used.
 class ScanView extends StatelessWidget {
@@ -19,7 +22,7 @@ class ScanView extends StatelessWidget {
   final Widget camera;
 
   /// Why the camera cannot be used, shown in its place.
-  final String? error;
+  final CameraProblem? error;
 
   final VoidCallback? onBack;
 
@@ -33,12 +36,13 @@ class ScanView extends StatelessWidget {
     final theme = KlakuTheme.of(context);
     final grid = KLayoutGrid.of(context);
     final muted = theme.typography.bodySmall.copyWith(color: theme.colors.inkMuted);
+    final strings = stringsOf(context);
     return ResizeFrame(
       enabled: onBeginResize != null,
       onResize: onBeginResize ?? (_) {},
       child: KPage(
         child: AppScreen(
-          title: 'scan',
+          title: strings.scan,
           onBack: onBack,
           onClose: onClose,
           onDragStart: onBeginMove,
@@ -51,10 +55,10 @@ class ScanView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Point the camera at the code the other device shows.', style: muted),
+                    Text(strings.pointCamera, style: muted),
                     SizedBox(height: KSpace.s16),
                     if (error case final error?)
-                      KMessage(message: error, semanticIdentifier: 'scan.error')
+                      KMessage(message: strings.cameraProblem(error.name), semanticIdentifier: 'scan.error')
                     else
                       Center(
                         child: ConstrainedBox(
@@ -62,7 +66,7 @@ class ScanView extends StatelessWidget {
                           child: AspectRatio(
                             aspectRatio: 1,
                             child: Semantics(
-                              label: 'Camera',
+                              label: strings.camera,
                               identifier: 'camera',
                               child: ClipRect(child: camera),
                             ),
