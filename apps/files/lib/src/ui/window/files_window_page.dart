@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_app/klaku_app.dart';
 
@@ -11,8 +10,8 @@ import 'files_window_view.dart';
 
 /// Files in a desktop window: draws [FilesWindowView] from the view model as it
 /// changes, sends presses to it, shows its notices as toasts, and sends window
-/// moves to [window]. Alt+← goes back, Alt+→ forward, Alt+↑ up, and F5 reloads
-/// the folder. It owns the view model it is given: it starts it, and disposes
+/// moves to [window]. Its keys are its view model's commands' (Alt+← back,
+/// Alt+→ forward, Alt+↑ up, F5 reload). It owns the view model it is given: it starts it, and disposes
 /// it when it goes.
 class FilesWindowPage extends StatefulWidget {
   const FilesWindowPage({required this.viewModel, this.window = const FramedWindow(), super.key});
@@ -62,50 +61,39 @@ class _FilesWindowPageState extends State<FilesWindowPage> {
   Widget build(BuildContext context) {
     final window = widget.window;
     final frameless = window.frameless;
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true): vm.back,
-        const SingleActivator(LogicalKeyboardKey.arrowRight, alt: true): vm.forward,
-        const SingleActivator(LogicalKeyboardKey.arrowUp, alt: true): vm.up,
-        const SingleActivator(LogicalKeyboardKey.f5): vm.store.reload,
-      },
-      child: Focus(
-        autofocus: true,
-        child: ViewModelScope(
-          create: () => vm,
-          toast: noticeToast,
-          builder: (context, vm) => FilesWindowView(
-            folder: vm.state,
-            places: vm.places,
-            onOpen: vm.open,
-            onGo: vm.go,
-            onBack: vm.canGoBack ? vm.back : null,
-            onForward: vm.canGoForward ? vm.forward : null,
-            onSearch: vm.search,
-            onLook: vm.showAs,
-            onSort: vm.sort,
-            onArrange: vm.arrange,
-            onResize: vm.resize,
-            onAdd: _add,
-            onRename: (entry) => showNameDialog(
-              context,
-              title: 'Rename',
-              action: 'Rename',
-              initial: entry.name,
-              onName: (name) => vm.rename(entry, name),
-            ),
-            onMove: _move,
-            onMoveTo: vm.moveTo,
-            onMoveInto: vm.moveInto,
-            onTrash: vm.trash,
-            onEject: vm.eject,
-            onKeep: vm.keep,
-            onUnkeep: vm.unkeep,
-            onClose: frameless ? window.close : null,
-            onBeginMove: frameless ? window.beginMove : null,
-            onBeginResize: frameless ? window.beginResize : null,
-          ),
+    return ViewModelScope(
+      create: () => vm,
+      toast: noticeToast,
+      builder: (context, vm) => FilesWindowView(
+        folder: vm.state,
+        places: vm.places,
+        onOpen: vm.open,
+        onGo: vm.go,
+        onBack: vm.canGoBack ? vm.back : null,
+        onForward: vm.canGoForward ? vm.forward : null,
+        onSearch: vm.search,
+        onLook: vm.showAs,
+        onSort: vm.sort,
+        onArrange: vm.arrange,
+        onResize: vm.resize,
+        onAdd: _add,
+        onRename: (entry) => showNameDialog(
+          context,
+          title: 'Rename',
+          action: 'Rename',
+          initial: entry.name,
+          onName: (name) => vm.rename(entry, name),
         ),
+        onMove: _move,
+        onMoveTo: vm.moveTo,
+        onMoveInto: vm.moveInto,
+        onTrash: vm.trash,
+        onEject: vm.eject,
+        onKeep: vm.keep,
+        onUnkeep: vm.unkeep,
+        onClose: frameless ? window.close : null,
+        onBeginMove: frameless ? window.beginMove : null,
+        onBeginResize: frameless ? window.beginResize : null,
       ),
     );
   }

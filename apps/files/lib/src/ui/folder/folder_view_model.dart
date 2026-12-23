@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter/widgets.dart' show SingleActivator;
 import 'package:klaku_app/klaku_app.dart';
 
 import '../../data/repositories/folder_store.dart';
@@ -379,6 +381,40 @@ class FolderViewModel extends KViewModel<FilesNotice> {
       effect: CommandEffect.change,
       arguments: const [_path],
       run: (args) => go(args(_path)),
+    ),
+    AppCommand(
+      id: 'back',
+      description: 'Goes back to the folder open before.',
+      label: (_) => 'back',
+      effect: CommandEffect.change,
+      keys: const [SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true)],
+      enabled: () => canGoBack,
+      run: (_) => back(),
+    ),
+    AppCommand(
+      id: 'forward',
+      description: 'Goes forward again, to the folder gone back from.',
+      label: (_) => 'forward',
+      effect: CommandEffect.change,
+      keys: const [SingleActivator(LogicalKeyboardKey.arrowRight, alt: true)],
+      enabled: () => canGoForward,
+      run: (_) => forward(),
+    ),
+    AppCommand(
+      id: 'up',
+      description: 'Opens the folder the open one is in.',
+      label: (_) => 'up',
+      effect: CommandEffect.change,
+      keys: const [SingleActivator(LogicalKeyboardKey.arrowUp, alt: true)],
+      run: (_) => up(),
+    ),
+    AppCommand(
+      id: 'reload',
+      description: 'Reads the open folder again.',
+      label: (_) => 'reload',
+      effect: CommandEffect.change,
+      keys: const [SingleActivator(LogicalKeyboardKey.f5)],
+      run: (_) => store.reload(),
     ),
     AppCommand(
       id: 'open',

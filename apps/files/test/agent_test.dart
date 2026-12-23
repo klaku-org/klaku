@@ -115,7 +115,11 @@ void main() {
       [...vm.commands, ...environment.settings.commands()],
       {
         'folder': {},
-        'go': {'path': desktop},
+        'back': {},
+        'forward': {},
+        'up': {},
+        'reload': {},
+        'go': {'path': '$desktop/Trips'},
         'open': {'file': 'file:Groceries.md'},
         'search': {'query': ''},
         'new_folder': {'name': 'Receipts'},
