@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:klaku_agent/klaku_agent.dart';
 
 import 'json_file.dart';
 
@@ -30,6 +31,15 @@ sealed class PrefKey<T> extends Pref {
   /// [value] as the file holds it.
   Object? encode(T value);
 
+  /// The JSON schema of [encode]'s value.
+  Map<String, Object?> get schema;
+
+  /// The argument an agent sets it with, or null where it cannot.
+  CommandArg<Object?>? get argument;
+
+  /// The value [argument] read, or a [CommandError] saying why it isn't one.
+  T fromArgument(Object? value);
+
   /// A holder of this key's value, typed by [T].
   _PrefValue<T> _holder() => _PrefValue<T>(initial);
 }
@@ -56,6 +66,15 @@ class BoolPref extends PrefKey<bool> {
 
   @override
   Object? encode(bool value) => value;
+
+  @override
+  Map<String, Object?> get schema => const {'type': 'boolean'};
+
+  @override
+  CommandArg<Object?> get argument => const BoolArg('value', 'On or off.');
+
+  @override
+  bool fromArgument(Object? value) => value! as bool;
 }
 
 /// A setting that is a line of text.
@@ -67,6 +86,15 @@ class StringPref extends PrefKey<String> {
 
   @override
   Object? encode(String value) => value;
+
+  @override
+  Map<String, Object?> get schema => const {'type': 'string'};
+
+  @override
+  CommandArg<Object?> get argument => const StringArg('value', 'The text.');
+
+  @override
+  String fromArgument(Object? value) => value! as String;
 }
 
 /// A setting that is a list of lines of text, empty by default. Blank lines
@@ -84,6 +112,19 @@ class StringsPref extends PrefKey<List<String>> {
 
   @override
   Object? encode(List<String> value) => value;
+
+  @override
+  Map<String, Object?> get schema => const {
+    'type': 'array',
+    'items': {'type': 'string'},
+  };
+
+  /// A list is changed by the app's own commands, not set whole.
+  @override
+  CommandArg<Object?>? get argument => null;
+
+  @override
+  List<String> fromArgument(Object? value) => throw CommandError('$key is not set whole');
 }
 
 /// A setting that is one of [values], stored by its name.
@@ -97,6 +138,20 @@ class ChoicePref<E extends Enum> extends PrefKey<E> {
 
   @override
   Object? encode(E value) => value.name;
+
+  @override
+  Map<String, Object?> get schema => {
+    'type': 'string',
+    'enum': [for (final value in values) value.name],
+  };
+
+  @override
+  CommandArg<Object?> get argument =>
+      StringArg('value', 'One of ${[for (final value in values) value.name].join(', ')}.');
+
+  @override
+  E fromArgument(Object? value) =>
+      values.asNameMap()[value] ?? (throw CommandError('$key is one of ${values.map((v) => v.name).join(', ')}'));
 }
 
 /// A settings file: the values of [keys] in [file], read leniently, written a
@@ -171,6 +226,30 @@ class Prefs {
 
   /// Completes once every change so far is on disk.
   Future<void> get saved => _saving;
+
+  /// Each key as commands, for agents: `setting_<key>`, which answers its
+  /// value, and where an agent can send one, `set_<key>`, which sets it.
+  List<AppCommand> commands() => [
+    for (final key in keys) ...[
+      AppCommand(
+        id: 'setting_${key.key}',
+        description: '${key.description} Answers what it is now.',
+        label: (_) => key.key,
+        effect: CommandEffect.read,
+        result: key.schema,
+        run: (_) => key.encode(get(key)),
+      ),
+      if (key.argument case final argument?)
+        AppCommand(
+          id: 'set_${key.key}',
+          description: 'Sets this setting: ${key.description}',
+          label: (_) => key.key,
+          effect: CommandEffect.change,
+          arguments: [argument],
+          run: (args) => set(key, key.fromArgument(args(argument))),
+        ),
+    ],
+  ];
 
   /// Stops following the file, once every change so far is on disk.
   Future<void> close() async {

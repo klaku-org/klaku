@@ -47,6 +47,12 @@ Klaku app has that the design system does not do itself.
   page from its view model as it changes and shows its notices as
   toasts: made, started and disposed by the scope, or given to it with
   `.value` by whoever owns it.
+- **What it can do, by name**: `klaku_agent`'s commands, re-exported.
+  A view model's `commands` are there while its `ViewModelScope` is,
+  their keys bound; the app's own come from its spec, and every settings
+  key is a command (`Prefs.commands`: `setting_<key>`, `set_<key>`),
+  Klaku's own among every app's. An agent's call to one that destroys
+  waits for the person to agree (`agentAsks`).
 - **What an app keeps**: `JsonFile`, a settings or layout file read
   leniently and written atomically (`writeAtomically`), and `configHome`,
   the XDG config folder; `FolderLayout`, what a folder keeps about its

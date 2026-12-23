@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:klaku_agent/klaku_agent.dart';
 import 'package:klaku_ui/klaku_ui.dart';
+
+import 'agent_confirm.dart';
 
 /// A screen's logic and state, which its page draws as it changes: what every
 /// Klaku view model shares.
@@ -23,6 +26,10 @@ abstract class KViewModel<N> extends ChangeNotifier {
 
   /// Messages for the person, as they occur.
   Stream<N> get notices => _notices.stream;
+
+  /// What the screen can do, by name, for its person's keys and for agents,
+  /// while its [ViewModelScope] is mounted.
+  List<AppCommand> get commands => const [];
 
   /// Whether [dispose] has been called.
   @protected
@@ -72,7 +79,9 @@ abstract class KViewModel<N> extends ChangeNotifier {
 }
 
 /// Builds a screen from its view model, drawn again as it changes, and shows
-/// its notices as toasts.
+/// its notices as toasts. While mounted, its view model's commands can be
+/// done: by their keys, and by agents (an agent's call to one that destroys
+/// asks the person first).
 ///
 /// With [ViewModelScope.new], the scope makes the view model, starts it, and
 /// disposes it when the scope goes. With [ViewModelScope.value], the view
@@ -114,7 +123,14 @@ class _ViewModelScopeState<VM extends KViewModel<N>, N> extends State<ViewModelS
     _viewModel = widget.create?.call() ?? widget.value!;
     if (_owns) unawaited(_viewModel.start());
     _listen();
+    _register();
   }
+
+  void _register() => CommandRegistry.instance.add(
+    this,
+    _viewModel.commands,
+    confirm: (command) async => mounted && await confirmForAgent(context, command),
+  );
 
   @override
   void didUpdateWidget(ViewModelScope<VM, N> oldWidget) {
@@ -123,6 +139,8 @@ class _ViewModelScopeState<VM extends KViewModel<N>, N> extends State<ViewModelS
       _viewModel = widget.value!;
       _notices?.cancel();
       _listen();
+      CommandRegistry.instance.remove(this);
+      _register();
     }
   }
 
@@ -136,11 +154,29 @@ class _ViewModelScopeState<VM extends KViewModel<N>, N> extends State<ViewModelS
   @override
   void dispose() {
     _notices?.cancel();
+    CommandRegistry.instance.remove(this);
     if (_owns) _viewModel.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) =>
-      ListenableBuilder(listenable: _viewModel, builder: (context, _) => widget.builder(context, _viewModel));
+  Widget build(BuildContext context) {
+    final screen = ListenableBuilder(
+      listenable: _viewModel,
+      builder: (context, _) => widget.builder(context, _viewModel),
+    );
+    final keys = {
+      for (final command in _viewModel.commands)
+        for (final key in command.keys)
+          key: () {
+            // A key does nothing where the command cannot be done now.
+            if (command.isEnabled) command(const {}).ignore();
+          },
+    };
+    if (keys.isEmpty) return screen;
+    return CallbackShortcuts(
+      bindings: keys,
+      child: Focus(autofocus: true, child: screen),
+    );
+  }
 }

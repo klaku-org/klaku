@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:klaku_agent/klaku_agent.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
@@ -24,6 +25,7 @@ class KlakuAppSpec<E> {
     required this.environment,
     required this.entries,
     this.uses = const {},
+    this.commands,
     this.size,
     this.density,
     this.seeThrough = false,
@@ -43,6 +45,11 @@ class KlakuAppSpec<E> {
   /// What the app needs beyond what every app gets from its platform. See
   /// [Capability].
   final Set<Capability> uses;
+
+  /// What the app can do whatever screen is open, by name, made from its
+  /// environment, such as its settings' commands ([Prefs.commands]). A
+  /// screen's own are its view model's.
+  final List<AppCommand> Function(E environment)? commands;
 
   /// The size a new window opens at, in logical pixels, where the app
   /// chooses it.
@@ -67,6 +74,7 @@ class KlakuAppSpec<E> {
   Widget app(KlakuPlatform platform, E environment, {String entry = 'main', KDensity? density}) {
     final root = entries[entry];
     if (root == null) throw ArgumentError.value(entry, 'entry', '$id has no such entry');
+    final commands = this.commands?.call(environment) ?? const [];
     return switch (root(AppStart(platform: platform, environment: environment))) {
       AppHome(:final home, :final builder) => KlakuApp(
         id: id,
@@ -75,6 +83,7 @@ class KlakuAppSpec<E> {
         density: density ?? this.density,
         seeThrough: seeThrough,
         builder: builder,
+        commands: commands,
         home: home,
       ),
       AppRoutes(:final onGenerateRoute, :final navigatorKey, :final builder) => KlakuApp(
@@ -84,6 +93,7 @@ class KlakuAppSpec<E> {
         density: density ?? this.density,
         seeThrough: seeThrough,
         builder: builder,
+        commands: commands,
         onGenerateRoute: onGenerateRoute,
         navigatorKey: navigatorKey,
       ),

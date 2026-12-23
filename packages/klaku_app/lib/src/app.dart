@@ -5,6 +5,7 @@ import 'package:klaku_agent/klaku_agent.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
+import 'agent_confirm.dart';
 import 'appearance.dart';
 import 'platform.dart';
 import 'settings.dart';
@@ -33,6 +34,7 @@ class KlakuApp extends StatefulWidget {
     this.localizationsDelegates,
     this.supportedLocales = KLocalizations.supportedLocales,
     this.platform,
+    this.commands = const [],
     super.key,
   });
 
@@ -80,6 +82,10 @@ class KlakuApp extends StatefulWidget {
   /// in memory.
   final KlakuPlatform? platform;
 
+  /// What the app can do whatever screen is open, by name, for agents; and
+  /// Klaku's settings, as commands, besides.
+  final List<AppCommand> commands;
+
   @override
   State<KlakuApp> createState() => _KlakuAppState();
 }
@@ -108,7 +114,18 @@ class _KlakuAppState extends State<KlakuApp> {
     // Once a process, whatever is built again.
     KlakuAgent.listen(widget.id);
     _watch();
+    CommandRegistry.instance.add(
+      this,
+      [...widget.commands, ..._platform.settings.commands()],
+      confirm: (command) async {
+        // Under the navigator, where a dialog can open.
+        final context = _navigator.currentState?.overlay?.context;
+        return context != null && await confirmForAgent(context, command);
+      },
+    );
   }
+
+  late final _navigator = widget.navigatorKey ?? GlobalKey<NavigatorState>();
 
   @override
   void didUpdateWidget(KlakuApp oldWidget) {
@@ -128,6 +145,7 @@ class _KlakuAppState extends State<KlakuApp> {
   @override
   void dispose() {
     _watching?.cancel();
+    CommandRegistry.instance.remove(this);
     super.dispose();
   }
 
@@ -148,7 +166,7 @@ class _KlakuAppState extends State<KlakuApp> {
     transparency: transparency,
     seeThrough: _seeThrough,
     builder: widget.builder,
-    navigatorKey: widget.navigatorKey,
+    navigatorKey: _navigator,
     onGenerateRoute: widget.onGenerateRoute,
     locale: widget.locale,
     localizationsDelegates: widget.localizationsDelegates,

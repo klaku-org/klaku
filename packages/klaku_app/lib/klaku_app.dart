@@ -3,6 +3,19 @@
 /// imports one library, the design system and the window it draws in.
 library;
 
+export 'package:klaku_agent/klaku_agent.dart'
+    show
+        AppCommand,
+        AppEntity,
+        Argument,
+        BoolArg,
+        CommandArg,
+        CommandArgs,
+        CommandEffect,
+        CommandError,
+        EntityArg,
+        IntArg,
+        StringArg;
 export 'package:klaku_ui/klaku_ui.dart';
 export 'package:klaku_window/klaku_window.dart';
 
