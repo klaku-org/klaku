@@ -36,24 +36,40 @@ class Incomplete extends Evaluation {
   String toString() => 'Incomplete()';
 }
 
+/// Why a sum has no result.
+enum InvalidReason {
+  notASum('Not a sum'),
+  divisionByZero("Can't divide by zero"),
+  unfinished('Not finished');
+
+  const InvalidReason(this.message);
+
+  /// In English, for agents.
+  final String message;
+}
+
 /// A sum with no result. [message] explains why, for display.
 @immutable
 class Invalid extends Evaluation {
-  const Invalid(this.message);
+  const Invalid(this.reason);
 
-  final String message;
+  final InvalidReason reason;
 
-  static const notASum = Invalid('Not a sum');
-  static const divisionByZero = Invalid("Can't divide by zero");
+  /// Why, in English, for agents; a person reads it in their language.
+  String get message => reason.message;
 
-  @override
-  bool operator ==(Object other) => other is Invalid && other.message == message;
-
-  @override
-  int get hashCode => message.hashCode;
+  static const notASum = Invalid(InvalidReason.notASum);
+  static const divisionByZero = Invalid(InvalidReason.divisionByZero);
+  static const unfinished = Invalid(InvalidReason.unfinished);
 
   @override
-  String toString() => 'Invalid($message)';
+  bool operator ==(Object other) => other is Invalid && other.reason == reason;
+
+  @override
+  int get hashCode => reason.hashCode;
+
+  @override
+  String toString() => 'Invalid(${reason.name})';
 }
 
 /// Evaluates [source]: numbers with `+ − × ÷`, `%`, brackets and signs (ASCII

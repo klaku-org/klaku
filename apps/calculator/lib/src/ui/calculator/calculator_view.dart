@@ -5,6 +5,7 @@ import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
 import '../../domain/number_format.dart';
+import '../strings.dart';
 import 'calculator_state.dart';
 
 /// The calculator's only screen, drawn from [state] alone: a display above the
@@ -91,6 +92,7 @@ class _CalculatorViewState extends State<CalculatorView> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = stringsOf(context);
     final view = widget;
     final state = view.state;
     return ResizeFrame(
@@ -109,18 +111,23 @@ class _CalculatorViewState extends State<CalculatorView> {
                 const Spacer(),
                 KIconButton(
                   icon: KIcons.copy,
-                  tooltip: 'Copy answer',
+                  tooltip: strings.copyAnswer,
                   semanticIdentifier: 'copy-answer',
                   onPressed: state.answer == null ? null : view.onCopy,
                 ),
                 KIconButton(
                   icon: KIcons.trash,
-                  tooltip: 'Clear tape',
+                  tooltip: strings.clearTape,
                   semanticIdentifier: 'clear-tape',
                   onPressed: state.tape.isEmpty ? null : view.onClearTape,
                 ),
                 if (view.onClose case final onClose?)
-                  KIconButton(icon: KIcons.x, tooltip: 'Close', semanticIdentifier: 'close', onPressed: onClose),
+                  KIconButton(
+                    icon: KIcons.x,
+                    tooltip: KLocalizations.of(context).close,
+                    semanticIdentifier: 'close',
+                    onPressed: onClose,
+                  ),
               ],
             ),
             Expanded(
@@ -147,6 +154,7 @@ class _Display extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = stringsOf(context);
     final state = view.state;
     final theme = KlakuTheme.of(context);
     final colors = theme.colors;
@@ -159,7 +167,7 @@ class _Display extends StatelessWidget {
 
     final Widget answer;
     if (state.error case final error?) {
-      answer = Text(error.message, style: typography.title.copyWith(color: colors.dangerInk));
+      answer = Text(strings.invalid(error.reason.name), style: typography.title.copyWith(color: colors.dangerInk));
     } else {
       final value = state.answer;
       answer = Text(
@@ -191,7 +199,7 @@ class _Display extends StatelessWidget {
               variant: KTextFieldVariant.bare,
               autofocus: !kIsWeb,
               textAlign: TextAlign.end,
-              semanticLabel: 'Sum',
+              semanticLabel: strings.sum,
               semanticIdentifier: 'sum',
               style: typography.title.copyWith(color: colors.inkMuted, fontFeatures: _figures),
               inputFormatters: [?view.formatter],
@@ -267,7 +275,7 @@ class _TapeLine extends StatelessWidget {
     return KSurface(
       onPressed: onPressed,
       enlargeHitArea: false,
-      semanticLabel: '${entry.sum} = $answer',
+      semanticLabel: stringsOf(context).tapeEntry(entry.sum, answer),
       semanticIdentifier: 'tape.$number',
       focusInset: true,
       borderRadius: BorderRadius.zero,
@@ -304,17 +312,22 @@ class _Keypad extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KlakuTheme.of(context);
 
+    final strings = stringsOf(context);
+
+    // A key is identified by [id], the same in every language, and read out
+    // by [name], or its own label.
     KKey key(
       String label,
       VoidCallback onPressed, {
       KKeyKind kind = KKeyKind.function,
+      String? id,
       String? name,
       IconData? icon,
       VoidCallback? onHeld,
     }) {
       return KKey(
         label: name ?? label,
-        semanticIdentifier: 'key.${(name ?? label).toLowerCase().replaceAll(' ', '-')}',
+        semanticIdentifier: 'key.${id ?? label}',
         kind: kind,
         onPressed: onPressed,
         onHeld: onHeld,
@@ -326,10 +339,18 @@ class _Keypad extends StatelessWidget {
     // once it is empty, for the answer left up: one key, where two would
     // crowd the keypad.
     final clearKey = view.state.sum.isEmpty
-        ? key('C', view.onClear, name: 'Clear')
-        : key('C', view.onBackspace, name: 'Backspace', icon: KIcons.delete, onHeld: view.onClear);
+        ? key('C', view.onClear, id: 'clear', name: strings.keyClear)
+        : key(
+            'C',
+            view.onBackspace,
+            id: 'backspace',
+            name: strings.keyBackspace,
+            icon: KIcons.delete,
+            onHeld: view.onClear,
+          );
     KKey digit(String d) => key(d, () => view.onInsert(d), kind: KKeyKind.character);
-    KKey op(String o, String name) => key(o, () => view.onInsert(o), kind: KKeyKind.tinted, name: name);
+    KKey op(String o, String id, String name) =>
+        key(o, () => view.onInsert(o), kind: KKeyKind.tinted, id: id, name: name);
 
     final keyHeight = theme.density == KDensity.compact ? KSpace.s48 : KSpace.s48 + KSpace.s16;
     return Padding(
@@ -340,18 +361,18 @@ class _Keypad extends StatelessWidget {
         rows: [
           [
             clearKey,
-            key('( )', view.onBracket, name: 'Bracket'),
-            key('%', () => view.onInsert('%'), name: 'Percent'),
-            op('÷', 'Divide'),
+            key('( )', view.onBracket, id: 'bracket', name: strings.keyBracket),
+            key('%', () => view.onInsert('%'), id: 'percent', name: strings.keyPercent),
+            op('÷', 'divide', strings.keyDivide),
           ],
-          [digit('7'), digit('8'), digit('9'), op('×', 'Times')],
-          [digit('4'), digit('5'), digit('6'), op(minus, 'Minus')],
-          [digit('1'), digit('2'), digit('3'), op('+', 'Plus')],
+          [digit('7'), digit('8'), digit('9'), op('×', 'times', strings.keyTimes)],
+          [digit('4'), digit('5'), digit('6'), op(minus, 'minus', strings.keyMinus)],
+          [digit('1'), digit('2'), digit('3'), op('+', 'plus', strings.keyPlus)],
           [
-            key('±', view.onToggleSign, name: 'Change sign'),
+            key('±', view.onToggleSign, id: 'change-sign', name: strings.keyChangeSign),
             digit('0'),
-            key('.', () => view.onInsert('.'), kind: KKeyKind.character, name: 'Point'),
-            key('=', view.onEquals, kind: KKeyKind.primary, name: 'Equals'),
+            key('.', () => view.onInsert('.'), kind: KKeyKind.character, id: 'point', name: strings.keyPoint),
+            key('=', view.onEquals, kind: KKeyKind.primary, id: 'equals', name: strings.keyEquals),
           ],
         ],
       ),

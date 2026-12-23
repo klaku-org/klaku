@@ -1,0 +1,20 @@
+{
+  "@@locale": "de",
+  "copyAnswer": "Ergebnis kopieren",
+  "clearTape": "Streifen leeren",
+  "sum": "Rechnung",
+  "tapeEntry": "{sum} = {answer}",
+  "keyClear": "Löschen",
+  "keyBackspace": "Rücktaste",
+  "keyBracket": "Klammer",
+  "keyPercent": "Prozent",
+  "keyDivide": "Geteilt durch",
+  "keyTimes": "Mal",
+  "keyMinus": "Minus",
+  "keyPlus": "Plus",
+  "keyChangeSign": "Vorzeichen wechseln",
+  "keyPoint": "Dezimalpunkt",
+  "keyEquals": "Gleich",
+  "invalid": "{reason, select, notASum{Keine Rechnung} divisionByZero{Durch null kann man nicht teilen} other{Nicht fertig}}",
+  "tape": "Streifen"
+}

@@ -5,6 +5,7 @@ import 'package:klaku_app/klaku_app.dart';
 import '../../domain/exact.dart';
 import '../../domain/number_format.dart';
 import '../../domain/sum.dart';
+import '../strings.dart';
 import 'calculator_state.dart';
 
 /// The calculator's state: the sum being typed, its live result, and the tape
@@ -56,7 +57,7 @@ class CalculatorViewModel extends KViewModel<Never> {
     null => null,
   };
 
-  static const unfinished = Invalid('Not finished');
+  static const unfinished = Invalid.unfinished;
 
   /// Inserts a keypad [key], replacing the selection. An operator typed right
   /// after another replaces it, unless it's a minus making the next number
@@ -187,7 +188,7 @@ class CalculatorViewModel extends KViewModel<Never> {
       description:
           'Works out a sum exactly, as pressing = does, keeping it on the tape. Answers its result, '
           'or why it has none.',
-      label: (_) => '=',
+      label: (context) => stringsOf(context).keyEquals,
       effect: CommandEffect.change,
       arguments: const [_sum],
       result: const {
@@ -216,7 +217,7 @@ class CalculatorViewModel extends KViewModel<Never> {
     AppCommand(
       id: 'tape',
       description: 'The sums worked out so far, oldest first, each with its result.',
-      label: (_) => 'tape',
+      label: (context) => stringsOf(context).tape,
       effect: CommandEffect.read,
       result: const {
         'type': 'array',
@@ -236,14 +237,14 @@ class CalculatorViewModel extends KViewModel<Never> {
     AppCommand(
       id: 'clear',
       description: 'Clears the sum being typed, or the result shown once there is none.',
-      label: (_) => 'C',
+      label: (context) => stringsOf(context).keyClear,
       effect: CommandEffect.change,
       run: (_) => clear(),
     ),
     AppCommand(
       id: 'clear_tape',
       description: 'Clears the tape of every sum worked out so far.',
-      label: (_) => 'Clear tape',
+      label: (context) => stringsOf(context).clearTape,
       effect: CommandEffect.destroy,
       run: (_) => clearTape(),
     ),

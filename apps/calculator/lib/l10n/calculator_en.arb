@@ -1,0 +1,84 @@
+{
+  "@@locale": "en",
+  "copyAnswer": "Copy answer",
+  "@copyAnswer": {
+    "description": "Tooltip of the button that copies the result shown."
+  },
+  "clearTape": "Clear tape",
+  "@clearTape": {
+    "description": "The command, and its button's tooltip, that clears every sum worked out so far."
+  },
+  "sum": "Sum",
+  "@sum": {
+    "description": "Screen reader label of the field the sum is typed into."
+  },
+  "tapeEntry": "{sum} = {answer}",
+  "@tapeEntry": {
+    "description": "Screen reader label of a sum on the tape, with its result.",
+    "placeholders": {
+      "sum": {
+        "type": "String"
+      },
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "keyClear": "Clear",
+  "@keyClear": {
+    "description": "Screen reader label of a key on the keypad."
+  },
+  "keyBackspace": "Backspace",
+  "@keyBackspace": {
+    "description": "Screen reader label of a key on the keypad."
+  },
+  "keyBracket": "Bracket",
+  "@keyBracket": {
+    "description": "Screen reader label of a key on the keypad."
+  },
+  "keyPercent": "Percent",
+  "@keyPercent": {
+    "description": "Screen reader label of a key on the keypad."
+  },
+  "keyDivide": "Divide",
+  "@keyDivide": {
+    "description": "Screen reader label of a key on the keypad."
+  },
+  "keyTimes": "Times",
+  "@keyTimes": {
+    "description": "Screen reader label of a key on the keypad."
+  },
+  "keyMinus": "Minus",
+  "@keyMinus": {
+    "description": "Screen reader label of a key on the keypad."
+  },
+  "keyPlus": "Plus",
+  "@keyPlus": {
+    "description": "Screen reader label of a key on the keypad."
+  },
+  "keyChangeSign": "Change sign",
+  "@keyChangeSign": {
+    "description": "Screen reader label of a key on the keypad."
+  },
+  "keyPoint": "Point",
+  "@keyPoint": {
+    "description": "Screen reader label of a key on the keypad."
+  },
+  "keyEquals": "Equals",
+  "@keyEquals": {
+    "description": "Screen reader label of a key on the keypad."
+  },
+  "invalid": "{reason, select, notASum{Not a sum} divisionByZero{Can't divide by zero} other{Not finished}}",
+  "@invalid": {
+    "description": "Why a sum has no result, by its reason's name.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "tape": "tape",
+  "@tape": {
+    "description": "The command that reads the tape, as a person sees it named. Lowercase in English."
+  }
+}
