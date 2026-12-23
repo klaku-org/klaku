@@ -1,5 +1,8 @@
 # Klaku Connect: open work
 
+- **Starting the service tried on a phone.** It now goes through what
+  Pigeon generates (`pigeons/service.dart`), built but not yet run on a
+  phone.
 - **Scanning without ML Kit.** `mobile_scanner` reads codes on Android
   with Google's ML Kit, which is not free software and adds its model to
   the APK. Replace it with CameraX and ZXing in Kotlin, behind the same

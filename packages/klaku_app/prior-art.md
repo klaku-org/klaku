@@ -2,8 +2,8 @@
 
 Other app platforms that are close to what this package aims for, kept to
 compare against when deciding how a part should work. Nothing here is a
-decision; a decision is written into the code, the README or `plan.md` in
-its own terms.
+decision; a decision is written into the code or the README in its own
+terms.
 
 ## GNOME's application platform
 

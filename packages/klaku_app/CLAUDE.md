@@ -13,5 +13,6 @@ Android: whether surfaces may be frosted), followed as they change. Also
 what every app keeps files and asks for access with (`JsonFile`,
 `FolderLayout`, a folder's `.layout.json` shared between apps,
 `configHome`, `AskForAccess`).
-Open work in `todo.md`; the app SDK this package is growing into in
-`plan.md`.
+What every part is and does, the platform's services by OS, the
+capabilities and the decisions behind it all: `README.md`. Open work in
+`todo.md`.

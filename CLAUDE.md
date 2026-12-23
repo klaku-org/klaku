@@ -17,7 +17,10 @@ its `CHANGELOG.md` and the version in its `pubspec.yaml` (or the
 compositor's or `connectd`'s `Cargo.toml`) and tagging it (`files-0.2.0`); see `cog.toml`.
 
 How every app looks is in `packages/klaku_ui/README.md`, under "The
-look"; read it before changing a screen.
+look"; read it before changing a screen. What every app is built on (its spec,
+the platform's services, view models, settings, commands and the tests
+each app runs) is `packages/klaku_app/README.md`; read it before writing a
+helper in an app.
 
 Each app and package has a `CLAUDE.md` of its own, read when working in it:
 its layout, its parts, how to run it, where its open work is. Below is only

@@ -2,6 +2,12 @@
 
 ## First version
 
+- **Its calls into Android tried on a phone.** Shared storage, opening
+  files, the apps, the wallpaper, Home presses and folders opened from home
+  now go through what Pigeon generates (`pigeons/android.dart`), built but
+  not yet run on a phone: ask for access, open a file and a folder, start
+  and pin an app, change the wallpaper, and press Home on home.
+
 - **A new folder goes last**, rather than in the cell held for it:
   `AddHere`'s cell is not used yet.
 

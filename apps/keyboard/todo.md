@@ -2,6 +2,12 @@
 
 ## First version
 
+- **Its calls into Android tried on a phone.** Setting it up and typing
+  now go through what Pigeon generates (`pigeons/keyboard.dart`), built
+  but not yet run on a phone: turn it on and choose it from the app, type
+  in a field, a password field and a terminal, and check the keyboard is
+  told of a field shown before its engine was listening.
+
 - **Judge it on the G7 by hand**, in a release build: how soon it shows
   for a field after a cold start (the engine starts with the service), the
   row height (`KeyboardView.rowHeight`, 52), the letters' size and weight,
