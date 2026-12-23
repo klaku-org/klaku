@@ -13,7 +13,11 @@ runs it (see the root `CLAUDE.md`). A new screen, or a new state of one:
    `<screen>_state.dart`, which the view model gives as `state`. What is
    the view's own (focus, a menu open, a field's controller where nothing
    else edits it) stays in the view. It draws with `klaku_ui` alone; a
-   piece the design system lacks is added there, not made in the app.
+   piece the design system lacks is added there, not made in the app. Its
+   words are messages in the app's `lib/l10n` ARB files, English and
+   German both, read through `stringsOf(context)` (`flutter gen-l10n`
+   after changing them); a view model hands it values (a sealed notice, a
+   reason), never sentences.
 2. `<screen>_page.dart`: thin. A `ViewModelScope` (`klaku_app`) over the
    view model, a `KViewModel`, handing the view its state and callbacks:
    `ViewModelScope(create: …)` where the page owns the view model (it is
