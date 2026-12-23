@@ -175,4 +175,15 @@ void main() {
     await toDesktop;
     expect(vm.state.query, isEmpty);
   });
+
+  test('the desktop\'s commands are home\'s, with the installed apps\'', () async {
+    await vm.start();
+    final commands = {for (final command in vm.commands) command.id: command};
+    expect(commands.keys, containsAll(['folder', 'trash', 'apps', 'launch', 'pin']));
+    final listed = (await commands['apps']!({}))! as List;
+    expect([for (final app in listed) (app as Map)['name']], contains('Camera'));
+    await commands['launch']!({'app': 'app:org.example.camera/.Camera'});
+    expect(apps.started, ['org.example.camera/.Camera']);
+    await expectLater(commands['launch']!({'app': 'nothing'}), throwsA(isA<CommandError>()));
+  });
 }

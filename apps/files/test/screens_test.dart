@@ -39,11 +39,11 @@ void main() {
     await show(tester, trips());
     await expectScreen(tester, 'folder_tiles', scheme);
 
-    await tester.tap(find.bySemanticsIdentifier('entry.Packing.md'), buttons: kSecondaryButton);
+    await tester.tap(find.bySemanticsIdentifier('file:Packing.md'), buttons: kSecondaryButton);
     await expectScreen(tester, 'folder_menu', scheme);
     await tester.tap(find.text('Choose'));
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsIdentifier('entry.Tickets.pdf'));
+    await tester.tap(find.bySemanticsIdentifier('file:Tickets.pdf'));
     await expectScreen(tester, 'folder_chosen', scheme);
   });
 
@@ -88,7 +88,7 @@ void main() {
     );
     await expectScreen(tester, 'home', scheme);
 
-    await tester.tap(find.bySemanticsIdentifier('entry.Messages.desktop'), buttons: kSecondaryButton);
+    await tester.tap(find.bySemanticsIdentifier('file:Messages.desktop'), buttons: kSecondaryButton);
     await expectScreen(tester, 'home_menu', scheme);
     await tester.tapAt(const Offset(360, 120));
     await tester.pumpAndSettle();

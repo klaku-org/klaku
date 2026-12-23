@@ -42,7 +42,8 @@ Widget entryTile(
   bool? checked,
 }) {
   final swatch = swatchOf(entry);
-  final id = 'entry.${entry.name}';
+  // What an agent passes to a command that takes a file.
+  final id = 'file:${entry.name}';
   return switch (entry) {
     FolderEntry(:final name, :final count, :final contents) => KFileTile.folder(
       name: name,
@@ -162,7 +163,7 @@ KListRow entryRow(
   checked: checked,
   onPressed: onPressed,
   onContextMenu: onContextMenu,
-  semanticIdentifier: 'entry.${entry.name}',
+  semanticIdentifier: 'file:${entry.name}',
 );
 
 /// Items in the open folder being dragged, by name.

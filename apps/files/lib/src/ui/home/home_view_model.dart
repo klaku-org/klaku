@@ -130,6 +130,44 @@ class HomeViewModel extends KViewModel<FilesNotice> {
     }
   }
 
+  static const _app = EntityArg('app', 'app', 'An app installed on the phone.');
+
+  /// [args]' app, or a [CommandError] if none is installed by its id.
+  InstalledApp _appOf(CommandArgs args) {
+    final id = args(_app);
+    return _catalog.apps.where((app) => app.id == id).firstOrNull ?? (throw CommandError('No app $id is installed'));
+  }
+
+  /// The desktop folder's commands, and the installed apps'.
+  @override
+  List<AppCommand> get commands => [
+    ...desktop.commands,
+    AppCommand(
+      id: 'apps',
+      description: 'The apps installed on the phone, by name.',
+      label: (_) => 'apps',
+      effect: CommandEffect.read,
+      result: {'type': 'array', 'items': AppEntity.schema('app')},
+      run: (_) => [for (final app in _catalog.apps) AppEntity(kind: 'app', id: app.id, name: app.label).toJson()],
+    ),
+    AppCommand(
+      id: 'launch',
+      description: 'Starts an installed app.',
+      label: (_) => 'launch',
+      effect: CommandEffect.change,
+      arguments: const [_app],
+      run: (args) => launch(_appOf(args)),
+    ),
+    AppCommand(
+      id: 'pin',
+      description: 'Puts an installed app on the home screen, as a file on the desktop that starts it.',
+      label: (_) => 'pin',
+      effect: CommandEffect.change,
+      arguments: const [_app],
+      run: (args) => pin(_appOf(args)),
+    ),
+  ];
+
   @override
   void dispose() {
     desktop.removeListener(notifyListeners);

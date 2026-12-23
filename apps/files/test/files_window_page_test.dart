@@ -44,7 +44,7 @@ void main() {
 
   testWidgets('a rename to a name in use says so and stays open', (tester) async {
     await show(tester);
-    await tester.tap(find.bySemanticsIdentifier('entry.Groceries.md'), buttons: kSecondaryButton);
+    await tester.tap(find.bySemanticsIdentifier('file:Groceries.md'), buttons: kSecondaryButton);
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsIdentifier('menu.rename'));
     await tester.pumpAndSettle();
@@ -63,7 +63,7 @@ void main() {
 
   testWidgets('moved to the trash, with a toast to undo it', (tester) async {
     await show(tester);
-    await tester.tap(find.bySemanticsIdentifier('entry.Groceries.md'), buttons: kSecondaryButton);
+    await tester.tap(find.bySemanticsIdentifier('file:Groceries.md'), buttons: kSecondaryButton);
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsIdentifier('menu.trash'));
     await tester.pumpAndSettle();
@@ -89,7 +89,7 @@ void main() {
 
   testWidgets('moved from its menu to a folder asked for', (tester) async {
     await show(tester);
-    await tester.tap(find.bySemanticsIdentifier('entry.Lease 2026.pdf'), buttons: kSecondaryButton);
+    await tester.tap(find.bySemanticsIdentifier('file:Lease 2026.pdf'), buttons: kSecondaryButton);
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsIdentifier('menu.move'));
     await tester.pumpAndSettle();

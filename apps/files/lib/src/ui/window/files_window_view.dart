@@ -431,7 +431,7 @@ class _FilesWindowViewState extends State<FilesWindowView> {
           onContextMenu: (entry, at) => _openMenu(entry.name, at),
           checkedOf: (entry) => _selection.checkedOf(entry.name),
           onCheckAll: (all) => all ? _selection.addAll(folder.entries.map((e) => e.name)) : _selection.clear(),
-          identifierOf: (entry) => 'entry.${entry.name}',
+          identifierOf: (entry) => 'file:${entry.name}',
           dragDataOf: view.onMoveTo == null && view.onMoveInto == null
               ? null
               : (entry) => Dragged.of(entry, _selection),

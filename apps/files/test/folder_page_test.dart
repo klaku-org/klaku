@@ -27,9 +27,9 @@ void main() {
 
   testWidgets('a folder opens as the next page, and back comes out of it', (tester) async {
     await show(tester);
-    await tester.tap(find.bySemanticsIdentifier('entry.Desktop'));
+    await tester.tap(find.bySemanticsIdentifier('file:Desktop'));
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsIdentifier('entry.Trips'));
+    await tester.tap(find.bySemanticsIdentifier('file:Trips'));
     await tester.pumpAndSettle();
     expect(find.text('Packing.md'), findsOneWidget);
     expect(find.bySemanticsIdentifier('back'), findsOneWidget, reason: 'back to the folder above, on the top line');
@@ -41,9 +41,9 @@ void main() {
 
   testWidgets('back on the top line goes to the folder above', (tester) async {
     await show(tester);
-    await tester.tap(find.bySemanticsIdentifier('entry.Desktop'));
+    await tester.tap(find.bySemanticsIdentifier('file:Desktop'));
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsIdentifier('entry.Trips'));
+    await tester.tap(find.bySemanticsIdentifier('file:Trips'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsIdentifier('back'));
     await tester.pumpAndSettle();
@@ -57,15 +57,15 @@ void main() {
 
   testWidgets('a tile held and let go on a folder\'s tile moves into it', (tester) async {
     final environment = await show(tester);
-    await tester.tap(find.bySemanticsIdentifier('entry.Desktop'));
+    await tester.tap(find.bySemanticsIdentifier('file:Desktop'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsIdentifier('view'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tiles'));
     await tester.pumpAndSettle();
-    final gesture = await tester.startGesture(tester.getCenter(find.bySemanticsIdentifier('entry.Groceries.md')));
+    final gesture = await tester.startGesture(tester.getCenter(find.bySemanticsIdentifier('file:Groceries.md')));
     await tester.pump(KTileBoard.hold + const Duration(milliseconds: 50));
-    await gesture.moveTo(tester.getCenter(find.bySemanticsIdentifier('entry.Trips')));
+    await gesture.moveTo(tester.getCenter(find.bySemanticsIdentifier('file:Trips')));
     await tester.pump(KTileBoard.settle);
     await gesture.up();
     await tester.pumpAndSettle();

@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_agent/testing.dart';
 import 'package:klaku_app/klaku_app.dart';
+import 'package:klaku_files/src/data/services/environment.dart';
+import 'package:klaku_files/src/ui/folder/folder_view_model.dart';
 import 'package:klaku_files/views.dart';
 
 import 'support.dart';
@@ -35,7 +37,7 @@ void main() {
     await show(tester, folder(trips()));
     await expectAgentReady(tester);
 
-    await tester.tap(find.bySemanticsIdentifier('entry.Packing.md'), buttons: kSecondaryButton);
+    await tester.tap(find.bySemanticsIdentifier('file:Packing.md'), buttons: kSecondaryButton);
     await tester.pumpAndSettle();
     await expectAgentReady(tester);
     await tester.tap(find.bySemanticsIdentifier('menu.choose'));
@@ -101,5 +103,33 @@ void main() {
       );
       await expectAgentReady(tester);
     }
+  });
+
+  test('each of its commands does what it says', () async {
+    final environment = await FilesEnvironment.sample();
+    final vm = FolderViewModel(environment);
+    addTearDown(vm.dispose);
+    await vm.start();
+    final desktop = '${environment.home}/Desktop';
+    await expectCommands(
+      [...vm.commands, ...environment.settings.commands()],
+      {
+        'folder': {},
+        'go': {'path': desktop},
+        'open': {'file': 'file:Groceries.md'},
+        'search': {'query': ''},
+        'new_folder': {'name': 'Receipts'},
+        'trash': {'file': 'Lease 2026.pdf'},
+        'setting_kept': {},
+        'setting_look': {},
+        'set_look': {'value': 'tiles'},
+      },
+    );
+    final folder = (await vm.commands.firstWhere((c) => c.id == 'folder')({}))! as Map;
+    expect(folder['path'], desktop);
+    final names = [for (final e in folder['entries'] as List) (e as Map)['name']];
+    expect(names, containsAll(['Receipts', 'Trips', 'Groceries.md']));
+    expect(names, isNot(contains('Lease 2026.pdf')));
+    expect(vm.look, FolderLook.tiles);
   });
 }

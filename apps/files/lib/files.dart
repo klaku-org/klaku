@@ -28,6 +28,7 @@ final filesApp = KlakuAppSpec<FilesEnvironment>(
   size: const Size(860, 560),
   seeThrough: true,
   environment: filesEnvironment,
+  commands: (environment) => environment.settings.commands(),
   entries: {'main': _files, 'homeMain': _home},
 );
 

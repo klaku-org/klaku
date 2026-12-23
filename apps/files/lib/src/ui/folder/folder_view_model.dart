@@ -34,6 +34,7 @@ class FolderViewModel extends KViewModel<FilesNotice> {
   FolderViewModel(this.environment, {this.at})
     : store = FolderStore(files: environment.files, home: environment.home, named: {environment.trash.files: 'Trash'}) {
     store.addListener(notifyListeners);
+    environment.settings.watch(FilesPrefs.look).addListener(notifyListeners);
     _settingsFailures = environment.settings.failures.listen(
       (error) => tell(FilesNotice('Could not keep the settings: $error')),
     );
@@ -50,7 +51,6 @@ class FolderViewModel extends KViewModel<FilesNotice> {
   final _back = <String>[];
   final _forward = <String>[];
   var _places = const <Place>[];
-  var _look = FolderLook.list;
   var _sortBy = EntrySort.name;
   var _ascending = true;
   var _query = '';
@@ -64,8 +64,9 @@ class FolderViewModel extends KViewModel<FilesNotice> {
   /// Whether there's a folder to go forward to.
   bool get canGoForward => _forward.isNotEmpty;
 
-  /// How the folder is shown: as tiles, or a list.
-  FolderLook get look => _look;
+  /// How the folder is shown: as tiles, or a list, as the setting says,
+  /// however it was changed.
+  FolderLook get look => environment.settings.get(FilesPrefs.look);
 
   /// The open folder as the views draw it: the search results, in the chosen
   /// sort order, folders first.
@@ -80,7 +81,7 @@ class FolderViewModel extends KViewModel<FilesNotice> {
       trail: store.trail,
       entries: shown,
       total: store.entries.length,
-      look: _look,
+      look: look,
       layoutOf: (columns) => store.layoutFor(columns, [for (final e in shown) (e.name, FolderState.sizeOf(e))]),
       loading: store.loading,
       query: _query,
@@ -113,7 +114,6 @@ class FolderViewModel extends KViewModel<FilesNotice> {
   /// phone's single-folder page.
   Future<void> startAt(String path) async {
     await environment.settings.load();
-    _look = environment.settings.get(FilesPrefs.look);
     await Future.wait([store.open(path), _readPlaces()]);
   }
 
@@ -227,11 +227,7 @@ class FolderViewModel extends KViewModel<FilesNotice> {
     notifyListeners();
   }
 
-  void showAs(FolderLook look) {
-    _look = look;
-    notifyListeners();
-    environment.settings.set(FilesPrefs.look, look);
-  }
+  void showAs(FolderLook look) => environment.settings.set(FilesPrefs.look, look);
 
   void sort(EntrySort by, bool ascending) {
     _sortBy = by;
@@ -332,9 +328,96 @@ class FolderViewModel extends KViewModel<FilesNotice> {
     }
   }
 
+  static const _file = EntityArg('file', 'file', 'A file or folder in the open folder, by its name.');
+  static const _path = StringArg('path', 'A folder, by its full path.');
+  static const _searched = StringArg('query', 'Words in the names to show; empty shows every one.');
+  static const _name = StringArg('name', 'The name.');
+
+  /// [args]' file in the open folder, or a [CommandError] if there is none.
+  Entry _entryOf(CommandArgs args) {
+    final name = args(_file);
+    return store.entries.where((entry) => entry.name == name).firstOrNull ??
+        (throw CommandError('No $name in ${store.path}'));
+  }
+
+  @override
+  List<AppCommand> get commands => [
+    AppCommand(
+      id: 'folder',
+      description: 'The open folder: its path, and what is in it as shown, folders first.',
+      label: (_) => 'folder',
+      effect: CommandEffect.read,
+      result: {
+        'type': 'object',
+        'properties': {
+          'path': {'type': 'string'},
+          'entries': {
+            'type': 'array',
+            'items': {
+              ...AppEntity.schema('file'),
+              'properties': {
+                ...(AppEntity.schema('file')['properties']! as Map<String, Object?>),
+                'folder': {'type': 'boolean'},
+              },
+            },
+          },
+        },
+        'required': ['path', 'entries'],
+      },
+      run: (_) => {
+        'path': store.path,
+        'entries': [
+          for (final entry in state.entries)
+            {...AppEntity(kind: 'file', id: entry.name, name: entry.name).toJson(), 'folder': entry is FolderEntry},
+        ],
+      },
+    ),
+    AppCommand(
+      id: 'go',
+      description: 'Opens a folder, by its full path.',
+      label: (_) => 'go',
+      effect: CommandEffect.change,
+      arguments: const [_path],
+      run: (args) => go(args(_path)),
+    ),
+    AppCommand(
+      id: 'open',
+      description: 'Opens a file in the app that handles it, or a folder in Files.',
+      label: (_) => 'open',
+      effect: CommandEffect.change,
+      arguments: const [_file],
+      run: (args) => open(_entryOf(args)),
+    ),
+    AppCommand(
+      id: 'search',
+      description: 'Shows only what has these words in its name.',
+      label: (_) => 'search',
+      effect: CommandEffect.change,
+      arguments: const [_searched],
+      run: (args) => search(args(_searched)),
+    ),
+    AppCommand(
+      id: 'new_folder',
+      description: 'Makes a folder in the open folder.',
+      label: (_) => 'New folder',
+      effect: CommandEffect.change,
+      arguments: const [_name],
+      run: (args) => newFolder(args(_name)),
+    ),
+    AppCommand(
+      id: 'trash',
+      description: 'Moves a file or folder in the open folder to the trash.',
+      label: (_) => 'Move to trash',
+      effect: CommandEffect.destroy,
+      arguments: const [_file],
+      run: (args) => trash({_entryOf(args).name}),
+    ),
+  ];
+
   @override
   void dispose() {
     _settingsFailures.cancel();
+    environment.settings.watch(FilesPrefs.look).removeListener(notifyListeners);
     store.removeListener(notifyListeners);
     store.dispose();
     super.dispose();
