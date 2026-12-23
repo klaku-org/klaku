@@ -62,6 +62,18 @@ if git diff --cached --name-only | grep -qx 'compositor/src/api.rs'; then
   fi
 fi
 
+mapfile -t pigeons < <(git diff --cached --name-only --diff-filter=ACMR -- '*/pigeons/*.dart')
+for pigeon in "${pigeons[@]}"; do
+  package="${pigeon%/pigeons/*}"
+  echo "pre-commit: generating $package's platform calls again from $pigeon"
+  (cd "$package" && dart run pigeon --input "pigeons/$(basename "$pigeon")" >/dev/null)
+  generated=":(glob)$package/**/*.g.*"
+  if ! git diff --quiet -- "$generated" || [ -n "$(git ls-files --others --exclude-standard -- "$generated")" ]; then
+    echo "pre-commit: $package's generated platform calls were stale; they are now generated again, stage them" >&2
+    exit 1
+  fi
+done
+
 if [ "$compositor" = 1 ]; then
   echo "pre-commit: linting and testing compositor"
   (cd compositor && cargo clippy --quiet --all-targets -- -D warnings && cargo test --quiet)
