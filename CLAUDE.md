@@ -78,8 +78,9 @@ Environment.
   the devices paired with this one, and streams to apps on them, through
   the service's socket.
 - `packages/klaku_agent`: every app **open to agents**, on the desktop or
-  a phone: its semantics tree and its windows as drawn, over a socket, and
-  the `klaku` command and MCP server that read, see and act on it.
+  a phone: its semantics tree, its windows as drawn and its commands, over
+  a socket, and the `klaku` command and MCP server that read, see and act
+  on it, and do its commands.
 - `site`: **klaku.org**, built with 11ty, and the apps' web demos.
 
 Skills in `.claude/skills`: `new-screen` (a screen, or a state of one),

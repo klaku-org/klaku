@@ -31,10 +31,16 @@ runs it (see the root `CLAUDE.md`). A new screen, or a new state of one:
    framed at the window's or phone's size (`framed`, `ignore` from
    `frame.dart`); its paths in `widgetbook/test/widgetbook_test.dart`.
    `widgetbook/test/apps_test.dart` fails a view with no story.
-5. The screen in the app's `test/screens_test.dart`, light and dark, and
+5. What the screen can do, by name, as its view model's `commands`
+   (`AppCommand`: an id, a description for agents, typed arguments, the
+   schema of its answer, what it does to the world, keys), and each row
+   that shows one of the app's things tagged `<kind>:<id>` as its
+   semantic identifier, the id a command takes (`EntityArg`).
+6. The screen in the app's `test/screens_test.dart`, light and dark, and
    in its `test/agent_test.dart` (`expectAgentReady`: everything pressable
-   labelled, every field focusable, no name twice).
-6. A change in look: the `golden-review` skill.
+   labelled, every field focusable, no name twice; `expectCommands`: each
+   command called once, its answer what it says).
+7. A change in look: the `golden-review` skill.
 
 A service that differs by platform is a field on the app's `Environment`
 (`lib/src/data/services/environment.dart`), given by each platform's
