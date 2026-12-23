@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/setup_step.dart';
+import '../strings.dart';
 
 /// The app's screen before the keyboard can be used, drawn from plain values:
 /// the two steps the system requires, with the current one as the primary
@@ -19,10 +20,11 @@ class SetupView extends StatelessWidget {
   Widget build(BuildContext context) {
     final grid = KLayoutGrid.of(context);
     final on = step != SetupStep.off;
+    final strings = stringsOf(context);
     return KPage(
       child: ListView(
         children: [
-          const KPageTitle(title: 'keyboard'),
+          KPageTitle(title: strings.keyboard),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: grid.margin),
             child: Column(
@@ -30,24 +32,24 @@ class SetupView extends StatelessWidget {
               children: [
                 KStep(
                   number: 1,
-                  title: 'turn it on',
-                  body: 'Android will warn that a keyboard can see what you type. This one has no internet access.',
+                  title: strings.turnItOn,
+                  body: strings.turnOnBody,
                   done: on,
                   action: KButton(
-                    label: 'Turn on',
+                    label: strings.turnOn,
                     variant: on ? KButtonVariant.secondary : KButtonVariant.primary,
                     onPressed: onTurnOn,
                   ),
                 ),
                 KStep(
                   number: 2,
-                  title: 'choose it',
-                  body: 'Then pick it as the keyboard you type with.',
+                  title: strings.chooseIt,
+                  body: strings.chooseBody,
                   done: false,
                   action: KButton(
-                    label: 'Choose',
+                    label: strings.choose,
                     variant: on ? KButtonVariant.primary : KButtonVariant.secondary,
-                    disabledReason: 'Turn it on first',
+                    disabledReason: strings.turnOnFirst,
                     onPressed: on ? onChoose : null,
                   ),
                 ),

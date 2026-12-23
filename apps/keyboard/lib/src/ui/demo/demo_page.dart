@@ -3,6 +3,7 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import '../keyboard/keyboard_page.dart';
 import '../keyboard/keyboard_view_model.dart';
+import '../strings.dart';
 
 /// A demo of the keyboard where it can't be the system keyboard (desktop and
 /// web): a field with the keyboard below it, typing into it.
@@ -20,14 +21,14 @@ class DemoPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const KPageTitle(title: 'keyboard'),
+          KPageTitle(title: stringsOf(context).keyboard),
           Expanded(
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: grid.margin),
               child: KTextField(
                 controller: controller,
                 variant: KTextFieldVariant.bare,
-                placeholder: 'Type here',
+                placeholder: stringsOf(context).typeHere,
                 autofocus: true,
                 maxLines: null,
                 expands: true,

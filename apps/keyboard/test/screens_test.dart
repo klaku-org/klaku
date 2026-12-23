@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_keyboard/src/data/services/keyboard_setup.dart';
+import 'package:klaku_keyboard/src/l10n/generated/keyboard_strings.dart';
 import 'package:klaku_keyboard/src/ui/app/app_page.dart';
 import 'package:klaku_keyboard/src/ui/app/app_view_model.dart';
 import 'package:klaku_ui/testing.dart';
@@ -57,5 +58,23 @@ void main() {
     await press(tester, 'settings.words');
     await tester.pumpAndSettle();
     await expectScreen(tester, 'words_none', scheme);
+  });
+
+  // In German, whose words run longest: the settings, once it is set up.
+  testScreens('in German', (tester, scheme) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        density: KDensity.comfortable,
+        locale: const Locale('de'),
+        localizationsDelegates: const [KeyboardStrings.delegate],
+        home: AppPage(viewModel: appOver(FakeSetup(SetupStep.chosen))),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectScreen(tester, 'german', scheme);
   });
 }

@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
+import '../strings.dart';
+
 /// The words the keyboard has learned, drawn from plain values: a field to add
 /// a word, and each word alphabetically with a delete action; or, if there are
 /// none, an explanation of how words are learned. The keyboard reloads them for
@@ -41,9 +43,10 @@ class _WordsViewState extends State<WordsView> {
   Widget build(BuildContext context) {
     final grid = KLayoutGrid.of(context);
     final words = widget.words;
+    final strings = stringsOf(context);
     return KPage(
       child: AppScreen(
-        title: 'your words',
+        title: strings.yourWords,
         onBack: widget.onBack,
         body: (context, heading) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -56,25 +59,22 @@ class _WordsViewState extends State<WordsView> {
                   Expanded(
                     child: KTextField(
                       controller: _field,
-                      placeholder: 'Add a word',
-                      semanticLabel: 'Add a word',
+                      placeholder: strings.addWord,
+                      semanticLabel: strings.addWord,
                       textInputAction: TextInputAction.done,
                       onSubmitted: (_) => _add(),
                     ),
                   ),
                   const SizedBox(width: KSpace.s8),
-                  KButton(label: 'Add', onPressed: _add),
+                  KButton(label: strings.add, onPressed: _add),
                 ],
               ),
             ),
             Expanded(
               child: words.isEmpty
-                  ? const Align(
+                  ? Align(
                       alignment: Alignment.topLeft,
-                      child: KEmpty(
-                        title: 'no words yet',
-                        message: 'When you type a word the keyboard doesn’t know, it shows it in quotes above the keys. Tap it to keep it, and it lands here.',
-                      ),
+                      child: KEmpty(title: strings.noWords, message: strings.noWordsMessage),
                     )
                   : KList(
                       itemCount: words.length,
@@ -82,7 +82,7 @@ class _WordsViewState extends State<WordsView> {
                         title: Text(words[i]),
                         trailing: KIconButton(
                           icon: KIcons.trash,
-                          tooltip: 'Delete ${words[i]}',
+                          tooltip: strings.deleteWord(words[i]),
                           onPressed: () => widget.onForget(words[i]),
                         ),
                       ),

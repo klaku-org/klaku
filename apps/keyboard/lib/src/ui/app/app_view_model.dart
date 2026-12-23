@@ -6,6 +6,7 @@ import '../../data/repositories/keyboard_prefs.dart';
 import '../../data/repositories/personal_words_store.dart';
 import '../../data/services/keyboard_setup.dart';
 import '../../domain/personal_words.dart';
+import '../strings.dart';
 
 /// The app's state: setup progress, settings and learned words. Reloaded
 /// whenever the app returns from the system's screens or from typing in another
@@ -63,7 +64,7 @@ class AppViewModel extends KViewModel<Never> {
     AppCommand(
       id: 'words',
       description: 'The words the keyboard has learned from typing, which it suggests.',
-      label: (_) => 'words',
+      label: (context) => stringsOf(context).words,
       effect: CommandEffect.read,
       result: const {
         'type': 'array',
@@ -74,7 +75,7 @@ class AppViewModel extends KViewModel<Never> {
     AppCommand(
       id: 'learn',
       description: 'Teaches the keyboard a word, to suggest it from then on.',
-      label: (_) => 'add',
+      label: (context) => stringsOf(context).add,
       effect: CommandEffect.change,
       arguments: const [_word],
       run: (args) {
@@ -85,7 +86,7 @@ class AppViewModel extends KViewModel<Never> {
     AppCommand(
       id: 'forget',
       description: 'Forgets a learned word, so it is no longer suggested.',
-      label: (_) => 'forget',
+      label: (context) => stringsOf(context).forget,
       effect: CommandEffect.change,
       arguments: const [_word],
       run: (args) => forget(args(_word)),

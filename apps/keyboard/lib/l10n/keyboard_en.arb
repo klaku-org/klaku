@@ -1,0 +1,151 @@
+{
+  "@@locale": "en",
+  "keyboard": "keyboard",
+  "@keyboard": {
+    "description": "The app's title. Lowercase in English."
+  },
+  "typeHere": "Type here",
+  "@typeHere": {
+    "description": "Placeholder of a field to try the keyboard in."
+  },
+  "yourWords": "your words",
+  "@yourWords": {
+    "description": "The learned words' title. Lowercase in English."
+  },
+  "addWord": "Add a word",
+  "@addWord": {
+    "description": "Placeholder and label of the field that adds a word."
+  },
+  "add": "Add",
+  "@add": {
+    "description": "Button, and command, that adds a word."
+  },
+  "noWords": "no words yet",
+  "@noWords": {
+    "description": "Title when no word is learned. Lowercase in English."
+  },
+  "noWordsMessage": "When you type a word the keyboard doesn’t know, it shows it in quotes above the keys. Tap it to keep it, and it lands here.",
+  "@noWordsMessage": {
+    "description": "How words are learned, when none is."
+  },
+  "deleteWord": "Delete {word}",
+  "@deleteWord": {
+    "description": "Tooltip of a learned word's delete button.",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "words": "words",
+  "@words": {
+    "description": "The command that lists the learned words. Lowercase in English."
+  },
+  "forget": "forget",
+  "@forget": {
+    "description": "The command, and the confirming button, that forgets a learned word. Lowercase in English."
+  },
+  "tryIt": "Try it",
+  "@tryIt": {
+    "description": "Label of a field to try the keyboard in."
+  },
+  "yourWordsRow": "Your words",
+  "@yourWordsRow": {
+    "description": "The settings row that opens the learned words."
+  },
+  "keptOnPhone": "Kept on this phone",
+  "@keptOnPhone": {
+    "description": "Under the learned words' row."
+  },
+  "correctTypos": "Correct typos",
+  "@correctTypos": {
+    "description": "The autocorrect setting."
+  },
+  "undoHint": "Backspace straight after undoes it",
+  "@undoHint": {
+    "description": "Under the autocorrect setting."
+  },
+  "typingWith": "Typing with",
+  "@typingWith": {
+    "description": "The row that chooses the keyboard in use."
+  },
+  "appName": "Klaku Keyboard",
+  "@appName": {
+    "description": "The keyboard's name."
+  },
+  "noInternet": "No internet access. What you type stays on this phone.",
+  "@noInternet": {
+    "description": "The keyboard's promise, under the settings."
+  },
+  "turnItOn": "turn it on",
+  "@turnItOn": {
+    "description": "A setup step's title. Lowercase in English."
+  },
+  "turnOnBody": "Android will warn that a keyboard can see what you type. This one has no internet access.",
+  "@turnOnBody": {
+    "description": "What turning the keyboard on means."
+  },
+  "turnOn": "Turn on",
+  "@turnOn": {
+    "description": "Button that opens Android's keyboard settings."
+  },
+  "chooseIt": "choose it",
+  "@chooseIt": {
+    "description": "A setup step's title. Lowercase in English."
+  },
+  "chooseBody": "Then pick it as the keyboard you type with.",
+  "@chooseBody": {
+    "description": "What choosing the keyboard means."
+  },
+  "choose": "Choose",
+  "@choose": {
+    "description": "Button that opens Android's keyboard picker."
+  },
+  "turnOnFirst": "Turn it on first",
+  "@turnOnFirst": {
+    "description": "Why choosing is not possible yet."
+  },
+  "shift": "Shift",
+  "@shift": {
+    "description": "Screen reader label of a key."
+  },
+  "backspace": "Backspace",
+  "@backspace": {
+    "description": "Screen reader label of a key."
+  },
+  "page": "{page, select, letters{Letters} symbols{Digits and symbols} more{More symbols} other{Emoji}}",
+  "@page": {
+    "description": "Screen reader label of the key that turns to a page of keys, by its name.",
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "space": "Space",
+  "@space": {
+    "description": "Screen reader label of the space key."
+  },
+  "spaceKey": "space",
+  "@spaceKey": {
+    "description": "What the space key shows. Lowercase in English."
+  },
+  "enter": "{action, select, newline{New line} go{Go} search{Search} send{Send} next{Next} previous{Previous} done{Done} other{Enter}}",
+  "@enter": {
+    "description": "Screen reader label of the enter key, by what it does in the field.",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "forgetQuestion": "Forget “{word}”?",
+  "@forgetQuestion": {
+    "description": "Asks before forgetting a suggested word.",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  }
+}

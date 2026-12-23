@@ -16,6 +16,9 @@ engine of its own at `keyboardMain` in `lib/main.dart` (its root in
 `lib/keyboard.dart`'s spec), keeps it, and
 draws it in the keyboard's window; `AndroidTextInput` is its channel,
 `ControllerTextInput` a field in the page, for the desktop and tests.
+Its words (not its keys' letters) are `lib/l10n`'s ARB files, English
+and German, generated into `lib/src/l10n/generated` by `flutter gen-l10n`
+(`l10n.yaml`) and read through `stringsOf`.
 `main` is the app as opened: on the phone, turning it on and choosing it
 (`MainActivity`); elsewhere, a field with the keyboard under it. No
 network permission in a release build. On a phone: `flutter run` from

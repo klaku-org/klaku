@@ -9,6 +9,7 @@ import 'src/data/services/environment.dart';
 import 'src/data/services/native_environment.dart';
 import 'src/data/services/text_input.dart';
 import 'src/data/services/word_list.dart';
+import 'src/l10n/generated/keyboard_strings.dart';
 import 'src/ui/app/app_page.dart';
 import 'src/ui/app/app_view_model.dart';
 import 'src/ui/demo/demo_page.dart';
@@ -29,6 +30,7 @@ final keyboardApp = KlakuAppSpec<KeyboardEnvironment>(
   density: KDensity.comfortable,
   environment: (platform) async => keyboardEnvironment(platform),
   commands: (environment) => environment.settings.commands(),
+  strings: KeyboardStrings.delegate,
   entries: {'main': _app, 'keyboardMain': _keyboard},
 );
 

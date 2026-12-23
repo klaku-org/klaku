@@ -3,6 +3,7 @@ import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/field.dart';
 import '../../domain/layout.dart';
+import '../strings.dart';
 import 'keyboard_state.dart';
 
 /// The keyboard, drawn from [state] alone: a strip of suggestions above the
@@ -118,6 +119,7 @@ class KeyboardView extends StatelessWidget {
 
   KKey _key(BuildContext context, Keycap key) {
     final typography = KlakuTheme.of(context).typography;
+    final strings = stringsOf(context);
     return switch (key) {
       Gap() => const KKey.gap(),
       Character(:final text) => () {
@@ -131,7 +133,7 @@ class KeyboardView extends StatelessWidget {
         );
       }(),
       Shift() => KKey(
-        label: 'Shift',
+        label: strings.shift,
         semanticIdentifier: 'key.shift',
         span: key.span,
         kind: switch (state.shift) {
@@ -144,7 +146,7 @@ class KeyboardView extends StatelessWidget {
         child: Icon(state.shift == ShiftState.locked ? KIcons.arrowBigUpDash : KIcons.arrowBigUp),
       ),
       Backspace() => KKey(
-        label: 'Backspace',
+        label: strings.backspace,
         semanticIdentifier: 'key.backspace',
         span: key.span,
         kind: KKeyKind.function,
@@ -153,12 +155,7 @@ class KeyboardView extends StatelessWidget {
         child: const Icon(KIcons.delete),
       ),
       ToPage(:final page, :final label) => KKey(
-        label: switch (page) {
-          KeyPage.letters => 'Letters',
-          KeyPage.symbols => 'Digits and symbols',
-          KeyPage.more => 'More symbols',
-          KeyPage.emoji => 'Emoji',
-        },
+        label: strings.page(page.name),
         semanticIdentifier: 'key.${page.name}',
         span: key.span,
         kind: KKeyKind.function,
@@ -166,19 +163,15 @@ class KeyboardView extends StatelessWidget {
         child: page == KeyPage.emoji ? const Icon(KIcons.smile) : Text(label, style: typography.label),
       ),
       Space() => KKey(
-        label: 'Space',
+        label: strings.space,
         semanticIdentifier: 'key.space',
         span: key.span,
         onPressed: onSpace,
         onHeld: onChooseKeyboard,
-        child: Text('space', style: typography.label),
+        child: Text(strings.spaceKey, style: typography.label),
       ),
       EnterKey() => KKey(
-        label: switch (state.field.enter) {
-          Enter.newline => 'New line',
-          Enter.enter => 'Enter',
-          final action => action.name[0].toUpperCase() + action.name.substring(1),
-        },
+        label: strings.enter(state.field.enter.name),
         semanticIdentifier: 'key.enter',
         span: key.span,
         kind: state.field.enter == Enter.newline || state.field.enter == Enter.enter
@@ -219,8 +212,8 @@ class _Suggestions extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: KSpace.s12),
         child: KConfirmInline(
-          question: 'Forget “$word”?',
-          confirmLabel: 'forget',
+          question: stringsOf(context).forgetQuestion(word),
+          confirmLabel: stringsOf(context).forget,
           danger: true,
           takesFocus: false,
           onAnswer: view.onAnswerForget,
