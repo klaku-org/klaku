@@ -1,4 +1,4 @@
-import 'package:klaku_app/klaku_app.dart' show KlakuPlatform, PlatformKind;
+import 'package:klaku_app/klaku_app.dart' show Capability, KlakuPlatform;
 
 import 'environment.dart';
 import 'keyboard_setup.dart';
@@ -9,5 +9,5 @@ import 'keyboard_setup.dart';
 /// through Android's settings.
 KeyboardEnvironment keyboardEnvironment(KlakuPlatform platform) => KeyboardEnvironment(
   folder: platform.folders.config,
-  setup: platform.kind == PlatformKind.android ? AndroidKeyboardSetup() : null,
+  setup: platform.uses(Capability.textInput) ? AndroidKeyboardSetup() : null,
 );
