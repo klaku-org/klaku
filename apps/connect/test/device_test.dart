@@ -10,7 +10,6 @@ void main() {
   Future<FakeConnect> openLaptop(WidgetTester tester) async {
     final connect = FakeConnect(paired: [laptop, desktop]);
     final vm = ConnectViewModel(fakeEnvironment(connect));
-    addTearDown(vm.dispose);
     await tester.pumpWidget(
       KlakuApp(
         id: 'test',

@@ -11,7 +11,6 @@ void main() {
   Future<FakeConnect> scanWith(WidgetTester tester, Scanner? scanner) async {
     final connect = FakeConnect();
     final vm = ConnectViewModel(fakeEnvironment(connect, scanner: scanner));
-    addTearDown(vm.dispose);
     await tester.pumpWidget(
       KlakuApp(
         id: 'test',

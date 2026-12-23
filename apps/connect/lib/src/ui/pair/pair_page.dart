@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
@@ -51,10 +52,10 @@ class _PairPageState extends State<PairPage> {
     final window = widget.window;
     final frameless = window.frameless;
     final scanner = widget.viewModel.environment.scanner;
-    return ListenableBuilder(
-      listenable: widget.viewModel,
-      builder: (context, _) => PairView(
-        state: widget.viewModel.pair,
+    return ViewModelScope.value(
+      value: widget.viewModel,
+      builder: (context, vm) => PairView(
+        state: vm.pair,
         onBack: () => Navigator.of(context).maybePop(),
         onCopy: _copy,
         onPair: _pair,

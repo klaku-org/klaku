@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
@@ -51,10 +52,10 @@ class _DevicePageState extends State<DevicePage> {
   Widget build(BuildContext context) {
     final window = widget.window;
     final frameless = window.frameless;
-    return ListenableBuilder(
-      listenable: widget.viewModel,
-      builder: (context, _) {
-        final device = widget.viewModel.device(widget.id);
+    return ViewModelScope.value(
+      value: widget.viewModel,
+      builder: (context, vm) {
+        final device = vm.device(widget.id);
         if (device == null) {
           _leave();
           return const KPage(child: SizedBox.expand());
@@ -62,7 +63,7 @@ class _DevicePageState extends State<DevicePage> {
         return DeviceView(
           device: device,
           onBack: () => Navigator.of(context).maybePop(),
-          onPing: () => widget.viewModel.ping(widget.id),
+          onPing: () => vm.ping(widget.id),
           onForget: () => _forget(device.name),
           onClose: frameless ? window.close : null,
           onBeginMove: frameless ? window.beginMove : null,
