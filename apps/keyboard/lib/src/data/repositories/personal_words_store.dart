@@ -20,6 +20,7 @@ class PersonalWordsStore extends ChangeNotifier {
   Future<void> _saving = Future.value();
 
   StreamSubscription<void>? _watching;
+  var _disposed = false;
 
   /// Reloads the file whenever it changes, so a list on screen updates while
   /// the keyboard learns.
@@ -27,13 +28,17 @@ class PersonalWordsStore extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _watching?.cancel();
     super.dispose();
   }
 
+  /// Reads the file again. A read that finishes after [dispose] is dropped.
   Future<void> load() async {
     await _saving;
-    _words = PersonalWords.fromJson(await _file.read());
+    final words = PersonalWords.fromJson(await _file.read());
+    if (_disposed) return;
+    _words = words;
     notifyListeners();
   }
 
