@@ -18,6 +18,8 @@ import 'settings.dart';
 /// Everything else is handled by [KApp]: the theme follows the system
 /// brightness unless [themeMode] overrides it, and the density follows the
 /// platform.
+///
+/// {@category App}
 class KlakuApp extends StatefulWidget {
   const KlakuApp({
     required this.id,

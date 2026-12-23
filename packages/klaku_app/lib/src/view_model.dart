@@ -14,6 +14,8 @@ import 'agent_confirm.dart';
 /// toasts. It tracks work in progress by key with [run], so a view can show a
 /// button busy. Once disposed it notifies and tells nothing, so async work
 /// that finishes late needs no flag of its own.
+///
+/// {@category View models}
 abstract class KViewModel<N> extends ChangeNotifier {
   final _notices = StreamController<N>.broadcast();
   final _running = <Object>{};
@@ -87,6 +89,8 @@ abstract class KViewModel<N> extends ChangeNotifier {
 /// disposes it when the scope goes. With [ViewModelScope.value], the view
 /// model was made elsewhere (by `main`, a host, or the page that pushed this
 /// one) and is neither started nor disposed here.
+///
+/// {@category View models}
 class ViewModelScope<VM extends KViewModel<N>, N> extends StatefulWidget {
   /// Makes the view model with [create], starts it, and disposes it with the
   /// scope.

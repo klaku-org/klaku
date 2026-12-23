@@ -7,6 +7,8 @@ import '../foundation/metrics.dart';
 import '../theme/theme.dart';
 
 /// Builds a control from its current states.
+///
+/// {@category Interaction}
 typedef KStatesBuilder = Widget Function(BuildContext context, Set<WidgetState> states);
 
 /// A pressable control drawn by [builder]: the behavior every Klaku control
@@ -20,6 +22,8 @@ typedef KStatesBuilder = Widget Function(BuildContext context, Set<WidgetState> 
 ///
 /// With touch, its hit area is at least the density's [KDensity.minHitSize],
 /// whatever it draws.
+///
+/// {@category Interaction}
 class KPressable extends StatefulWidget {
   const KPressable({
     required this.builder,
@@ -257,6 +261,8 @@ class _KPressableState extends State<KPressable> {
 ///
 /// Drawn just outside [child]'s edge, or just inside with [inset], for children
 /// that fill to an edge that would clip it, such as list rows.
+///
+/// {@category Interaction}
 class KFocusRing extends StatelessWidget {
   const KFocusRing({
     required this.visible,
@@ -290,6 +296,8 @@ class KFocusRing extends StatelessWidget {
 }
 
 /// Convenience getters for a control's states.
+///
+/// {@category Interaction}
 extension KStates on Set<WidgetState> {
   bool get isDisabled => contains(WidgetState.disabled);
   bool get isFocused => contains(WidgetState.focused);

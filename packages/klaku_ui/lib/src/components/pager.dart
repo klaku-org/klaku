@@ -5,6 +5,8 @@ import '../interaction/pressable.dart';
 
 /// A [PageController] that shows a page as the system expects: animating to it,
 /// or jumping when reduced motion is on.
+///
+/// {@category Layout}
 class KPagerController extends PageController {
   KPagerController({super.initialPage});
 
@@ -28,6 +30,8 @@ class KPagerController extends PageController {
 /// them, so nothing is built mid-swipe, and each page keeps its scroll position
 /// and typed text. Pagers hold few pages; a long run of lazily built pages is a
 /// list.
+///
+/// {@category Layout}
 class KPager extends StatefulWidget {
   const KPager({required this.children, this.controller, this.onChanged, this.semanticIdentifier, super.key});
 

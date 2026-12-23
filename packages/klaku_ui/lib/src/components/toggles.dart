@@ -10,6 +10,8 @@ import 'surface.dart';
 
 /// A checkbox: square, with a control border, filled with the accent and
 /// checked when [value]. With a [label], pressing the label toggles it too.
+///
+/// {@category Buttons and inputs}
 class KCheckbox extends StatelessWidget {
   const KCheckbox({
     required this.value,
@@ -79,6 +81,8 @@ class KCheckbox extends StatelessWidget {
 
 /// A switch: a square track with a square thumb that slides across when on,
 /// filling the track with the accent.
+///
+/// {@category Buttons and inputs}
 class KSwitch extends StatelessWidget {
   const KSwitch({
     required this.value,
@@ -148,6 +152,8 @@ class KSwitch extends StatelessWidget {
 }
 
 /// One option in a [KSegmented].
+///
+/// {@category Buttons and inputs}
 @immutable
 class KSegment<T> {
   const KSegment({required this.value, required this.label, this.semanticIdentifier});
@@ -166,6 +172,8 @@ class KSegment<T> {
 ///
 /// If its segments don't all fit, it becomes a [KSelect] of them instead of
 /// truncating their labels; give it a [label] for screen readers in that case.
+///
+/// {@category Buttons and inputs}
 class KSegmented<T> extends StatelessWidget {
   const KSegmented({
     required this.segments,
@@ -292,6 +300,8 @@ class KSegmented<T> extends StatelessWidget {
 /// drawn with [colorOf] and labelled with [labelOf] for screen readers.
 /// Keyboard users reach it as a single control ([KRovingGroup]): Tab focuses
 /// the selected color, and arrow keys select another.
+///
+/// {@category Buttons and inputs}
 class KSwatchPicker<T> extends StatelessWidget {
   const KSwatchPicker({
     required this.values,

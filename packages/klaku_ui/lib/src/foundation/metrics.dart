@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 
 /// Spacing on a 4px grid, named by size so each value reads as itself.
+///
+/// {@category Theme}
 abstract final class KSpace {
   static const s2 = 2.0;
   static const s4 = 4.0;
@@ -19,6 +21,8 @@ abstract final class KSpace {
 
 /// Line widths: a [hairline] divider, a slightly heavier [control] border so
 /// empty boxes and tracks read as pressable, and a heavier [focus] ring.
+///
+/// {@category Theme}
 abstract final class KStroke {
   static const hairline = 1.0;
   static const control = 1.5;
@@ -28,6 +32,8 @@ abstract final class KStroke {
 /// Corner radii: all square. Flat blocks on the grid meet the gutters with
 /// clean edges, and one rule covers keys, tiles, menus and windows. Named
 /// separately so floating or framing elements could diverge later.
+///
+/// {@category Theme}
 abstract final class KRadius {
   static const control = Radius.circular(0);
   static const overlay = Radius.circular(0);
@@ -43,6 +49,8 @@ abstract final class KRadius {
 /// Animation durations and curves. Motion is quick and plain: it shows where
 /// something came from, never performs. [KMotion.of] returns zero durations
 /// when the platform requests reduced motion.
+///
+/// {@category Theme}
 @immutable
 class KMotion {
   const KMotion({required this.fast, required this.standard, required this.slow});
@@ -98,6 +106,8 @@ class KMotion {
 
 /// How tightly controls are packed: [compact] for a mouse, [comfortable] for
 /// touch, where nothing tappable is smaller than 48px.
+///
+/// {@category Theme}
 @immutable
 class KDensity {
   const KDensity._({
@@ -155,6 +165,8 @@ class KDensity {
 }
 
 /// Shadows, used only for floating elements: windows, dialogs, menus.
+///
+/// {@category Theme}
 @immutable
 class KShadows {
   const KShadows({required this.overlay, required this.window});

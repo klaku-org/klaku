@@ -7,6 +7,8 @@ import 'package:flutter/widgets.dart';
 ///
 /// Flutter's ellipsis can only truncate at the end. Screen readers read the
 /// full text.
+///
+/// {@category Content}
 class KMiddleText extends StatelessWidget {
   const KMiddleText(this.text, {this.style, super.key});
 

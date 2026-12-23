@@ -19,6 +19,8 @@ import 'tile_layout.dart';
 
 /// Tracks whether a [KTileBoard] is being arranged, and which tile is picked up
 /// to move, resize or unpin.
+///
+/// {@category Tiles}
 class KTileBoardController extends ChangeNotifier {
   bool _editing = false;
   String? _picked;
@@ -76,6 +78,8 @@ class KTileBoardController extends ChangeNotifier {
 /// unpins it, Escape or Enter ends arranging. Screen readers get Move up, Move
 /// down, Move left and Move right actions on every tile, whether arranging or
 /// not.
+///
+/// {@category Tiles}
 class KTileBoard extends StatefulWidget {
   const KTileBoard({
     required this.layoutOf,

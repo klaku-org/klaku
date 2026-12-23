@@ -15,6 +15,8 @@ import 'list_row.dart';
 /// Builds rows lazily as they scroll into view, like [ListView.builder].
 /// [shrinkWrap] lays them out in a column of their natural height instead, for
 /// a short list inside another layout.
+///
+/// {@category Layout}
 class KList extends StatelessWidget {
   const KList({
     required this.itemCount,

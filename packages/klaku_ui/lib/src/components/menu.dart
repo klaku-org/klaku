@@ -14,6 +14,8 @@ import 'surface.dart';
 
 /// A [MenuController] that can also open its menu at a pointer position, for
 /// context menus.
+///
+/// {@category Feedback}
 class KMenuController extends MenuController {
   Offset? _at;
 
@@ -40,6 +42,8 @@ class KMenuController extends MenuController {
 /// at a point instead, as a context menu.
 ///
 /// [items] are [KMenuItem]s, [KMenuDivider]s and [KMenuSection]s.
+///
+/// {@category Feedback}
 class KMenuAnchor extends StatefulWidget {
   const KMenuAnchor({
     required this.items,
@@ -309,6 +313,8 @@ class _MenuLayout extends SingleChildLayoutDelegate {
 /// [icon] goes before the label and [shortcut] after it; [danger] colors it for
 /// destructive commands. With keyboard focus it's highlighted like hover rather
 /// than given a focus ring.
+///
+/// {@category Feedback}
 class KMenuItem extends StatelessWidget {
   const KMenuItem({
     required this.label,
@@ -416,6 +422,8 @@ class KMenuItem extends StatelessWidget {
 }
 
 /// A hairline divider between groups of menu items.
+///
+/// {@category Feedback}
 class KMenuDivider extends StatelessWidget {
   const KMenuDivider({super.key});
 
@@ -430,6 +438,8 @@ class KMenuDivider extends StatelessWidget {
 /// A heading over a group of menu items forming a single choice, e.g. `Show as`
 /// above tiles and list, or `Sort by` above sort options. Small, letter-spaced,
 /// muted capitals, like a [KSectionLabel]. Not an item: arrow keys skip it.
+///
+/// {@category Feedback}
 class KMenuHeading extends StatelessWidget {
   const KMenuHeading(this.text, {super.key});
 
@@ -442,6 +452,8 @@ class KMenuHeading extends StatelessWidget {
 
 /// Arbitrary content in a menu, such as a row of colors to choose from, inset
 /// from the menu's edges to align with the items' text.
+///
+/// {@category Feedback}
 class KMenuSection extends StatelessWidget {
   const KMenuSection({required this.child, super.key});
 
@@ -460,6 +472,8 @@ class KMenuSection extends StatelessWidget {
 ///
 /// Positioned like a menu: below its anchor, above it when there's no room, and
 /// kept off the window edges.
+///
+/// {@category Feedback}
 class KPopover extends StatefulWidget {
   const KPopover({
     required this.builder,
@@ -602,6 +616,8 @@ class _PopoverPanelState extends State<_PopoverPanel> {
 /// Menu sizes at a density: the item height, and the minimum and maximum width,
 /// so short items still form a column to scan and long ones wrap at a readable
 /// width.
+///
+/// {@category Feedback}
 abstract final class KMenuSizes {
   static double itemHeight(KDensity density) => density == KDensity.compact ? 32 : 44;
   static double minWidth(KDensity density) => density == KDensity.compact ? 200 : 240;

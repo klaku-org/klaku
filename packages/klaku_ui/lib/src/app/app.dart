@@ -14,6 +14,8 @@ import 'page_route.dart';
 import 'scroll_behavior.dart';
 
 /// Whether an app is light, dark, or follows the system.
+///
+/// {@category App}
 enum KThemeMode { system, light, dark }
 
 /// An app's root widget, replacing `MaterialApp`: a [WidgetsApp] with the Klaku
@@ -28,6 +30,8 @@ enum KThemeMode { system, light, dark }
 /// the platform unless [density] is given. Text, icons, the text cursor and
 /// selection, and scrollbars take their defaults from the theme, and the window
 /// is filled with the background color.
+///
+/// {@category App}
 class KApp extends StatelessWidget {
   const KApp({
     this.home,
@@ -143,6 +147,8 @@ class KApp extends StatelessWidget {
 /// no app, e.g. in a test or a window drawn by another app's root. Below it,
 /// text scales as [KTextScaler] specifies, and the layout grid matches the
 /// subtree's own width ([KLayoutScope]) rather than the screen's.
+///
+/// {@category App}
 class KlakuDefaults extends StatelessWidget {
   const KlakuDefaults({required this.child, this.fill = true, super.key});
 

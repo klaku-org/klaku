@@ -8,15 +8,21 @@ enum KBrightness { light, dark }
 /// How much contrast a scheme keeps between content and background. [high] is
 /// for users who need more, as the system reports (the XDG portal's `contrast`,
 /// Android's high-contrast text).
+///
+/// {@category Theme}
 enum KContrast { normal, high }
 
 /// The swatches: seven colors for things users color themselves, such as notes,
 /// tags or calendars. Not for interface chrome.
+///
+/// {@category Theme}
 enum KSwatchName { butter, sage, rose, lilac, sky, stone, graphite }
 
 /// A color's purpose: the roles every component draws with, and no others. Each
 /// is computed per tone, so a role means the same thing on the page, in a
 /// sunken well and on a yellow note.
+///
+/// {@category Theme}
 enum KRole {
   /// Behind everything: the page, or the tone's own background.
   background,
@@ -359,6 +365,8 @@ abstract final class KGrounds {
 
 /// A background and the hue it's tinted with: what a subtree is set on, such as
 /// the page, a sunken well, a raised menu, or a swatch's paper.
+///
+/// {@category Theme}
 class KToneSpec {
   const KToneSpec({required this.hue, required this.ground});
 

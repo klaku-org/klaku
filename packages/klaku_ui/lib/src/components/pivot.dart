@@ -12,6 +12,8 @@ import 'surface.dart';
 
 /// One view in a [KPivot]: its [label], lowercase like other chrome text, and
 /// its content.
+///
+/// {@category Layout}
 @immutable
 class KPivotItem {
   const KPivotItem({required this.label, required this.builder, this.semanticIdentifier});
@@ -31,6 +33,8 @@ class KPivotItem {
 /// header, or using the arrow keys on the headers, shows its view. Nothing is
 /// hidden: the headers are buttons, the visible one is underlined, and screen
 /// readers announce them as tabs.
+///
+/// {@category Layout}
 class KPivot extends StatefulWidget {
   const KPivot({required this.items, this.initial = 0, this.onChanged, this.semanticIdentifier, super.key});
 

@@ -9,6 +9,8 @@ import 'platform.dart';
 /// the spec refuses a capability the spec does not declare, so an app's spec
 /// test catches an undeclared use. Nothing stops a process at run time: the
 /// declaration is checked by tests, not by the system.
+///
+/// {@category Platform}
 enum Capability {
   /// Shared storage, what file managers call internal storage, with
   /// all-files access.

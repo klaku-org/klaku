@@ -14,6 +14,8 @@ import 'surface.dart';
 /// the chosen tone is used from then on.
 ///
 /// Nothing in it takes focus from the field being typed into.
+///
+/// {@category Content}
 class KEmojiPicker extends StatefulWidget {
   const KEmojiPicker({
     required this.groups,

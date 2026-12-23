@@ -6,6 +6,8 @@ import 'theme.dart';
 /// Whether surfaces may be translucent, frosting what's behind them. This is
 /// the user's preference; [KApp] sets it. High contrast turns it off, so every
 /// surface is solid.
+///
+/// {@category Theme}
 class KTransparency extends InheritedWidget {
   const KTransparency({required this.enabled, required super.child, super.key});
 

@@ -5,6 +5,8 @@ import 'package:klaku_ui/klaku_ui.dart';
 import 'window_bar.dart';
 
 /// Search for an [AppScreen]. [onChanged] is called on every keystroke.
+///
+/// {@category Window}
 @immutable
 class AppSearch {
   const AppSearch({required this.onChanged, this.placeholder, this.semanticIdentifier = 'search'});
@@ -46,6 +48,8 @@ class AppSearch {
 ///
 /// A small window is not treated as a phone: it keeps back and forward, close,
 /// hover states and pointer-sized controls. It only has less room.
+///
+/// {@category Window}
 class AppScreen extends StatefulWidget {
   const AppScreen({
     required this.title,

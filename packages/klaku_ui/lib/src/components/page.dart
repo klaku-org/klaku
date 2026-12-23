@@ -6,6 +6,8 @@ import '../theme/theme.dart';
 /// A full screen, replacing Material's `Scaffold`: filled with [background],
 /// kept clear of system bars and notches, and shrunk above the on-screen
 /// keyboard so the text being typed stays visible.
+///
+/// {@category Layout}
 class KPage extends StatelessWidget {
   const KPage({required this.child, this.background, this.avoidKeyboard = true, super.key});
 
@@ -38,6 +40,8 @@ class KPage extends StatelessWidget {
 ///
 /// A window manager maps a window at a tiny size before giving it its real
 /// size; until then the content is clipped, not squeezed.
+///
+/// {@category Layout}
 class KNarrowest extends StatelessWidget {
   const KNarrowest({required this.child, super.key});
 
@@ -63,6 +67,8 @@ class KNarrowest extends StatelessWidget {
 /// there are enough to fill it; then it scrolls like any list. For a phone's
 /// home screen, where the most-pressed items sit low and what's read sits
 /// above, instead of starting at the top, out of thumb reach.
+///
+/// {@category Layout}
 class KReachScroll extends StatelessWidget {
   const KReachScroll({required this.children, this.padding = EdgeInsets.zero, super.key});
 

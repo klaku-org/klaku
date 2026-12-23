@@ -12,6 +12,8 @@ import 'surface.dart';
 import 'tooltip.dart';
 
 /// A [KButton]'s purpose, which decides its visual weight.
+///
+/// {@category Buttons and inputs}
 enum KButtonVariant {
   /// The main action here: filled with the accent. At most one visible at a
   /// time.
@@ -29,6 +31,8 @@ enum KButtonVariant {
 }
 
 /// A button with a text label, and an optional leading [icon].
+///
+/// {@category Buttons and inputs}
 class KButton extends StatelessWidget {
   const KButton({
     required this.label,
@@ -129,6 +133,8 @@ class KButton extends StatelessWidget {
 ///
 /// [primary] fills it with the accent, for the screen's main create action
 /// (New, Add). At most one visible at a time, like a primary [KButton].
+///
+/// {@category Buttons and inputs}
 class KIconButton extends StatelessWidget {
   const KIconButton({
     required this.icon,

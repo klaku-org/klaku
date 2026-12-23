@@ -5,6 +5,8 @@ import 'prefs.dart';
 /// platform's shared config folder (`AppFolders.configRoot`): `~/.config` on
 /// Linux, the app's private files on Android, where each app keeps its own
 /// copy. Read through `KlakuPlatform.settings`.
+///
+/// {@category Settings}
 abstract final class KlakuPrefs {
   /// Maps to the design system's `KTransparency`.
   static const transparency = BoolPref(

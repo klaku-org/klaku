@@ -9,6 +9,8 @@ import 'running_dots.dart';
 
 /// What something signals, which decides its color: the shared vocabulary for
 /// messages, badges and counts. Never the only cue: the text says it too.
+///
+/// {@category Feedback}
 enum KIntent {
   /// Neutral: the interface's normal ink.
   neutral,
@@ -26,6 +28,8 @@ enum KIntent {
 /// [intent]'s color, with a strip of that color on the leading edge so the
 /// meaning shows even where colors can't be distinguished. Screen readers
 /// announce it when it appears.
+///
+/// {@category Feedback}
 class KMessage extends StatelessWidget {
   const KMessage({
     required this.message,
@@ -101,6 +105,8 @@ class KMessage extends StatelessWidget {
 /// reserving its space until then, so quick loads never flash a loading state.
 /// Set [delay] to false to show it immediately, for operations that obviously
 /// take a while. Waiting is the default, so apps don't have to remember it.
+///
+/// {@category Feedback}
 class KProgress extends StatefulWidget {
   const KProgress({required this.label, this.value, this.delay = true, super.key});
 
@@ -188,6 +194,8 @@ class _Bar extends CustomPainter {
 /// [message] explaining how to add content, and an [action] that does it.
 /// Aligned to the margin like a page title, not centred, so the screen's left
 /// edge is consistent whether it's empty or full.
+///
+/// {@category Feedback}
 class KEmpty extends StatelessWidget {
   const KEmpty({required this.title, this.message, this.action, super.key});
 
@@ -222,6 +230,8 @@ class KEmpty extends StatelessWidget {
 /// or `new`. Neutral is ink on a sunken background; accent and danger are
 /// filled with their color. Screen readers read [semanticLabel] when the text
 /// alone wouldn't say what it counts.
+///
+/// {@category Feedback}
 class KBadge extends StatelessWidget {
   const KBadge(this.text, {this.intent = KIntent.neutral, this.semanticLabel, super.key});
 

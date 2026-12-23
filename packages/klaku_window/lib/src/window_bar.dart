@@ -20,6 +20,8 @@ import 'package:klaku_ui/klaku_ui.dart';
 /// the page's commands, and close last. Above the sidebar there's a separate
 /// bar serving as the sidebar's header, holding its `KSidebarToggle`. The
 /// page's large title sits below the bar and scrolls.
+///
+/// {@category Window}
 class WindowBar extends StatelessWidget {
   const WindowBar({required this.children, this.visible = true, this.onDragStart, this.iconInset, super.key});
 
@@ -109,6 +111,8 @@ class WindowBar extends StatelessWidget {
 ///
 /// [onDragStart] and [onClose] are for frameless windows. Without either, this
 /// is just the header, for a framed window or a page on a phone.
+///
+/// {@category Window}
 class WindowTitle extends StatelessWidget {
   const WindowTitle({required this.title, this.actions = const [], this.onDragStart, this.onClose, super.key});
 

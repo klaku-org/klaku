@@ -4,6 +4,8 @@ import 'appearance_none.dart' if (dart.library.io) 'appearance_io.dart' as platf
 
 /// System appearance preferences beyond what Flutter already provides
 /// (brightness, and high contrast where the platform reports it).
+///
+/// {@category Platform}
 @immutable
 class SystemAppearance {
   const SystemAppearance({this.accent, this.highContrast = false});
@@ -30,6 +32,8 @@ class SystemAppearance {
 }
 
 /// A source of [SystemAppearance]: the platform's, or a test's.
+///
+/// {@category Platform}
 abstract interface class AppearanceSource {
   /// The current appearance, then each change. Empty where the platform reports
   /// nothing, as on the web and under `flutter test`.
@@ -38,10 +42,13 @@ abstract interface class AppearanceSource {
   static AppearanceSource platform() => platformSource();
 }
 
+/// {@category Platform}
 AppearanceSource platformSource() => platform.platformSource();
 
 /// No appearance: the web, tests, and platforms that report nothing beyond
 /// what Flutter does.
+///
+/// {@category Platform}
 class NoAppearance implements AppearanceSource {
   const NoAppearance();
 

@@ -30,6 +30,8 @@ void main() {
     ..writeln('///')
     ..writeln('/// Marked a static icon provider, so a release build keeps the glyphs an')
     ..writeln('/// app uses rather than every one named here.')
+    ..writeln('///')
+    ..writeln('/// {@category Theme}')
     ..writeln('@staticIconProvider')
     ..writeln('abstract final class KIcons {');
   // Lucide keeps old names as aliases; `arrow-down-01` and `arrow-down-0-1`

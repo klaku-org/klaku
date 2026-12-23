@@ -20,7 +20,12 @@ How every app looks is in `packages/klaku_ui/README.md`, under "The
 look"; read it before changing a screen. What every app is built on (its spec,
 the platform's services, view models, settings, commands and the tests
 each app runs) is `packages/klaku_app/README.md`; read it before writing a
-helper in an app.
+helper in an app. Everything `klaku_app` exports, its own and what it
+re-exports from `klaku_ui`, `klaku_window` and `klaku_agent`, is in the
+API reference on klaku.org, grouped by the `{@category …}` at the end of
+each public declaration's doc comment; a new one takes one of the
+categories in `packages/klaku_app/dartdoc_options.yaml`, or the site's
+build fails.
 
 Each app and package has a `CLAUDE.md` of its own, read when working in it:
 its layout, its parts, how to run it, where its open work is. Below is only

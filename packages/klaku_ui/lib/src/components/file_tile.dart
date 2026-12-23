@@ -16,6 +16,8 @@ import 'tile.dart';
 /// visual family.
 ///
 /// Its size is twice the icon size it's set at, like [KAppIcon].
+///
+/// {@category Tiles}
 class KFileIcon extends StatelessWidget {
   const KFileIcon({this.swatch, this.icon, this.type, this.image, super.key})
     : assert(icon != null || type != null || image != null, 'A file icon needs an icon, a type or a picture.');
@@ -80,6 +82,8 @@ enum _Kind { picture, text, folder, document }
 /// A small tile only has room for an icon and a name. It supports press,
 /// long-press, selection and checking like any tile ([KTile]); screen readers
 /// announce its name.
+///
+/// {@category Tiles}
 class KFileTile extends StatelessWidget implements KGridItem {
   /// An image: a photo or picture.
   const KFileTile.picture({

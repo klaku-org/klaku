@@ -10,6 +10,8 @@ import 'button.dart';
 /// Shows a modal dialog built by [builder] over a scrim, and returns the value
 /// it's popped with. Escape, or a click on the scrim if [barrierDismissible],
 /// closes it with null.
+///
+/// {@category Feedback}
 Future<T?> showKDialog<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -40,6 +42,8 @@ Future<T?> showKDialog<T>({
 
 /// Asks the user to confirm an action, and returns whether they did. [danger]
 /// makes the confirm button a danger button, for irreversible actions.
+///
+/// {@category Feedback}
 Future<bool> showKConfirm(
   BuildContext context, {
   required String title,
@@ -76,6 +80,8 @@ Future<bool> showKConfirm(
 /// With [onClose], a close button ends the title row, its icon aligned with the
 /// panel's padding so it lines up with the body's edge. For dialogs without a
 /// Cancel button.
+///
+/// {@category Feedback}
 class KDialog extends StatelessWidget {
   const KDialog({required this.title, this.body, this.actions = const [], this.onClose, this.width = 400, super.key});
 

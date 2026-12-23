@@ -16,6 +16,8 @@ import 'tooltip.dart';
 import 'wallpaper.dart';
 
 /// A place in a [KSidebar]: a folder, a drive, a location to navigate to.
+///
+/// {@category Layout}
 @immutable
 class KSidebarItem {
   const KSidebarItem({
@@ -54,6 +56,8 @@ class KSidebarItem {
 
 /// A group of a [KSidebar]'s places under a small heading, e.g. places, pinned
 /// folders, devices.
+///
+/// {@category Layout}
 @immutable
 class KSidebarSection {
   const KSidebarSection({required this.items, this.title});
@@ -81,6 +85,8 @@ class KSidebarSection {
 /// beside it, so the window's top is one continuous line. In a frameless window
 /// it's a `WindowBar` holding the [KSidebarToggle], which drags the window like
 /// the other bar. The places start below it.
+///
+/// {@category Layout}
 class KSidebar extends StatelessWidget {
   const KSidebar({required this.sections, required this.label, this.header, this.semanticIdentifier, super.key});
 
@@ -178,6 +184,8 @@ class KSidebar extends StatelessWidget {
 /// sidebar's header while it's open ([KSidebar.header]), and first in the
 /// adjacent bar while it's closed, where the header was, so it stays under the
 /// pointer.
+///
+/// {@category Layout}
 class KSidebarToggle extends StatelessWidget {
   const KSidebarToggle({required this.open, required this.onPressed, this.semanticIdentifier = 'sidebar', super.key});
 
@@ -270,6 +278,8 @@ class _Place extends StatelessWidget {
 /// bar down. The page's own title is the first thing under the bar and scrolls
 /// away with its content ([KPageTitle.underBar], [KTable.lead]), inside a
 /// [KMeasure].
+///
+/// {@category Layout}
 class KSidebarPage extends StatelessWidget {
   const KSidebarPage({
     required this.sidebar,

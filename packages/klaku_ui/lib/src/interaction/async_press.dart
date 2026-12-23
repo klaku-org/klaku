@@ -6,6 +6,8 @@ import '../foundation/metrics.dart';
 
 /// A press handler: runs immediately, or returns a future for longer actions
 /// like saving or fetching.
+///
+/// {@category Interaction}
 typedef KPressCallback = FutureOr<void> Function();
 
 /// A press that may take a while. While the future [onPressed] returns is
@@ -15,6 +17,8 @@ typedef KPressCallback = FutureOr<void> Function();
 /// are reported like uncaught errors, and the press becomes available again.
 /// While a dialog it opened is showing, it doesn't show as busy: it's waiting
 /// on the dialog, which is plainly visible.
+///
+/// {@category Interaction}
 class KAsyncPress extends StatefulWidget {
   const KAsyncPress({required this.onPressed, required this.builder, super.key});
 

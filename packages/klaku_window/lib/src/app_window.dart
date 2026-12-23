@@ -9,6 +9,8 @@ import 'window_edge.dart';
 /// On Linux the window is frameless when the runner opens it undecorated, as
 /// Klaku Calculator does. Elsewhere the system frame handles all of this, or
 /// there is no window as such (phone, web).
+///
+/// {@category Window}
 abstract interface class AppWindow {
   /// The window this app runs in.
   static final AppWindow current = platform.appWindow();
@@ -37,6 +39,8 @@ abstract interface class AppWindow {
 }
 
 /// A window with a system frame, or no window at all. Every method is a no-op.
+///
+/// {@category Window}
 class FramedWindow implements AppWindow {
   const FramedWindow();
 

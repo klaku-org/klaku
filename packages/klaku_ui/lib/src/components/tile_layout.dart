@@ -7,6 +7,8 @@ import 'tile.dart';
 
 /// A tile's position in a [KTileLayout]: its size, and the column and row of
 /// its top-left cell.
+///
+/// {@category Tiles}
 @immutable
 class KTilePlace {
   const KTilePlace(this.size, this.column, this.row);
@@ -39,6 +41,8 @@ class KTilePlace {
 /// blank band across the screen.
 ///
 /// Immutable: every change returns a new layout.
+///
+/// {@category Tiles}
 @immutable
 class KTileLayout {
   KTileLayout(this.columns, Map<String, KTilePlace> places) : places = Map.unmodifiable(places);

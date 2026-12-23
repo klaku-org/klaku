@@ -5,6 +5,8 @@ import '../theme/theme.dart';
 
 /// Scrolling with a thin, square scrollbar that shows while scrolling, and no
 /// glow or stretch at the ends.
+///
+/// {@category App}
 class KScrollBehavior extends ScrollBehavior {
   const KScrollBehavior();
 

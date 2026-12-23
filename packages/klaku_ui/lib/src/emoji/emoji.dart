@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 /// An emoji per Unicode: the text it types, the Unicode emoji version it was
 /// added in, and, for people and hands, its variants in each of the five skin
 /// tones.
+///
+/// {@category Content}
 class KEmoji {
   const KEmoji(this.text, this.name, {this.version = 0, this.tones = const []});
 
@@ -60,6 +62,8 @@ class KEmoji {
 
 /// A Unicode emoji group, in Unicode's order, e.g. "Smileys & Emotion",
 /// "Flags".
+///
+/// {@category Content}
 class KEmojiGroup {
   const KEmojiGroup(this.name, this.emoji);
 
@@ -117,6 +121,8 @@ class KEmojiGroup {
 /// The recently used emoji, and the last skin tone chosen for each emoji that
 /// has tones, for a [KEmojiPicker] opened from any text field. Kept only while
 /// the app runs.
+///
+/// {@category Content}
 class KEmojiMemory extends ChangeNotifier {
   KEmojiMemory({this.count = 20});
 

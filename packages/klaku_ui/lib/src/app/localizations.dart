@@ -6,21 +6,29 @@ import '../l10n/generated/klaku_strings.dart';
 
 /// A relative time as counted before formatting, which [KLocalizations.ago]
 /// formats in each language.
+///
+/// {@category App}
 sealed class KAgo {
   const KAgo();
 }
 
 /// Less than a minute ago, or in the future because of clock skew.
+///
+/// {@category App}
 class KJustNow extends KAgo {
   const KJustNow();
 }
 
 /// The previous calendar day.
+///
+/// {@category App}
 class KYesterday extends KAgo {
   const KYesterday();
 }
 
 /// [count] [unit]s ago.
+///
+/// {@category App}
 class KAgoCount extends KAgo {
   const KAgoCount(this.count, this.unit);
 
@@ -28,6 +36,7 @@ class KAgoCount extends KAgo {
   final KAgoUnit unit;
 }
 
+/// {@category App}
 enum KAgoUnit { minute, hour, day, week, month, year }
 
 /// Every string the design system displays or announces to screen readers, in
@@ -38,6 +47,8 @@ enum KAgoUnit { minute, hour, day, week, month, year }
 ///
 /// [KApp] provides these, plus Flutter's own strings, in both languages; each
 /// app provides its own strings.
+///
+/// {@category App}
 @immutable
 class KLocalizations {
   const KLocalizations(this._strings);
@@ -274,6 +285,8 @@ class _KLocalizationsDelegate extends LocalizationsDelegate<KLocalizations> {
 /// Flutter's own widgets-layer strings, which it requests for every language an
 /// app supports. Provides Flutter's English strings for both languages, since
 /// both are left-to-right. The user-facing strings are [KLocalizations]'.
+///
+/// {@category App}
 class KWidgetsLocalizationsDelegate extends LocalizationsDelegate<WidgetsLocalizations> {
   const KWidgetsLocalizationsDelegate();
 

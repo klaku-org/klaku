@@ -7,6 +7,8 @@ import 'package:klaku_ui/klaku_ui.dart';
 import 'json_file.dart';
 
 /// Each tile's top-left cell, by name, on a board arranged at one width.
+///
+/// {@category Platform}
 typedef TilePlaces = Map<String, (int, int)>;
 
 /// How a folder's tiles are arranged, stored in the folder's own hidden
@@ -22,6 +24,8 @@ typedef TilePlaces = Map<String, (int, int)>;
 /// ([KTileLayout.fitted]), and only saved once the user arranges it. New items
 /// go at the bottom; removed items are forgotten the next time the layout is
 /// saved.
+///
+/// {@category Platform}
 @immutable
 class FolderLayout {
   const FolderLayout({this.sizes = const {}, this.swatches = const {}, this.places = const {}});
@@ -189,6 +193,8 @@ class FolderLayout {
 /// is on disk at that moment, not to the copy the app read earlier, and keys
 /// this version doesn't know are written back untouched. An app keeping data of
 /// its own here does so under a key named for its id.
+///
+/// {@category Platform}
 class FolderLayoutFile {
   FolderLayoutFile(FileSystem fs, String folder)
     : _file = JsonFile(fs.file(fs.path.join(folder, name)), makesFolder: false);

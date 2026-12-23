@@ -14,6 +14,8 @@ import 'wallpaper.dart';
 
 /// How many [KGrid] cells a tile spans, in four sizes. A medium tile is two
 /// cells square, the space of four small ones.
+///
+/// {@category Tiles}
 enum KTileSize {
   small(1, 1),
   medium(2, 2),
@@ -37,6 +39,8 @@ enum KTileSize {
 /// focus draws a ring; [selected] tints it with its ink. Right-click or
 /// long-press requests a menu from [onContextMenu]. Screen readers announce it
 /// as a button labelled by [label] if given, otherwise by [child]'s semantics.
+///
+/// {@category Tiles}
 class KTile extends StatelessWidget implements KGridItem {
   const KTile({
     required this.child,
@@ -162,6 +166,8 @@ class KTile extends StatelessWidget implements KGridItem {
 /// or slide to show new content, which would draw attention to every tile at
 /// once. [count] is a number of new items, shown large and light at the top
 /// end.
+///
+/// {@category Tiles}
 class KAppTile extends StatelessWidget implements KGridItem {
   const KAppTile({
     required this.label,
@@ -329,6 +335,8 @@ class KAppTile extends StatelessWidget implements KGridItem {
 /// An app's icon on its swatch, small and square, for places where the app is a
 /// row rather than a tile: an app list, a search result. The glyph or image is
 /// drawn as [KAppTile] draws it.
+///
+/// {@category Tiles}
 class KAppIcon extends StatelessWidget {
   const KAppIcon({this.swatch, this.icon, this.image, this.tintImage = true, this.colourImage, super.key})
     : assert(icon != null || image != null, 'An app icon needs an icon or a picture.');

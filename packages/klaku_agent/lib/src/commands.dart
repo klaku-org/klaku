@@ -5,10 +5,14 @@ import 'package:flutter/widgets.dart';
 /// What a command does to the world, which tells an agent's client what it
 /// may let through without asking: reads, yes; a change, maybe; what destroys,
 /// never, and the app asks its person first.
+///
+/// {@category Commands}
 enum CommandEffect { read, change, destroy }
 
 /// An argument of a command, of any type, so a list of a command's arguments
 /// needs no type of its own.
+///
+/// {@category Commands}
 @immutable
 sealed class Argument {
   const Argument(this.name, this.description, {this.optional = false});
@@ -28,6 +32,8 @@ sealed class Argument {
 }
 
 /// An argument of type [T], which reads its value from what an agent sent.
+///
+/// {@category Commands}
 sealed class CommandArg<T> extends Argument {
   const CommandArg(super.name, super.description, {super.optional});
 
@@ -37,6 +43,8 @@ sealed class CommandArg<T> extends Argument {
 }
 
 /// A line of text.
+///
+/// {@category Commands}
 class StringArg extends CommandArg<String> {
   const StringArg(super.name, super.description, {super.optional});
 
@@ -48,6 +56,8 @@ class StringArg extends CommandArg<String> {
 }
 
 /// A whole number.
+///
+/// {@category Commands}
 class IntArg extends CommandArg<int> {
   const IntArg(super.name, super.description, {super.optional});
 
@@ -59,6 +69,8 @@ class IntArg extends CommandArg<int> {
 }
 
 /// True or false.
+///
+/// {@category Commands}
 class BoolArg extends CommandArg<bool> {
   const BoolArg(super.name, super.description, {super.optional});
 
@@ -70,6 +82,8 @@ class BoolArg extends CommandArg<bool> {
 }
 
 /// One of an app's things ([AppEntity]) of [kind], by its id.
+///
+/// {@category Commands}
 class EntityArg extends CommandArg<String> {
   const EntityArg(super.name, this.kind, super.description, {super.optional});
 
@@ -94,6 +108,8 @@ class EntityArg extends CommandArg<String> {
 /// A thing an app's commands act on and answer: a file, a device, a tape
 /// entry. A view tags the row that shows it with the semantics identifier
 /// [tag], so what an agent sees in the tree is what it passes to a command.
+///
+/// {@category Commands}
 @immutable
 class AppEntity {
   const AppEntity({required this.kind, required this.id, required this.name});
@@ -126,6 +142,8 @@ class AppEntity {
 }
 
 /// The arguments a command was called with, read through its [Argument]s.
+///
+/// {@category Commands}
 class CommandArgs {
   const CommandArgs(this._json);
 
@@ -144,6 +162,8 @@ class CommandArgs {
 
 /// Something wrong with how a command was called, said for the agent to put
 /// right.
+///
+/// {@category Commands}
 class CommandError implements Exception {
   const CommandError(this.message);
 
@@ -155,6 +175,8 @@ class CommandError implements Exception {
 
 /// One thing an app can do, by name, for its person (a key, a menu) and for
 /// agents (its socket, `klaku do`, a tool in `klaku mcp`) alike.
+///
+/// {@category Commands}
 @immutable
 class AppCommand {
   const AppCommand({
@@ -238,6 +260,8 @@ class AppCommand {
 
 /// The commands an app can do now, gathered from what is mounted: the app's
 /// own and each screen's. One per engine.
+///
+/// {@category Commands}
 class CommandRegistry {
   CommandRegistry._();
 

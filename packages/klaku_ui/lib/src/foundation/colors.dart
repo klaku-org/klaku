@@ -14,6 +14,8 @@ export '../tokens/scheme.dart' show KContrast, KRole, KSwatchName, KToneSpec;
 /// backgrounds from a lightness, and everything drawn on them from the contrast
 /// it must reach. So a scheme keeps its contrast whatever the accent and
 /// whatever the background.
+///
+/// {@category Theme}
 @immutable
 class KScheme {
   const KScheme({this.brightness = Brightness.light, this.contrast = KContrast.normal, this.accent});
@@ -89,6 +91,8 @@ class KScheme {
 /// Interface colors by purpose ([KRole]), computed for one background: the
 /// page, or a tone set on it. Components take their colors from here and
 /// nowhere else.
+///
+/// {@category Theme}
 @immutable
 class KColors {
   const KColors._(this.brightness, this._values);
@@ -201,6 +205,8 @@ class KColors {
 /// A swatch as a surface: [paper] to fill with, [ink] to write on it, [mark]
 /// for small accents, and [colors], every role computed on its paper, for a
 /// subtree set on it.
+///
+/// {@category Theme}
 @immutable
 class KSwatch {
   const KSwatch._(this.name, this.colors, this.mark);
@@ -239,6 +245,8 @@ class KSwatch {
 /// Every swatch for one scheme. Muted, so a page of them is calm. In dark mode
 /// they're deep and tinted with light ink, except [KSwatchName.graphite], the
 /// one dark swatch in light mode, which turns light.
+///
+/// {@category Theme}
 @immutable
 class KSwatches {
   const KSwatches._(this._byName);

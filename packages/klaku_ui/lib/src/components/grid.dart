@@ -7,12 +7,16 @@ import '../theme/theme.dart';
 
 /// An item a [KGrid] places: a widget that declares how many columns and rows
 /// of cells it spans. Tiles implement it; [KGridCell] wraps any other widget.
+///
+/// {@category Layout}
 abstract interface class KGridItem implements Widget {
   int get columnSpan;
   int get rowSpan;
 }
 
 /// Places [child] across [columns] × [rows] cells of a [KGrid].
+///
+/// {@category Layout}
 class KGridCell extends StatelessWidget implements KGridItem {
   const KGridCell({required this.child, this.columns = 1, this.rows = 1, super.key});
 
@@ -31,6 +35,8 @@ class KGridCell extends StatelessWidget implements KGridItem {
 }
 
 /// How tall a [KGrid]'s rows are.
+///
+/// {@category Layout}
 @immutable
 sealed class KGridRows {
   const KGridRows();
@@ -97,6 +103,8 @@ class _Extent extends KGridRows {
 /// control). A [KGridItem] child spans what it declares; any other child takes
 /// one cell. Children keep their given order for keyboard navigation and screen
 /// readers.
+///
+/// {@category Layout}
 class KGrid extends StatelessWidget {
   const KGrid({
     required this.children,
@@ -250,6 +258,8 @@ class KGrid extends StatelessWidget {
 /// Draws the layout grid over [child] to check alignment: margins and columns
 /// as faint bands, and baselines as hairlines. For the catalog and debugging
 /// only; never left on in an app.
+///
+/// {@category Layout}
 class KGridOverlay extends StatelessWidget {
   const KGridOverlay({required this.child, this.visible = true, super.key});
 
@@ -298,6 +308,8 @@ class _GridPainter extends CustomPainter {
 /// between them, at the start of the available space. E.g. a form's fields four
 /// columns wide, or a phone-width specimen on a wide page. Where the grid has
 /// fewer columns, as on a phone, it uses all of them.
+///
+/// {@category Layout}
 class KSpan extends StatelessWidget {
   const KSpan({required this.columns, required this.child, super.key});
 

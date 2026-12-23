@@ -13,6 +13,8 @@ import 'metrics.dart';
 /// screen's edges and its internal gaps read as one measure. Tiles use the same
 /// grid: their gap is the gutter, and the padding around a list of them is the
 /// margin.
+///
+/// {@category Theme}
 @immutable
 class KLayoutGrid {
   const KLayoutGrid({required this.columns, required this.gutter, required this.margin});
@@ -91,6 +93,8 @@ class KLayoutGrid {
 ///
 /// Every app has one at its root ([KlakuDefaults]). Add another wherever part
 /// of the screen is laid out as a screen of its own.
+///
+/// {@category Theme}
 class KLayoutScope extends StatelessWidget {
   const KLayoutScope({required this.child, super.key});
 
@@ -115,6 +119,8 @@ class KLayoutScope extends StatelessWidget {
 /// board's padding) lines up with the column, while scroll views still span the
 /// full width and scroll with the pointer anywhere across it. A window bar
 /// stays outside it, spanning the full width.
+///
+/// {@category Theme}
 class KMeasure extends StatelessWidget {
   const KMeasure({required this.child, this.maxWidth = defaultMaxWidth, super.key});
 

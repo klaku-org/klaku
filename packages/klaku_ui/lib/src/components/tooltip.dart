@@ -12,6 +12,8 @@ import '../theme/tone.dart';
 /// surface. It appears slightly below [child], centred on it, and only above it
 /// when there's no room below. It lets pointer events through, so it never
 /// blocks what it labels. [message] is also [child]'s screen reader label.
+///
+/// {@category Feedback}
 class KTooltip extends StatelessWidget {
   const KTooltip({required this.message, required this.child, this.shortcut, super.key});
 

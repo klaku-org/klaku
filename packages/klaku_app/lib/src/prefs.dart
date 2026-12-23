@@ -16,6 +16,8 @@ import 'json_file.dart';
 ///   static const all = [autocorrect];
 /// }
 /// ```
+///
+/// {@category Settings}
 @immutable
 sealed class PrefKey<T> extends Pref {
   const PrefKey(super.key, {required this.initial, required super.description});
@@ -46,6 +48,8 @@ sealed class PrefKey<T> extends Pref {
 
 /// A setting of any type, so a list of an app's [PrefKey]s needs no type of
 /// its own.
+///
+/// {@category Settings}
 @immutable
 sealed class Pref {
   const Pref(this.key, {required this.description});
@@ -58,6 +62,8 @@ sealed class Pref {
 }
 
 /// A setting that is on or off.
+///
+/// {@category Settings}
 class BoolPref extends PrefKey<bool> {
   const BoolPref(super.key, bool initial, {required super.description}) : super(initial: initial);
 
@@ -78,6 +84,8 @@ class BoolPref extends PrefKey<bool> {
 }
 
 /// A setting that is a line of text.
+///
+/// {@category Settings}
 class StringPref extends PrefKey<String> {
   const StringPref(super.key, String initial, {required super.description}) : super(initial: initial);
 
@@ -99,6 +107,8 @@ class StringPref extends PrefKey<String> {
 
 /// A setting that is a list of lines of text, empty by default. Blank lines
 /// are dropped as it is read.
+///
+/// {@category Settings}
 class StringsPref extends PrefKey<List<String>> {
   const StringsPref(super.key, {required super.description}) : super(initial: const []);
 
@@ -128,6 +138,8 @@ class StringsPref extends PrefKey<List<String>> {
 }
 
 /// A setting that is one of [values], stored by its name.
+///
+/// {@category Settings}
 class ChoicePref<E extends Enum> extends PrefKey<E> {
   const ChoicePref(super.key, this.values, E initial, {required super.description}) : super(initial: initial);
 
@@ -163,6 +175,8 @@ class ChoicePref<E extends Enum> extends PrefKey<E> {
 /// another process or by another [Prefs] over the same file in this one, is
 /// read once this one's own writes are done, so a value just set never
 /// flickers back.
+///
+/// {@category Settings}
 class Prefs {
   Prefs(this.file, List<Pref> keys)
     : keys = [for (final key in keys) key as PrefKey<Object?>],

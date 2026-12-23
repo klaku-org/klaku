@@ -15,3 +15,50 @@ dartdoc:
   linkToSource:
     root: ../..
     uriTemplate: https://github.com/klaku-org/klaku/blob/main/%f%#L%l%
+  # What each category holds, the first thing its page says.
+  categories:
+    App:
+      markdown: doc/categories/app.md
+    View models:
+      markdown: doc/categories/view_models.md
+    Platform:
+      markdown: doc/categories/platform.md
+    Settings:
+      markdown: doc/categories/settings.md
+    Commands:
+      markdown: doc/categories/commands.md
+    Window:
+      markdown: doc/categories/window.md
+    Theme:
+      markdown: doc/categories/theme.md
+    Layout:
+      markdown: doc/categories/layout.md
+    Buttons and inputs:
+      markdown: doc/categories/buttons_and_inputs.md
+    Feedback:
+      markdown: doc/categories/feedback.md
+    Patterns:
+      markdown: doc/categories/patterns.md
+    Tiles:
+      markdown: doc/categories/tiles.md
+    Content:
+      markdown: doc/categories/content.md
+    Interaction:
+      markdown: doc/categories/interaction.md
+  # Each public declaration's doc comment names its category, so the
+  # sidebar groups the library, from how an app starts to what it draws.
+  categoryOrder:
+    - App
+    - View models
+    - Platform
+    - Settings
+    - Commands
+    - Window
+    - Theme
+    - Layout
+    - Buttons and inputs
+    - Feedback
+    - Patterns
+    - Tiles
+    - Content
+    - Interaction

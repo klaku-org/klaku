@@ -12,6 +12,8 @@ import 'window_edge.dart';
 /// that width around it. The latter is for a frame drawn around another
 /// program's window, whose edges belong to that program, so a press on a grip
 /// only reaches the frame.
+///
+/// {@category Window}
 class ResizeFrame extends StatelessWidget {
   const ResizeFrame({required this.enabled, required this.onResize, required this.child, this.outside = 0, super.key});
 

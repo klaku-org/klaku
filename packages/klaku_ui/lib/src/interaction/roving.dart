@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 
 /// Builds a group's items, each focused through the node [focusNodeFor] returns
 /// for its index.
+///
+/// {@category Interaction}
 typedef KRovingBuilder = Widget Function(BuildContext context, FocusNode Function(int index) focusNodeFor);
 
 /// A group of items the keyboard reaches as one control, following WAI-ARIA's
@@ -15,6 +17,8 @@ typedef KRovingBuilder = Widget Function(BuildContext context, FocusNode Functio
 ///
 /// It has no look or semantics of its own; [builder] draws the items, each with
 /// the focus node it's given.
+///
+/// {@category Interaction}
 class KRovingGroup extends StatefulWidget {
   const KRovingGroup({required this.length, required this.builder, this.active, this.onMove, super.key});
 

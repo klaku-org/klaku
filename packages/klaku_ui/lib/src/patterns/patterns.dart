@@ -16,6 +16,8 @@ import '../theme/theme.dart';
 /// Aligned to the margin like every row's text. [description] goes under the
 /// title when the title doesn't say it all, both styled like a [KListRow]'s
 /// name and detail line, so settings and rows read as one list.
+///
+/// {@category Patterns}
 class KSetting extends StatelessWidget {
   const KSetting({required this.title, required this.child, this.description, super.key});
 
@@ -52,6 +54,8 @@ class KSetting extends StatelessWidget {
 /// what it asks, in [body]; and the [action] that does it. [done] checks it
 /// off, and screen readers announce that. The current step's action is a
 /// primary button; the others are secondary.
+///
+/// {@category Patterns}
 class KStep extends StatelessWidget {
   const KStep({
     required this.number,
@@ -112,6 +116,8 @@ class KStep extends StatelessWidget {
 ///
 /// [danger] makes the confirm button a danger button. Where focus must stay in
 /// a field, as on a keyboard, set [takesFocus] to false.
+///
+/// {@category Patterns}
 class KConfirmInline extends StatelessWidget {
   const KConfirmInline({
     required this.question,
@@ -181,6 +187,8 @@ class KConfirmInline extends StatelessWidget {
 /// has been left with an invalid value, [error] replaces the help and should
 /// say how to fix it. The label is bold and short, like a row's title; the help
 /// and error are small print.
+///
+/// {@category Patterns}
 class KField extends StatelessWidget {
   const KField({required this.label, required this.child, this.help, this.error, super.key});
 
@@ -222,6 +230,8 @@ class KField extends StatelessWidget {
 /// can reach them asking for storage access. The question fills the screen:
 /// [title] large and light, [reason] below it, muted, and [action] as the
 /// primary button, all centred.
+///
+/// {@category Patterns}
 class KAsk extends StatelessWidget {
   const KAsk({required this.title, required this.reason, required this.action, required this.onAction, super.key});
 

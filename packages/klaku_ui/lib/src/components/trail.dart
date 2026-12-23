@@ -10,6 +10,8 @@ import 'surface.dart';
 
 /// A place above the screen's current one, as a step in its [KTrail]: a parent
 /// folder.
+///
+/// {@category Layout}
 @immutable
 class KCrumb {
   const KCrumb({required this.label, required this.onPressed, this.items, this.onDrop, this.semanticIdentifier});
@@ -50,6 +52,8 @@ class KCrumb {
 /// chevron, in full ink. For a window bar, where the trail is the whole
 /// location display while the large title belongs to the scrolling page. That
 /// final item never collapses.
+///
+/// {@category Layout}
 class KTrail extends StatelessWidget {
   const KTrail({required this.crumbs, this.here, super.key});
 

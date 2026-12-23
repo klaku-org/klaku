@@ -14,6 +14,8 @@ import '../app/localizations.dart';
 /// time, so a note from last night is yesterday this morning, however few hours
 /// ago that was, once it's over a day old. A time after [now], from a clock out
 /// of sync, counts as just now.
+///
+/// {@category Content}
 KAgo agoOf(DateTime then, DateTime now) {
   final elapsed = now.difference(then);
   if (elapsed.inMinutes < 1) return const KJustNow();
@@ -39,6 +41,8 @@ KAgo agoOf(DateTime then, DateTime now) {
 
 /// [agoOf] formatted in English, e.g. "Just now", "5 minutes ago", "Yesterday",
 /// "3 weeks ago". [KTimeAgo] formats it in the app's language.
+///
+/// {@category Content}
 String timeAgo(DateTime then, DateTime now) => KLocalizations.forLocale(const Locale('en')).ago(agoOf(then, now));
 
 /// Shows [time] as [timeAgo] formats it, kept up to date: "Just now" becomes "1
@@ -50,6 +54,8 @@ String timeAgo(DateTime then, DateTime now) => KLocalizations.forLocale(const Lo
 /// ```dart
 /// KTimeAgo(note.modified, builder: (context, ago) => Text('$ago · $preview'))
 /// ```
+///
+/// {@category Content}
 class KTimeAgo extends StatelessWidget {
   const KTimeAgo(this.time, {this.builder, super.key});
 

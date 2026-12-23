@@ -10,9 +10,13 @@ import '../theme/theme.dart';
 /// shapes a [BoxDecoration] can't draw, such as a list row's strip and divider,
 /// or a swatch's selection ring. The decoration must lerp to one built from a
 /// different fill.
+///
+/// {@category Layout}
 typedef KSurfaceDecoration = Decoration Function(Color fill, Set<WidgetState> states);
 
 /// A color resolved from a surface's states.
+///
+/// {@category Layout}
 typedef KStateColor = Color Function(Set<WidgetState> states);
 
 /// The visual layer for every Klaku control that's a patch of color: a button,
@@ -37,6 +41,8 @@ typedef KStateColor = Color Function(Set<WidgetState> states);
 /// given, it takes no input and draws for those states: for part of a larger
 /// control, such as a checkbox's box, which its label also presses. With
 /// [pressable] false it draws only for [selected], for a read-only row.
+///
+/// {@category Layout}
 class KSurface extends StatelessWidget {
   const KSurface({
     required this.child,

@@ -10,6 +10,8 @@ import '../foundation/typography.dart';
 ///
 /// Themes with equal values compare equal, so rebuilding an unchanged theme
 /// rebuilds nothing below it.
+///
+/// {@category Theme}
 @immutable
 class KlakuThemeData {
   const KlakuThemeData({
@@ -98,6 +100,8 @@ class KlakuThemeData {
 
 /// Provides [data] to everything below it. As an [InheritedTheme], it lets a
 /// menu or dialog in the overlay use the theme of whatever opened it.
+///
+/// {@category Theme}
 class KlakuTheme extends InheritedTheme {
   const KlakuTheme({required this.data, required super.child, super.key});
 
@@ -119,6 +123,8 @@ class KlakuTheme extends InheritedTheme {
 
 /// A [KlakuTheme] that animates between themes, as when the system switches to
 /// dark mode.
+///
+/// {@category Theme}
 class AnimatedKlakuTheme extends ImplicitlyAnimatedWidget {
   const AnimatedKlakuTheme({
     required this.data,
@@ -160,6 +166,8 @@ class _AnimatedKlakuThemeState extends AnimatedWidgetBaseState<AnimatedKlakuThem
 
 /// Lays out [child] at another [density]: a compact toolbar on a phone page, or
 /// a comfortable keypad on the desktop.
+///
+/// {@category Theme}
 class KDensityScope extends StatelessWidget {
   const KDensityScope({required this.density, required this.child, super.key});
 

@@ -19,6 +19,8 @@ import 'button.dart';
 /// everything in the app including dialogs, since its layer is above the
 /// navigator: menus and popovers above the page, dialogs above those, and
 /// toasts above dialogs.
+///
+/// {@category Feedback}
 @immutable
 class KToast {
   const KToast({required this.message, this.action, this.onAction, this.duration});
@@ -37,10 +39,14 @@ class KToast {
 }
 
 /// Shows [toast] in [context]'s app.
+///
+/// {@category Feedback}
 void showKToast(BuildContext context, KToast toast) => KToasts.of(context).show(toast);
 
 /// The app's toast host, showing one at a time. [KApp] places it above the
 /// navigator.
+///
+/// {@category Feedback}
 class KToasts extends StatefulWidget {
   const KToasts({required this.child, super.key});
 
@@ -56,6 +62,7 @@ class KToasts extends StatefulWidget {
   State<KToasts> createState() => KToastsState();
 }
 
+/// {@category Feedback}
 class KToastsState extends State<KToasts> {
   final _queue = <KToast>[];
   KToast? _showing;

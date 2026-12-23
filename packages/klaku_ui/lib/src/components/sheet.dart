@@ -22,6 +22,8 @@ import '../theme/tone.dart';
 /// [title] heads it in the large, light heading style, one step below a page
 /// title, lowercase like other chrome text. [label] names it for screen readers
 /// when there's no [title].
+///
+/// {@category Feedback}
 Future<T?> showKSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,

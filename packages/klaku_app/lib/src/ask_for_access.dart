@@ -9,6 +9,8 @@ import 'package:flutter/widgets.dart';
 /// answer comes from a dialog and is known when [ask] returns. From Android 11
 /// on, the person answers in system settings, so access is checked again
 /// every time the app resumes.
+///
+/// {@category Platform}
 class AskForAccess extends StatefulWidget {
   const AskForAccess({
     required this.granted,

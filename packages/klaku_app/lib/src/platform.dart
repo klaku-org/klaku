@@ -11,9 +11,13 @@ import 'prefs.dart';
 import 'settings.dart';
 
 /// The platforms a Klaku app runs on.
+///
+/// {@category Platform}
 enum PlatformKind { linux, android, web, macos, windows }
 
 /// The folders an app keeps its files in.
+///
+/// {@category Platform}
 @immutable
 class AppFolders {
   /// The folders of the app [id] under [configRoot].
@@ -35,6 +39,8 @@ class AppFolders {
 ///
 /// [current] chooses the platform once, in `main`. A test or a web demo uses
 /// [KlakuPlatform.memory], which keeps everything in memory.
+///
+/// {@category Platform}
 abstract interface class KlakuPlatform {
   /// The platform this process runs on, for the app [id], which declares it
   /// [uses] what it needs (see [KlakuPlatform.uses]). A memory platform on the
@@ -98,11 +104,15 @@ abstract interface class KlakuPlatform {
 }
 
 /// Klaku's settings in [folders]' shared config folder, read and followed.
+///
+/// {@category Platform}
 Prefs klakuSettings(AppFolders folders) =>
     Prefs(JsonFile(folders.configRoot.childDirectory('klaku').childFile('settings.json')), KlakuPrefs.all)..load();
 
 /// A [KlakuPlatform] made from its parts, which [KlakuPlatform.current] and
 /// [KlakuPlatform.memory] put together.
+///
+/// {@category Platform}
 class PlatformServices implements KlakuPlatform {
   const PlatformServices({
     required this.id,

@@ -4,6 +4,8 @@ import '../foundation/metrics.dart';
 
 /// A page transition that fades in while rising slightly, and reverses on exit.
 /// [KApp] uses it for every page it pushes.
+///
+/// {@category App}
 class KPageRoute<T> extends PageRoute<T> {
   KPageRoute({required this.builder, super.settings, super.fullscreenDialog});
 
@@ -46,6 +48,8 @@ class KPageRoute<T> extends PageRoute<T> {
 
 /// A [Page] shown as a [KPageRoute], for a [Navigator] given its pages as a
 /// list.
+///
+/// {@category App}
 class KRoutePage<T> extends Page<T> {
   const KRoutePage({required this.child, super.key, super.name, super.arguments, super.restorationId});
 

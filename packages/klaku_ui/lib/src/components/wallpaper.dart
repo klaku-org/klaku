@@ -20,6 +20,8 @@ import '../theme/transparency.dart';
 /// slightly wider than the screen and moves with [position], slower than the
 /// pages, for a parallax effect. Without an [image], only the page color is
 /// shown.
+///
+/// {@category Layout}
 class KWallpaper extends StatelessWidget {
   const KWallpaper({required this.child, this.image, this.position = 0, super.key});
 
@@ -138,6 +140,8 @@ class _Picture extends InheritedWidget {
 /// The blur is recomputed every frame that the content behind it moves, as when
 /// the wallpaper shifts while swiping pages, which is real work for a phone's
 /// GPU.
+///
+/// {@category Layout}
 class KFrosted extends StatelessWidget {
   const KFrosted({required this.child, super.key});
 

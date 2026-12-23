@@ -7,6 +7,8 @@ import 'package:flutter/widgets.dart';
 ///
 /// Marked a static icon provider, so a release build keeps the glyphs an
 /// app uses rather than every one named here.
+///
+/// {@category Theme}
 @staticIconProvider
 abstract final class KIcons {
   static const IconData aArrowDown = IconData(0xe585, fontFamily: 'Lucide', fontPackage: 'klaku_ui');

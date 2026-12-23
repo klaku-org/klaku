@@ -24,7 +24,11 @@ Linux first, and are open source, private, local-first and independent.
 - The exception is `/api/`, the API reference for people writing apps:
   dartdoc's pages for `klaku_app` and `klaku_connect`, from their doc
   comments and `dartdoc_options.yaml`, which fails the build on a broken
-  reference. `src/api/index.md` lists them; the footer on dartdoc's
+  reference. `scripts/check-categories.mjs` fails the build on a
+  declaration in `klaku_app`'s reference with no `{@category …}`; the
+  categories, their order and what each holds
+  (`packages/klaku_app/doc/categories/`) are in its options.
+  `src/api/index.md` lists them; the footer on dartdoc's
   pages is `dartdoc/footer.html`. A package third-party apps import is
   added to `npm run api`, the passthrough in `eleventy.config.js`,
   `.gitignore` and that list.

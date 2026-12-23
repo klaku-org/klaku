@@ -9,6 +9,8 @@ import '../tokens/scheme.dart';
 /// The swatch closest to an image's color, used to color an app's tile after
 /// its icon ([KAppTile] without a swatch). Computed once per image from its
 /// pixels, and cached.
+///
+/// {@category Tiles}
 abstract final class KPictureSwatch {
   static final _known = <ImageProvider, KSwatchName>{};
   static final _asked = <ImageProvider, Future<KSwatchName?>>{};
@@ -57,6 +59,8 @@ abstract final class KPictureSwatch {
 
 /// Calls [builder] with the swatch closest to [picture]'s color, using
 /// [fallback] until it's known, or if there's no picture.
+///
+/// {@category Tiles}
 class KPictureSwatchBuilder extends StatefulWidget {
   const KPictureSwatchBuilder({
     required this.picture,

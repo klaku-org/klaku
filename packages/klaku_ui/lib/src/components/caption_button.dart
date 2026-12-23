@@ -7,6 +7,8 @@ import 'surface.dart';
 import 'tooltip.dart';
 
 /// The action a [KCaptionButton] performs on its window.
+///
+/// {@category Window}
 enum KCaption {
   minimize(KIcons.minus),
   maximize(KIcons.square),
@@ -34,6 +36,8 @@ enum KCaption {
 /// [corner] rounds its outer corner to match a window with rounded corners. On
 /// a colored window, set it on the window's tone ([KTone]) so its glyph and
 /// overlays follow.
+///
+/// {@category Window}
 class KCaptionButton extends StatelessWidget {
   const KCaptionButton({
     required this.caption,

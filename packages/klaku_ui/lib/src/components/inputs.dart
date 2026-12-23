@@ -15,6 +15,8 @@ import 'surface.dart';
 import 'text_field.dart';
 
 /// One option in a [KRadioGroup].
+///
+/// {@category Buttons and inputs}
 @immutable
 class KRadio<T> {
   const KRadio({required this.value, required this.label, this.semanticIdentifier});
@@ -33,6 +35,8 @@ class KRadio<T> {
 ///
 /// Its mark is round, unlike everything else in the design system, because a
 /// square one would read as a checkbox, which allows multiple selections.
+///
+/// {@category Buttons and inputs}
 class KRadioGroup<T> extends StatelessWidget {
   const KRadioGroup({
     required this.choices,
@@ -131,6 +135,8 @@ class KRadioGroup<T> extends StatelessWidget {
 /// up to the thumb, a short square bar. Screen readers announce [label] and
 /// [valueLabel], and adjust it one step at a time. In right-to-left layouts it
 /// runs the other way.
+///
+/// {@category Buttons and inputs}
 class KSlider extends StatefulWidget {
   const KSlider({
     required this.value,
@@ -332,6 +338,8 @@ class _KSliderState extends State<KSlider> {
 /// [selected] value's [labelOf] and a chevron, which opens a menu of [values]
 /// with the selected one checked. For more options than [KSegmented] fits, and
 /// fewer than need a search.
+///
+/// {@category Buttons and inputs}
 class KSelect<T> extends StatelessWidget {
   const KSelect({
     required this.values,
@@ -406,6 +414,8 @@ class KSelect<T> extends StatelessWidget {
 /// A search field: a magnifier icon before the text, a clear button once
 /// there's text, and Escape to clear. [onChanged] is called on every keystroke,
 /// for filtering in place.
+///
+/// {@category Buttons and inputs}
 class KSearchField extends StatefulWidget {
   const KSearchField({
     this.controller,
@@ -499,6 +509,8 @@ class _KSearchFieldState extends State<KSearchField> {
 
 /// An inline text link: in the accent text color, underlined, and announced as
 /// a link. Pressing it calls [onPressed].
+///
+/// {@category Buttons and inputs}
 class KLink extends StatelessWidget {
   const KLink(this.label, {required this.onPressed, this.semanticIdentifier, super.key});
 

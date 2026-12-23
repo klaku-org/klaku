@@ -9,6 +9,8 @@ import '../theme/theme.dart';
 /// The current time, in the largest type size, with the date below it, kept up
 /// to date: the top of a home screen or desktop, readable at a glance. Read
 /// from `package:clock`, so tests can set it.
+///
+/// {@category Content}
 class KToday extends StatefulWidget {
   const KToday({super.key});
 

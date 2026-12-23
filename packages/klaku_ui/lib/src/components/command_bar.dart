@@ -18,6 +18,8 @@ import 'tooltip.dart';
 /// [children] are usually [KCommandButton]s, possibly including a menu anchor.
 /// When they don't all fit, the last ones fold into a More menu instead of
 /// being clipped, so list the most important first.
+///
+/// {@category Layout}
 class KCommandBar extends StatelessWidget {
   const KCommandBar({required this.children, this.alignment = MainAxisAlignment.end, super.key});
 
@@ -45,6 +47,8 @@ class KCommandBar extends StatelessWidget {
 
 /// A command in a [KCommandBar]: an icon above its [label]. Labels are
 /// lowercase, like other chrome text.
+///
+/// {@category Layout}
 class KCommandButton extends StatelessWidget {
   const KCommandButton({
     required this.icon,
@@ -123,6 +127,8 @@ class KCommandButton extends StatelessWidget {
 
 /// Command button sizes at a density: the icon-over-label height, and the
 /// minimum width that keeps a row of them even.
+///
+/// {@category Layout}
 abstract final class KCommandSizes {
   static double height(KDensity density) => density == KDensity.compact ? 44 : 52;
   static double minWidth(KDensity density) => density == KDensity.compact ? 56 : 64;

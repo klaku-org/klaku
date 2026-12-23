@@ -15,6 +15,8 @@ import '../foundation/metrics.dart';
 ///
 /// Touch only: with a pointer, the window bar holds search and the primary
 /// button.
+///
+/// {@category Layout}
 class KFootBar extends StatelessWidget {
   const KFootBar({required this.search, this.primary, this.actions = const [], super.key});
 

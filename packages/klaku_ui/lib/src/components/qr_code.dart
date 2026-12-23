@@ -8,6 +8,8 @@ import '../foundation/colors.dart';
 /// Always dark modules on the light page, whatever the scheme: not every
 /// camera reads a code drawn light on dark. A quiet zone of four modules,
 /// which readers need, is part of what it draws.
+///
+/// {@category Content}
 class KQrCode extends StatelessWidget {
   const KQrCode({required this.data, this.semanticLabel, super.key});
 

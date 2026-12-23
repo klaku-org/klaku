@@ -16,6 +16,8 @@ import 'platform.dart';
 ///
 /// [E] is the app's environment: the services only it needs, made from the
 /// platform by [environment].
+///
+/// {@category App}
 @immutable
 class KlakuAppSpec<E> {
   const KlakuAppSpec({
@@ -109,6 +111,8 @@ class KlakuAppSpec<E> {
 }
 
 /// Where and how an app was started, which its entries build from.
+///
+/// {@category App}
 @immutable
 class AppStart<E> {
   const AppStart({required this.platform, required this.environment});
@@ -123,6 +127,8 @@ class AppStart<E> {
 /// An app's first screen, or its routes with a navigator it keeps a key to.
 /// Either may wrap every screen with [builder], such as in a gate that asks
 /// for an access the app needs first ([AskForAccess]).
+///
+/// {@category App}
 @immutable
 sealed class AppRoot {
   const AppRoot({this.builder});
@@ -140,6 +146,8 @@ sealed class AppRoot {
 }
 
 /// An app that starts at one screen.
+///
+/// {@category App}
 class AppHome extends AppRoot {
   const AppHome(this.home, {super.builder});
 
@@ -147,6 +155,8 @@ class AppHome extends AppRoot {
 }
 
 /// An app whose screens are routes, from the first one on.
+///
+/// {@category App}
 class AppRoutes extends AppRoot {
   const AppRoutes({required this.onGenerateRoute, this.navigatorKey, super.builder});
 
@@ -157,6 +167,8 @@ class AppRoutes extends AppRoot {
 /// Runs [spec] at [entry]: on the platform this process runs on unless given
 /// [platform], with its environment made for it, at [density] if given. On the
 /// web, right-click becomes the app's own, not the browser's.
+///
+/// {@category App}
 Future<void> runKlakuApp<E>(
   KlakuAppSpec<E> spec, {
   String entry = 'main',

@@ -9,6 +9,8 @@ import '../theme/theme.dart';
 import 'button.dart';
 
 /// One button in a [KToolbar].
+///
+/// {@category Layout}
 @immutable
 class KTool {
   const KTool({
@@ -34,6 +36,8 @@ class KTool {
 /// italic. It's a single Tab stop with arrow keys moving between buttons
 /// ([KRovingGroup]), following the WAI-ARIA toolbar pattern, so Tab skips the
 /// whole toolbar in one step. [label] names it for screen readers.
+///
+/// {@category Layout}
 class KToolbar extends StatelessWidget {
   const KToolbar({required this.tools, required this.label, this.semanticIdentifier, super.key});
 
@@ -79,6 +83,8 @@ class KToolbar extends StatelessWidget {
 /// [fraction] is [start]'s share of the width, and [onChanged] reports it as it
 /// moves, for the caller to store. Neither pane gets narrower than [minStart]
 /// or [minEnd].
+///
+/// {@category Layout}
 class KSplitView extends StatelessWidget {
   const KSplitView({
     required this.start,

@@ -1,0 +1,1 @@
+What the platform the app runs on gives it: `KlakuPlatform`'s files, folders and window, the system's appearance, the capabilities an app declares, asking for access, and JSON files and folder layouts kept on disk.

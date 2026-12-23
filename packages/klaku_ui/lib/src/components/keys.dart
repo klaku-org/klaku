@@ -11,6 +11,8 @@ import 'surface.dart';
 
 /// A [KKey]'s kind, which decides its colors: a keyboard's or a calculator
 /// keypad's keys.
+///
+/// {@category Buttons and inputs}
 enum KKeyKind {
   /// A key that types: a letter, a digit. On the sunken surface.
   character,
@@ -31,6 +33,8 @@ enum KKeyKind {
 /// A key in a [KKeys]: what it shows and does, and how many columns it spans.
 /// [KKey.gap] is empty space the size of a key, like the half key at each end
 /// of a keyboard's second row.
+///
+/// {@category Buttons and inputs}
 @immutable
 class KKey {
   const KKey({
@@ -100,6 +104,8 @@ class KKey {
 /// take focus: the field being typed into keeps it.
 ///
 /// Screen readers announce each key as a button, activated with a double tap.
+///
+/// {@category Buttons and inputs}
 class KKeys extends StatefulWidget {
   const KKeys({
     required this.rows,

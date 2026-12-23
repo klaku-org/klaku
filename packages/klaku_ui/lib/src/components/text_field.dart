@@ -14,6 +14,8 @@ import 'feedback.dart';
 import 'text_selection.dart';
 
 /// How a [KTextField] is drawn.
+///
+/// {@category Buttons and inputs}
 enum KTextFieldVariant {
   /// A field among other controls: a sunken well, raised and outlined in the
   /// focus color while editing; bordered at high contrast.
@@ -36,6 +38,8 @@ enum KTextFieldVariant {
 /// opens an emoji picker at the caret: a [KEmojiPicker] that keeps focus in the
 /// field and types the chosen emoji over the selection. Escape, or a press
 /// elsewhere, closes it.
+///
+/// {@category Buttons and inputs}
 class KTextField extends StatefulWidget {
   const KTextField({
     this.controller,

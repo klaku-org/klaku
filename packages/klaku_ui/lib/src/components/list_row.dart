@@ -32,6 +32,8 @@ import 'trail.dart';
 ///
 /// With [onPressed] the whole row is the control; a [trailing] switch or
 /// checkbox should do the same thing, so either can be pressed.
+///
+/// {@category Layout}
 class KListRow extends StatelessWidget {
   const KListRow({
     required this.title,
@@ -253,6 +255,8 @@ class KListRow extends StatelessWidget {
 ///
 /// The text lets pointer events through, so whatever is behind it can be a
 /// window drag area.
+///
+/// {@category Layout}
 class KPageTitle extends StatelessWidget {
   const KPageTitle({
     required this.title,
@@ -371,6 +375,8 @@ class KPageTitle extends StatelessWidget {
 
 /// A label above a group of rows or controls: small, letter-spaced capitals,
 /// muted.
+///
+/// {@category Layout}
 class KSectionLabel extends StatelessWidget {
   const KSectionLabel(this.text, {this.padding, super.key});
 
@@ -403,6 +409,8 @@ class KSectionLabel extends StatelessWidget {
 }
 
 /// A hairline divider, horizontal or, with [vertical], vertical.
+///
+/// {@category Layout}
 class KDivider extends StatelessWidget {
   const KDivider({this.vertical = false, this.indent = 0, super.key});
 

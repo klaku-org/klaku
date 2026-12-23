@@ -17,6 +17,8 @@ import 'fold.dart';
 /// them, until [clear]. While [active], [checkedOf] tells each tile or row
 /// whether to show its checkbox as checked ([KTile.checked],
 /// [KListRow.checked]); before that it returns null, and no checkbox is shown.
+///
+/// {@category Buttons and inputs}
 class KSelection<T> extends ChangeNotifier {
   final _chosen = <T>{};
   bool _active = false;
@@ -90,6 +92,8 @@ class KSelection<T> extends ChangeNotifier {
 /// cleared. While it's visible, F6 moves keyboard focus to its exit button and
 /// F6 again moves it back: the standard key for moving between parts of a
 /// window.
+///
+/// {@category Buttons and inputs}
 class KSelectionBar extends StatefulWidget {
   const KSelectionBar({required this.selection, required this.actions, this.semanticIdentifier, super.key});
 

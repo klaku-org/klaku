@@ -13,6 +13,8 @@ import '../theme/theme.dart';
 /// Dragging is pointer-only. Screen reader and keyboard users move things with
 /// a command instead, such as a menu's Move to…, which every app that supports
 /// dragging also provides.
+///
+/// {@category Interaction}
 class KDraggable<T extends Object> extends StatefulWidget {
   const KDraggable({required this.data, required this.child, this.onDragStarted, this.onDragEnd, super.key});
 
@@ -95,6 +97,8 @@ class _Lifted extends StatelessWidget {
 /// accent while an acceptable item is over it. [onAccept] receives the dropped
 /// data; [canAccept], if given, filters what it accepts, e.g. a folder can't
 /// accept itself.
+///
+/// {@category Interaction}
 class KDropTarget<T extends Object> extends StatelessWidget {
   const KDropTarget({required this.child, required this.onAccept, this.canAccept, super.key});
 

@@ -12,6 +12,8 @@ import 'theme.dart';
 ///
 /// Fills [child] with the tone's background unless [fill] is false, and sets
 /// the default text and icon color to its ink.
+///
+/// {@category Theme}
 class KTone extends StatelessWidget {
   /// Recessed into the page: a well, a keypad.
   const KTone.sunken({required this.child, this.fill = true, super.key}) : _tone = _Tone.sunken, swatch = null;

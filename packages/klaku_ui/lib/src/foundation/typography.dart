@@ -12,6 +12,8 @@ export '../tokens/type.dart' show KFaces;
 /// are before text scaling, which [KTextScaler] applies, with the largest sizes
 /// growing least. Every line height is a multiple of the 4px baseline, so lines
 /// side by side share baselines.
+///
+/// {@category Theme}
 @immutable
 class KTypography {
   const KTypography._(this._styles);
@@ -102,6 +104,8 @@ class KTypography {
 /// from the theme's roles: quotes and completed tasks use [KColors.inkMuted],
 /// markup [KColors.inkFaint], links are underlined in [KColors.ruleStrong], and
 /// code sits on [KColors.surfaceSunken].
+///
+/// {@category Theme}
 @immutable
 class KProse {
   const KProse._(this.size);
@@ -140,6 +144,8 @@ class KProse {
 /// ([dampedTextScale]): at 200%, body text doubles, a heading grows half as
 /// much, and a clock still fits on screen. Below 100% the system scale applies
 /// unchanged.
+///
+/// {@category Theme}
 @immutable
 class KTextScaler extends TextScaler {
   const KTextScaler(this.system);

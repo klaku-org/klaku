@@ -10,6 +10,8 @@ import 'surface.dart';
 
 /// Selection handles for touch screens: small accent-colored squares hanging
 /// from the ends of the selection, with the caret's handle on a short stem.
+///
+/// {@category Buttons and inputs}
 class KTextSelectionControls extends TextSelectionControls with TextSelectionHandleControls {
   static const _side = KSpace.s24;
   static const _block = KSpace.s12;
@@ -47,13 +49,18 @@ class KTextSelectionControls extends TextSelectionControls with TextSelectionHan
 }
 
 /// The shared selection controls instance for text fields.
+///
+/// {@category Buttons and inputs}
 final kTextSelectionControls = KTextSelectionControls();
 
 /// A text field's context menu with cut, copy, paste and so on: on a phone a
 /// row of text buttons above the selection, elsewhere a menu at the pointer.
+///
+/// {@category Buttons and inputs}
 Widget kTextContextMenu(BuildContext context, EditableTextState state) =>
     KTextContextMenu(anchors: state.contextMenuAnchors, items: state.contextMenuButtonItems);
 
+/// {@category Buttons and inputs}
 class KTextContextMenu extends StatelessWidget {
   const KTextContextMenu({required this.anchors, required this.items, super.key});
 

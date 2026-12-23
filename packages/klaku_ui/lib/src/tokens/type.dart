@@ -32,6 +32,8 @@ class KTypeSpec {
 /// The font families: Hanken Grotesk for everything, Geist Mono for code. Both
 /// are under the SIL Open Font License, bundled with the design system, and
 /// self-hosted on klaku.org.
+///
+/// {@category Theme}
 abstract final class KFaces {
   static const sans = 'Hanken Grotesk';
   static const mono = 'Geist Mono';

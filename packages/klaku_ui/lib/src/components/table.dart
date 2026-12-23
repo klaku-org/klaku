@@ -16,6 +16,8 @@ import 'surface.dart';
 import 'tick.dart';
 
 /// A [KTable] column: its header [label], and how each row's [cell] is built.
+///
+/// {@category Layout}
 @immutable
 class KColumn<T> {
   const KColumn({
@@ -60,6 +62,8 @@ class KColumn<T> {
 /// The rows are a single Tab stop, with arrow keys moving between them and
 /// Enter pressing one ([KRovingGroup]); each header is a button. Screen readers
 /// announce a row as its cells, and a header as what pressing it does.
+///
+/// {@category Layout}
 class KTable<T> extends StatefulWidget {
   const KTable({
     required this.columns,

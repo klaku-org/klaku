@@ -12,6 +12,8 @@ import 'package:file/file.dart';
 /// Creates the folder if it's missing, unless [makesFolder] is false. Use false
 /// for files inside the user's own folders, which a write must not recreate
 /// after the user deleted them.
+///
+/// {@category Platform}
 Future<void> writeAtomically(File file, String contents, {bool makesFolder = true}) async {
   if (makesFolder) await file.parent.create(recursive: true);
   final temp = file.parent.childFile('.${file.basename}.tmp');
@@ -25,6 +27,8 @@ Future<void> writeAtomically(File file, String contents, {bool makesFolder = tru
 /// preferences: a missing or malformed file reads as null (or an empty map from
 /// [readMap]), so callers fall back to their defaults. Writes replace the whole
 /// file atomically.
+///
+/// {@category Platform}
 class JsonFile {
   JsonFile(this.file, {this.makesFolder = true});
 
@@ -114,5 +118,7 @@ class JsonFile {
 
 /// The folder for settings on Linux, per the XDG base directory spec:
 /// `$XDG_CONFIG_HOME`, or `~/.config` if unset.
+///
+/// {@category Platform}
 String configHome(Map<String, String> environment) =>
     environment['XDG_CONFIG_HOME'] ?? '${environment['HOME'] ?? '.'}/.config';
