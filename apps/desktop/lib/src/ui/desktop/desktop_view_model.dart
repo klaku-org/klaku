@@ -4,7 +4,6 @@ import 'dart:ui';
 
 import 'package:flutter/painting.dart' show AxisDirection;
 import 'package:klaku_app/klaku_app.dart';
-import 'package:klaku_window/klaku_window.dart';
 
 import '../../data/services/environment.dart';
 import '../../data/services/window_source.dart';

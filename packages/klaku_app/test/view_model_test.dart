@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_app/klaku_app.dart';
-import 'package:klaku_ui/klaku_ui.dart';
 
 sealed class Said {}
 

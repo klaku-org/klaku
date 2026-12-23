@@ -8,7 +8,6 @@ import 'package:klaku_keyboard/src/domain/personal_words.dart';
 import 'package:klaku_keyboard/src/domain/words.dart';
 import 'package:klaku_keyboard/src/ui/app/app_page.dart';
 import 'package:klaku_keyboard/src/ui/app/app_view_model.dart';
-import 'package:klaku_ui/klaku_ui.dart';
 
 import 'agent_test.dart' show FakeSetup;
 import 'support.dart';

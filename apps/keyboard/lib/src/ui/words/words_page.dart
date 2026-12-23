@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:klaku_app/klaku_app.dart';
-import 'package:klaku_ui/klaku_ui.dart';
 
 import '../app/app_view_model.dart';
 import 'words_view.dart';

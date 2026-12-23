@@ -5,7 +5,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_files/views.dart';
-import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_ui/testing.dart';
 
 import 'support.dart';

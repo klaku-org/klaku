@@ -14,7 +14,6 @@ import 'package:klaku_keyboard/src/domain/words.dart';
 import 'package:klaku_keyboard/src/ui/app/app_view_model.dart';
 import 'package:klaku_keyboard/src/ui/demo/demo_page.dart';
 import 'package:klaku_keyboard/src/ui/keyboard/keyboard_view_model.dart';
-import 'package:klaku_ui/klaku_ui.dart';
 
 /// A small word list to suggest from.
 final testWords = Words({'hello': 120, 'help': 130, 'the': 222, 'they': 180, 'world': 110}, shortcuts: {'im': "I'm"});

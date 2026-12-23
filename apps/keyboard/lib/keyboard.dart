@@ -3,7 +3,6 @@ library;
 
 import 'package:flutter/widgets.dart';
 import 'package:klaku_app/klaku_app.dart';
-import 'package:klaku_ui/klaku_ui.dart';
 
 import 'src/data/repositories/keyboard_prefs.dart';
 import 'src/data/repositories/personal_words_store.dart';

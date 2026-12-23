@@ -5,7 +5,6 @@ import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_files/src/data/services/environment.dart';
 import 'package:klaku_files/src/ui/access/storage_access_view.dart';
 import 'package:klaku_files/src/ui/folder/folder_page.dart';
-import 'package:klaku_ui/klaku_ui.dart';
 
 void main() {
   Future<FilesEnvironment> show(WidgetTester tester) async {

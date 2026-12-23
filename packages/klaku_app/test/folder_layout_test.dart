@@ -4,7 +4,6 @@ import 'package:file/file.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_app/klaku_app.dart';
-import 'package:klaku_ui/klaku_ui.dart';
 
 void main() {
   const shown = [('a', KTileSize.medium), ('b', KTileSize.small), ('c', KTileSize.small)];

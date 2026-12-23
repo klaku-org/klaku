@@ -6,7 +6,6 @@ import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_files/src/data/services/environment.dart';
 import 'package:klaku_files/src/ui/folder/folder_view_model.dart';
 import 'package:klaku_files/src/ui/window/files_window_page.dart';
-import 'package:klaku_ui/klaku_ui.dart';
 
 void main() {
   late FolderViewModel vm;

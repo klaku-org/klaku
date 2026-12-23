@@ -4,7 +4,6 @@ import 'package:klaku_agent/testing.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_keyboard/src/data/services/keyboard_setup.dart';
 import 'package:klaku_keyboard/src/ui/app/app_page.dart';
-import 'package:klaku_ui/klaku_ui.dart';
 
 import 'support.dart';
 

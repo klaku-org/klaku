@@ -4,7 +4,6 @@ import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_calculator/src/ui/calculator/calculator_page.dart';
 import 'package:klaku_calculator/src/ui/calculator/calculator_view_model.dart';
 import 'package:klaku_ui/testing.dart';
-import 'package:klaku_window/klaku_window.dart';
 
 /// Goldens of every calculator screen, light and dark, in `test/screens/`.
 void main() {

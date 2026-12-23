@@ -1,8 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_app/klaku_app.dart';
-import 'package:klaku_ui/klaku_ui.dart';
-import 'package:klaku_window/klaku_window.dart';
 
 import '../add/add_here_view.dart';
 import '../core/move_dialog.dart';

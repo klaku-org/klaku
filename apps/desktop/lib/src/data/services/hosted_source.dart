@@ -5,8 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_app/klaku_app.dart';
-import 'package:klaku_ui/klaku_ui.dart';
-import 'package:klaku_window/klaku_window.dart';
 
 import '../../domain/client.dart';
 import 'window_source.dart';

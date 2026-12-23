@@ -6,7 +6,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_app/src/appearance_io.dart';
-import 'package:klaku_ui/klaku_ui.dart';
 
 /// An appearance source whose values a test sets.
 class FakeAppearance implements AppearanceSource {

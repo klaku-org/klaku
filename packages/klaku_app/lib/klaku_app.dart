@@ -1,6 +1,10 @@
-/// A Klaku app's root widget, [KlakuApp]: the design system's [KApp], opened to
-/// agents and following the system's accent and contrast.
+/// What a Klaku app is built with: its spec and platform, its root widget
+/// ([KlakuApp]), its view models and settings, and, re-exported so an app
+/// imports one library, the design system and the window it draws in.
 library;
+
+export 'package:klaku_ui/klaku_ui.dart';
+export 'package:klaku_window/klaku_window.dart';
 
 export 'src/app.dart';
 export 'src/appearance.dart';

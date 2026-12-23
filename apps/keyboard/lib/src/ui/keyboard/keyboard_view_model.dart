@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:characters/characters.dart';
 import 'package:clock/clock.dart';
 import 'package:klaku_app/klaku_app.dart';
-import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../data/repositories/keyboard_prefs.dart';
 import '../../data/repositories/personal_words_store.dart';

@@ -7,7 +7,6 @@ import 'package:klaku_desktop/src/data/services/hosted_source.dart';
 import 'package:klaku_desktop/src/ui/desktop/desktop_page.dart';
 import 'package:klaku_desktop/src/ui/desktop/desktop_view_model.dart';
 import 'package:klaku_files/files.dart';
-import 'package:klaku_window/klaku_window.dart';
 
 /// An app that counts its presses, and shows the screen size it sees, so a
 /// test can tell whether it kept its state and what its window is to it.

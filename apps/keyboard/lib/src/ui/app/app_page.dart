@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:klaku_app/klaku_app.dart';
-import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/setup_step.dart';
 import '../settings/settings_view.dart';

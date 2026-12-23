@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_app/klaku_app.dart';
-import 'package:klaku_window/klaku_window.dart';
 
 import 'calculator_view.dart';
 import 'calculator_view_model.dart';
