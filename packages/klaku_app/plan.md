@@ -39,7 +39,8 @@ What each app writes for itself today, and what this plan replaces:
   - Who creates, starts and disposes a view model varies. Files' `main`
     awaits `start()`, `FolderPage` creates and disposes its own, and the
     rest are never disposed.
-  - The notices-to-toast subscription is copied into three Files pages.
+  - The notices-to-toast subscription is copied into three Files pages
+    and Connect's `DevicesPage`.
   - Busy and error state is tracked by hand (`ConnectViewModel._pinging`,
     `PairState(pairing: true)`, a `_disposed` flag).
 - **No description of an app.**
@@ -53,7 +54,7 @@ What each app writes for itself today, and what this plan replaces:
   `klaku_ui` in English and German. The apps hard-code English. View
   models and environments write user-facing sentences themselves
   (`'Could not eject ${place.name}: $e'`, `'through a relay'`,
-  `ConnectEnvironment.notRunning`).
+  `'Could not forget $name: …'`, `ConnectEnvironment.notRunning`).
 - **Untyped channels.** Eleven `MethodChannel` and `EventChannel` names
   in the apps (seven in Files, three in the keyboard, one in Connect),
   and one in `klaku_app`, are matched by hand to Kotlin. A typo or a
@@ -109,6 +110,21 @@ recorded here.
   `.claude/rules/shared-code.md` asks, and not before. For the same
   reason, `AppFolders` starts with the config folder alone. State, cache
   and data folders are added when the first app needs one.
+- **An app declares what it uses, and nothing enforces it at run time.**
+  `KlakuAppSpec.uses` lists the capabilities an app needs beyond the
+  basics every app gets (`camera`, `sharedStorage`, `network`, and so
+  on). A memory platform gives an app only what it declared, so a test
+  fails if the app reaches for something else. The declaration also
+  says which apps a new platform must serve, which Android permissions
+  an app's manifest needs, and what a host such as the web desktop must
+  give each app it hosts. Klaku's apps are ordinary Linux and Android
+  processes, so nothing stops a process at run time: the declaration is
+  checked by tests, not by the system.
+- **Linux services go through XDG portals where one exists.** Appearance
+  already does. Each service added to `KlakuPlatform` (opening a file or
+  a URI, choosing a file, notifications, the camera) uses its portal
+  before any tool of its own, so packaging the apps in a sandbox later
+  costs nothing.
 - **Platform branches live in services and views only.**
   `KlakuPlatform.current()` chooses the platform. Each app's environment
   factory, in `lib/src/data/services/`, chooses that app's own services
@@ -147,6 +163,33 @@ recorded here.
 - **A command's description is English. Its label is localized.** The
   description is for agents and is read by a model. The label is for
   people, in menus, the palette and tooltips.
+- **Commands take and answer typed things.** An argument is declared
+  with a typed descriptor that produces its JSON schema and parses its
+  value, and a result declares its schema too, so the schema an agent
+  reads cannot drift from what `run` reads. The things an app's commands
+  act on (a file, a device, a tape entry) are `AppEntity`s, with a stable
+  id, a kind and a name. A view tags each row's semantics identifier
+  with its entity's id, so what an agent sees in the tree is what it
+  passes to a command.
+- **Every command says what it does to the world.** Its `effect` is
+  `read`, `change` or `destroy`. A `destroy` command is confirmed by the
+  person inside the app before it runs, whoever called it. The effect
+  maps to MCP's `readOnlyHint` and `destructiveHint`, so a client can let
+  reads through without asking.
+- **One MCP tool per command.** Hints and output schemas are per tool in
+  MCP, and a single generic tool would hide them. Tools are named
+  `<app>.<command>` (`calculator.evaluate`), and the server sends
+  `notifications/tools/list_changed` as apps start and stop. The
+  `klaku do` command stays for clients that never refresh their tools.
+- **Settings are described key by key, and each is a command.** A
+  settings file is a group of typed keys, each with a default and a
+  description. Writing one key never rewrites another, and every key is
+  also a command an agent can read and set.
+- **Commands belong to the app or to a screen.** The spec declares the
+  commands that work whenever the app runs. A `ViewModelScope` adds a
+  screen's own while it is mounted. Calling an app's command before the
+  app runs is not in this plan, but app-wide commands are known before
+  it starts, so that stays possible.
 - **Strings use ARB files and `flutter gen-l10n`.** This is the standard
   Flutter route. Models know it well, plurals and placeholders come from
   ICU, and a missing translation is reported by the generator. The
@@ -189,7 +232,7 @@ abstract interface class KlakuPlatform {
   FileSystem get fs;
   AppFolders get folders;
   AppearanceSource get appearance;
-  SettingsSource get settings; // Prefs<KlakuSettings> from step 2
+  SettingsSource get settings; // a Prefs of KlakuPrefs from step 2
   AppWindow get window;
 
   /// The same platform for another app hosted in this process, as the web
@@ -264,55 +307,78 @@ added here when those platforms are supported, and nowhere else.
   where it names its folders, and the root `CLAUDE.md`'s paragraph on
   `Environment`.
 
-### 2. `Prefs<T>`: one way to keep settings
+### 2. `Prefs`: one way to keep settings
 
 ```dart
-class Prefs<T> extends ChangeNotifier implements ValueListenable<T> {
-  Prefs(JsonFile file, {required T initial,
-      required T Function(Map<String, Object?> json) decode,
-      required Map<String, Object?> Function(T value) encode,
-      bool follows = false});
+/// One setting: its key in the file, its default, and what it means.
+class PrefKey<T> {
+  const PrefKey.boolean(String key, bool initial, {required String description});
+  const PrefKey.string(String key, String initial, {required String description});
+  const PrefKey.strings(String key, {required String description});
+  const PrefKey.choice(String key, List<Enum> values, Enum initial, {required String description});
+}
 
-  T get value;
+/// A settings file: the values of [keys], read leniently, written a key at a
+/// time, and followed as other processes change them.
+class Prefs {
+  Prefs(JsonFile file, List<PrefKey<Object?>> keys);
+
+  T get<T>(PrefKey<T> key);
+  void set<T>(PrefKey<T> key, T value);
+  ValueListenable<T> watch<T>(PrefKey<T> key);
+  List<PrefKey<Object?>> get keys;
+
   Future<void> load();
-  void set(T value);
-  void update(T Function(T value) change);
 
   /// Completes once every change so far is on disk.
   Future<void> get saved;
 }
 ```
 
+An app lists its keys once, as constants:
+
+```dart
+abstract final class KeyboardPrefs {
+  static const autocorrect = PrefKey.boolean('autocorrect', true,
+      description: 'Whether an unknown word is corrected to the word clearly '
+          'intended when it is finished.');
+  static const all = [autocorrect];
+}
+```
+
 - **What it does.** It combines the best parts of the three patterns
   above:
-  - It reads leniently, so a missing or bad key takes its default.
-  - It writes only the keys whose encoded value changed, merged into the
-    file as it is then (`JsonFile.merge`). Keys from a newer version
-    survive, and a change another process made to a different key is not
-    overwritten with a stale value.
+  - It reads leniently, so a missing or bad value takes its default.
+  - `set` writes that one key, merged into the file as it is then
+    (`JsonFile.merge`). Keys it does not know survive, and a change
+    another process made to another key is never overwritten.
   - Writes are queued in order (from the keyboard).
-  - With `follows: true`, it reloads when the file changes from another
-    writer (from `FileSettings`). File events that arrive while its own
-    writes are pending are ignored, and so is a reload equal to the last
-    value it wrote. Otherwise, after `set(a)` then `set(b)`, the event
-    for `a` would briefly revert the value to `a`.
+  - It reloads when the file changes from another writer (from
+    `FileSettings`). File events that arrive while its own writes are
+    pending are ignored, so after `set(a)` then `set(b)` the event for
+    `a` cannot briefly revert the value.
+- **What the keys give for free.** Each key has a type, a default and a
+  description, so step 5 makes every key a command an agent can read
+  and set, a boolean one shows as a toggle in a menu, and a settings
+  screen could later be drawn from the keys alone.
 - **Change events.** `MemoryFileSystem` cannot watch files. `JsonFile`
   gets an in-process notifier keyed by file system and path, which every
   write announces, beside the file system's own watch where there is
   one. The notifier also lets the web desktop's hosted apps share one
-  `KlakuSettings`.
+  set of Klaku settings.
 - **Moving.**
-  - `KlakuSettings` becomes `Prefs<KlakuSettings>` on
-    `platform.settings`, following changes. `SettingsSource`,
-    `FileSettings` and `MemorySettings` are deleted in the last commit.
-  - Files' `SettingsFile` becomes `Prefs<FilesSettings>`.
-  - The keyboard's `SettingsStore` becomes `Prefs<KeyboardSettings>`
-    with `follows: true`. Its `AppViewModel` no longer reloads settings
-    by hand on resume.
+  - `KlakuSettings` becomes `KlakuPrefs.transparency` in a `Prefs` on
+    `platform.settings`. `SettingsSource`, `FileSettings` and
+    `MemorySettings` are deleted in the last commit.
+  - Files' `SettingsFile` becomes a `Prefs` with `FilesPrefs.kept` and
+    `FilesPrefs.look`, stored as today (`"look": "tiles"`).
+  - The keyboard's `SettingsStore` becomes a `Prefs` with
+    `KeyboardPrefs.autocorrect`. Its `AppViewModel` no longer reloads
+    settings by hand on resume.
   - `PersonalWordsStore` stays as it is. It is the keyboard's data,
     with its own logic, not a preference.
-- **Tests.** Lenient decoding, preserving unknown keys, writing only the
-  changed keys, write order under rapid `set`s, no reversion after
+- **Tests.** Lenient decoding, preserving unknown keys, a write touching
+  only its key, write order under rapid `set`s, no reversion after
   `set(a)` then `set(b)`, two `Prefs` over one memory file seeing each
   other's writes through the notifier, and one test over a temporary
   folder on the real file system for its watch.
@@ -372,8 +438,8 @@ class ViewModelScope<VM extends KViewModel<N>, N> extends StatefulWidget {
     `KViewModel<FilesNotice>`.
   - `ConnectViewModel` drops `_pinging` and `_disposed`, and uses
     `run(('ping', id), …)` and `running(('ping', id))`. `DevicesPage`
-    owns it with `create`. `PairPage`, pushed from it, uses `.value`.
-    "Try again" still calls `start`.
+    owns it with `create`. `PairPage` and `DevicePage`, pushed from it,
+    use `.value`. "Try again" still calls `start`.
   - Every page becomes a `ViewModelScope` built from the `builder` and
     the view. A page keeps a `State` only for what really belongs to it,
     such as Files' navigator handling.
@@ -397,12 +463,21 @@ class ViewModelScope<VM extends KViewModel<N>, N> extends StatefulWidget {
 class KlakuAppSpec<E> {
   const KlakuAppSpec({required this.id, required this.appId,
       required this.title, required this.environment, required this.entries,
-      this.size, this.density, this.seeThrough = false});
+      this.uses = const {}, this.commands, this.size, this.density,
+      this.seeThrough = false});
 
   final String id;          // 'files': agents, folders, the launcher
   final String appId;       // 'org.klaku.Files': the runner's and the host's id
   final String title;       // 'Klaku Files'
   final Size? size;         // a new window's size where the app picks it
+
+  /// What the app needs beyond the basics every app gets (step 1's
+  /// platform): `Capability.camera`, `Capability.sharedStorage`, ….
+  final Set<Capability> uses;
+
+  /// The commands that work whenever the app runs (step 5), from its
+  /// environment.
+  final List<AppCommand> Function(E environment)? commands;
 
   /// Makes the app's services for [platform], branching on its kind.
   final Future<E> Function(KlakuPlatform platform) environment;
@@ -461,6 +536,15 @@ Future<void> runKlakuApp<E>(KlakuAppSpec<E> spec,
 - **One import.** `klaku_app.dart` re-exports `klaku_ui` and
   `klaku_window`. The apps' imports are reduced to it in a separate
   mechanical commit.
+- **Capabilities.** `uses` starts with what the apps need today:
+  Files' `sharedStorage`, `installedApps` and `wallpaper` on Android;
+  Connect's `camera` and `connect`; the keyboard's `textInput`. A memory
+  platform made for a spec gives its environment factory only what the
+  spec declares, and throws a `StateError` naming the capability when
+  the factory reaches for another, so each app's spec test catches an
+  undeclared use. A test per Android app checks that its
+  `AndroidManifest.xml` asks for exactly the permissions its `uses`
+  needs (the camera for Connect, all-files access for Files).
 - **Icons** are left out of the spec until the launcher needs them, when
   the design system decides how an app's icon is drawn.
 - **Tests.** `runKlakuApp` with a memory platform pumps each entry of
@@ -476,58 +560,101 @@ Future<void> runKlakuApp<E>(KlakuAppSpec<E> spec,
 In `klaku_agent`:
 
 ```dart
+enum CommandEffect { read, change, destroy }
+
 class AppCommand {
   const AppCommand({required this.id, required this.description,
-      required this.label, required this.run, this.arguments = const {},
-      this.keys = const [], this.enabled});
+      required this.label, required this.effect, required this.run,
+      this.arguments = const [], this.result, this.keys = const [],
+      this.enabled});
 
   final String id;          // 'evaluate': stable, what agents call
   final String description; // for agents: what it does and what it answers
   final String Function(BuildContext context) label; // for people
-
-  /// The arguments' JSON schema, an object's properties by name.
-  final Map<String, Object?> arguments;
+  final CommandEffect effect;
+  final List<CommandArg<Object?>> arguments;
+  final ResultShape? result;
   final List<ShortcutActivator> keys;
-  final FutureOr<Object?> Function(Map<String, Object?> args) run;
+  final FutureOr<Object?> Function(CommandArgs args) run;
   final bool Function()? enabled;
+}
+
+/// An argument: its name, what it means, and its type, which gives both its
+/// JSON schema and how its value is read. An optional argument tells an
+/// absent value from an explicit null.
+class CommandArg<T> {
+  const CommandArg.string(String name, String description, {bool optional = false});
+  const CommandArg.integer(String name, String description, {bool optional = false});
+  const CommandArg.boolean(String name, String description, {bool optional = false});
+  const CommandArg.entity(String name, String kind, String description, {bool optional = false});
+}
+
+/// A thing commands act on: a file, a device, a tape entry.
+class AppEntity {
+  const AppEntity({required this.kind, required this.id, required this.name});
 }
 ```
 
-- **Where commands come from.** `KViewModel.commands` returns them. A
-  `ViewModelScope` installs its view model's commands while it is
-  mounted:
-  - their `keys` through `Shortcuts` and `Actions`, replacing the
-    `CallbackShortcuts` in `CalculatorView` and `FilesWindowPage`;
-  - and their entries in `klaku_agent`'s registry, scoped by window, with
-    inner scopes first.
+- **Where commands come from.**
+  - The app's own: `KlakuAppSpec.commands`, made from its environment.
+  - A screen's: `KViewModel.commands`, installed by its
+    `ViewModelScope` while it is mounted.
+  - Every settings key (step 2): `settings.<key>` reads it and
+    `settings.<key>.set` changes it, made by `Prefs` from its keys. A
+    boolean key's command is a toggle, and menus show its state.
+
+  A scope installs its commands' `keys` through `Shortcuts` and
+  `Actions`, replacing the `CallbackShortcuts` in `CalculatorView` and
+  `FilesWindowPage`, and enters them in `klaku_agent`'s registry, scoped
+  by window, with inner scopes first.
+- **Entities on screen.** A view gives each row that shows an entity the
+  semantics identifier `<kind>:<id>` (`file:Notes.txt`,
+  `device:3fa…`), so `klaku tree` shows what an agent can pass to a
+  command that takes that kind.
+- **Confirmation.** A `destroy` command, called by an agent, shows the
+  person a confirmation in the app (a `KDialog` naming the command and
+  its arguments) and runs only when they agree. Called by the person
+  from a menu or a key, it confirms as the app already does for that
+  action, or not at all.
 - **For agents.** The agent socket answers `{"op": "commands"}` with
-  each command's id, description, argument schema and whether it is
-  enabled, and `{"op": "do", "command": …, "args": {…}}` with what `run`
-  returns, as JSON. `klaku commands` and `klaku do` on the command line.
-  `klaku mcp` gets two tools, `klaku_commands` and `klaku_do`, not one
-  tool per command, because the running apps change and most clients
-  read the tool list once. This is the item "Commands" in
-  `packages/klaku_agent/todo.md`, which points here.
+  each command's id, description, argument and result schemas, effect
+  and whether it is enabled, and `{"op": "do", "command": …, "args":
+  {…}}` with what `run` returns, as JSON, or an error saying what was
+  wrong with the arguments, for the agent to correct. `klaku commands`
+  and `klaku do` on the command line. `klaku mcp` serves one tool per
+  command, named `<app>.<command>`, with its `inputSchema`,
+  `outputSchema` and hints (`readOnlyHint` for `read`, `destructiveHint`
+  for `destroy`), declares `tools.listChanged`, and sends
+  `notifications/tools/list_changed` as apps start and stop. A failed
+  call answers `isError: true` with the reason. This is the item
+  "Commands" in `packages/klaku_agent/todo.md`, which points here.
 - **First commands.**
   - Calculator: `evaluate(sum)` answering the result, `tape()`,
     `clear()`.
-  - Files: `open(path)`, `go(path)`, `search(query)`, `newFolder(name)`.
-    On a phone also `launch(app)` and `pin(app)`.
-  - Keyboard: `learn(word)`, `forget(word)`, `setAutocorrect(on)`.
-  - Connect: `devices()`, `ping(id)`, `invite()`.
-  - Desktop: `windows()`, `focus(id)`, `close(id)`.
+  - Files: `open(file)`, `go(path)`, `search(query)`, `newFolder(name)`,
+    `trash(file)` (a `destroy`). On a phone also `launch(app)` and
+    `pin(app)`.
+  - Keyboard: `learn(word)`, `forget(word)`, and `autocorrect` as a
+    settings key.
+  - Connect: `devices()`, `ping(device)`, `invite()`, `forget(device)`
+    (a `destroy`).
+  - Desktop: `windows()`, `focus(window)`, `close(window)`.
 - **Tests.** `klaku_agent/testing.dart` gets
   `testCommands(List<AppCommand> commands, {'evaluate': {'sum': '1+2'}, …})`,
-  which calls each command once and fails if a command has no entry.
-  Each app's `agent_test.dart` uses it with its view models' commands,
+  which calls each command once, checks each result against its
+  declared shape, and fails if a command has no entry. Each app's
+  `agent_test.dart` uses it with its view models' and spec's commands,
   and `klaku_agent`'s `apps_test.dart` checks that every app calls it.
-  There are also socket and MCP round trips in `klaku_agent`'s own tests.
+  `klaku_agent`'s own tests cover argument parsing and its errors, the
+  socket and MCP round trips, the hints, `list_changed`, and a
+  `destroy` command waiting for confirmation.
 - **Later, on the same list:** the command palette that searches inside
-  apps, and menus built from commands. Neither is in this plan.
+  apps, menus built from commands, and calling an app's commands before
+  it runs. None is in this plan.
 - **Docs.** `klaku_agent`'s README and `CLAUDE.md`, the root
   `CLAUDE.md`'s line on `klaku_agent`, the `new-screen` skill (a screen's
-  commands are declared with it), and the klaku MCP server's
-  instructions.
+  commands are declared with it, and its rows tagged with their
+  entities), and the klaku MCP server's instructions.
 
 ### 6. Every string localized
 
@@ -555,7 +682,10 @@ class AppCommand {
   - Connect's ping becomes `Ping(roundTrip, direct)` in `DeviceRow`, and
     the view writes the sentence. `ConnectEnvironment.notRunning`
     becomes a value saying how the service is run (started by the app,
-    or a daemon), and the view writes what to do.
+    or a daemon), and the view writes what to do. Its notices, strings
+    today, become `ForgetFailed(name, detail)` and the rest. The
+    `Scanner`'s `onError`, which hands up a sentence, hands up why the
+    camera can't be used instead.
   - An exception's own message, such as `OpenFailure.message`, is shown
     as data inside a localized sentence (`Could not open {name}:
     {detail}`).
@@ -649,7 +779,8 @@ The `platformFree` list each app passes stays as it is.
 `KlakuPlatform`, and one column per platform saying what each does there
 or "none yet". It has a section per kit piece (`KViewModel`,
 `ViewModelScope`, `Prefs`, `AppCommand`, `KlakuAppSpec`) with a short
-example. The root `CLAUDE.md` points at it next to `klaku_ui`'s "The
+example. The table has a column for the apps that use each capability,
+read from the specs' `uses`. The root `CLAUDE.md` points at it next to `klaku_ui`'s "The
 look". This is the page an agent reads before writing a helper, and it
 makes `.claude/rules/shared-code.md` something it can check.
 
