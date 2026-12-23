@@ -81,4 +81,19 @@ void main() {
     expect(() => SemanticsTree.act('answer', 'tap'), throwsA(isA<AgentError>()));
     semantics.dispose();
   });
+
+  test('each of its commands does what it says', () async {
+    final vm = CalculatorViewModel();
+    addTearDown(vm.dispose);
+    await expectCommands(vm.commands, {
+      'evaluate': {'sum': '12*(3+4)'},
+      'tape': {},
+      'clear': {},
+      'clear_tape': {},
+    });
+    final evaluate = vm.commands.firstWhere((c) => c.id == 'evaluate');
+    expect(await evaluate({'sum': '1/3*3'}), {'result': '1'});
+    expect(await evaluate({'sum': '1/0'}), {'error': "Can't divide by zero"});
+    expect(vm.state.tape.single.sum, '1 ÷ 3 × 3');
+  });
 }

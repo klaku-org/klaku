@@ -172,6 +172,83 @@ class CalculatorViewModel extends KViewModel<Never> {
     notifyListeners();
   }
 
+  static const _sum = StringArg(
+    'sum',
+    'The sum, as a person would type it: 12 × (3 + 4), or with * and / for × and ÷.',
+  );
+
+  /// A result as commands answer it: a plain number, as [copyText] gives it.
+  static String _plain(Exact value) => formatNumber(value, grouped: false, sign: '-');
+
+  @override
+  List<AppCommand> get commands => [
+    AppCommand(
+      id: 'evaluate',
+      description:
+          'Works out a sum exactly, as pressing = does, keeping it on the tape. Answers its result, '
+          'or why it has none.',
+      label: (_) => '=',
+      effect: CommandEffect.change,
+      arguments: const [_sum],
+      result: const {
+        'type': 'object',
+        'properties': {
+          'result': {'type': 'string', 'description': 'The result, a plain number.'},
+          'error': {'type': 'string', 'description': 'Why the sum has no result.'},
+        },
+      },
+      run: (args) {
+        final sum = args(_sum);
+        _set(
+          TextEditingValue(
+            text: sum,
+            selection: TextSelection.collapsed(offset: sum.length),
+          ),
+        );
+        equals();
+        return switch ((_error, answer)) {
+          (final Invalid error, _) => {'error': error.message},
+          (_, final Exact value) => {'result': _plain(value)},
+          _ => {'error': unfinished.message},
+        };
+      },
+    ),
+    AppCommand(
+      id: 'tape',
+      description: 'The sums worked out so far, oldest first, each with its result.',
+      label: (_) => 'tape',
+      effect: CommandEffect.read,
+      result: const {
+        'type': 'array',
+        'items': {
+          'type': 'object',
+          'properties': {
+            'sum': {'type': 'string'},
+            'result': {'type': 'string'},
+          },
+          'required': ['sum', 'result'],
+        },
+      },
+      run: (_) => [
+        for (final entry in _tape) {'sum': entry.sum, 'result': _plain(entry.value)},
+      ],
+    ),
+    AppCommand(
+      id: 'clear',
+      description: 'Clears the sum being typed, or the result shown once there is none.',
+      label: (_) => 'C',
+      effect: CommandEffect.change,
+      run: (_) => clear(),
+    ),
+    AppCommand(
+      id: 'clear_tape',
+      description: 'Clears the tape of every sum worked out so far.',
+      label: (_) => 'Clear tape',
+      effect: CommandEffect.destroy,
+      run: (_) => clearTape(),
+    ),
+  ];
+
   @override
   void dispose() {
     input.dispose();
