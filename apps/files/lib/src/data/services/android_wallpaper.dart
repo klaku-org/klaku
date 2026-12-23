@@ -1,21 +1,22 @@
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'android.g.dart';
 import 'wallpaper.dart';
 
-/// The phone's wallpaper, from a channel to `HomeActivity`, which reads it from
-/// Android's `WallpaperManager` scaled to the screen size. Reading it requires
-/// the shared storage access Files already has.
+/// The phone's wallpaper, from `HomeActivity`, which reads it from Android's
+/// `WallpaperManager` scaled to the screen size. Reading it requires the shared
+/// storage access Files already has.
 class AndroidWallpaper implements Wallpaper {
-  static const _channel = MethodChannel('org.klaku.files/wallpaper');
-  static const _changes = EventChannel('org.klaku.files/wallpaper/changes');
+  AndroidWallpaper({WallpaperApi? api}) : _api = api ?? WallpaperApi();
+
+  final WallpaperApi _api;
 
   @override
   Future<ImageProvider?> read() async {
-    final bytes = await _channel.invokeMethod<Uint8List>('read');
+    final bytes = await _api.read();
     return bytes == null ? null : MemoryImage(bytes);
   }
 
   @override
-  Stream<void> get changes => _changes.receiveBroadcastStream();
+  Stream<void> get changes => _api.wallpaperChanges();
 }

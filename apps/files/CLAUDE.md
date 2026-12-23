@@ -12,7 +12,9 @@ Android's `LauncherApps`), an app pinned being a `.desktop` file whose
 on it like any other, a page for each folder over shared storage
 (`FolderPage`), once all-files access is given
 (`AndroidStorage`, `MainActivity`; `OpenProvider` hands a file to the
-app that opens it); the web demo is the window over a home kept in memory
+app that opens it), Dart and the activities calling each other through
+what Pigeon generates from `pigeons/android.dart` (`dart run pigeon
+--input pigeons/android.dart` after changing it); the web demo is the window over a home kept in memory
 (`main_web.dart`). Its views are drawn from
 values in the Widgetbook: `FolderView` (a folder on a phone, its trail
 small over its name, tiles or a list, things chosen), `HomeView` (the desktop folder as home: the

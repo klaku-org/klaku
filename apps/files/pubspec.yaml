@@ -29,6 +29,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # The calls between Dart and Android, generated from pigeons/.
+  pigeon: ^31.1.0
 
 flutter:
   # The words, from l10n.yaml.

@@ -8,38 +8,29 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import io.flutter.embedding.engine.FlutterEngine
-import io.flutter.plugin.common.EventChannel
-import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
-import java.util.concurrent.Executors
 import kotlin.math.max
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.withContext
 
 /** The phone's home screen: the same app as [MainActivity], over its own
  *  engine, in a task of its own, from Dart's `homeMain`. The file manager is
  *  an app on it like any other, which opens in its own task. Home draws the
  *  wallpaper itself, read here, as the system's settings chose it. */
-class HomeActivity : MainActivity() {
+class HomeActivity : MainActivity(), WallpaperApi {
     override fun getDartEntrypointFunctionName(): String = "homeMain"
-
-    /** The wallpaper is read and drawn off the main thread. */
-    private val work = Executors.newSingleThreadExecutor()
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        val messenger = flutterEngine.dartExecutor.binaryMessenger
-        MethodChannel(messenger, "org.klaku.files/wallpaper")
-            .setMethodCallHandler { call, result ->
-                when (call.method) {
-                    "read" -> work.execute {
-                        val picture = wallpaper()
-                        runOnUiThread { result.success(picture) }
-                    }
-                    else -> result.notImplemented()
-                }
-            }
-        EventChannel(messenger, "org.klaku.files/wallpaper/changes").setStreamHandler(WallpaperChanges())
+        WallpaperApi.setUp(flutterEngine.dartExecutor.binaryMessenger, this)
     }
+
+    /** The wallpaper is read and drawn off the main thread. */
+    override suspend fun read() = withContext(Dispatchers.Default) { wallpaper() }
 
     /** The wallpaper as a JPEG, as large as covers the screen and no larger;
      *  none where Android will not give it, as without storage access. */
@@ -66,22 +57,16 @@ class HomeActivity : MainActivity() {
         return ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray()
     }
 
-    /** An event for Dart each time the wallpaper changes, while Dart
-     *  listens: heard as its colours change, from Android 8.1. */
-    private inner class WallpaperChanges : EventChannel.StreamHandler {
-        private var listener: WallpaperManager.OnColorsChangedListener? = null
-
-        override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return
-            val changed = WallpaperManager.OnColorsChangedListener { _, _ -> events.success(null) }
-            WallpaperManager.getInstance(this@HomeActivity).addOnColorsChangedListener(changed, Handler(Looper.getMainLooper()))
-            listener = changed
+    /** Each time the wallpaper changes, while Dart listens: heard as its
+     *  colours change, from Android 8.1. */
+    override fun wallpaperChanges(): Flow<Boolean> = callbackFlow {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) {
+            awaitClose {}
+            return@callbackFlow
         }
-
-        override fun onCancel(arguments: Any?) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return
-            listener?.let { WallpaperManager.getInstance(this@HomeActivity).removeOnColorsChangedListener(it) }
-            listener = null
-        }
+        val changed = WallpaperManager.OnColorsChangedListener { _, _ -> trySend(true) }
+        val manager = WallpaperManager.getInstance(this@HomeActivity)
+        manager.addOnColorsChangedListener(changed, Handler(Looper.getMainLooper()))
+        awaitClose { manager.removeOnColorsChangedListener(changed) }
     }
 }
