@@ -27,7 +27,7 @@ class DevicesState {
 /// A paired device, as its row shows it.
 @immutable
 class DeviceRow {
-  const DeviceRow({required this.id, required this.name, required this.online, this.ping, this.pinging = false});
+  const DeviceRow({required this.id, required this.name, required this.online, this.ping});
 
   /// Its public key, in hex.
   final String id;
@@ -36,7 +36,4 @@ class DeviceRow {
 
   /// How the last ping went, as words: "4.5 ms, direct", or why it failed.
   final String? ping;
-
-  /// Whether a ping is on its way.
-  final bool pinging;
 }

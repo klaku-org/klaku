@@ -41,7 +41,6 @@ void main() {
     'apps/connect/devicesview/no-devices-yet',
     'apps/connect/devicesview/not-running',
     'apps/connect/deviceview/online-and-pinged',
-    'apps/connect/deviceview/pinging',
     'apps/connect/deviceview/offline',
     'apps/connect/pairview/an-invitation-to-show',
     'apps/connect/pairview/a-pairing-that-failed',

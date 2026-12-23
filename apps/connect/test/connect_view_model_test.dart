@@ -42,7 +42,6 @@ void main() {
     await pumpEventQueue();
     await vm.ping(laptop.id);
     expect(vm.devices.devices.single.ping, '4.5 ms, direct');
-    expect(vm.devices.devices.single.pinging, isFalse);
   });
 
   test('pairing makes an invitation, and pairs with another', () async {

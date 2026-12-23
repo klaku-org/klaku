@@ -72,18 +72,6 @@ final connect = WidgetbookFolder(
           ),
         ),
         WidgetbookUseCase(
-          name: 'pinging',
-          builder: (context) => framed(
-            phone,
-            const DeviceView(
-              device: DeviceRow(id: 'b0b0b0b0b0', name: 'laptop', online: true, pinging: true),
-              onBack: ignore,
-              onPing: ignore,
-              onForget: ignore,
-            ),
-          ),
-        ),
-        WidgetbookUseCase(
           name: 'offline',
           builder: (context) => framed(
             phone,

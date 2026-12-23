@@ -32,13 +32,7 @@ class ConnectViewModel extends ChangeNotifier {
     notRunning: environment.notRunning,
     devices: [
       for (final device in _devices)
-        DeviceRow(
-          id: device.id,
-          name: device.name,
-          online: device.online,
-          ping: _pings[device.id],
-          pinging: _pinging.contains(device.id),
-        ),
+        DeviceRow(id: device.id, name: device.name, online: device.online, ping: _pings[device.id]),
     ],
   );
 
@@ -86,7 +80,6 @@ class ConnectViewModel extends ChangeNotifier {
     final client = _client;
     if (client == null || _pinging.contains(id)) return;
     _pinging.add(id);
-    _changed();
     try {
       final ping = await client.ping(id);
       final milliseconds = ping.roundTrip.inMicroseconds / 1000;

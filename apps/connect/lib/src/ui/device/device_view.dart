@@ -20,7 +20,10 @@ class DeviceView extends StatelessWidget {
 
   final DeviceRow device;
   final VoidCallback? onBack;
-  final VoidCallback? onPing;
+
+  /// Pings the device; the button shows it is busy until a returned future
+  /// ends.
+  final KPressCallback? onPing;
 
   /// Forgets the device, once the person has confirmed it.
   final VoidCallback? onForget;
@@ -61,11 +64,7 @@ class DeviceView extends StatelessWidget {
                     ),
                     SizedBox(height: KSpace.s16),
                     if (onPing case final onPing?)
-                      KButton(
-                        label: device.pinging ? 'Pinging…' : 'Ping',
-                        semanticIdentifier: 'ping',
-                        onPressed: device.pinging ? null : onPing,
-                      ),
+                      KButton(label: 'Ping', semanticIdentifier: 'ping', onPressed: onPing),
                     if (onForget case final onForget?) ...[
                       SizedBox(height: KSpace.s32),
                       KButton(
