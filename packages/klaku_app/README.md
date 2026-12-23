@@ -23,6 +23,12 @@ Klaku app has that the design system does not do itself.
   generates from `pigeons/klaku_host.dart` (`dart run pigeon --input
   pigeons/klaku_host.dart` after changing it; the pre-commit hook checks
   the generated files are current).
+- **Its settings**: `Prefs`, a settings file of typed keys
+  (`BoolPref`, `StringPref`, `StringsPref`, `ChoicePref`), each with
+  its default and a description, which an app lists once as constants.
+  It reads leniently, writes a key at a time merged into the file as it
+  is then, in order, and follows the file as another process, or another
+  `Prefs` over it in this one, changes it (`JsonFile.changes`).
 - **What an app keeps**: `JsonFile`, a settings or layout file read
   leniently and written atomically (`writeAtomically`), and `configHome`,
   the XDG config folder; `FolderLayout`, what a folder keeps about its

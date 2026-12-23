@@ -8,4 +8,5 @@ export 'src/ask_for_access.dart';
 export 'src/folder_layout.dart';
 export 'src/json_file.dart';
 export 'src/platform.dart';
+export 'src/prefs.dart';
 export 'src/settings.dart' show KlakuSettings, MemorySettings, SettingsSource;

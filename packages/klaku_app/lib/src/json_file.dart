@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show FileSystemMoveEvent;
 
@@ -50,8 +51,10 @@ class JsonFile {
     _ => {},
   };
 
-  Future<void> write(Object json) =>
-      writeAtomically(file, const JsonEncoder.withIndent('  ').convert(json), makesFolder: makesFolder);
+  Future<void> write(Object json) async {
+    await writeAtomically(file, const JsonEncoder.withIndent('  ').convert(json), makesFolder: makesFolder);
+    _written.add(file);
+  }
 
   /// Writes [changes] over the file's contents, keeping keys it doesn't
   /// mention, so settings written by a newer version survive a write by an
@@ -59,15 +62,54 @@ class JsonFile {
   Future<void> merge(Map<String, Object?> changes) async => write({...await readMap(), ...changes});
 
   /// Emits whenever the file may have changed, by this process or another.
-  /// Watches the parent folder, because writes replace the file by renaming
-  /// over it.
-  Stream<void> get changes async* {
-    await file.parent.create(recursive: true);
-    yield* file.parent
-        .watch()
-        .where((event) => event.path == file.path || (event is FileSystemMoveEvent && event.destination == file.path))
-        .map((_) {});
+  /// A write through any [JsonFile] in this process is told at once, on any
+  /// file system. Other processes' writes are seen by watching the parent
+  /// folder, because writes replace the file by renaming over it, on a file
+  /// system that can watch: not a memory one.
+  Stream<void> get changes {
+    late final StreamController<void> out;
+    final subscriptions = <StreamSubscription<void>>[];
+    var cancelled = false;
+    Future<void> watch() async {
+      try {
+        await file.parent.create(recursive: true);
+        final watched = file.parent
+            .watch()
+            .where((e) => e.path == file.path || (e is FileSystemMoveEvent && e.destination == file.path))
+            .listen((_) => out.add(null), onError: (Object _) {});
+        if (cancelled) {
+          await watched.cancel();
+          return;
+        }
+        subscriptions.add(watched);
+      } on UnsupportedError {
+        // A file system that cannot watch, such as a memory one: only this
+        // process's writes are told.
+      } on FileSystemException {
+        // A folder that cannot be made or watched: likewise.
+      }
+    }
+
+    out = StreamController<void>(
+      onListen: () {
+        subscriptions.add(
+          _written.stream
+              .where((written) => written.fileSystem == file.fileSystem && written.path == file.path)
+              .listen((_) => out.add(null)),
+        );
+        watch();
+      },
+      onCancel: () async {
+        cancelled = true;
+        await Future.wait([for (final s in subscriptions) s.cancel()]);
+      },
+    );
+    return out.stream;
   }
+
+  /// Every file written through a [JsonFile] in this process, as it is
+  /// written.
+  static final _written = StreamController<File>.broadcast(sync: true);
 }
 
 /// The folder for settings on Linux, per the XDG base directory spec:
