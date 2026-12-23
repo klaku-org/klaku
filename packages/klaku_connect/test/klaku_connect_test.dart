@@ -100,6 +100,28 @@ void main() {
     await b.close();
   });
 
+  test('a device forgotten forgets in turn, and hears who forgot it', () async {
+    final (a, b) = await paired();
+    final aId = (await a.device()).id;
+    final bId = (await b.device()).id;
+    await b.devices
+        .firstWhere((devices) => devices.any((device) => device.id == aId && device.online))
+        .timeout(const Duration(seconds: 30));
+    final forgotten = b.forgotten.first.timeout(const Duration(seconds: 30));
+    final emptied = b.devices.firstWhere((devices) => devices.isEmpty).timeout(const Duration(seconds: 30));
+    await a.forget(bId);
+    expect((await forgotten).id, aId);
+    expect(await emptied, isEmpty);
+    await a.close();
+    await b.close();
+  });
+
+  test('forgetting a device not paired with is refused', () async {
+    final a = await first.client();
+    final b = await second.client();
+    expect(a.forget((await b.device()).id), throwsA(isA<KlakuConnectException>()));
+  });
+
   test('a used invitation is refused', () async {
     final a = await first.client();
     final b = await second.client();

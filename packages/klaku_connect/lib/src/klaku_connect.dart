@@ -5,7 +5,8 @@ import 'dart:io';
 /// A connection to Klaku Connect's service, for one app.
 ///
 /// Answers come back in the order the service finishes them, matched to
-/// their requests by id; events ([devices], [accept]) arrive between them.
+/// their requests by id; events ([devices], [forgotten], [accept]) arrive
+/// between them.
 class KlakuConnect {
   KlakuConnect._(this.app, this._address, this._socket) {
     _socket
@@ -23,6 +24,7 @@ class KlakuConnect {
   int _nextId = 1;
   final _answers = <int, Completer<Object?>>{};
   final _devices = StreamController<List<Device>>.broadcast();
+  final _forgotten = StreamController<Device>.broadcast();
   final _incoming = <String, StreamController<Link>>{};
   bool _watching = false;
 
@@ -63,11 +65,21 @@ class KlakuConnect {
   /// The devices paired with this one and whether each is online, at once
   /// and again whenever either changes.
   Stream<List<Device>> get devices {
-    if (!_watching) {
-      _watching = true;
-      _call('watch_devices');
-    }
+    _watch();
     return _devices.stream;
+  }
+
+  /// Each paired device that forgets this one, as it was known, once this
+  /// device has forgotten it too. It is already gone from [devices].
+  Stream<Device> get forgotten {
+    _watch();
+    return _forgotten.stream;
+  }
+
+  void _watch() {
+    if (_watching) return;
+    _watching = true;
+    _call('watch_devices');
   }
 
   /// Makes an invitation another device can pair with, good for [lifetime]
@@ -79,6 +91,10 @@ class KlakuConnect {
 
   /// Pairs with the device that made [ticket].
   Future<void> pair(String ticket) => _call('pair', {'ticket': ticket});
+
+  /// Forgets the paired device [device], by its id, which forgets this one
+  /// in turn. Pairing with it again takes a new invitation.
+  Future<void> forget(String device) => _call('forget', {'device': device});
 
   /// Pings the paired device [device], by its id.
   Future<Ping> ping(String device) async {
@@ -147,6 +163,8 @@ class KlakuConnect {
         }
       case {'event': 'devices', 'devices': final List<Object?> listed}:
         _devices.add([for (final device in listed.cast<Map<String, Object?>>()) Device._from(device)]);
+      case {'event': 'forgotten', 'device': final Map<String, Object?> device}:
+        _forgotten.add(Device._from(device));
       case {
         'event': 'incoming',
         'protocol': final String protocol,
@@ -175,6 +193,7 @@ class KlakuConnect {
     }
     _answers.clear();
     _devices.close();
+    _forgotten.close();
     for (final links in _incoming.values) {
       links.close();
     }

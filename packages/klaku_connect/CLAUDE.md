@@ -6,7 +6,8 @@ opens a control connection to the service's socket
 (`$XDG_RUNTIME_DIR/klaku/connect` on the desktop, the abstract socket
 `klaku-connect` on Android), or returns null when no service answers, so
 an app leaves out what needs it. Then `device`, `setName`, `devices` (a
-stream), `invite`, `pair`, `ping`, and streams to the same app on a
+stream), `invite`, `pair`, `ping`, `forget`, `forgotten` (a stream of the
+devices that forgot this one), and streams to the same app on a
 paired device: `open(device, protocol)` and `accept(protocol)`, each a
 `Link` on a socket connection of its own. The wire format it speaks is
 in `connectd/core/src/socket.rs`.

@@ -24,10 +24,35 @@ class FakeConnect implements KlakuConnect {
   /// The invitations paired with, in order.
   final pairedWith = <String>[];
 
+  final _forgotten = StreamController<Device>.broadcast();
+
   /// Says the paired devices are now [devices].
   void devicesAre(List<Device> devices) {
     _paired = devices;
     _devices.add(devices);
+  }
+
+  /// Says [device] has forgotten this one, which forgets it in turn.
+  void forgottenBy(Device device) {
+    devicesAre([
+      for (final paired in _paired)
+        if (paired.id != device.id) paired,
+    ]);
+    _forgotten.add(device);
+  }
+
+  @override
+  Stream<Device> get forgotten => _forgotten.stream;
+
+  @override
+  Future<void> forget(String device) async {
+    if (!_paired.any((paired) => paired.id == device)) {
+      throw const KlakuConnectException('this device has not paired with it');
+    }
+    devicesAre([
+      for (final paired in _paired)
+        if (paired.id != device) paired,
+    ]);
   }
 
   @override
@@ -66,7 +91,10 @@ class FakeConnect implements KlakuConnect {
   Stream<Link> accept(String protocol) => const Stream.empty();
 
   @override
-  Future<void> close() async => _devices.close();
+  Future<void> close() async {
+    await _devices.close();
+    await _forgotten.close();
+  }
 }
 
 /// An environment whose service is [connect], or none, and whose camera is
