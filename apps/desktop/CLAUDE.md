@@ -12,9 +12,11 @@ from `compositor/src/api.rs`) when `KLAKU_COMPOSITOR=1`, or
 invented windows (`InventedSource`), chosen in `native_environment.dart`;
 or, in a web page, Klaku's apps hosted as widgets in the shell's own tree
 (`HostedSource`, opened in `main_web.dart` through `runWebDesktop`), each
-app's root (`KlakuCalculatorApp`, `KlakuFilesApp`) given an `AppWindow`
-that hands its moves, resizes and closing to the desk. `main_web.dart` opens Files, over an in-memory home, and the
-Calculator;
+app built from its spec (`HostedApp.fromSpec`, on the desktop's platform
+made its own) and given an `AppWindow` that hands its moves, resizes and
+closing to the desk. `main_web.dart` opens Files, over an in-memory home,
+and the Calculator; the spec is `lib/desktop.dart`, whose environment is
+`native_environment.dart`, or `web_environment.dart` on the web;
 `lib/src/ui/desktop` the page, the view and the view model, which holds a
 window being moved or resized. The view shows where each content was
 painted (`onContent`), which the compositor routes input by.
