@@ -39,7 +39,7 @@ KAgo agoOf(DateTime then, DateTime now) {
 
 /// [agoOf] formatted in English, e.g. "Just now", "5 minutes ago", "Yesterday",
 /// "3 weeks ago". [KTimeAgo] formats it in the app's language.
-String timeAgo(DateTime then, DateTime now) => const KLocalizationsEn().ago(agoOf(then, now));
+String timeAgo(DateTime then, DateTime now) => KLocalizations.forLocale(const Locale('en')).ago(agoOf(then, now));
 
 /// Shows [time] as [timeAgo] formats it, kept up to date: "Just now" becomes "1
 /// minute ago" without rebuilding anything above it.

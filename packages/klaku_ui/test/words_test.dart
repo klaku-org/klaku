@@ -6,9 +6,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
+final en = KLocalizations.forLocale(const Locale('en'));
+final de = KLocalizations.forLocale(const Locale('de'));
+
 void main() {
   test('every word is there in every language', () {
-    for (final words in const [KLocalizationsEn(), KLocalizationsDe()]) {
+    for (final words in [en, de]) {
       final all = [
         words.working,
         words.more,
@@ -78,34 +81,21 @@ void main() {
 
   test('a shortcut is shown in the language and the way of the platform', () {
     const newWindow = SingleActivator(LogicalKeyboardKey.keyN, control: true, shift: true);
-    expect(const KLocalizationsEn().shortcut(newWindow, platform: TargetPlatform.linux), 'Ctrl+Shift+N');
-    expect(const KLocalizationsDe().shortcut(newWindow, platform: TargetPlatform.linux), 'Strg+Umschalt+N');
-    expect(const KLocalizationsEn().shortcut(newWindow, platform: TargetPlatform.macOS), '⌃ ⇧ N');
+    expect(en.shortcut(newWindow, platform: TargetPlatform.linux), 'Ctrl+Shift+N');
+    expect(de.shortcut(newWindow, platform: TargetPlatform.linux), 'Strg+Umschalt+N');
+    expect(en.shortcut(newWindow, platform: TargetPlatform.macOS), '⌃ ⇧ N');
+    expect(de.shortcut(const SingleActivator(LogicalKeyboardKey.delete), platform: TargetPlatform.linux), 'Entf');
     expect(
-      const KLocalizationsDe().shortcut(
-        const SingleActivator(LogicalKeyboardKey.delete),
-        platform: TargetPlatform.linux,
-      ),
-      'Entf',
-    );
-    expect(
-      const KLocalizationsEn().shortcut(
-        const SingleActivator(LogicalKeyboardKey.comma, control: true),
-        platform: TargetPlatform.linux,
-      ),
+      en.shortcut(const SingleActivator(LogicalKeyboardKey.comma, control: true), platform: TargetPlatform.linux),
       'Ctrl+,',
     );
     expect(
-      const KLocalizationsEn().shortcut(
-        const SingleActivator(LogicalKeyboardKey.arrowUp, alt: true),
-        platform: TargetPlatform.linux,
-      ),
+      en.shortcut(const SingleActivator(LogicalKeyboardKey.arrowUp, alt: true), platform: TargetPlatform.linux),
       'Alt+↑',
     );
   });
 
   test('a time gone by, in German, counts as German does', () {
-    const de = KLocalizationsDe();
     expect(de.ago(const KAgoCount(5, KAgoUnit.minute)), 'vor 5 Minuten');
     expect(de.ago(const KAgoCount(1, KAgoUnit.day)), 'vor 1 Tag');
     expect(de.ago(const KAgoCount(3, KAgoUnit.day)), 'vor 3 Tagen');
@@ -114,8 +104,8 @@ void main() {
 
   test('a day under the time, in each language', () {
     final monday = DateTime(2026, 12, 14);
-    expect(const KLocalizationsEn().day(monday), 'monday 14 december');
-    expect(const KLocalizationsDe().day(monday), 'Montag, 14. Dezember');
+    expect(en.day(monday), 'monday 14 december');
+    expect(de.day(monday), 'Montag, 14. Dezember');
   });
 
   testWidgets('today shows the time and the day, and keeps them current', (tester) async {

@@ -1,0 +1,266 @@
+{
+  "@@locale": "en",
+  "working": "Working",
+  "@working": {
+    "description": "Screen reader value for a button whose action is in progress."
+  },
+  "more": "more",
+  "@more": {
+    "description": "The menu that overflowing commands fold into. Lowercase in English."
+  },
+  "close": "Close",
+  "@close": {
+    "description": "Close a window, dialog or panel."
+  },
+  "back": "Back",
+  "@back": {
+    "description": "Go back to the screen this one was opened from."
+  },
+  "dismiss": "Dismiss",
+  "@dismiss": {
+    "description": "Screen reader label for the area behind a dialog, which dismisses it."
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "A dialog's cancel button."
+  },
+  "agentAsks": "An agent asks to do this.",
+  "@agentAsks": {
+    "description": "What a confirmation says when an agent, not the person, asks for something that destroys."
+  },
+  "keep": "keep",
+  "@keep": {
+    "description": "The cancel option of an inline confirmation. Lowercase in English."
+  },
+  "clear": "Clear",
+  "@clear": {
+    "description": "Clear a field."
+  },
+  "search": "search",
+  "@search": {
+    "description": "A search field's placeholder. Lowercase in English."
+  },
+  "done": "Done",
+  "@done": {
+    "description": "Screen reader label for a completed step."
+  },
+  "divider": "Divider",
+  "@divider": {
+    "description": "Screen reader label for the divider between two panes."
+  },
+  "minimize": "Minimize",
+  "maximize": "Maximize",
+  "cut": "Cut",
+  "copy": "Copy",
+  "paste": "Paste",
+  "selectAll": "Select all",
+  "delete": "Delete",
+  "lookUp": "Look up",
+  "searchWeb": "Search the web",
+  "share": "Share",
+  "scanText": "Scan text",
+  "moveUp": "Move up",
+  "moveDown": "Move down",
+  "moveLeft": "Move left",
+  "moveRight": "Move right",
+  "doneArranging": "Done arranging",
+  "unpin": "Unpin",
+  "path": "Path",
+  "@path": {
+    "description": "Screen reader label for a trail of the places above a screen."
+  },
+  "placesBetween": "Places in between",
+  "@placesBetween": {
+    "description": "Screen reader label for the ellipsis button that a long trail collapses its middle steps into."
+  },
+  "emoji": "Emoji",
+  "@emoji": {
+    "description": "Screen reader label for the emoji picker a text field opens with Ctrl+."
+  },
+  "hideSidebar": "Hide the sidebar",
+  "@hideSidebar": {
+    "description": "Labels for the buttons that hide and show a window's sidebar."
+  },
+  "showSidebar": "Show the sidebar",
+  "addHere": "Add here",
+  "@addHere": {
+    "description": "The action offered when long-pressing an empty spot on a board."
+  },
+  "clearSelection": "Clear selection",
+  "@clearSelection": {
+    "description": "Exit multi-selection."
+  },
+  "selectionCleared": "Selection cleared",
+  "@selectionCleared": {
+    "description": "Screen reader announcement when multi-selection ends."
+  },
+  "loading": "Loading",
+  "@loading": {
+    "description": "Screen reader label for the loading dots shown while something is fetched or read."
+  },
+  "ascending": "ascending",
+  "@ascending": {
+    "description": "Screen reader labels for a column's sort direction."
+  },
+  "descending": "descending",
+  "keyControl": "Ctrl",
+  "@keyControl": {
+    "description": "Key names as printed on keyboards in this language, for formatting shortcuts ([shortcut])."
+  },
+  "keyShift": "Shift",
+  "keyAlt": "Alt",
+  "keySuper": "Super",
+  "keyEscape": "Esc",
+  "keyDelete": "Del",
+  "keyBackspace": "Backspace",
+  "keySpace": "Space",
+  "keyTab": "Tab",
+  "keyHome": "Home",
+  "keyEnd": "End",
+  "keyPageUp": "PgUp",
+  "keyPageDown": "PgDn",
+  "keyInsert": "Ins",
+  "withNew": "{label}, {count} new",
+  "@withNew": {
+    "description": "Screen reader label for a tile with new items, e.g. Messages, 2 new.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "justNow": "Just now",
+  "@justNow": {
+    "description": "Less than a minute ago, or in the future because of clock skew."
+  },
+  "yesterday": "Yesterday",
+  "@yesterday": {
+    "description": "The previous calendar day."
+  },
+  "minutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@minutesAgo": {
+    "description": "A time this many minutes ago. German puts the unit in the dative, after \"vor\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@hoursAgo": {
+    "description": "A time this many hours ago. German puts the unit in the dative, after \"vor\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@daysAgo": {
+    "description": "A time this many days ago. German puts the unit in the dative, after \"vor\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weeksAgo": "{count, plural, =1{1 week ago} other{{count} weeks ago}}",
+  "@weeksAgo": {
+    "description": "A time this many weeks ago. German puts the unit in the dative, after \"vor\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthsAgo": "{count, plural, =1{1 month ago} other{{count} months ago}}",
+  "@monthsAgo": {
+    "description": "A time this many months ago. German puts the unit in the dative, after \"vor\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearsAgo": "{count, plural, =1{1 year ago} other{{count} years ago}}",
+  "@yearsAgo": {
+    "description": "A time this many years ago. German puts the unit in the dative, after \"vor\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekday": "{weekday, select, monday{monday} tuesday{tuesday} wednesday{wednesday} thursday{thursday} friday{friday} saturday{saturday} sunday{sunday} other{}}",
+  "@weekday": {
+    "description": "A weekday, by its English name. Lowercase in English; a noun, capitalized, in German.",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "month": "{month, select, january{january} february{february} march{march} april{april} may{may} june{june} july{july} august{august} september{september} october{october} november{november} december{december} other{}}",
+  "@month": {
+    "description": "A month, by its English name. Lowercase in English; a noun, capitalized, in German.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "day": "{weekday} {day} {month}",
+  "@day": {
+    "description": "A date as a home screen shows it under the time, e.g. monday 14 december, from the weekday and month as named by their own messages.",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "contentsOf": "What is in {place}",
+  "selectedCount": "{count} selected",
+  "sortBy": "Sort by {column}",
+  "widthOf": "Width of {column}",
+  "@contentsOf": {
+    "description": "Screen reader label for a trail step's chevron button, which opens a menu of the place's contents.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "@selectedCount": {
+    "description": "The number of items selected for a bulk action, e.g. 3 selected.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@sortBy": {
+    "description": "Screen reader label for a column header, describing what pressing it does.",
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "@widthOf": {
+    "description": "Screen reader label for a column header's resize handle.",
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  }
+}
