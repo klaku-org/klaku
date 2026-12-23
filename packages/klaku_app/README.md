@@ -12,6 +12,15 @@ Klaku app has that the design system does not do itself.
   over either. The design system holds any accent to its contrast.
 - **At the system's contrast**: the portal's `contrast` on Linux; Flutter
   tells the rest.
+- **The app, described once**: `KlakuAppSpec`, an app's id, reverse-DNS
+  id, title, the capabilities it uses (`Capability`), how its environment
+  is made from the platform, and its root for each Dart entry point
+  (`AppRoot.home`, or `AppRoot.routes` with its navigator). `runKlakuApp`
+  runs it on the platform it finds; a host builds it with `spec.app`.
+  `package:klaku_app/testing.dart`'s `testAppSpec` makes its environment
+  on a memory platform for each kind it runs on, refusing a capability
+  it did not declare (`KlakuPlatform.uses`), and checks its Android
+  manifest asks for what its capabilities need.
 - **The platform it runs on**: `KlakuPlatform`, chosen once by
   `KlakuPlatform.current(id)`, gives every app its file system and
   folders (`AppFolders`: `klaku/<id>` under `$XDG_CONFIG_HOME`, or under

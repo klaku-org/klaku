@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:klaku_window/klaku_window.dart';
 
 import 'appearance.dart';
+import 'capability.dart';
 import 'json_file.dart';
 import 'platform_none.dart' if (dart.library.io) 'platform_io.dart' as impl;
 import 'prefs.dart';
@@ -35,20 +36,23 @@ class AppFolders {
 /// [current] chooses the platform once, in `main`. A test or a web demo uses
 /// [KlakuPlatform.memory], which keeps everything in memory.
 abstract interface class KlakuPlatform {
-  /// The platform this process runs on, for the app [id]. A memory platform
-  /// on the web, under `flutter test`, and on macOS and Windows until their
-  /// folders are decided.
-  static Future<KlakuPlatform> current(String id) => impl.currentPlatform(id);
+  /// The platform this process runs on, for the app [id], which declares it
+  /// [uses] what it needs (see [KlakuPlatform.uses]). A memory platform on the
+  /// web, under `flutter test`, and on macOS and Windows until their folders
+  /// are decided.
+  static Future<KlakuPlatform> current(String id, {Set<Capability>? uses}) => impl.currentPlatform(id, uses);
 
   /// Everything in memory, standing in for [kind]: a fresh in-memory file
   /// system unless [fs] is given, no system appearance unless [appearance]
-  /// is, and Klaku's settings in that file system.
+  /// is, and Klaku's settings in that file system. Given [uses], it refuses
+  /// any capability not in it.
   factory KlakuPlatform.memory(
     String id, {
     PlatformKind kind = PlatformKind.linux,
     FileSystem? fs,
     AppearanceSource? appearance,
     AppWindow window = const FramedWindow(),
+    Set<Capability>? uses,
   }) {
     final files = fs ?? MemoryFileSystem();
     final folders = AppFolders(files.directory('/config'), id);
@@ -60,6 +64,7 @@ abstract interface class KlakuPlatform {
       appearance: appearance ?? const NoAppearance(),
       settings: klakuSettings(folders),
       window: window,
+      declared: uses,
     );
   }
 
@@ -82,10 +87,14 @@ abstract interface class KlakuPlatform {
   /// move or close (a phone, the web).
   AppWindow get window;
 
+  /// Whether [capability] is there to use on this platform. Throws a
+  /// [StateError] if the app did not declare it, so its spec test fails.
+  bool uses(Capability capability);
+
   /// The same platform for another app hosted in this process, as the web
   /// desktop hosts Files: the app [id]'s own folders, in [window] if given,
   /// with this platform's file system, appearance and settings.
-  KlakuPlatform forApp(String id, {AppWindow? window});
+  KlakuPlatform forApp(String id, {AppWindow? window, Set<Capability>? uses});
 }
 
 /// Klaku's settings in [folders]' shared config folder, read and followed.
@@ -103,6 +112,7 @@ class PlatformServices implements KlakuPlatform {
     required this.appearance,
     required this.settings,
     required this.window,
+    this.declared,
   });
 
   @override
@@ -120,8 +130,19 @@ class PlatformServices implements KlakuPlatform {
   @override
   final AppWindow window;
 
+  /// What the app declared it uses, or null where nothing is checked.
+  final Set<Capability>? declared;
+
   @override
-  KlakuPlatform forApp(String id, {AppWindow? window}) => PlatformServices(
+  bool uses(Capability capability) {
+    if (declared case final declared? when !declared.contains(capability)) {
+      throw StateError('$id uses ${capability.name}, which its spec does not declare');
+    }
+    return capability.on.contains(kind);
+  }
+
+  @override
+  KlakuPlatform forApp(String id, {AppWindow? window, Set<Capability>? uses}) => PlatformServices(
     id: id,
     kind: kind,
     fs: fs,
@@ -129,5 +150,6 @@ class PlatformServices implements KlakuPlatform {
     appearance: appearance,
     settings: settings,
     window: window ?? this.window,
+    declared: uses,
   );
 }
