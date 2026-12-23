@@ -1,7 +1,7 @@
 # connectd: open decisions
 
 - **How a paired device is found again.** n0's name servers, for now
-  (`plan.md`, "Decisions"), which tells n0 where every Klaku device is.
+  (`README.md`, "Decisions"), which tells n0 where every Klaku device is.
   The alternatives: remember each device's home relay and dial through
   it, with mDNS on the local network, which tells nobody new anything
   but misses a device whose relay changed; or a name server Klaku hosts.
@@ -29,9 +29,13 @@
   long to read aloud. Carrying only the id, the relay and the secret,
   and leaving the rest to the name servers, would shorten it to around
   100.
-- **A direct path between the phone and the desktop.** Tried on the
-  phone (an LG G7 on Android 10), pairing, presence across restarts of
-  either side, pings both ways and answering in forced Doze all worked,
-  but every ping went through a relay, since the phone was on a VPN.
-  Whether two devices on one network reach each other directly is still
-  to see on a phone.
+- **Why a phone with old state could not pair.** On the phone (an LG G7
+  on Android 10), still paired with a desktop identity that no longer
+  ran, every pairing with the desktop's new identity failed: the desktop
+  refused each handshake with "authentication failed", on LTE and on the
+  same Wi-Fi alike, and the phone reported the desktop as unreachable.
+  The same refusals kept arriving with no pairing under way. Clearing
+  the app's data fixed it, which also lost whatever caused it. Nothing
+  can remove a paired device yet, so clearing data was the only way to
+  drop the stale one. On one network the two then reached each other
+  directly, at 12 to 40 ms.
