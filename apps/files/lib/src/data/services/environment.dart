@@ -23,13 +23,13 @@ class FilesEnvironment {
     required this.trash,
     required this.places,
     required this.settings,
+    required this.klaku,
     this.opener = const NoOpener(),
     this.ejector = const NoEjector(),
     this.desktop,
     this.apps = const NoApps(),
     this.homePresses = const Stream.empty(),
     this.wallpaper = const NoWallpaper(),
-    this.klaku,
   });
 
   /// An in-memory home folder with some sample files, opened with [opener]:
@@ -80,7 +80,7 @@ class FilesEnvironment {
   /// The wallpaper shown behind home.
   final Wallpaper wallpaper;
 
-  /// Klaku's own settings, shared by all Klaku apps. Uses the platform's source
-  /// when null.
-  final SettingsSource? klaku;
+  /// Klaku's own settings, shared by every Klaku app: the platform's, keyed
+  /// by [KlakuPrefs].
+  final Prefs klaku;
 }

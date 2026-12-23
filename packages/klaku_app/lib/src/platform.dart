@@ -4,7 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:klaku_window/klaku_window.dart';
 
 import 'appearance.dart';
+import 'json_file.dart';
 import 'platform_none.dart' if (dart.library.io) 'platform_io.dart' as impl;
+import 'prefs.dart';
 import 'settings.dart';
 
 /// The platforms a Klaku app runs on.
@@ -40,23 +42,23 @@ abstract interface class KlakuPlatform {
 
   /// Everything in memory, standing in for [kind]: a fresh in-memory file
   /// system unless [fs] is given, no system appearance unless [appearance]
-  /// is, and Klaku's settings in memory.
+  /// is, and Klaku's settings in that file system.
   factory KlakuPlatform.memory(
     String id, {
     PlatformKind kind = PlatformKind.linux,
     FileSystem? fs,
     AppearanceSource? appearance,
-    SettingsSource? settings,
     AppWindow window = const FramedWindow(),
   }) {
     final files = fs ?? MemoryFileSystem();
+    final folders = AppFolders(files.directory('/config'), id);
     return PlatformServices(
       id: id,
       kind: kind,
       fs: files,
-      folders: AppFolders(files.directory('/config'), id),
+      folders: folders,
       appearance: appearance ?? const NoAppearance(),
-      settings: settings ?? MemorySettings(),
+      settings: klakuSettings(folders),
       window: window,
     );
   }
@@ -73,8 +75,8 @@ abstract interface class KlakuPlatform {
   /// The system's accent and contrast.
   AppearanceSource get appearance;
 
-  /// Klaku's own settings, shared by every Klaku app.
-  SettingsSource get settings;
+  /// Klaku's own settings, shared by every Klaku app, keyed by [KlakuPrefs].
+  Prefs get settings;
 
   /// The window the app runs in, or a [FramedWindow] where there is none to
   /// move or close (a phone, the web).
@@ -85,6 +87,10 @@ abstract interface class KlakuPlatform {
   /// with this platform's file system, appearance and settings.
   KlakuPlatform forApp(String id, {AppWindow? window});
 }
+
+/// Klaku's settings in [folders]' shared config folder, read and followed.
+Prefs klakuSettings(AppFolders folders) =>
+    Prefs(JsonFile(folders.configRoot.childDirectory('klaku').childFile('settings.json')), KlakuPrefs.all)..load();
 
 /// A [KlakuPlatform] made from its parts, which [KlakuPlatform.current] and
 /// [KlakuPlatform.memory] put together.
@@ -110,7 +116,7 @@ class PlatformServices implements KlakuPlatform {
   @override
   final AppearanceSource appearance;
   @override
-  final SettingsSource settings;
+  final Prefs settings;
   @override
   final AppWindow window;
 

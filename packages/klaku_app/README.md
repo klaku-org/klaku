@@ -29,6 +29,9 @@ Klaku app has that the design system does not do itself.
   It reads leniently, writes a key at a time merged into the file as it
   is then, in order, and follows the file as another process, or another
   `Prefs` over it in this one, changes it (`JsonFile.changes`).
+  Klaku's own settings, shared by every app, are a `Prefs` of
+  `KlakuPrefs` on `KlakuPlatform.settings`, in `klaku/settings.json` in
+  the shared config folder.
 - **What an app keeps**: `JsonFile`, a settings or layout file read
   leniently and written atomically (`writeAtomically`), and `configHome`,
   the XDG config folder; `FolderLayout`, what a folder keeps about its
@@ -38,8 +41,9 @@ Klaku app has that the design system does not do itself.
   until the system gives it, checked again as the app resumes.
 
 Nothing is read under `flutter test`; a test gives `KlakuApp` a
-`KlakuPlatform.memory` with an `AppearanceSource` or settings of its own. `test/app_test.dart` reads a portal over a
-real bus, in process.
+`KlakuPlatform.memory`, with an `AppearanceSource` of its own where it
+needs one, and changes Klaku's settings through its `settings`.
+`test/app_test.dart` reads a portal over a real bus, in process.
 
 The plugin still applies the Kotlin Gradle plugin, as the apps do
 (`android.builtInKotlin=false`, from Flutter's template): Flutter warns that

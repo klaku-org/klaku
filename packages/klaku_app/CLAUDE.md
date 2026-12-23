@@ -7,7 +7,7 @@ Pigeon generates from `pigeons/klaku_host.dart`). **`KlakuApp`**, every
 app's root: the design
 system's `KApp`, open to agents by its `id`, in the system's accent and
 contrast (the XDG portal over D-Bus on Linux, the palette on Android, by
-its plugin), and as Klaku's own settings say (`KlakuSettings`, in
+its plugin), and as Klaku's own settings say (`KlakuPrefs`, in
 `klaku/settings.json` under `~/.config`, or the app's own files on
 Android: whether surfaces may be frosted), followed as they change. Also
 what every app keeps files and asks for access with (`JsonFile`,

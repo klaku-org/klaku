@@ -69,7 +69,6 @@ void main() {
   late _Apps apps;
   late _Files files;
   late _Wallpaper wallpaper;
-  late MemorySettings klaku;
   late StreamController<void> home;
   late FilesEnvironment environment;
   late HomeViewModel vm;
@@ -79,7 +78,6 @@ void main() {
     apps = _Apps();
     files = _Files();
     wallpaper = _Wallpaper();
-    klaku = MemorySettings();
     home = StreamController<void>();
     final sample = await FilesEnvironment.sample();
     environment = FilesEnvironment(
@@ -93,7 +91,7 @@ void main() {
       apps: apps,
       homePresses: home.stream,
       wallpaper: wallpaper,
-      klaku: klaku,
+      klaku: sample.klaku,
     );
     vm = HomeViewModel(environment);
     notices = [];
@@ -165,10 +163,9 @@ void main() {
   test('transparency is Klaku\'s setting, turned off and on for every app', () async {
     await pumpEventQueue();
     expect(vm.state.transparency, isTrue);
-    await vm.setTransparency(false);
-    await pumpEventQueue();
+    vm.setTransparency(false);
     expect(vm.state.transparency, isFalse);
-    expect(await klaku.watch().first, const KlakuSettings(transparency: false));
+    expect(environment.klaku.get(KlakuPrefs.transparency), isFalse);
   });
 
   test('the Home button puts the search away and asks for the desktop', () async {

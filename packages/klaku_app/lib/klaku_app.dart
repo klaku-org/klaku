@@ -7,6 +7,6 @@ export 'src/appearance.dart';
 export 'src/ask_for_access.dart';
 export 'src/folder_layout.dart';
 export 'src/json_file.dart';
-export 'src/platform.dart';
+export 'src/platform.dart' hide klakuSettings;
 export 'src/prefs.dart';
-export 'src/settings.dart' show KlakuSettings, MemorySettings, SettingsSource;
+export 'src/settings.dart';

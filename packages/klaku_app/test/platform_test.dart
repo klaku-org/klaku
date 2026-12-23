@@ -12,14 +12,13 @@ void main() {
 
   test('an app hosted by another has its own folders and shares the rest', () {
     final fs = MemoryFileSystem();
-    final settings = MemorySettings();
-    final desktop = KlakuPlatform.memory('desktop', kind: PlatformKind.web, fs: fs, settings: settings);
+    final desktop = KlakuPlatform.memory('desktop', kind: PlatformKind.web, fs: fs);
     final files = desktop.forApp('files');
     expect(files.id, 'files');
     expect(files.folders.config.path, '/config/klaku/files');
     expect(files.kind, PlatformKind.web);
     expect(files.fs, same(fs));
-    expect(files.settings, same(settings));
+    expect(files.settings, same(desktop.settings));
     expect(files.appearance, same(desktop.appearance));
   });
 

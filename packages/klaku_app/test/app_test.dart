@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:dbus/dbus.dart';
@@ -7,7 +6,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_app/src/appearance_io.dart';
-import 'package:klaku_app/src/settings_io.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 /// An appearance source whose values a test sets.
@@ -149,12 +147,12 @@ void main() {
   });
 
   testWidgets('Klaku\'s settings say whether surfaces may be frosted, followed as they change', (tester) async {
-    final settings = MemorySettings();
+    final platform = KlakuPlatform.memory('test');
     late bool transparency;
     await tester.pumpWidget(
       KlakuApp(
         id: 'test',
-        platform: KlakuPlatform.memory('test', settings: settings),
+        platform: platform,
         home: Builder(
           builder: (context) {
             transparency = KTransparency.of(context);
@@ -166,45 +164,19 @@ void main() {
     await tester.pump();
     expect(transparency, isTrue, reason: 'on until the person turns it off');
 
-    await settings.write(const KlakuSettings(transparency: false));
+    platform.settings.set(KlakuPrefs.transparency, false);
     await tester.pump();
     expect(transparency, isFalse);
   });
 
-  group('the settings file', () {
-    late Directory config;
-    late File file;
-    setUp(() {
-      config = Directory.systemTemp.createTempSync('klaku_settings');
-      file = File('${config.path}/klaku/settings.json');
-    });
-    tearDown(() => config.deleteSync(recursive: true));
-
-    test('is the defaults where it is missing or broken', () async {
-      expect(await FileSettings(() async => config.path).watch().first, KlakuSettings.defaults);
-      file
-        ..createSync(recursive: true)
-        ..writeAsStringSync('{"transparency": "no"');
-      expect(await FileSettings(() async => config.path).watch().first, KlakuSettings.defaults);
-    });
-
-    test('is written for every app, keeping what it does not know, and followed as another changes it', () async {
-      file
-        ..createSync(recursive: true)
-        ..writeAsStringSync('{"later": 1}');
-      final ours = FileSettings(() async => config.path);
-      final seen = <KlakuSettings>[];
-      final watching = ours.watch().listen(seen.add);
-      await pumpEventQueue();
-      await ours.write(const KlakuSettings(transparency: false));
-      expect(jsonDecode(file.readAsStringSync()), {'later': 1, 'transparency': false});
-      expect(seen, [KlakuSettings.defaults, const KlakuSettings(transparency: false)]);
-
-      // Another app turns it back on.
-      file.writeAsStringSync('{"later": 1, "transparency": true}');
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-      expect(seen.last, KlakuSettings.defaults);
-      await watching.cancel();
-    });
+  test('Klaku\'s settings are one file for every app sharing a config folder', () async {
+    final desktop = KlakuPlatform.memory('desktop');
+    final files = KlakuPlatform.memory('files', fs: desktop.fs);
+    await files.settings.load();
+    desktop.settings.set(KlakuPrefs.transparency, false);
+    await desktop.settings.saved;
+    await pumpEventQueue();
+    expect(files.settings.get(KlakuPrefs.transparency), isFalse);
+    expect(desktop.fs.file('/config/klaku/settings.json').existsSync(), isTrue);
   });
 }

@@ -7,7 +7,6 @@ import 'appearance.dart';
 import 'json_file.dart';
 import 'klaku_host.g.dart';
 import 'platform.dart';
-import 'settings.dart';
 
 /// The platform this process runs on: Linux's XDG folders and portal, or
 /// Android's private folders and palette through the plugin. Memory under
@@ -28,13 +27,14 @@ Future<KlakuPlatform> currentPlatform(String id) async {
   final configRoot = kind == PlatformKind.android
       ? '${(await KlakuHostApi().folders()).files}/config'
       : configHome(Platform.environment);
+  final folders = AppFolders(fs.directory(configRoot), id);
   return PlatformServices(
     id: id,
     kind: kind,
     fs: fs,
-    folders: AppFolders(fs.directory(configRoot), id),
+    folders: folders,
     appearance: AppearanceSource.platform(),
-    settings: SettingsSource.platform(),
+    settings: klakuSettings(folders),
     window: AppWindow.current,
   );
 }

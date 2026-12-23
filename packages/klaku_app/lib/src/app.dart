@@ -11,7 +11,7 @@ import 'settings.dart';
 
 /// A Klaku app's root widget: the design system's [KApp], opened to agents
 /// under [id], using the accent and contrast the user set for their system, and
-/// applying Klaku's own settings ([KlakuSettings]), updating as any of them
+/// applying Klaku's own settings ([KlakuPrefs]), updating as any of them
 /// change.
 ///
 /// Everything else is handled by [KApp]: the theme follows the system
@@ -75,8 +75,9 @@ class KlakuApp extends StatefulWidget {
   final Iterable<Locale> supportedLocales;
 
   /// The platform the app was given, whose appearance, settings and window it
-  /// follows. Without one, it follows the platform's own sources, which under
-  /// `flutter test` report nothing and keep the settings in memory.
+  /// follows. Without one, as in a test, it follows the system's appearance,
+  /// which under `flutter test` reports nothing, and keeps Klaku's settings
+  /// in memory.
   final KlakuPlatform? platform;
 
   @override
@@ -85,13 +86,21 @@ class KlakuApp extends StatefulWidget {
 
 class _KlakuAppState extends State<KlakuApp> {
   StreamSubscription<SystemAppearance>? _watching;
-  StreamSubscription<KlakuSettings>? _following;
   var _system = SystemAppearance.none;
-  var _settings = KlakuSettings.defaults;
+
+  /// The platform of an app given none, as in a test: the system's appearance,
+  /// and Klaku's settings in memory, shared by every such app in the process.
+  static final _fallback = KlakuPlatform.memory(
+    'klaku',
+    appearance: AppearanceSource.platform(),
+    window: AppWindow.current,
+  );
+
+  KlakuPlatform get _platform => widget.platform ?? _fallback;
 
   /// Whether the window was made transparent. Evaluated once, when it's made
   /// so.
-  late final _seeThrough = widget.seeThrough && (widget.platform?.window ?? AppWindow.current).makeSeeThrough();
+  late final _seeThrough = widget.seeThrough && _platform.window.makeSeeThrough();
 
   @override
   void initState() {
@@ -99,7 +108,6 @@ class _KlakuAppState extends State<KlakuApp> {
     // Once a process, whatever is built again.
     KlakuAgent.listen(widget.id);
     _watch();
-    _follow();
   }
 
   @override
@@ -108,32 +116,28 @@ class _KlakuAppState extends State<KlakuApp> {
     if (oldWidget.platform != widget.platform) {
       _watching?.cancel();
       _watch();
-      _following?.cancel();
-      _follow();
     }
   }
 
   void _watch() {
-    _watching = (widget.platform?.appearance ?? AppearanceSource.platform()).watch().listen((system) {
+    _watching = _platform.appearance.watch().listen((system) {
       if (mounted && system != _system) setState(() => _system = system);
-    });
-  }
-
-  void _follow() {
-    _following = (widget.platform?.settings ?? SettingsSource.platform()).watch().listen((settings) {
-      if (mounted && settings != _settings) setState(() => _settings = settings);
     });
   }
 
   @override
   void dispose() {
     _watching?.cancel();
-    _following?.cancel();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => KApp(
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: _platform.settings.watch(KlakuPrefs.transparency),
+    builder: (context, transparency, _) => _app(transparency),
+  );
+
+  Widget _app(bool transparency) => KApp(
     home: widget.home,
     title: widget.title,
     themeMode: widget.themeMode,
@@ -141,7 +145,7 @@ class _KlakuAppState extends State<KlakuApp> {
     accent: widget.accent ?? _system.accent,
     // High where the portal asks; otherwise KApp asks Flutter.
     contrast: _system.highContrast ? KContrast.high : null,
-    transparency: _settings.transparency,
+    transparency: transparency,
     seeThrough: _seeThrough,
     builder: widget.builder,
     navigatorKey: widget.navigatorKey,

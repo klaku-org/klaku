@@ -40,6 +40,7 @@ void main() {
       trash: sample.trash,
       places: sample.places,
       settings: sample.settings,
+      klaku: sample.klaku,
       opener: opener,
       ejector: ejector,
     );

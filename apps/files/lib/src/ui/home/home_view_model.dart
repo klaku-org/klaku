@@ -38,10 +38,6 @@ class HomeViewModel extends ChangeNotifier {
   var _query = '';
   ImageProvider? _wallpaper;
   StreamSubscription<void>? _wallpaperChanges;
-  StreamSubscription<KlakuSettings>? _klakuChanges;
-  var _klaku = KlakuSettings.defaults;
-
-  SettingsSource get _settings => environment.klaku ?? SettingsSource.platform();
 
   /// Messages for the user, as they occur: the desktop's and home's own.
   Stream<FilesNotice> get notices => _notices.stream;
@@ -66,7 +62,7 @@ class HomeViewModel extends ChangeNotifier {
     apps: found,
     query: _query,
     wallpaper: _wallpaper,
-    transparency: _klaku.transparency,
+    transparency: environment.klaku.get(KlakuPrefs.transparency),
   );
 
   /// Creates the desktop folder if missing, opens it, and reads the installed
@@ -76,10 +72,7 @@ class HomeViewModel extends ChangeNotifier {
     final path = environment.desktop!;
     await environment.files.fs.directory(path).create(recursive: true);
     _wallpaperChanges = environment.wallpaper.changes.listen((_) => unawaited(_readWallpaper()));
-    _klakuChanges = _settings.watch().listen((settings) {
-      _klaku = settings;
-      notifyListeners();
-    });
+    environment.klaku.watch(KlakuPrefs.transparency).addListener(notifyListeners);
     await Future.wait([desktop.startAt(path), _catalog.load(), _readWallpaper()]);
   }
 
@@ -100,7 +93,7 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   /// Enables or disables frosted surfaces in every Klaku app.
-  Future<void> setTransparency(bool on) => _settings.write(_klaku.copyWith(transparency: on));
+  void setTransparency(bool on) => environment.klaku.set(KlakuPrefs.transparency, on);
 
   void search(String query) {
     _query = query;
@@ -150,7 +143,7 @@ class HomeViewModel extends ChangeNotifier {
     _desktopNotices?.cancel();
     _home.cancel();
     _wallpaperChanges?.cancel();
-    _klakuChanges?.cancel();
+    environment.klaku.watch(KlakuPrefs.transparency).removeListener(notifyListeners);
     _toDesktop.close();
     _notices.close();
     super.dispose();
