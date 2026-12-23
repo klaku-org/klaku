@@ -9,6 +9,7 @@ import '../folder/entries.dart';
 import '../folder/folder_state.dart';
 import '../folder/folder_view.dart';
 import '../folder/view_menu.dart';
+import '../strings.dart';
 
 /// Files in a desktop window, drawn from plain values, as an [AppScreen], so
 /// the window keeps pointer-sized controls at any size and only loses room. One
@@ -179,13 +180,13 @@ class _FilesWindowViewState extends State<FilesWindowView> {
           ],
           search: view.onSearch == null
               ? null
-              : AppSearch(placeholder: 'Search ${folder.name}', onChanged: view.onSearch!),
+              : AppSearch(placeholder: stringsOf(context).searchIn(folder.name), onChanged: view.onSearch!),
           primary: view.onAdd == null
               ? null
               : Builder(
                   builder: (context) => KIconButton(
                     icon: KIcons.plus,
-                    tooltip: 'Add here',
+                    tooltip: stringsOf(context).addHere,
                     semanticIdentifier: 'add',
                     primary: true,
                     onPressed: () => view.onAdd!(context, null),
@@ -227,14 +228,14 @@ class _FilesWindowViewState extends State<FilesWindowView> {
                   if (view.onMove case final onMove?)
                     KCommandButton(
                       icon: KIcons.folderInput,
-                      label: 'move',
+                      label: stringsOf(context).moveAction,
                       semanticIdentifier: 'selection.move',
                       onPressed: () => onMove(_selection.chosen),
                     ),
                   if (view.onTrash case final onTrash?)
                     KCommandButton(
                       icon: KIcons.trash2,
-                      label: 'trash',
+                      label: stringsOf(context).trashAction,
                       semanticIdentifier: 'selection.trash',
                       onPressed: () => onTrash(_selection.chosen),
                     ),
@@ -254,7 +255,11 @@ class _FilesWindowViewState extends State<FilesWindowView> {
       icon: _iconOf(place.kind),
       selected: _isOpen(place),
       trailing: place.removable && view.onEject != null
-          ? KIconButton(icon: KIcons.eject, tooltip: 'Eject ${place.name}', onPressed: () => view.onEject!(place))
+          ? KIconButton(
+              icon: KIcons.eject,
+              tooltip: stringsOf(context).ejectPlace(place.name),
+              onPressed: () => view.onEject!(place),
+            )
           : place.count == null
           ? null
           : Text('${place.count}'),
@@ -280,24 +285,27 @@ class _FilesWindowViewState extends State<FilesWindowView> {
       items: [
         if (placeMenuFor != null && unkeep != null)
           KMenuItem(
-            label: 'Remove from the sidebar',
+            label: stringsOf(context).removeFromSidebar,
             icon: KIcons.pinOff,
             semanticIdentifier: 'menu.unkeep',
             onPressed: () => unkeep(placeMenuFor),
           ),
       ],
       child: KSidebar(
-        label: 'Places',
+        label: stringsOf(context).places,
         semanticIdentifier: 'places',
         // Level with the bar beside it: the window's top is one line.
         header: header,
         sections: [
           KSidebarSection(items: [for (final place in places.where((p) => !p.isKept && !p.isDevice)) item(place)]),
           if (places.any((p) => p.isKept))
-            KSidebarSection(title: 'kept', items: [for (final place in places.where((p) => p.isKept)) item(place)]),
+            KSidebarSection(
+              title: stringsOf(context).kept,
+              items: [for (final place in places.where((p) => p.isKept)) item(place)],
+            ),
           if (places.any((p) => p.isDevice))
             KSidebarSection(
-              title: 'devices',
+              title: stringsOf(context).devices,
               items: [for (final place in places.where((p) => p.isDevice)) item(place)],
             ),
         ],
@@ -324,7 +332,7 @@ class _FilesWindowViewState extends State<FilesWindowView> {
         children: [
           ?heading,
           Expanded(
-            child: Center(child: KProgress(label: 'Reading ${folder.name}')),
+            child: Center(child: KProgress(label: stringsOf(context).reading(folder.name))),
           ),
         ],
       );
@@ -397,7 +405,7 @@ class _FilesWindowViewState extends State<FilesWindowView> {
             for (final sort in sorts)
               switch (sort) {
                 EntrySort.name => KColumn(
-                  label: 'Name',
+                  label: stringsOf(context).sortName,
                   cell: (context, entry) => Row(
                     children: [
                       IconTheme.merge(
@@ -410,13 +418,13 @@ class _FilesWindowViewState extends State<FilesWindowView> {
                   ),
                 ),
                 EntrySort.kind => KColumn(
-                  label: 'Kind',
+                  label: stringsOf(context).sortKind,
                   width: 120,
                   muted: true,
-                  cell: (context, entry) => Text(_kindOf(entry)),
+                  cell: (context, entry) => Text(_kindOf(context, entry)),
                 ),
                 EntrySort.modified => KColumn(
-                  label: 'Modified',
+                  label: stringsOf(context).columnModified,
                   width: 140,
                   muted: true,
                   cell: (context, entry) => Text(modifiedOf(context, entry) ?? ''),
@@ -443,9 +451,9 @@ class _FilesWindowViewState extends State<FilesWindowView> {
     }
   }
 
-  static String _kindOf(Entry entry) => switch (entry) {
-    FolderEntry(count: final count?) => '${entry.kind} · $count',
-    _ => entry.kind,
+  static String _kindOf(BuildContext context, Entry entry) => switch (entry) {
+    FolderEntry(count: final count?) => '${kindOf(context, entry)} · $count',
+    _ => kindOf(context, entry),
   };
 
   static IconData _iconOf(PlaceKind kind) => switch (kind) {

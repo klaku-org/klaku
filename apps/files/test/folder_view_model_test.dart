@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_files/src/data/services/ejector.dart';
 import 'package:klaku_files/src/data/services/environment.dart';
+import 'package:klaku_files/src/data/services/folder_files.dart';
 import 'package:klaku_files/src/data/services/opener.dart';
 import 'package:klaku_files/src/domain/entry.dart';
 import 'package:klaku_files/src/domain/place.dart';
@@ -92,8 +93,8 @@ void main() {
     await vm.trash({'Groceries.md', 'Lease 2026.pdf'});
     await pumpEventQueue();
     expect(vm.state.entries.map((e) => e.name), isNot(contains('Groceries.md')));
-    expect(notices.single.message, '2 items moved to the trash');
-    notices.single.onAction!();
+    expect(notices.single, isA<MovedToTrash>().having((n) => n.count, 'count', 2));
+    notices.single.onUndo!();
     await pumpEventQueue();
     await vm.store.reload();
     expect(vm.state.entries.map((e) => e.name), containsAll(['Groceries.md', 'Lease 2026.pdf']));
@@ -112,14 +113,14 @@ void main() {
     await vm.moveInto({'Groceries.md', 'Lease 2026.pdf'}, 'Trips');
     await pumpEventQueue();
     expect(vm.state.entries.map((e) => e.name), ['Trips', 'Calculator.desktop']);
-    expect(notices.last.message, '2 items moved to Trips');
-    notices.last.onAction!();
+    expect(notices.last, isA<Moved>().having((n) => (n.count, n.to), 'moved', (2, 'Trips')));
+    notices.last.onUndo!();
     await pumpEventQueue();
     expect(vm.state.entries.map((e) => e.name), containsAll(['Groceries.md', 'Lease 2026.pdf']));
 
     await vm.moveTo({'Calculator.desktop'}, '$home/.local/share/Trash/files');
     await pumpEventQueue();
-    expect(notices.last.message, 'Calculator.desktop moved to the trash');
+    expect(notices.last, isA<MovedToTrash>().having((n) => n.name, 'name', 'Calculator.desktop'));
   });
 
   test('a folder never goes into itself, and the reason is told', () async {
@@ -128,7 +129,10 @@ void main() {
     vm.notices.listen(notices.add);
     await vm.moveTo({'Trips'}, '$home/Desktop/Trips/Lisbon');
     await pumpEventQueue();
-    expect(notices.single.message, '“Trips” cannot go inside itself.');
+    expect(
+      notices.single,
+      isA<CannotDo>().having((n) => (n.problem, n.name), 'problem', (FolderFilesProblem.intoItself, 'Trips')),
+    );
   });
 
   test('things can be moved up the trail, into the folders here, or to a place', () async {

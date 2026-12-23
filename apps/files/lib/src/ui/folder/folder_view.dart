@@ -3,6 +3,7 @@ import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
 import '../../domain/entry.dart';
+import '../strings.dart';
 import 'entries.dart';
 import 'folder_state.dart';
 import 'view_menu.dart';
@@ -139,13 +140,13 @@ class _FolderViewState extends State<FolderView> {
             onBack: state.trail.isEmpty ? null : () => view.onGo(state.trail.last.path),
             search: _selection.active || view.onSearch == null
                 ? null
-                : AppSearch(placeholder: 'Search ${state.name}', onChanged: view.onSearch!),
+                : AppSearch(placeholder: stringsOf(context).searchIn(state.name), onChanged: view.onSearch!),
             primary: _selection.active || view.onAdd == null
                 ? null
                 : Builder(
                     builder: (context) => KIconButton(
                       icon: KIcons.plus,
-                      tooltip: 'Add here',
+                      tooltip: stringsOf(context).addHere,
                       semanticIdentifier: 'add',
                       primary: true,
                       onPressed: () => view.onAdd!(context, null),
@@ -184,14 +185,14 @@ class _FolderViewState extends State<FolderView> {
                       if (view.onMove case final onMove?)
                         KCommandButton(
                           icon: KIcons.folderInput,
-                          label: 'move',
+                          label: stringsOf(context).moveAction,
                           semanticIdentifier: 'selection.move',
                           onPressed: () => onMove(_selection.chosen),
                         ),
                       if (view.onTrash case final onTrash?)
                         KCommandButton(
                           icon: KIcons.trash2,
-                          label: 'trash',
+                          label: stringsOf(context).trashAction,
                           semanticIdentifier: 'selection.trash',
                           onPressed: () => onTrash(_selection.chosen),
                         ),
@@ -208,7 +209,7 @@ class _FolderViewState extends State<FolderView> {
   Widget _body(BuildContext context) {
     final view = widget;
     final state = view.state;
-    if (state.loading) return Center(child: KProgress(label: 'Reading ${state.name}'));
+    if (state.loading) return Center(child: KProgress(label: stringsOf(context).reading(state.name)));
     if (state.entries.isEmpty && state.query.isNotEmpty) return NothingFound(state: state);
     final grid = KLayoutGrid.of(context);
     switch (state.look) {
@@ -346,7 +347,11 @@ class EntryMenu extends StatelessWidget {
   });
 
   /// The tile sizes offered, in the menu and the resize handle.
-  static const sizes = [(KTileSize.small, 'Small'), (KTileSize.medium, 'Medium'), (KTileSize.wide, 'Wide')];
+  static List<(KTileSize, String)> sizes(FilesStrings strings) => [
+    (KTileSize.small, strings.sizeSmall),
+    (KTileSize.medium, strings.sizeMedium),
+    (KTileSize.wide, strings.sizeWide),
+  ];
 
   /// The entry's current tile size, to check in the menu.
   final KTileSize? size;
@@ -377,21 +382,21 @@ class EntryMenu extends StatelessWidget {
       items: [
         if (entry != null) ...[
           KMenuItem(
-            label: 'Open',
+            label: stringsOf(context).open,
             icon: KIcons.externalLink,
             semanticIdentifier: 'menu.open',
             onPressed: () => onOpen(entry),
           ),
           if (onChoose case final onChoose?)
             KMenuItem(
-              label: 'Choose',
+              label: stringsOf(context).choose,
               icon: KIcons.squareCheck,
               semanticIdentifier: 'menu.choose',
               onPressed: () => onChoose(entry),
             ),
           if (onResize != null || onRecolour != null) const KMenuDivider(),
           if (onResize case final onResize?)
-            for (final (size, label) in sizes)
+            for (final (size, label) in sizes(stringsOf(context)))
               KMenuItem(
                 label: label,
                 icon: this.size == size ? KIcons.check : null,
@@ -403,7 +408,7 @@ class EntryMenu extends StatelessWidget {
           // be again.
           if (onRecolour case final onRecolour? when entry is AppEntry)
             KMenuItem(
-              label: "Icon's colour",
+              label: stringsOf(context).iconColour,
               icon: entry.swatch == null ? KIcons.check : null,
               semanticIdentifier: 'menu.colour.icon',
               onPressed: () => onRecolour(entry.name, null),
@@ -422,28 +427,28 @@ class EntryMenu extends StatelessWidget {
           if (onResize != null || onRecolour != null) const KMenuDivider(),
           if (onArrange case final onArrange?)
             KMenuItem(
-              label: 'Arrange',
+              label: stringsOf(context).arrange,
               icon: KIcons.move,
               semanticIdentifier: 'menu.arrange',
               onPressed: () => onArrange(entry),
             ),
           if (onRename case final onRename?)
             KMenuItem(
-              label: 'Rename',
+              label: stringsOf(context).rename,
               icon: KIcons.pencil,
               semanticIdentifier: 'menu.rename',
               onPressed: () => onRename(entry),
             ),
           if (onMove case final onMove?)
             KMenuItem(
-              label: 'Move to…',
+              label: stringsOf(context).moveTo,
               icon: KIcons.folderInput,
               semanticIdentifier: 'menu.move',
               onPressed: () => onMove(entry),
             ),
           if (onKeep case final onKeep? when entry is FolderEntry)
             KMenuItem(
-              label: 'Keep in the sidebar',
+              label: stringsOf(context).keepInSidebar,
               icon: KIcons.pin,
               semanticIdentifier: 'menu.keep',
               onPressed: () => onKeep(entry),
@@ -451,7 +456,7 @@ class EntryMenu extends StatelessWidget {
           if (onTrash case final onTrash?) ...[
             const KMenuDivider(),
             KMenuItem(
-              label: 'Move to trash',
+              label: stringsOf(context).moveToTrash,
               icon: KIcons.trash2,
               danger: true,
               semanticIdentifier: 'menu.trash',
@@ -473,6 +478,8 @@ class NothingFound extends StatelessWidget {
   final FolderState state;
 
   @override
-  Widget build(BuildContext context) =>
-      KEmpty(title: 'nothing found', message: 'Nothing in ${state.name} is called “${state.query}”.');
+  Widget build(BuildContext context) => KEmpty(
+    title: stringsOf(context).nothingFound,
+    message: stringsOf(context).nothingCalled(state.name, state.query),
+  );
 }

@@ -26,7 +26,11 @@ desktop: places down the side, a table to sort). `lib/src/domain` has
 `Opener` (`xdg-open`, or a `.desktop` file's `Exec=`), and the
 `Wallpaper` behind home (`AndroidWallpaper`, the system's, drawn by
 `klaku_ui`'s `KWallpaper`); `FolderStore` is
-the folder open, read again as it changes. Run with `klaku-files-run`;
+the folder open, read again as it changes. Its words are `lib/l10n`'s ARB files, English and
+German, generated into `lib/src/l10n/generated` by `flutter gen-l10n`
+(`l10n.yaml`) and read through `stringsOf`; its notices are a sealed
+`FilesNotice` and a folder's refusals a `FolderFilesProblem`, both worded
+by the views (`noticeToast`). Run with `klaku-files-run`;
 on a phone, `flutter run` from `apps/files`, then choose it as the home
 app. Open work in `apps/files/todo.md`. The design is the canvas "Klaku Files
 as home".

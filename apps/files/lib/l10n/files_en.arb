@@ -1,0 +1,485 @@
+{
+  "@@locale": "en",
+  "sortName": "Name",
+  "@sortName": {
+    "description": "Sorting, and a column: by name."
+  },
+  "sortKind": "Kind",
+  "@sortKind": {
+    "description": "Sorting, and a column: by kind."
+  },
+  "sortModified": "Last changed",
+  "@sortModified": {
+    "description": "Sorting: by when it last changed."
+  },
+  "columnModified": "Modified",
+  "@columnModified": {
+    "description": "A column: when it last changed."
+  },
+  "showAs": "Show as",
+  "@showAs": {
+    "description": "The view menu's heading for how a folder is shown."
+  },
+  "tiles": "Tiles",
+  "@tiles": {
+    "description": "A folder shown as tiles."
+  },
+  "list": "List",
+  "@list": {
+    "description": "A folder shown as a list."
+  },
+  "sortBy": "Sort by",
+  "@sortBy": {
+    "description": "The view menu's heading for the order."
+  },
+  "ascending": "Ascending",
+  "@ascending": {
+    "description": "Sorting, lowest first."
+  },
+  "descending": "Descending",
+  "@descending": {
+    "description": "Sorting, highest first."
+  },
+  "view": "View",
+  "@view": {
+    "description": "Tooltip of the button that opens the view menu."
+  },
+  "searchIn": "Search {name}",
+  "@searchIn": {
+    "description": "Placeholder of the search field, by the open folder's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addHere": "Add here",
+  "@addHere": {
+    "description": "Tooltip of the button that adds something to the open folder."
+  },
+  "addHereTitle": "add here",
+  "@addHereTitle": {
+    "description": "The sheet that adds something here. Lowercase in English."
+  },
+  "moveAction": "move",
+  "@moveAction": {
+    "description": "A bar action that moves what is chosen. Lowercase in English."
+  },
+  "trashAction": "trash",
+  "@trashAction": {
+    "description": "A bar action that moves what is chosen to the trash. Lowercase in English."
+  },
+  "reading": "Reading {name}",
+  "@reading": {
+    "description": "While a folder is read.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sizeSmall": "Small",
+  "@sizeSmall": {
+    "description": "A tile's size."
+  },
+  "sizeMedium": "Medium",
+  "@sizeMedium": {
+    "description": "A tile's size."
+  },
+  "sizeWide": "Wide",
+  "@sizeWide": {
+    "description": "A tile's size."
+  },
+  "open": "Open",
+  "@open": {
+    "description": "Opens a file or folder."
+  },
+  "choose": "Choose",
+  "@choose": {
+    "description": "Starts choosing several things."
+  },
+  "iconColour": "Icon's colour",
+  "@iconColour": {
+    "description": "The menu that sets a tile's colour."
+  },
+  "arrange": "Arrange",
+  "@arrange": {
+    "description": "Starts arranging the tiles."
+  },
+  "rename": "Rename",
+  "@rename": {
+    "description": "Renames a file or folder."
+  },
+  "moveTo": "Move to…",
+  "@moveTo": {
+    "description": "Moves a file or folder elsewhere."
+  },
+  "keepInSidebar": "Keep in the sidebar",
+  "@keepInSidebar": {
+    "description": "Adds a folder to the sidebar."
+  },
+  "moveToTrash": "Move to trash",
+  "@moveToTrash": {
+    "description": "Moves a file or folder to the trash."
+  },
+  "nothingFound": "nothing found",
+  "@nothingFound": {
+    "description": "Title when a search finds nothing. Lowercase in English."
+  },
+  "nothingCalled": "Nothing in {name} is called “{query}”.",
+  "@nothingCalled": {
+    "description": "When a search in a folder finds nothing.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "accessTitle": "Your files, all of them",
+  "@accessTitle": {
+    "description": "Title of the screen that asks for all-files access."
+  },
+  "accessMessage": "Klaku Files shows the files on your phone, and moves, renames and throws them away as you ask, so it needs your leave to use your storage.",
+  "@accessMessage": {
+    "description": "Why Files asks for all-files access."
+  },
+  "allowAccess": "Allow access",
+  "@allowAccess": {
+    "description": "Button that asks Android for all-files access."
+  },
+  "newFolder": "New folder",
+  "@newFolder": {
+    "description": "Makes a folder; also its name until one is given."
+  },
+  "make": "Make",
+  "@make": {
+    "description": "Button that makes the folder named."
+  },
+  "settings": "settings",
+  "@settings": {
+    "description": "The settings sheet's title. Lowercase in English."
+  },
+  "settingsTooltip": "Settings",
+  "@settingsTooltip": {
+    "description": "Tooltip of the button that opens the settings."
+  },
+  "forEveryApp": "For every Klaku app",
+  "@forEveryApp": {
+    "description": "Above settings shared by every Klaku app."
+  },
+  "transparency": "Transparency effects",
+  "@transparency": {
+    "description": "The setting that lets surfaces be frosted."
+  },
+  "transparencyHint": "The wallpaper shows through, frosted",
+  "@transparencyHint": {
+    "description": "Under the transparency setting."
+  },
+  "apps": "apps",
+  "@apps": {
+    "description": "The installed apps, as a page and a command. Lowercase in English."
+  },
+  "allApps": "All apps",
+  "@allApps": {
+    "description": "Tooltip of the button that shows every app."
+  },
+  "searchApps": "Search apps",
+  "@searchApps": {
+    "description": "Placeholder and label of the field that searches the apps."
+  },
+  "pinToHome": "Pin to home",
+  "@pinToHome": {
+    "description": "Puts an app on the home screen."
+  },
+  "noAppCalled": "No app is called “{query}”.",
+  "@noAppCalled": {
+    "description": "When a search of the apps finds nothing.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "launch": "start",
+  "@launch": {
+    "description": "The command that starts an app. Lowercase in English."
+  },
+  "items": "{count, plural, =1{1 item} other{{count} items}}",
+  "@items": {
+    "description": "A number of files and folders.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ejectPlace": "Eject {name}",
+  "@ejectPlace": {
+    "description": "Tooltip of the button that ejects a device.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeFromSidebar": "Remove from the sidebar",
+  "@removeFromSidebar": {
+    "description": "Removes a kept folder from the sidebar."
+  },
+  "places": "Places",
+  "@places": {
+    "description": "Screen reader label of the sidebar."
+  },
+  "kept": "kept",
+  "@kept": {
+    "description": "The sidebar's section of folders kept there. Lowercase in English."
+  },
+  "devices": "devices",
+  "@devices": {
+    "description": "The sidebar's section of removable devices. Lowercase in English."
+  },
+  "moveWhatTo": "Move {what} to",
+  "@moveWhatTo": {
+    "description": "Title of the dialog that moves something.",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "nowhere": "There is nowhere else to move it from here.",
+  "@nowhere": {
+    "description": "When nothing can be moved anywhere from here."
+  },
+  "name": "Name",
+  "@name": {
+    "description": "Screen reader label of the field for a name."
+  },
+  "eachIsFile": "Each one is a file in {folder}",
+  "@eachIsFile": {
+    "description": "Under the sheet that adds something here.",
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "opensInPlace": "Opens in place",
+  "@opensInPlace": {
+    "description": "What a new folder does."
+  },
+  "anApp": "An app",
+  "@anApp": {
+    "description": "Adds an app here."
+  },
+  "fileThatStarts": "A file that starts it",
+  "@fileThatStarts": {
+    "description": "What adding an app makes."
+  },
+  "fileFromElsewhere": "A file from elsewhere",
+  "@fileFromElsewhere": {
+    "description": "Adds a file from another folder."
+  },
+  "movedHere": "Moved here",
+  "@movedHere": {
+    "description": "What adding a file from elsewhere does."
+  },
+  "kind": "{kind, select, folder{Folder} text{Text} picture{Picture} app{App} other{File}}",
+  "@kind": {
+    "description": "What kind of thing a file is, by its kind's name.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "undo",
+  "@undo": {
+    "description": "A toast's action that undoes what was done. Lowercase in English."
+  },
+  "couldNotOpen": "Could not open {name}: {detail}",
+  "@couldNotOpen": {
+    "description": "Opening failed; detail is the reason, as the system gives it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotStart": "Could not start {app}: {detail}",
+  "@couldNotStart": {
+    "description": "Starting an app failed.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "pinned": "{app} is on home",
+  "@pinned": {
+    "description": "An app was put on the home screen.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotPin": "Could not put {app} on home: {detail}",
+  "@couldNotPin": {
+    "description": "Putting an app on the home screen failed.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotKeepSettings": "Could not keep the settings: {detail}",
+  "@couldNotKeepSettings": {
+    "description": "Saving the settings failed.",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "canBeTakenOut": "{device} can be taken out",
+  "@canBeTakenOut": {
+    "description": "A device was ejected.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotEject": "Could not eject {device}: {detail}",
+  "@couldNotEject": {
+    "description": "Ejecting a device failed.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotTrash": "Could not move {name} to the trash: {detail}",
+  "@couldNotTrash": {
+    "description": "Trashing failed.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "movedToTrash": "{what} moved to the trash",
+  "@movedToTrash": {
+    "description": "Something was moved to the trash; what is a name, or a number of items.",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "moved": "{what} moved to {where}",
+  "@moved": {
+    "description": "Something was moved; what is a name, or a number of items.",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "where": {
+        "type": "String"
+      }
+    }
+  },
+  "home": "Home",
+  "@home": {
+    "description": "The home folder, as a place something is moved to."
+  },
+  "couldNotMove": "Could not move that: {detail}",
+  "@couldNotMove": {
+    "description": "Moving failed.",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "failed": "That could not be done: {detail}",
+  "@failed": {
+    "description": "Something failed for a reason the system gives.",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotPutBack": "Could not put {name} back: {detail}",
+  "@couldNotPutBack": {
+    "description": "Undoing failed.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "cannot": "{problem, select, badName{“{name}” is not a name a file can have.} taken{Something called “{name}” is already here.} intoItself{“{name}” cannot go inside itself.} other{Something else is where “{name}” was.}}",
+  "@cannot": {
+    "description": "Why a change to a folder cannot be made, by its problem's name.",
+    "placeholders": {
+      "problem": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "folder": "folder",
+  "@folder": {
+    "description": "The command that reads the open folder. Lowercase in English."
+  },
+  "go": "go to",
+  "@go": {
+    "description": "The command that opens a folder by its path. Lowercase in English."
+  },
+  "back": "back",
+  "@back": {
+    "description": "The command that goes back. Lowercase in English."
+  },
+  "forward": "forward",
+  "@forward": {
+    "description": "The command that goes forward again. Lowercase in English."
+  },
+  "up": "up",
+  "@up": {
+    "description": "The command that opens the folder above. Lowercase in English."
+  },
+  "reload": "reload",
+  "@reload": {
+    "description": "The command that reads the folder again. Lowercase in English."
+  },
+  "search": "search",
+  "@search": {
+    "description": "The command that searches the folder. Lowercase in English."
+  }
+}

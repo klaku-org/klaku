@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
+import '../strings.dart';
+
 /// Asks where [what] should go, from [destinations]: the folders above, the
 /// folders here, and the places. This is how to move items with a keyboard or
 /// screen reader, which can't drag.
@@ -12,9 +14,9 @@ Future<void> showMoveDialog(
 }) => showKDialog<void>(
   context: context,
   builder: (dialog) => KDialog(
-    title: 'Move $what to',
+    title: stringsOf(context).moveWhatTo(what),
     body: destinations.isEmpty
-        ? const Text('There is nowhere else to move it from here.')
+        ? Text(stringsOf(context).nowhere)
         : KList.of(shrinkWrap: true, [
             for (final to in destinations)
               KListRow(
@@ -28,6 +30,12 @@ Future<void> showMoveDialog(
                 },
               ),
           ]),
-    actions: [KButton(label: 'Cancel', variant: KButtonVariant.ghost, onPressed: () => Navigator.of(dialog).pop())],
+    actions: [
+      KButton(
+        label: KLocalizations.of(dialog).cancel,
+        variant: KButtonVariant.ghost,
+        onPressed: () => Navigator.of(dialog).pop(),
+      ),
+    ],
   ),
 );

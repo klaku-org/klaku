@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
+import '../strings.dart';
 import 'entries.dart';
 import 'folder_state.dart';
 
@@ -18,28 +19,29 @@ class FolderViewMenu extends StatelessWidget {
   /// Sets the sort column and direction. Omitted when null.
   final void Function(EntrySort by, bool ascending)? onSort;
 
-  static String _sortName(EntrySort by) => switch (by) {
-    EntrySort.name => 'Name',
-    EntrySort.kind => 'Kind',
-    EntrySort.modified => 'Last changed',
+  static String _sortName(FilesStrings strings, EntrySort by) => switch (by) {
+    EntrySort.name => strings.sortName,
+    EntrySort.kind => strings.sortKind,
+    EntrySort.modified => strings.sortModified,
   };
 
   @override
   Widget build(BuildContext context) {
     final onLook = this.onLook, onSort = this.onSort;
+    final strings = stringsOf(context);
     return KMenuAnchor(
       alignEnd: true,
       items: [
         if (onLook != null) ...[
-          const KMenuHeading('Show as'),
+          KMenuHeading(strings.showAs),
           KMenuItem(
-            label: 'Tiles',
+            label: strings.tiles,
             checked: state.look == FolderLook.tiles,
             semanticIdentifier: 'look.tiles',
             onPressed: () => onLook(FolderLook.tiles),
           ),
           KMenuItem(
-            label: 'List',
+            label: strings.list,
             checked: state.look == FolderLook.list,
             semanticIdentifier: 'look.list',
             onPressed: () => onLook(FolderLook.list),
@@ -47,23 +49,23 @@ class FolderViewMenu extends StatelessWidget {
         ],
         if (onLook != null && onSort != null) const KMenuDivider(),
         if (onSort != null) ...[
-          const KMenuHeading('Sort by'),
+          KMenuHeading(strings.sortBy),
           for (final by in EntrySort.values)
             KMenuItem(
-              label: _sortName(by),
+              label: _sortName(strings, by),
               checked: state.sortBy == by,
               semanticIdentifier: 'sort.${by.name}',
               onPressed: () => onSort(by, state.ascending),
             ),
           const KMenuDivider(),
           KMenuItem(
-            label: 'Ascending',
+            label: strings.ascending,
             checked: state.ascending,
             semanticIdentifier: 'sort.ascending',
             onPressed: () => onSort(state.sortBy, true),
           ),
           KMenuItem(
-            label: 'Descending',
+            label: strings.descending,
             checked: !state.ascending,
             semanticIdentifier: 'sort.descending',
             onPressed: () => onSort(state.sortBy, false),
@@ -72,7 +74,7 @@ class FolderViewMenu extends StatelessWidget {
       ],
       builder: (context, menu, _) => KIconButton(
         icon: KIcons.slidersHorizontal,
-        tooltip: 'View',
+        tooltip: strings.view,
         semanticIdentifier: 'view',
         selected: menu.isOpen,
         onPressed: () => menu.isOpen ? menu.close() : menu.open(),

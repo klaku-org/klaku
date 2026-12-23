@@ -39,6 +39,11 @@
 
 ## Later
 
+- **The trash's name in German.** `Trash` is named in the data layer
+  (`XdgPlaces`, and the folder view model's `named`), so it is English in
+  every language; the other places are folders' own names. Name it by
+  its `PlaceKind` in the views instead.
+
 - **The wallpaper elsewhere**: on the Linux desktop, the desktop's
   background (GNOME's for now, the Klaku desktop's later), through the same
   `Wallpaper`. A live wallpaper on a phone is not drawn: home shows the

@@ -6,6 +6,7 @@ import '../core/move_dialog.dart';
 import '../core/name_dialog.dart';
 import '../core/notice_toast.dart';
 import '../folder/folder_view_model.dart';
+import '../strings.dart';
 import 'files_window_view.dart';
 
 /// Files in a desktop window: draws [FilesWindowView] from the view model as it
@@ -30,7 +31,7 @@ class _FilesWindowPageState extends State<FilesWindowPage> {
 
   Future<void> _add(BuildContext anchor, (int, int)? cell) => showKSheet<void>(
     context: anchor,
-    title: 'add here',
+    title: stringsOf(context).addHereTitle,
     builder: (sheet) => AddHereView(
       folder: _shortened(vm.store.path ?? ''),
       onFolder: () {
@@ -42,13 +43,18 @@ class _FilesWindowPageState extends State<FilesWindowPage> {
 
   Future<void> _move(Set<String> names) => showMoveDialog(
     context,
-    what: names.length == 1 ? names.single : '${names.length} items',
+    what: names.length == 1 ? names.single : stringsOf(context).items(names.length),
     destinations: vm.destinationsFor(names),
     onMove: (path) => vm.moveTo(names, path),
   );
 
-  Future<void> _newFolder() =>
-      showNameDialog(context, title: 'New folder', action: 'Make', initial: 'New folder', onName: vm.newFolder);
+  Future<void> _newFolder() => showNameDialog(
+    context,
+    title: stringsOf(context).newFolder,
+    action: stringsOf(context).make,
+    initial: stringsOf(context).newFolder,
+    onName: vm.newFolder,
+  );
 
   /// [path] with the home folder abbreviated, e.g. `~/Desktop` instead of
   /// `/home/someone/Desktop`.
@@ -79,8 +85,8 @@ class _FilesWindowPageState extends State<FilesWindowPage> {
         onAdd: _add,
         onRename: (entry) => showNameDialog(
           context,
-          title: 'Rename',
-          action: 'Rename',
+          title: stringsOf(context).rename,
+          action: stringsOf(context).rename,
           initial: entry.name,
           onName: (name) => vm.rename(entry, name),
         ),

@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_app/klaku_app.dart';
+import 'package:klaku_files/src/l10n/generated/files_strings.dart';
 import 'package:klaku_files/views.dart';
 import 'package:klaku_ui/testing.dart';
 
@@ -156,5 +157,35 @@ void main() {
     tester.view.physicalSize = const Size(480, 600);
     await tester.pumpWidget(window(FolderLook.list));
     await expectScreen(tester, 'window_small', scheme);
+  });
+
+  // In German, whose words run longest: a window's sidebar, columns and kinds.
+  testScreens('in German', (tester, scheme) async {
+    tester.view.physicalSize = const Size(1024, 680);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        density: KDensity.compact,
+        locale: const Locale('de'),
+        localizationsDelegates: const [FilesStrings.delegate],
+        home: FilesWindowView(
+          folder: trips(look: FolderLook.list),
+          places: places,
+          onOpen: (_) {},
+          onGo: (_) {},
+          onSearch: (_) {},
+          onLook: (_) {},
+          onSort: (_, _) {},
+          onAdd: (_, _) async {},
+          onTrash: (_) {},
+          onEject: (_) {},
+          onClose: () {},
+          onBeginMove: () {},
+        ),
+      ),
+    );
+    await expectScreen(tester, 'german', scheme);
   });
 }

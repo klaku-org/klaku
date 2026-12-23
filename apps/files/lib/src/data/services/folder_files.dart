@@ -208,12 +208,12 @@ class FolderFiles {
   /// valid name.
   Future<void> rename(String folder, String from, String to) async {
     if (to.isEmpty || to.contains('/') || to == '.' || to == '..') {
-      throw FolderFilesException('“$to” is not a name a file can have.');
+      throw FolderFilesException(FolderFilesProblem.badName, to);
     }
     if (to == from) return;
     final target = fs.path.join(folder, to);
     if (await fs.type(target) != FileSystemEntityType.notFound) {
-      throw FolderFilesException('Something called “$to” is already here.');
+      throw FolderFilesException(FolderFilesProblem.taken, to);
     }
     await _entity(fs.path.join(folder, from)).rename(target);
   }
@@ -226,7 +226,7 @@ class FolderFiles {
     for (final name in names) {
       final from = fs.path.join(folder, name);
       if (fs.path.isWithin(from, to) || fs.path.equals(from, to)) {
-        throw FolderFilesException('“$name” cannot go inside itself.');
+        throw FolderFilesException(FolderFilesProblem.intoItself, name);
       }
       final there = fs.path.join(to, await freeName(to, name));
       await _entity(from).rename(there);
@@ -238,7 +238,7 @@ class FolderFiles {
   /// Moves the item at [from] back to [to], unless something else is there now.
   Future<void> putBack(String from, String to) async {
     if (await fs.type(to) != FileSystemEntityType.notFound) {
-      throw FolderFilesException('Something else is where “${fs.path.basename(to)}” was.');
+      throw FolderFilesException(FolderFilesProblem.occupied, fs.path.basename(to));
     }
     await _entity(from).rename(to);
   }
@@ -272,10 +272,37 @@ class FolderFiles {
 
 /// A folder change that couldn't be made, with a message for display.
 class FolderFilesException implements Exception {
-  FolderFilesException(this.message);
+  FolderFilesException(this.problem, this.name);
 
-  final String message;
+  final FolderFilesProblem problem;
+
+  /// The name the problem is with.
+  final String name;
+
+  /// Why, in English, for agents and logs; a person reads it in their
+  /// language.
+  String get message => switch (problem) {
+    FolderFilesProblem.badName => '“$name” is not a name a file can have.',
+    FolderFilesProblem.taken => 'Something called “$name” is already here.',
+    FolderFilesProblem.intoItself => '“$name” cannot go inside itself.',
+    FolderFilesProblem.occupied => 'Something else is where “$name” was.',
+  };
 
   @override
   String toString() => message;
+}
+
+/// Why a change to a folder could not be made.
+enum FolderFilesProblem {
+  /// The name is not one a file can have.
+  badName,
+
+  /// Something already has the name.
+  taken,
+
+  /// A folder would go inside itself.
+  intoItself,
+
+  /// Something else is where the thing put back was.
+  occupied,
 }

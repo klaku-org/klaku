@@ -8,6 +8,7 @@ import '../../domain/app.dart';
 import '../../domain/entry.dart';
 import '../folder/entries.dart';
 import '../folder/folder_view.dart';
+import '../strings.dart';
 import 'home_state.dart';
 
 /// The desktop folder as a phone's home screen, drawn from [state] alone: the
@@ -167,7 +168,7 @@ class HomeViewState extends State<HomeView> {
                 child: KPivot(
                   items: [
                     KPivotItem(
-                      label: 'apps',
+                      label: stringsOf(context).apps,
                       semanticIdentifier: 'pivot.apps',
                       builder: (_) => _Apps(view: widget, search: _search),
                     ),
@@ -260,13 +261,13 @@ class _DesktopState extends State<_Desktop> {
                 if (view.onSettings case final onSettings?)
                   KIconButton(
                     icon: KIcons.settings,
-                    tooltip: 'Settings',
+                    tooltip: stringsOf(context).settingsTooltip,
                     semanticIdentifier: 'settings',
                     onPressed: onSettings,
                   ),
                 KIconButton(
                   icon: KIcons.layoutGrid,
-                  tooltip: 'All apps',
+                  tooltip: stringsOf(context).allApps,
                   semanticIdentifier: 'apps',
                   onPressed: widget.onAllApps,
                 ),
@@ -292,7 +293,7 @@ class _SearchButton extends StatelessWidget {
     final height = theme.density.minHitSize > 0 ? theme.density.minHitSize : theme.density.controlHeight;
     return KSurface(
       onPressed: onPressed,
-      semanticLabel: 'Search apps',
+      semanticLabel: stringsOf(context).searchApps,
       semanticIdentifier: 'search',
       ink: theme.colors.inkMuted,
       height: height,
@@ -362,7 +363,7 @@ class _AppsState extends State<_Apps> {
           child: KTextField(
             controller: _search,
             focusNode: widget.search,
-            placeholder: 'Search apps',
+            placeholder: stringsOf(context).searchApps,
             leading: const Icon(KIcons.search),
             textInputAction: TextInputAction.search,
             semanticIdentifier: 'apps.search',
@@ -378,7 +379,7 @@ class _AppsState extends State<_Apps> {
             items: [
               if ((menuFor, view.onPin) case (final app?, final onPin?))
                 KMenuItem(
-                  label: 'Pin to home',
+                  label: stringsOf(context).pinToHome,
                   icon: KIcons.pin,
                   semanticIdentifier: 'menu.pin',
                   onPressed: () => onPin(app),
@@ -387,7 +388,10 @@ class _AppsState extends State<_Apps> {
             child: apps.isEmpty
                 ? (view.state.query.isEmpty
                       ? const SizedBox.shrink()
-                      : KEmpty(title: 'nothing found', message: 'No app is called “${view.state.query}”.'))
+                      : KEmpty(
+                          title: stringsOf(context).nothingFound,
+                          message: stringsOf(context).noAppCalled(view.state.query),
+                        ))
                 : KList(
                     itemCount: apps.length,
                     itemBuilder: (context, i) {

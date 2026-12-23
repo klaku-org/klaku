@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
+import '../strings.dart';
+
 /// Home's settings sheet: whether the wallpaper shows through frosted surfaces
 /// in every app. It's a Klaku-wide setting rather than home's own, and the
 /// sheet says so.
@@ -21,11 +23,14 @@ class HomeSettingsView extends StatelessWidget {
       children: [
         Padding(
           padding: EdgeInsets.fromLTRB(grid.margin, 0, grid.margin, grid.gutter),
-          child: Text('For every Klaku app', style: theme.typography.bodySmall.copyWith(color: theme.colors.inkMuted)),
+          child: Text(
+            stringsOf(context).forEveryApp,
+            style: theme.typography.bodySmall.copyWith(color: theme.colors.inkMuted),
+          ),
         ),
         KListRow(
-          title: const Text('Transparency effects'),
-          subtitle: const Text('The wallpaper shows through, frosted'),
+          title: Text(stringsOf(context).transparency),
+          subtitle: Text(stringsOf(context).transparencyHint),
           divider: false,
           semanticIdentifier: 'settings.transparency',
           semanticsToggled: transparency,

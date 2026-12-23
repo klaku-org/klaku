@@ -119,7 +119,7 @@ void main() {
     expect((entry.name, entry.label, entry.android), ('Maps.desktop', 'Maps', maps.id));
     expect(vm.state.isPinned(maps), isTrue);
     await pumpEventQueue();
-    expect(notices.last.message, 'Maps is on home');
+    expect(notices.last, isA<Pinned>().having((n) => n.app, 'app', 'Maps'));
 
     await vm.desktop.open(entry);
     expect(apps.started, [maps.id]);
@@ -131,7 +131,7 @@ void main() {
     await vm.desktop.open(vm.state.desktop.entries.single);
     await pumpEventQueue();
     expect(apps.started, isEmpty);
-    expect(notices.last.message, contains('Could not open Maps.desktop'));
+    expect(notices.last, isA<CouldNotOpen>().having((n) => n.name, 'name', 'Maps.desktop'));
   });
 
   test('a folder on home opens in the file manager, not over home', () async {

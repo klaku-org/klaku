@@ -1,6 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
+import '../../data/services/folder_files.dart';
+import '../strings.dart';
+
 /// Asks for a name, for a new folder or to rename an item. Starts with
 /// [initial] with its stem selected, so typing replaces the name but keeps the
 /// extension. [onName] applies the name; if it fails, its message shows under
@@ -49,7 +52,11 @@ class _NameDialogState extends State<_NameDialog> {
       await widget.onName(_name.text);
       if (mounted) Navigator.of(context).pop();
     } on Exception catch (e) {
-      if (mounted) setState(() => _error = '$e');
+      if (!mounted) return;
+      final strings = stringsOf(context);
+      setState(
+        () => _error = e is FolderFilesException ? strings.cannot(e.problem.name, e.name) : strings.failed('$e'),
+      );
     }
   }
 
@@ -59,12 +66,16 @@ class _NameDialogState extends State<_NameDialog> {
     body: KTextField(
       controller: _name,
       autofocus: true,
-      semanticLabel: 'Name',
+      semanticLabel: stringsOf(context).name,
       errorText: _error,
       onSubmitted: (_) => _done(),
     ),
     actions: [
-      KButton(label: 'Cancel', variant: KButtonVariant.ghost, onPressed: () => Navigator.of(context).pop()),
+      KButton(
+        label: KLocalizations.of(context).cancel,
+        variant: KButtonVariant.ghost,
+        onPressed: () => Navigator.of(context).pop(),
+      ),
       KButton(label: widget.action, variant: KButtonVariant.primary, semanticIdentifier: 'name.done', onPressed: _done),
     ],
   );

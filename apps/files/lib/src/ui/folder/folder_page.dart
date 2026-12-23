@@ -7,6 +7,7 @@ import '../add/add_here_view.dart';
 import '../core/move_dialog.dart';
 import '../core/name_dialog.dart';
 import '../core/notice_toast.dart';
+import '../strings.dart';
 import 'folder_view.dart';
 import 'folder_view_model.dart';
 
@@ -66,19 +67,25 @@ class _FolderPageState extends State<FolderPage> {
 
   Future<void> _add(BuildContext anchor, (int, int)? cell) => showKSheet<void>(
     context: anchor,
-    title: 'add here',
+    title: stringsOf(context).addHereTitle,
     builder: (sheet) => AddHereView(
       folder: _shortened(_vm.store.path ?? ''),
       onFolder: () {
         Navigator.of(sheet).pop();
-        showNameDialog(context, title: 'New folder', action: 'Make', initial: 'New folder', onName: _vm.newFolder);
+        showNameDialog(
+          context,
+          title: stringsOf(context).newFolder,
+          action: stringsOf(context).make,
+          initial: stringsOf(context).newFolder,
+          onName: _vm.newFolder,
+        );
       },
     ),
   );
 
   Future<void> _move(Set<String> names) => showMoveDialog(
     context,
-    what: names.length == 1 ? names.single : '${names.length} items',
+    what: names.length == 1 ? names.single : stringsOf(context).items(names.length),
     destinations: _vm.destinationsFor(names),
     onMove: (path) => _vm.moveTo(names, path),
   );
@@ -107,8 +114,8 @@ class _FolderPageState extends State<FolderPage> {
       onAdd: _add,
       onRename: (entry) => showNameDialog(
         context,
-        title: 'Rename',
-        action: 'Rename',
+        title: stringsOf(context).rename,
+        action: stringsOf(context).rename,
         initial: entry.name,
         onName: (name) => _vm.rename(entry, name),
       ),

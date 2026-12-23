@@ -8,6 +8,7 @@ import '../add/add_here_view.dart';
 import '../core/move_dialog.dart';
 import '../core/name_dialog.dart';
 import '../core/notice_toast.dart';
+import '../strings.dart';
 import 'home_settings_view.dart';
 import 'home_view.dart';
 import 'home_view_model.dart';
@@ -48,16 +49,16 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _add(BuildContext anchor, (int, int)? cell) => showKSheet<void>(
     context: anchor,
-    title: 'add here',
+    title: stringsOf(context).addHereTitle,
     builder: (sheet) => AddHereView(
       folder: 'Documents/Desktop',
       onFolder: () {
         Navigator.of(sheet).pop();
         showNameDialog(
           context,
-          title: 'New folder',
-          action: 'Make',
-          initial: 'New folder',
+          title: stringsOf(context).newFolder,
+          action: stringsOf(context).make,
+          initial: stringsOf(context).newFolder,
           onName: _vm.desktop.newFolder,
         );
       },
@@ -71,7 +72,7 @@ class _HomePageState extends State<HomePage> {
   // Read again as the setting changes, from here or another app.
   Future<void> _settings() => showKSheet<void>(
     context: context,
-    title: 'settings',
+    title: stringsOf(context).settings,
     builder: (sheet) => ViewModelScope.value(
       value: _vm,
       builder: (context, vm) =>
@@ -102,8 +103,8 @@ class _HomePageState extends State<HomePage> {
       onRecolour: _vm.desktop.recolour,
       onRename: (entry) => showNameDialog(
         context,
-        title: 'Rename',
-        action: 'Rename',
+        title: stringsOf(context).rename,
+        action: stringsOf(context).rename,
         initial: entry.name,
         onName: (name) => _vm.desktop.rename(entry, name),
       ),

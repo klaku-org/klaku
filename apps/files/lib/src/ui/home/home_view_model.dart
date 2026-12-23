@@ -10,6 +10,7 @@ import '../../data/services/environment.dart';
 import '../../domain/app.dart';
 import '../../domain/entry.dart';
 import '../folder/folder_view_model.dart';
+import '../strings.dart';
 import 'home_state.dart';
 
 /// Files as a phone's home screen: the desktop folder, handled like any folder,
@@ -108,7 +109,7 @@ class HomeViewModel extends KViewModel<FilesNotice> {
     try {
       await environment.opener.open(desktop.store.pathOf(entry.name));
     } on Exception catch (e) {
-      tell(FilesNotice('Could not open ${entry.name}: $e'));
+      tell(CouldNotOpen(entry.name, '$e'));
     }
   }
 
@@ -116,7 +117,7 @@ class HomeViewModel extends KViewModel<FilesNotice> {
     try {
       await _catalog.launch(app);
     } on Exception catch (e) {
-      tell(FilesNotice('Could not start ${app.label}: $e'));
+      tell(CouldNotStart(app.label, '$e'));
     }
   }
 
@@ -124,9 +125,9 @@ class HomeViewModel extends KViewModel<FilesNotice> {
   Future<void> pin(InstalledApp app) async {
     try {
       await desktop.store.newApp(DesktopFile.forAndroid(name: app.label, component: app.id));
-      tell(FilesNotice('${app.label} is on home'));
+      tell(Pinned(app.label));
     } on Exception catch (e) {
-      tell(FilesNotice('Could not put ${app.label} on home: $e'));
+      tell(CouldNotPin(app.label, '$e'));
     }
   }
 
@@ -145,7 +146,7 @@ class HomeViewModel extends KViewModel<FilesNotice> {
     AppCommand(
       id: 'apps',
       description: 'The apps installed on the phone, by name.',
-      label: (_) => 'apps',
+      label: (context) => stringsOf(context).apps,
       effect: CommandEffect.read,
       result: {'type': 'array', 'items': AppEntity.schema('app')},
       run: (_) => [for (final app in _catalog.apps) AppEntity(kind: 'app', id: app.id, name: app.label).toJson()],
@@ -153,7 +154,7 @@ class HomeViewModel extends KViewModel<FilesNotice> {
     AppCommand(
       id: 'launch',
       description: 'Starts an installed app.',
-      label: (_) => 'launch',
+      label: (context) => stringsOf(context).launch,
       effect: CommandEffect.change,
       arguments: const [_app],
       run: (args) => launch(_appOf(args)),
@@ -161,7 +162,7 @@ class HomeViewModel extends KViewModel<FilesNotice> {
     AppCommand(
       id: 'pin',
       description: 'Puts an installed app on the home screen, as a file on the desktop that starts it.',
-      label: (_) => 'pin',
+      label: (context) => stringsOf(context).pinToHome,
       effect: CommandEffect.change,
       arguments: const [_app],
       run: (args) => pin(_appOf(args)),

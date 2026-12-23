@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 import '../../domain/entry.dart';
+import '../strings.dart';
 
 export '../../domain/look.dart' show FolderLook;
 
@@ -15,8 +16,19 @@ typedef AddHere = Future<void> Function(BuildContext anchor, (int, int)? cell);
 /// A folder list's sort order: its table's columns.
 enum EntrySort { name, kind, modified }
 
-/// The item count as text, shown under a folder's name.
-String itemsCount(int count) => count == 1 ? '1 item' : '$count items';
+/// What kind of thing [entry] is, in [context]'s language: a document by its
+/// extension, as `PDF`.
+String kindOf(BuildContext context, Entry entry) {
+  final strings = stringsOf(context);
+  return switch (entry) {
+    FolderEntry() => strings.kind('folder'),
+    TextEntry() => strings.kind('text'),
+    PictureEntry() => strings.kind('picture'),
+    AppEntry() => strings.kind('app'),
+    DocumentEntry(:final extension) when extension.isNotEmpty => extension,
+    DocumentEntry() => strings.kind('file'),
+  };
+}
 
 /// An entry's tile color: the one chosen for it, or its kind's default; for an
 /// app, its icon's color as far as it's known yet.
@@ -141,11 +153,12 @@ String? modifiedOf(BuildContext context, Entry entry) {
 /// count or modification time.
 String entryDetail(BuildContext context, Entry entry) {
   final more = switch (entry) {
-    FolderEntry(count: final count?) => itemsCount(count),
+    FolderEntry(count: final count?) => stringsOf(context).items(count),
     DocumentEntry(detail: final detail?) => detail,
     _ => modifiedOf(context, entry),
   };
-  return more == null ? entry.kind : '${entry.kind} · $more';
+  final kind = kindOf(context, entry);
+  return more == null ? kind : '$kind · $more';
 }
 
 /// An entry as a list row: its icon, its name (truncated in the middle when

@@ -12,20 +12,104 @@ import '../../data/services/folder_files.dart';
 import '../../data/services/trash.dart';
 import '../../domain/entry.dart';
 import '../../domain/place.dart';
+import '../strings.dart';
 import 'entries.dart';
 import 'folder_state.dart';
 
-/// A message for the user, shown as a toast: something done that can be undone,
-/// or something that failed.
+/// Something to tell the person, shown as a toast: something done that can be
+/// undone, or something that failed. A [detail] is the system's own reason,
+/// shown as it gives it.
 @immutable
-class FilesNotice {
-  const FilesNotice(this.message, {this.action, this.onAction});
+sealed class FilesNotice {
+  const FilesNotice({this.onUndo});
 
-  final String message;
+  /// Undoes what was done, where it can be.
+  final VoidCallback? onUndo;
+}
 
-  /// The action's label, in lowercase, e.g. `undo`.
-  final String? action;
-  final VoidCallback? onAction;
+class CouldNotOpen extends FilesNotice {
+  const CouldNotOpen(this.name, this.detail);
+  final String name;
+  final String detail;
+}
+
+class CouldNotStart extends FilesNotice {
+  const CouldNotStart(this.app, this.detail);
+  final String app;
+  final String detail;
+}
+
+class Pinned extends FilesNotice {
+  const Pinned(this.app);
+  final String app;
+}
+
+class CouldNotPin extends FilesNotice {
+  const CouldNotPin(this.app, this.detail);
+  final String app;
+  final String detail;
+}
+
+class CouldNotKeepSettings extends FilesNotice {
+  const CouldNotKeepSettings(this.detail);
+  final String detail;
+}
+
+class CanBeTakenOut extends FilesNotice {
+  const CanBeTakenOut(this.device);
+  final String device;
+}
+
+class CouldNotEject extends FilesNotice {
+  const CouldNotEject(this.device, this.detail);
+  final String device;
+  final String detail;
+}
+
+class CouldNotTrash extends FilesNotice {
+  const CouldNotTrash(this.name, this.detail);
+  final String name;
+  final String detail;
+}
+
+/// [count] things moved to the trash: [name] where it was one.
+class MovedToTrash extends FilesNotice {
+  const MovedToTrash(this.count, {this.name, super.onUndo});
+  final int count;
+  final String? name;
+}
+
+/// [count] things moved into [to], or home where it is null: [name] where it
+/// was one.
+class Moved extends FilesNotice {
+  const Moved(this.count, {this.name, this.to, super.onUndo});
+  final int count;
+  final String? name;
+  final String? to;
+}
+
+/// A change the folder refused, for [problem], with [name].
+class CannotDo extends FilesNotice {
+  const CannotDo(this.problem, this.name);
+  final FolderFilesProblem problem;
+  final String name;
+}
+
+class CouldNotMove extends FilesNotice {
+  const CouldNotMove(this.detail);
+  final String detail;
+}
+
+class CouldNotPutBack extends FilesNotice {
+  const CouldNotPutBack(this.name, this.detail);
+  final String name;
+  final String detail;
+}
+
+/// Something failed, for the system's reason [detail].
+class Failed extends FilesNotice {
+  const Failed(this.detail);
+  final String detail;
 }
 
 /// Files' logic over one folder at a time: which folder is open and how it's
@@ -37,9 +121,7 @@ class FolderViewModel extends KViewModel<FilesNotice> {
     : store = FolderStore(files: environment.files, home: environment.home, named: {environment.trash.files: 'Trash'}) {
     store.addListener(notifyListeners);
     environment.settings.watch(FilesPrefs.look).addListener(notifyListeners);
-    _settingsFailures = environment.settings.failures.listen(
-      (error) => tell(FilesNotice('Could not keep the settings: $error')),
-    );
+    _settingsFailures = environment.settings.failures.listen((error) => tell(CouldNotKeepSettings('$error')));
   }
 
   final FilesEnvironment environment;
@@ -142,9 +224,9 @@ class FolderViewModel extends KViewModel<FilesNotice> {
     }
     try {
       await environment.ejector.eject(place.path);
-      tell(FilesNotice('${place.name} can be taken out'));
+      tell(CanBeTakenOut(place.name));
     } on Exception catch (e) {
-      tell(FilesNotice('Could not eject ${place.name}: $e'));
+      tell(CouldNotEject(place.name, '$e'));
     }
     await _readPlaces();
   }
@@ -210,7 +292,7 @@ class FolderViewModel extends KViewModel<FilesNotice> {
     try {
       await environment.opener.open(path);
     } on Exception catch (e) {
-      tell(FilesNotice('Could not open ${entry.name}: $e'));
+      tell(CouldNotOpen(entry.name, '$e'));
     }
   }
 
@@ -250,13 +332,13 @@ class FolderViewModel extends KViewModel<FilesNotice> {
       try {
         thrown.add(await environment.trash.throwAway(store.pathOf(name)));
       } on Exception catch (e) {
-        tell(FilesNotice('Could not move $name to the trash: $e'));
+        tell(CouldNotTrash(name, '$e'));
       }
     }
     await store.reload();
     if (thrown.isEmpty) return;
-    final what = thrown.length == 1 ? environment.files.fs.path.basename(thrown.single.from) : '${thrown.length} items';
-    tell(FilesNotice('$what moved to the trash', action: 'undo', onAction: () => _putBack(thrown)));
+    final one = thrown.length == 1 ? environment.files.fs.path.basename(thrown.single.from) : null;
+    tell(MovedToTrash(thrown.length, name: one, onUndo: () => _putBack(thrown)));
   }
 
   /// Moves [names] into the folder at [path], with an undo. If [path] is the
@@ -268,14 +350,19 @@ class FolderViewModel extends KViewModel<FilesNotice> {
     try {
       moved = await store.move(names, path);
     } on FolderFilesException catch (e) {
-      return tell(FilesNotice(e.message));
+      return tell(CannotDo(e.problem, e.name));
     } on Exception catch (e) {
-      return tell(FilesNotice('Could not move that: $e'));
+      return tell(CouldNotMove('$e'));
     }
     if (moved.isEmpty) return;
-    final what = moved.length == 1 ? p.basename(moved.single.$1) : '${moved.length} items';
-    final where = p.equals(path, environment.home) ? 'Home' : p.basename(path);
-    tell(FilesNotice('$what moved to $where', action: 'undo', onAction: () => _moveBack(moved)));
+    tell(
+      Moved(
+        moved.length,
+        name: moved.length == 1 ? p.basename(moved.single.$1) : null,
+        to: p.equals(path, environment.home) ? null : p.basename(path),
+        onUndo: () => _moveBack(moved),
+      ),
+    );
   }
 
   /// Moves [names] into [folder], a subfolder of the open folder.
@@ -286,7 +373,7 @@ class FolderViewModel extends KViewModel<FilesNotice> {
       try {
         await environment.files.putBack(to, from);
       } on Exception catch (e) {
-        tell(FilesNotice('$e'));
+        tell(Failed('$e'));
       }
     }
     await store.reload();
@@ -314,7 +401,7 @@ class FolderViewModel extends KViewModel<FilesNotice> {
       try {
         await environment.trash.putBack(t);
       } on Exception catch (e) {
-        tell(FilesNotice('Could not put ${environment.files.fs.path.basename(t.from)} back: $e'));
+        tell(CouldNotPutBack(environment.files.fs.path.basename(t.from), '$e'));
       }
     }
     await store.reload();
@@ -324,9 +411,9 @@ class FolderViewModel extends KViewModel<FilesNotice> {
     try {
       await change();
     } on FolderFilesException catch (e) {
-      tell(FilesNotice(e.message));
+      tell(CannotDo(e.problem, e.name));
     } on Exception catch (e) {
-      tell(FilesNotice('That could not be done: $e'));
+      tell(Failed('$e'));
     }
   }
 
@@ -347,7 +434,7 @@ class FolderViewModel extends KViewModel<FilesNotice> {
     AppCommand(
       id: 'folder',
       description: 'The open folder: its path, and what is in it as shown, folders first.',
-      label: (_) => 'folder',
+      label: (context) => stringsOf(context).folder,
       effect: CommandEffect.read,
       result: {
         'type': 'object',
@@ -377,7 +464,7 @@ class FolderViewModel extends KViewModel<FilesNotice> {
     AppCommand(
       id: 'go',
       description: 'Opens a folder, by its full path.',
-      label: (_) => 'go',
+      label: (context) => stringsOf(context).go,
       effect: CommandEffect.change,
       arguments: const [_path],
       run: (args) => go(args(_path)),
@@ -385,7 +472,7 @@ class FolderViewModel extends KViewModel<FilesNotice> {
     AppCommand(
       id: 'back',
       description: 'Goes back to the folder open before.',
-      label: (_) => 'back',
+      label: (context) => stringsOf(context).back,
       effect: CommandEffect.change,
       keys: const [SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true)],
       enabled: () => canGoBack,
@@ -394,7 +481,7 @@ class FolderViewModel extends KViewModel<FilesNotice> {
     AppCommand(
       id: 'forward',
       description: 'Goes forward again, to the folder gone back from.',
-      label: (_) => 'forward',
+      label: (context) => stringsOf(context).forward,
       effect: CommandEffect.change,
       keys: const [SingleActivator(LogicalKeyboardKey.arrowRight, alt: true)],
       enabled: () => canGoForward,
@@ -403,7 +490,7 @@ class FolderViewModel extends KViewModel<FilesNotice> {
     AppCommand(
       id: 'up',
       description: 'Opens the folder the open one is in.',
-      label: (_) => 'up',
+      label: (context) => stringsOf(context).up,
       effect: CommandEffect.change,
       keys: const [SingleActivator(LogicalKeyboardKey.arrowUp, alt: true)],
       run: (_) => up(),
@@ -411,7 +498,7 @@ class FolderViewModel extends KViewModel<FilesNotice> {
     AppCommand(
       id: 'reload',
       description: 'Reads the open folder again.',
-      label: (_) => 'reload',
+      label: (context) => stringsOf(context).reload,
       effect: CommandEffect.change,
       keys: const [SingleActivator(LogicalKeyboardKey.f5)],
       run: (_) => store.reload(),
@@ -419,7 +506,7 @@ class FolderViewModel extends KViewModel<FilesNotice> {
     AppCommand(
       id: 'open',
       description: 'Opens a file in the app that handles it, or a folder in Files.',
-      label: (_) => 'open',
+      label: (context) => stringsOf(context).open,
       effect: CommandEffect.change,
       arguments: const [_file],
       run: (args) => open(_entryOf(args)),
@@ -427,7 +514,7 @@ class FolderViewModel extends KViewModel<FilesNotice> {
     AppCommand(
       id: 'search',
       description: 'Shows only what has these words in its name.',
-      label: (_) => 'search',
+      label: (context) => stringsOf(context).search,
       effect: CommandEffect.change,
       arguments: const [_searched],
       run: (args) => search(args(_searched)),
@@ -435,7 +522,7 @@ class FolderViewModel extends KViewModel<FilesNotice> {
     AppCommand(
       id: 'new_folder',
       description: 'Makes a folder in the open folder.',
-      label: (_) => 'New folder',
+      label: (context) => stringsOf(context).newFolder,
       effect: CommandEffect.change,
       arguments: const [_name],
       run: (args) => newFolder(args(_name)),
@@ -443,7 +530,7 @@ class FolderViewModel extends KViewModel<FilesNotice> {
     AppCommand(
       id: 'trash',
       description: 'Moves a file or folder in the open folder to the trash.',
-      label: (_) => 'Move to trash',
+      label: (context) => stringsOf(context).moveToTrash,
       effect: CommandEffect.destroy,
       arguments: const [_file],
       run: (args) => trash({_entryOf(args).name}),
