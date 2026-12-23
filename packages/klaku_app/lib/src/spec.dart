@@ -68,20 +68,22 @@ class KlakuAppSpec<E> {
     final root = entries[entry];
     if (root == null) throw ArgumentError.value(entry, 'entry', '$id has no such entry');
     return switch (root(AppStart(platform: platform, environment: environment))) {
-      AppHome(:final home) => KlakuApp(
+      AppHome(:final home, :final builder) => KlakuApp(
         id: id,
         title: title,
         platform: platform,
         density: density ?? this.density,
         seeThrough: seeThrough,
+        builder: builder,
         home: home,
       ),
-      AppRoutes(:final onGenerateRoute, :final navigatorKey) => KlakuApp(
+      AppRoutes(:final onGenerateRoute, :final navigatorKey, :final builder) => KlakuApp(
         id: id,
         title: title,
         platform: platform,
         density: density ?? this.density,
         seeThrough: seeThrough,
+        builder: builder,
         onGenerateRoute: onGenerateRoute,
         navigatorKey: navigatorKey,
       ),
@@ -102,26 +104,34 @@ class AppStart<E> {
 }
 
 /// An app's first screen, or its routes with a navigator it keeps a key to.
+/// Either may wrap every screen with [builder], such as in a gate that asks
+/// for an access the app needs first ([AskForAccess]).
 @immutable
 sealed class AppRoot {
-  const AppRoot();
+  const AppRoot({this.builder});
 
-  const factory AppRoot.home(Widget home) = AppHome;
+  const factory AppRoot.home(Widget home, {TransitionBuilder? builder}) = AppHome;
 
-  const factory AppRoot.routes({required RouteFactory onGenerateRoute, GlobalKey<NavigatorState>? navigatorKey}) =
-      AppRoutes;
+  const factory AppRoot.routes({
+    required RouteFactory onGenerateRoute,
+    GlobalKey<NavigatorState>? navigatorKey,
+    TransitionBuilder? builder,
+  }) = AppRoutes;
+
+  /// See [KlakuApp.builder].
+  final TransitionBuilder? builder;
 }
 
 /// An app that starts at one screen.
 class AppHome extends AppRoot {
-  const AppHome(this.home);
+  const AppHome(this.home, {super.builder});
 
   final Widget home;
 }
 
 /// An app whose screens are routes, from the first one on.
 class AppRoutes extends AppRoot {
-  const AppRoutes({required this.onGenerateRoute, this.navigatorKey});
+  const AppRoutes({required this.onGenerateRoute, this.navigatorKey, super.builder});
 
   final RouteFactory onGenerateRoute;
   final GlobalKey<NavigatorState>? navigatorKey;

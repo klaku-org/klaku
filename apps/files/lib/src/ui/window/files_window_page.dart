@@ -14,7 +14,8 @@ import 'files_window_view.dart';
 /// Files in a desktop window: draws [FilesWindowView] from the view model as it
 /// changes, sends presses to it, shows its notices as toasts, and sends window
 /// moves to [window]. Alt+← goes back, Alt+→ forward, Alt+↑ up, and F5 reloads
-/// the folder.
+/// the folder. It owns the view model it is given: it starts it, and disposes
+/// it when it goes.
 class FilesWindowPage extends StatefulWidget {
   const FilesWindowPage({required this.viewModel, this.window = const FramedWindow(), super.key});
 
@@ -72,8 +73,8 @@ class _FilesWindowPageState extends State<FilesWindowPage> {
       },
       child: Focus(
         autofocus: true,
-        child: ViewModelScope.value(
-          value: vm,
+        child: ViewModelScope(
+          create: () => vm,
           toast: noticeToast,
           builder: (context, vm) => FilesWindowView(
             folder: vm.state,

@@ -16,7 +16,6 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     vm = FolderViewModel(await tester.runAsync(FilesEnvironment.sample) as FilesEnvironment);
-    addTearDown(vm.dispose);
     await tester.pumpWidget(
       KlakuApp(
         id: 'test',

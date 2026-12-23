@@ -1,27 +1,35 @@
 import 'package:flutter/widgets.dart';
 
-/// A screen that asks the system for an access the app needs to work (such as
-/// all-files access). Shows [builder]'s screen until [hasAccess] reports the
-/// access granted, then calls [onGranted].
+/// Shows [child] once the app has an access it needs to work (such as
+/// all-files access), and until then [builder]'s screen asking the system for
+/// it.
 ///
-/// Before Android 11, the answer comes from a dialog and is known when [ask]
-/// returns. From Android 11 on, the user answers in system settings, so access
-/// is checked again every time the app resumes.
+/// Whether the access was [granted] is known before the first frame, so an
+/// app that has it never shows the asking screen. Before Android 11, the
+/// answer comes from a dialog and is known when [ask] returns. From Android 11
+/// on, the person answers in system settings, so access is checked again
+/// every time the app resumes.
 class AskForAccess extends StatefulWidget {
   const AskForAccess({
+    required this.granted,
     required this.hasAccess,
     required this.ask,
-    required this.onGranted,
     required this.builder,
+    required this.child,
     super.key,
   });
 
+  /// Whether the access was granted when the app started.
+  final bool granted;
+
   final Future<bool> Function() hasAccess;
   final Future<void> Function() ask;
-  final VoidCallback onGranted;
 
-  /// Builds the screen. [onAsk] requests the access.
+  /// Builds the asking screen. [onAsk] requests the access.
   final Widget Function(BuildContext context, VoidCallback onAsk) builder;
+
+  /// What the app shows once it has the access.
+  final Widget child;
 
   @override
   State<AskForAccess> createState() => _AskForAccessState();
@@ -29,6 +37,7 @@ class AskForAccess extends StatefulWidget {
 
 class _AskForAccessState extends State<AskForAccess> {
   late final AppLifecycleListener _lifecycle;
+  late var _granted = widget.granted;
 
   @override
   void initState() {
@@ -48,9 +57,10 @@ class _AskForAccessState extends State<AskForAccess> {
   }
 
   Future<void> _check() async {
-    if (await widget.hasAccess()) widget.onGranted();
+    if (_granted || !await widget.hasAccess()) return;
+    if (mounted) setState(() => _granted = true);
   }
 
   @override
-  Widget build(BuildContext context) => widget.builder(context, _ask);
+  Widget build(BuildContext context) => _granted ? widget.child : widget.builder(context, _ask);
 }

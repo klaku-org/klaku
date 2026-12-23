@@ -15,7 +15,8 @@ import 'home_view_model.dart';
 
 /// Files as a phone's home screen: [HomeView] over [viewModel]. A folder on the
 /// desktop opens as a page on top, which the Home button closes. Notices show
-/// as toasts. The view model is made and started by whoever runs home.
+/// as toasts. It owns the view model it is given: it starts it, and disposes
+/// it when it goes.
 class HomePage extends StatefulWidget {
   const HomePage({required this.viewModel, super.key});
 
@@ -87,8 +88,8 @@ class _HomePageState extends State<HomePage> {
   );
 
   @override
-  Widget build(BuildContext context) => ViewModelScope.value(
-    value: _vm,
+  Widget build(BuildContext context) => ViewModelScope(
+    create: () => _vm,
     toast: noticeToast,
     builder: (context, _) => HomeView(
       key: _view,
