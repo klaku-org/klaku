@@ -5,13 +5,14 @@ import 'package:klaku_window/klaku_window.dart';
 import 'pair_state.dart';
 
 /// Pairing, drawn from plain values: this device's invitation as a QR code
-/// and as text, and a field for another device's.
+/// and as text, and a field for another device's, or its code scanned.
 class PairView extends StatefulWidget {
   const PairView({
     required this.state,
     this.onBack,
     this.onCopy,
     this.onPair,
+    this.onScan,
     this.onClose,
     this.onBeginMove,
     this.onBeginResize,
@@ -26,6 +27,9 @@ class PairView extends StatefulWidget {
 
   /// Pairs with the device whose invitation was pasted.
   final ValueChanged<String>? onPair;
+
+  /// Opens the camera to read the other device's invitation from its code.
+  final VoidCallback? onScan;
 
   /// What a frameless window needs from the screen instead of a frame.
   final VoidCallback? onClose;
@@ -98,7 +102,9 @@ class _PairViewState extends State<PairView> {
                     SizedBox(height: KSpace.s32),
                     KField(
                       label: 'Pair with another device',
-                      help: 'Paste the invitation it shows.',
+                      help: widget.onScan == null
+                          ? 'Paste the invitation it shows.'
+                          : 'Paste the invitation it shows, or scan its code.',
                       error: state.error,
                       child: KTextField(
                         controller: _theirs,
@@ -110,11 +116,24 @@ class _PairViewState extends State<PairView> {
                       ),
                     ),
                     SizedBox(height: KSpace.s16),
-                    KButton(
-                      label: state.pairing ? 'Pairing…' : 'Pair',
-                      variant: KButtonVariant.primary,
-                      semanticIdentifier: 'pair.go',
-                      onPressed: state.pairing || widget.onPair == null ? null : _pair,
+                    Wrap(
+                      spacing: KSpace.s8,
+                      runSpacing: KSpace.s8,
+                      children: [
+                        KButton(
+                          label: state.pairing ? 'Pairing…' : 'Pair',
+                          variant: KButtonVariant.primary,
+                          semanticIdentifier: 'pair.go',
+                          onPressed: state.pairing || widget.onPair == null ? null : _pair,
+                        ),
+                        if (widget.onScan case final onScan?)
+                          KButton(
+                            label: 'Scan its code',
+                            icon: KIcons.scan,
+                            semanticIdentifier: 'scan',
+                            onPressed: state.pairing ? null : onScan,
+                          ),
+                      ],
                     ),
                   ],
                 ),

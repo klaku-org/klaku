@@ -3,11 +3,14 @@ import 'package:flutter/widgets.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
+import '../../data/services/environment.dart';
 import '../connect_view_model.dart';
+import '../scan/scan_page.dart';
 import 'pair_view.dart';
 
 /// The running pairing screen: makes an invitation as it opens, copies it to
-/// the clipboard, and goes back once a pairing has worked.
+/// the clipboard, opens the camera where there is one, and goes back once a
+/// pairing has worked.
 class PairPage extends StatefulWidget {
   const PairPage({required this.viewModel, this.window = const FramedWindow(), super.key});
 
@@ -38,10 +41,16 @@ class _PairPageState extends State<PairPage> {
     if (await widget.viewModel.pairWith(ticket) && mounted) Navigator.of(context).maybePop();
   }
 
+  Future<void> _scan(Scanner scanner) async {
+    final ticket = await Navigator.of(context).push(ScanPage.route(scanner, widget.window));
+    if (ticket != null && mounted) await _pair(ticket);
+  }
+
   @override
   Widget build(BuildContext context) {
     final window = widget.window;
     final frameless = window.frameless;
+    final scanner = widget.viewModel.environment.scanner;
     return ListenableBuilder(
       listenable: widget.viewModel,
       builder: (context, _) => PairView(
@@ -49,6 +58,7 @@ class _PairPageState extends State<PairPage> {
         onBack: () => Navigator.of(context).maybePop(),
         onCopy: _copy,
         onPair: _pair,
+        onScan: scanner == null ? null : () => _scan(scanner),
         onClose: frameless ? window.close : null,
         onBeginMove: frameless ? window.beginMove : null,
         onBeginResize: frameless ? window.beginResize : null,

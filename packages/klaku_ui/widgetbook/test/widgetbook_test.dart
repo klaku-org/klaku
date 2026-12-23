@@ -42,6 +42,8 @@ void main() {
     'apps/connect/devicesview/not-running',
     'apps/connect/pairview/an-invitation-to-show',
     'apps/connect/pairview/a-pairing-that-failed',
+    'apps/connect/scanview/the-camera',
+    'apps/connect/scanview/a-camera-that-cannot-be-used',
     'apps/desktop/desktopview/windows-open-and-one-in-use',
     'apps/desktop/desktopview/a-window-filling-the-desk',
     'apps/desktop/desktopview/a-window-put-away',

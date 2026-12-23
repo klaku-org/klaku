@@ -1,4 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:klaku_connect_app/views.dart';
+import 'package:klaku_ui/klaku_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 import 'frame.dart';
@@ -64,6 +66,8 @@ final connect = WidgetbookFolder(
             PairView(
               state: const PairState(ticket: _ticket),
               onBack: ignore,
+              onPair: ignore,
+              onScan: ignore,
             ),
           ),
         ),
@@ -73,6 +77,32 @@ final connect = WidgetbookFolder(
             phone,
             PairView(
               state: const PairState(ticket: _ticket, error: 'the other device refused to pair'),
+              onBack: ignore,
+            ),
+          ),
+        ),
+      ],
+    ),
+    WidgetbookComponent(
+      name: 'ScanView',
+      useCases: [
+        WidgetbookUseCase(
+          name: 'the camera',
+          builder: (context) => framed(
+            phone,
+            ScanView(
+              camera: Builder(builder: (context) => ColoredBox(color: KlakuTheme.of(context).colors.inkFaint)),
+              onBack: ignore,
+            ),
+          ),
+        ),
+        WidgetbookUseCase(
+          name: 'a camera that cannot be used',
+          builder: (context) => framed(
+            phone,
+            const ScanView(
+              camera: SizedBox.shrink(),
+              error: 'Klaku Connect may not use the camera. Allow it in the phone’s settings, or paste the invitation.',
               onBack: ignore,
             ),
           ),

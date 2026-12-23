@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:klaku_connect/klaku_connect.dart';
 
+import 'camera_scanner.dart';
 import 'environment.dart';
 
 /// Who the app is to the service: the app that runs it.
@@ -18,6 +19,7 @@ ConnectEnvironment androidEnvironment() => ConnectEnvironment(
     return null;
   },
   notRunning: 'The service did not start. Open the app again to try once more.',
+  scanner: cameraScanner,
 );
 
 /// The desktop's environment: the `klaku-connect` daemon, started on its own.

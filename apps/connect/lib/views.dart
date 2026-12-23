@@ -6,3 +6,4 @@ export 'src/ui/devices/devices_state.dart';
 export 'src/ui/devices/devices_view.dart';
 export 'src/ui/pair/pair_state.dart';
 export 'src/ui/pair/pair_view.dart';
+export 'src/ui/scan/scan_view.dart';

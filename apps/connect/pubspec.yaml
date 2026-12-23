@@ -20,6 +20,8 @@ dependencies:
   klaku_ui: any
   klaku_window: any
 
+  mobile_scanner: ^7.5.1
+
 dev_dependencies:
   klaku_agent: any
   flutter_test:
