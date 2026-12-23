@@ -1,0 +1,17 @@
+# The API reference on klaku.org, built by `npm run api` in site/.
+dartdoc:
+  # A broken reference fails the build, so the reference stays correct.
+  errors:
+    - ambiguous-doc-reference
+    - ambiguous-reexport
+    - broken-link
+    - deprecated
+    - no-canonical-found
+    - no-library-level-docs
+    - unresolved-doc-reference
+    - unresolved-export
+  footerText:
+    - ../../site/dartdoc/footer.html
+  linkToSource:
+    root: ../..
+    uriTemplate: https://github.com/klaku-org/klaku/blob/main/%f%#L%l%

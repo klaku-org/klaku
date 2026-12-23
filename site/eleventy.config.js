@@ -8,6 +8,11 @@ export default function (eleventyConfig) {
     eleventyConfig.addPassthroughCopy(`src/${app}/demo`);
     eleventyConfig.ignores.add(`src/${app}/demo/**`);
   }
+  // The API reference is dartdoc's, copied as it is; `npm run api` makes it.
+  for (const pkg of ["klaku_app", "klaku_connect"]) {
+    eleventyConfig.addPassthroughCopy(`src/api/${pkg}`);
+    eleventyConfig.ignores.add(`src/api/${pkg}/**`);
+  }
   // Copied for --serve too: the dev server will not serve what git ignores.
   eleventyConfig.setServerPassthroughCopyBehavior("copy");
   eleventyConfig.addPassthroughCopy("src/**/*.png");

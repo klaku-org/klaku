@@ -11,7 +11,10 @@
     "demo:files": "cd ../apps/files && flutter build web --no-web-resources-cdn --pwa-strategy=none -t lib/main_web.dart --base-href /files/demo/ -o ../../site/src/files/demo",
     "demo:keyboard": "cd ../apps/keyboard && flutter build web --no-web-resources-cdn --pwa-strategy=none --base-href /keyboard/demo/ -o ../../site/src/keyboard/demo && cd ../../site && node scripts/fallback-fonts.mjs src/keyboard/demo",
     "demo:desktop": "cd ../apps/desktop && flutter build web --no-web-resources-cdn --pwa-strategy=none -t lib/main_web.dart --base-href /desktop/demo/ -o ../../site/src/desktop/demo",
-    "demo:design": "cd ../packages/klaku_ui/widgetbook && flutter build web --no-web-resources-cdn --pwa-strategy=none --base-href /design/demo/ -o ../../../site/src/design/demo"
+    "demo:design": "cd ../packages/klaku_ui/widgetbook && flutter build web --no-web-resources-cdn --pwa-strategy=none --base-href /design/demo/ -o ../../../site/src/design/demo",
+    "api": "npm run api:klaku_app && npm run api:klaku_connect",
+    "api:klaku_app": "cd ../packages/klaku_app && dart doc --validate-links -o ../../site/src/api/klaku_app",
+    "api:klaku_connect": "cd ../packages/klaku_connect && dart doc --validate-links -o ../../site/src/api/klaku_connect"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.1.8"

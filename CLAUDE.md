@@ -84,7 +84,8 @@ Environment.
   a phone: its semantics tree, its windows as drawn and its commands, over
   a socket, and the `klaku` command and MCP server that read, see and act
   on it, and do its commands.
-- `site`: **klaku.org**, built with 11ty, and the apps' web demos.
+- `site`: **klaku.org**, built with 11ty, the apps' web demos and the API
+  reference (dartdoc's, for `klaku_app` and `klaku_connect`).
 
 Skills in `.claude/skills`: `new-app` (an app, made by
 `tool/new_app.dart`), `new-screen` (a screen, or a state of one),

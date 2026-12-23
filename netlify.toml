@@ -1,8 +1,9 @@
 # klaku.org, from site/. Paths below are relative to the base.
 [build]
   base = "site"
-  # The web demos first: Flutter builds, into src/<app>/demo/.
-  command = "npm run demo && npm run build"
+  # The web demos and the API reference first: Flutter builds into
+  # src/<app>/demo/, dartdoc into src/api/<package>/.
+  command = "npm run demo && npm run api && npm run build"
   publish = "_site"
   # Skip the build when a push leaves the site, and the apps its demos are
   # built from, alone.
