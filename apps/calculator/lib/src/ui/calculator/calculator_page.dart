@@ -8,7 +8,7 @@ import 'calculator_view_model.dart';
 
 /// The calculator screen: draws [CalculatorView] from the view model's state as
 /// it changes, sends key presses to the view model, and window moves to
-/// [window].
+/// [window]. It owns the view model it is given, and disposes it when it goes.
 class CalculatorPage extends StatelessWidget {
   const CalculatorPage({required this.viewModel, this.window = const FramedWindow(), super.key});
 
@@ -21,8 +21,8 @@ class CalculatorPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final frameless = window.frameless;
-    return ViewModelScope.value(
-      value: viewModel,
+    return ViewModelScope(
+      create: () => viewModel,
       builder: (context, vm) => CalculatorView(
         state: vm.state,
         input: vm.input,

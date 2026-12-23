@@ -1,4 +1,4 @@
-/// Klaku Calculator as one widget, for its own runner and for a shell that
+/// Klaku Calculator, described once for its own runner and for a shell that
 /// hosts it in a window it draws.
 library;
 
@@ -10,6 +10,16 @@ import 'src/ui/calculator/calculator_page.dart';
 import 'src/ui/calculator/calculator_view_model.dart';
 
 export 'src/ui/calculator/calculator_view_model.dart' show CalculatorViewModel;
+
+/// Klaku Calculator. It has no services of its own, so no environment.
+final calculatorApp = KlakuAppSpec<void>(
+  id: 'calculator',
+  appId: 'org.klaku.Calculator',
+  title: 'Klaku Calculator',
+  size: const Size(340, 520),
+  environment: (_) async {},
+  entries: {'main': (start) => AppRoot.home(CalculatorPage(viewModel: CalculatorViewModel(), window: start.window))},
+);
 
 /// The calculator's root: the app, its page, and the window it fills.
 class KlakuCalculatorApp extends StatelessWidget {

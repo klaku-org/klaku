@@ -14,7 +14,6 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     vm = CalculatorViewModel();
-    addTearDown(vm.dispose);
     await tester.pumpWidget(
       KlakuApp(
         id: 'test',
