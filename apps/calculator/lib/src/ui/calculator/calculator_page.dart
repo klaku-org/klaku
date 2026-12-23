@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_window/klaku_window.dart';
 
 import 'calculator_view.dart';
@@ -19,11 +20,10 @@ class CalculatorPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vm = viewModel;
     final frameless = window.frameless;
-    return ListenableBuilder(
-      listenable: vm,
-      builder: (context, _) => CalculatorView(
+    return ViewModelScope.value(
+      value: viewModel,
+      builder: (context, vm) => CalculatorView(
         state: vm.state,
         input: vm.input,
         formatter: vm.formatter,

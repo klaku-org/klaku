@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:klaku_app/klaku_app.dart';
 
 import '../../domain/exact.dart';
 import '../../domain/number_format.dart';
@@ -14,7 +15,7 @@ import 'calculator_state.dart';
 /// and converts operators to their typographic symbols (`×` for `*`). After a
 /// sum completes, its result stays shown, and an operator typed next continues
 /// from that result.
-class CalculatorViewModel extends ChangeNotifier {
+class CalculatorViewModel extends KViewModel<Never> {
   CalculatorViewModel() {
     input.addListener(_inputChanged);
   }
