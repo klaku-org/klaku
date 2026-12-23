@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:klaku_app/klaku_app.dart';
 
 import 'keyboard_view.dart';
 import 'keyboard_view_model.dart';
@@ -13,10 +14,9 @@ class KeyboardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vm = viewModel;
-    return ListenableBuilder(
-      listenable: vm,
-      builder: (context, _) => KeyboardView(
+    return ViewModelScope.value(
+      value: viewModel,
+      builder: (context, vm) => KeyboardView(
         state: vm.state,
         onType: vm.type,
         onSpace: vm.space,

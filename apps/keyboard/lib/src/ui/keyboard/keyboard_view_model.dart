@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:characters/characters.dart';
 import 'package:clock/clock.dart';
-import 'package:flutter/foundation.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
@@ -21,7 +20,7 @@ import 'keyboard_state.dart';
 /// It tracks the text before the cursor as it writes, to suggest words and
 /// detect sentence starts, and takes the platform's version whenever the cursor
 /// moves.
-class KeyboardViewModel extends ChangeNotifier {
+class KeyboardViewModel extends KViewModel<Never> {
   KeyboardViewModel({
     required this.input,
     Future<Words>? words,

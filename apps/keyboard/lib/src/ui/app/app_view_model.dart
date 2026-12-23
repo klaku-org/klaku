@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:klaku_app/klaku_app.dart';
 
 import '../../data/repositories/keyboard_prefs.dart';
@@ -10,11 +9,12 @@ import '../../domain/personal_words.dart';
 
 /// The app's state: setup progress, settings and learned words. Reloaded
 /// whenever the app returns from the system's screens or from typing in another
-/// app.
-class AppViewModel extends ChangeNotifier {
+/// app. Its listeners hear when any of them changes.
+class AppViewModel extends KViewModel<Never> {
   AppViewModel(this._setup, this.words, this.settings) {
     _changes = _setup.changes.listen((_) => refresh());
     settings.watch(KeyboardPrefs.autocorrect).addListener(notifyListeners);
+    words.addListener(notifyListeners);
   }
 
   final KeyboardSetup _setup;
@@ -27,6 +27,9 @@ class AppViewModel extends ChangeNotifier {
   /// See [KeyboardPrefs.autocorrect].
   bool get autocorrect => settings.get(KeyboardPrefs.autocorrect);
   SetupStep? _step;
+
+  @override
+  Future<void> start() => refresh();
 
   Future<void> refresh() async {
     unawaited(words.load());
@@ -57,6 +60,7 @@ class AppViewModel extends ChangeNotifier {
   void dispose() {
     _changes.cancel();
     settings.watch(KeyboardPrefs.autocorrect).removeListener(notifyListeners);
+    words.removeListener(notifyListeners);
     super.dispose();
   }
 }

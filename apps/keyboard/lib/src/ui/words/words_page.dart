@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
 import '../app/app_view_model.dart';
@@ -14,12 +15,12 @@ class WordsPage extends StatelessWidget {
   final AppViewModel viewModel;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: viewModel.words,
-    builder: (context, _) => WordsView(
-      words: viewModel.words.words.learned,
-      onAdd: viewModel.add,
-      onForget: viewModel.forget,
+  Widget build(BuildContext context) => ViewModelScope.value(
+    value: viewModel,
+    builder: (context, vm) => WordsView(
+      words: vm.words.words.learned,
+      onAdd: vm.add,
+      onForget: vm.forget,
       onBack: () => Navigator.of(context).maybePop(),
     ),
   );
