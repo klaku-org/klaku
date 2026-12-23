@@ -1,4 +1,3 @@
-import 'package:file/memory.dart';
 import 'package:klaku_app/klaku_app.dart';
 
 import 'app_source.dart';
@@ -34,10 +33,12 @@ class FilesEnvironment {
   });
 
   /// An in-memory home folder with some sample files, opened with [opener]:
-  /// nothing opens, unless a shell hosting Files has an app for it. For the
-  /// web demo and tests.
-  static Future<FilesEnvironment> sample({Opener opener = const NoOpener()}) async {
-    final fs = MemoryFileSystem();
+  /// nothing opens, unless a shell hosting Files has an app for it. On
+  /// [platform]'s file system, which must be in memory, or a fresh memory
+  /// platform's. For the web demo and tests.
+  static Future<FilesEnvironment> sample({Opener opener = const NoOpener(), KlakuPlatform? platform}) async {
+    final klaku = platform ?? KlakuPlatform.memory('files');
+    final fs = klaku.fs;
     const home = '/home/you';
     await writeSampleHome(fs, home);
     final trash = Trash(fs: fs, root: '$home/.local/share/Trash');
@@ -46,8 +47,9 @@ class FilesEnvironment {
       files: FolderFiles(fs),
       trash: trash,
       places: XdgPlaces(fs: fs, home: home, trash: trash.files),
-      settings: SettingsFile(fs.file('$home/.config/klaku/files/settings.json')),
+      settings: SettingsFile(klaku.folders.config.childFile('settings.json')),
       opener: opener,
+      klaku: klaku.settings,
     );
   }
 

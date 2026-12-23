@@ -1,8 +1,6 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
-import 'package:klaku_window/klaku_window.dart';
 
 import 'files.dart';
 import 'src/data/services/android_storage.dart';
@@ -17,8 +15,9 @@ import 'src/ui/home/home_view_model.dart';
 /// from the home screen like any other app. The web demo is `main_web.dart`.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  if (defaultTargetPlatform == TargetPlatform.android) {
-    return _runAndroid((environment, storage) async {
+  final platform = await KlakuPlatform.current('files');
+  if (platform.kind == PlatformKind.android) {
+    return _runAndroid(platform, (environment, storage) async {
       // At the folder opened from home, if it was; a folder opened from
       // home after takes the place of the pages open.
       final first = await storage.folder() ?? environment.home;
@@ -30,6 +29,7 @@ Future<void> main() async {
         KlakuApp(
           id: 'files',
           title: 'Klaku Files',
+          platform: platform,
           density: KDensity.comfortable,
           navigatorKey: navigator,
           // A folder's page first, as each after it is, so the trail finds it.
@@ -38,8 +38,8 @@ Future<void> main() async {
       );
     });
   }
-  final viewModel = FolderViewModel(desktopEnvironment());
-  runApp(KlakuFilesApp(viewModel: viewModel, window: AppWindow.current, seeThrough: true));
+  final viewModel = FolderViewModel(desktopEnvironment(platform));
+  runApp(KlakuFilesApp(viewModel: viewModel, platform: platform, seeThrough: true));
   await viewModel.start();
 }
 
@@ -48,12 +48,14 @@ Future<void> main() async {
 @pragma('vm:entry-point')
 Future<void> homeMain() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await _runAndroid((environment, _) async {
+  final platform = await KlakuPlatform.current('files');
+  await _runAndroid(platform, (environment, _) async {
     final home = HomeViewModel(environment);
     runApp(
       KlakuApp(
         id: 'files',
         title: 'Klaku Files',
+        platform: platform,
         density: KDensity.comfortable,
         home: HomePage(viewModel: home),
       ),
@@ -64,14 +66,18 @@ Future<void> homeMain() async {
 
 /// Runs [run] over shared storage, first asking Android for access if it hasn't
 /// been granted.
-Future<void> _runAndroid(Future<void> Function(FilesEnvironment environment, AndroidStorage storage) run) async {
+Future<void> _runAndroid(
+  KlakuPlatform platform,
+  Future<void> Function(FilesEnvironment environment, AndroidStorage storage) run,
+) async {
   final storage = await AndroidStorage.connect();
-  final environment = androidEnvironment(storage);
+  final environment = androidEnvironment(platform, storage);
   if (await storage.hasAccess()) return run(environment, storage);
   runApp(
     KlakuApp(
       id: 'files',
       title: 'Klaku Files',
+      platform: platform,
       home: AskForAccess(
         hasAccess: storage.hasAccess,
         ask: storage.askForAccess,

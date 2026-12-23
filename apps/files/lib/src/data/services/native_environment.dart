@@ -1,7 +1,6 @@
 import 'dart:io' show Platform;
 
-import 'package:file/local.dart';
-import 'package:klaku_app/klaku_app.dart' show configHome;
+import 'package:klaku_app/klaku_app.dart' show KlakuPlatform;
 
 import 'android_apps.dart';
 import 'android_opener.dart';
@@ -16,13 +15,13 @@ import 'trash.dart';
 import 'udisks_ejector.dart';
 import 'xdg_opener.dart';
 
-/// The desktop environment: the disk, starting at `$HOME`; the trash in
-/// `$XDG_DATA_HOME/Trash`; app icons from the icon theme in `$XDG_DATA_DIRS`;
-/// removable devices under `/run/media/$USER`; settings in
-/// `$XDG_CONFIG_HOME/klaku/files`; `xdg-open` to open files; and udisks to
+/// The desktop environment over [platform]: the disk, starting at `$HOME`;
+/// the trash in `$XDG_DATA_HOME/Trash`; app icons from the icon theme in
+/// `$XDG_DATA_DIRS`; removable devices under `/run/media/$USER`; settings in
+/// the platform's folder for Files; `xdg-open` to open files; and udisks to
 /// eject.
-FilesEnvironment desktopEnvironment() {
-  const fs = LocalFileSystem();
+FilesEnvironment desktopEnvironment(KlakuPlatform platform) {
+  final fs = platform.fs;
   final env = Platform.environment;
   final home = env['HOME'] ?? '/';
   final dataHome = env['XDG_DATA_HOME'] ?? '$home/.local/share';
@@ -44,19 +43,20 @@ FilesEnvironment desktopEnvironment() {
       trash: trash.files,
       media: env['USER'] == null ? null : '/run/media/${env['USER']}',
     ),
-    settings: SettingsFile(fs.file('${configHome(env)}/klaku/files/settings.json')),
+    settings: SettingsFile(platform.folders.config.childFile('settings.json')),
     opener: XdgOpener(fs),
     ejector: const UdisksEjector(),
+    klaku: platform.settings,
   );
 }
 
-/// The Android environment: shared storage as the home folder, which [storage]
-/// has access to; a trash following the same spec in a hidden `.Trash`; the
-/// phone's standard folders as places; settings in the app's private folder;
-/// files opened in the app Android chooses; and `Documents/Desktop` as the home
-/// screen, with Android's installed apps.
-FilesEnvironment androidEnvironment(AndroidStorage storage) {
-  const fs = LocalFileSystem();
+/// The Android environment over [platform]: shared storage as the home
+/// folder, which [storage] has access to; a trash following the same spec in
+/// a hidden `.Trash`; the phone's standard folders as places; settings in the
+/// platform's folder for Files; files opened in the app Android chooses; and
+/// `Documents/Desktop` as the home screen, with Android's installed apps.
+FilesEnvironment androidEnvironment(KlakuPlatform platform, AndroidStorage storage) {
+  final fs = platform.fs;
   final home = storage.sharedDir.path;
   final trash = Trash(fs: fs, root: '$home/.Trash');
   final apps = AndroidApps();
@@ -65,11 +65,12 @@ FilesEnvironment androidEnvironment(AndroidStorage storage) {
     files: FolderFiles(fs, androidAppOf: apps.known),
     trash: trash,
     places: XdgPlaces(fs: fs, home: home, trash: trash.files, folders: XdgPlaces.androidFolders),
-    settings: SettingsFile(fs.file('${storage.appDir.path}/config/klaku/files/settings.json')),
+    settings: SettingsFile(platform.folders.config.childFile('settings.json')),
     opener: AndroidOpener(fs: fs, files: storage, apps: apps),
     desktop: '$home/Documents/Desktop',
     apps: apps,
     homePresses: AndroidApps.homePresses(),
     wallpaper: AndroidWallpaper(),
+    klaku: platform.settings,
   );
 }

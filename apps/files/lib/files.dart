@@ -20,6 +20,7 @@ class KlakuFilesApp extends StatelessWidget {
   const KlakuFilesApp({
     required this.viewModel,
     this.window = const FramedWindow(),
+    this.platform,
     this.density,
     this.seeThrough = false,
     super.key,
@@ -29,6 +30,10 @@ class KlakuFilesApp extends StatelessWidget {
 
   /// The window Files fills. If frameless, it draws its own frame.
   final AppWindow window;
+
+  /// The platform Files runs on, whose window it fills. Without one, Files
+  /// fills [window]. See [KlakuApp.platform].
+  final KlakuPlatform? platform;
 
   /// See [KlakuApp.density].
   final KDensity? density;
@@ -40,8 +45,9 @@ class KlakuFilesApp extends StatelessWidget {
   Widget build(BuildContext context) => KlakuApp(
     id: 'files',
     title: 'Klaku Files',
+    platform: platform,
     density: density,
     seeThrough: seeThrough,
-    home: FilesWindowPage(viewModel: viewModel, window: window),
+    home: FilesWindowPage(viewModel: viewModel, window: platform?.window ?? window),
   );
 }
