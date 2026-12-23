@@ -10,11 +10,13 @@ import 'src/ui/desktop/desktop_view_model.dart';
 Future<void> main() async {
   // The compositor is connected to before the app runs.
   WidgetsFlutterBinding.ensureInitialized();
-  final environment = await nativeEnvironment();
+  final platform = await KlakuPlatform.current('desktop');
+  final environment = await nativeEnvironment(platform);
   runApp(
     KlakuApp(
       id: 'desktop',
       title: 'Klaku Desktop',
+      platform: platform,
       home: DesktopPage(viewModel: DesktopViewModel(environment)),
     ),
   );

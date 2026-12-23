@@ -8,8 +8,8 @@ import 'src/web_desktop.dart';
 
 /// The desktop in a web page: the shell over Klaku's apps, each in a window it
 /// hosts, Files over an in-memory home.
-Future<void> main() => runWebDesktop((windows) async {
-  final files = FolderViewModel(await FilesEnvironment.sample());
+Future<void> main() => runWebDesktop((platform, windows) async {
+  final files = FolderViewModel(await FilesEnvironment.sample(platform: platform.forApp('files')));
   windows
     ..open(
       HostedApp(
