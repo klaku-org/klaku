@@ -33,7 +33,13 @@ view model, or is given it with `.value` by whoever owns it. Each app's `lib/vie
 Widgetbook, and its `test/layering_test.dart` fails one that reaches a view
 model, a page, `data/` or the platform; the Widgetbook's `apps_test.dart`
 fails a view with no story. The steps for a new screen are the
-`new-screen` skill. What every app is given by the
+`new-screen` skill. Each app is described once, as a `KlakuAppSpec` in
+`lib/<app>.dart` (its id, title, the capabilities it uses, how its
+environment is made, and its root for each Dart entry point), which
+`main.dart` runs with `runKlakuApp`, a host such as the web desktop builds
+with `HostedApp.fromSpec`, and its `test/spec_test.dart` checks with
+`testAppSpec`; an app imports `klaku_app`, which re-exports `klaku_ui` and
+`klaku_window`. What every app is given by the
 platform it runs on (its file system and folders, the system's
 appearance, Klaku's settings, its window) is `klaku_app`'s
 `KlakuPlatform`, chosen once in `main` by `KlakuPlatform.current`, or

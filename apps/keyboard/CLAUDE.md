@@ -12,7 +12,8 @@ emoji from `klaku_ui`'s `KEmojiPicker` (Unicode's list, made by its
 `tool/emoji.dart`), only those the phone's Android draws, their skin
 tones held.
 `KeyboardService` (Kotlin) is the input method: it starts a Flutter
-engine of its own at `keyboardMain` in `lib/main.dart`, keeps it, and
+engine of its own at `keyboardMain` in `lib/main.dart` (its root in
+`lib/keyboard.dart`'s spec), keeps it, and
 draws it in the keyboard's window; `AndroidTextInput` is its channel,
 `ControllerTextInput` a field in the page, for the desktop and tests.
 `main` is the app as opened: on the phone, turning it on and choosing it
