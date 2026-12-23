@@ -76,4 +76,20 @@ void main() {
     });
     semantics.dispose();
   });
+
+  testWidgets('each of its commands does what it says', (tester) async {
+    final vm = DesktopViewModel(DesktopEnvironment.invented(), ratio: () => 1, clock: () => DateTime(2026, 12, 18));
+    await tester.pump();
+    final windows = vm.state.windows;
+    expect(windows, isNotEmpty);
+    await expectCommands(vm.commands, {
+      'windows': {},
+      'focus': {'window': 'window:${windows.first.id}'},
+      'close': {'window': '${windows.last.id}'},
+    });
+    await tester.pump();
+    expect(vm.state.windows.map((w) => w.id), isNot(contains(windows.last.id)));
+    // Before the test ends, which its clock's timer must not outlive.
+    vm.dispose();
+  });
 }

@@ -186,6 +186,64 @@ class DesktopViewModel extends KViewModel<Never> {
 
   void onMinimize(int id) => _set(_desk.minimize(id));
 
+  static const _window = EntityArg('window', 'window', 'A window on the desktop.');
+
+  /// [arg]'s window, or a [CommandError] if there is none by its id.
+  int _windowOf(CommandArgs args) {
+    final id = int.tryParse(args(_window));
+    if (id == null || !state.windows.any((w) => w.id == id)) throw CommandError('No window ${args(_window)}');
+    return id;
+  }
+
+  @override
+  List<AppCommand> get commands => [
+    AppCommand(
+      id: 'windows',
+      description:
+          'The windows on the desktop, top first, each with its program, whether it has focus, and whether it '
+          'is minimized.',
+      label: (_) => 'windows',
+      effect: CommandEffect.read,
+      result: {
+        'type': 'array',
+        'items': {
+          ...AppEntity.schema('window'),
+          'properties': {
+            ...(AppEntity.schema('window')['properties']! as Map<String, Object?>),
+            'app': {'type': 'string'},
+            'focused': {'type': 'boolean'},
+            'minimized': {'type': 'boolean'},
+          },
+        },
+      },
+      run: (_) => [
+        for (final window in state.windows.reversed)
+          {
+            ...AppEntity(kind: 'window', id: '${window.id}', name: window.title).toJson(),
+            'app': window.appId,
+            'focused': window.focused,
+            'minimized': window.minimized,
+          },
+      ],
+    ),
+    AppCommand(
+      id: 'focus',
+      description: 'Brings a window to the top and gives it focus, restoring it if minimized.',
+      label: (_) => 'focus',
+      effect: CommandEffect.change,
+      arguments: const [_window],
+      run: (args) => onFocus(_windowOf(args)),
+    ),
+    AppCommand(
+      id: 'close',
+      description: 'Closes a window, as its close button does; its program may lose what it has not saved.',
+      label: (_) => 'Close',
+      effect: CommandEffect.destroy,
+      arguments: const [_window],
+      run: (args) => onClose(_windowOf(args)),
+    ),
+  ];
+
   /// A panel entry was pressed: minimizes the window if it's focused, otherwise
   /// raises and focuses it.
   void onPanelPressed(int id) {
