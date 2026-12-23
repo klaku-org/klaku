@@ -1,9 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:klaku_app/klaku_app.dart';
 
+import '../../data/repositories/keyboard_prefs.dart';
 import '../../data/repositories/personal_words_store.dart';
-import '../../data/repositories/settings_store.dart';
 import '../../data/services/keyboard_setup.dart';
 import '../../domain/personal_words.dart';
 
@@ -13,19 +14,22 @@ import '../../domain/personal_words.dart';
 class AppViewModel extends ChangeNotifier {
   AppViewModel(this._setup, this.words, this.settings) {
     _changes = _setup.changes.listen((_) => refresh());
+    settings.watch(KeyboardPrefs.autocorrect).addListener(notifyListeners);
   }
 
   final KeyboardSetup _setup;
   final PersonalWordsStore words;
-  final SettingsStore settings;
+  final Prefs settings;
   late final StreamSubscription<void> _changes;
 
   SetupStep? get step => _step;
+
+  /// See [KeyboardPrefs.autocorrect].
+  bool get autocorrect => settings.get(KeyboardPrefs.autocorrect);
   SetupStep? _step;
 
   Future<void> refresh() async {
     unawaited(words.load());
-    unawaited(settings.load());
     final step = await _setup.step();
     if (step == _step) return;
     _step = step;
@@ -47,11 +51,12 @@ class AppViewModel extends ChangeNotifier {
 
   void forget(String word) => words.forget(word);
 
-  void setAutocorrect(bool on) => settings.autocorrect = on;
+  void setAutocorrect(bool on) => settings.set(KeyboardPrefs.autocorrect, on);
 
   @override
   void dispose() {
     _changes.cancel();
+    settings.watch(KeyboardPrefs.autocorrect).removeListener(notifyListeners);
     super.dispose();
   }
 }

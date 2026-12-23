@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_app/klaku_app.dart';
+import 'package:klaku_keyboard/src/data/repositories/keyboard_prefs.dart';
 import 'package:klaku_keyboard/src/data/services/keyboard_setup.dart';
 import 'package:klaku_keyboard/src/domain/field.dart';
 import 'package:klaku_keyboard/src/domain/personal_words.dart';
@@ -187,6 +188,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     await press(tester, 'settings.autocorrect');
-    expect(fixture.settings.autocorrect, isFalse);
+    expect(fixture.settings.get(KeyboardPrefs.autocorrect), isFalse);
   });
 }

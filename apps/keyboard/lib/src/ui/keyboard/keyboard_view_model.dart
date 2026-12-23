@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:characters/characters.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
+import '../../data/repositories/keyboard_prefs.dart';
 import '../../data/repositories/personal_words_store.dart';
-import '../../data/repositories/settings_store.dart';
 import '../../data/services/text_input.dart';
 import '../../domain/field.dart';
 import '../../domain/layout.dart';
@@ -30,7 +31,7 @@ class KeyboardViewModel extends ChangeNotifier {
   }) {
     _events = input.events.listen(_heard);
     personal?.addListener(_keptChanged);
-    settings?.addListener(_keptChanged);
+    settings?.watch(KeyboardPrefs.autocorrect).addListener(_keptChanged);
     words?.then((words) {
       _words = words;
       _wordsRead = true;
@@ -56,7 +57,7 @@ class KeyboardViewModel extends ChangeNotifier {
   final PersonalWordsStore? personal;
 
   /// The settings, which control autocorrect. Without them autocorrect is on.
-  final SettingsStore? settings;
+  final Prefs? settings;
 
   /// A learned word long-pressed in the suggestions, pending confirmation to
   /// forget it.
@@ -209,7 +210,8 @@ class KeyboardViewModel extends ChangeNotifier {
   /// and the field must be a text field, and the word must not look like a name
   /// (a capital mid-sentence, or all capitals).
   bool _corrects(String word) {
-    if (!_wordsRead || !(settings?.autocorrect ?? true) || _field.kind != FieldKind.text || word.isEmpty) return false;
+    final on = settings?.get(KeyboardPrefs.autocorrect) ?? true;
+    if (!_wordsRead || !on || _field.kind != FieldKind.text || word.isEmpty) return false;
     if (word == word.toLowerCase()) return true;
     final start = _before.substring(0, _before.length - word.length);
     return word.substring(1) == word.substring(1).toLowerCase() && startsCapital(start, Caps.sentences);
@@ -401,7 +403,7 @@ class KeyboardViewModel extends ChangeNotifier {
   @override
   void dispose() {
     personal?.removeListener(_keptChanged);
-    settings?.removeListener(_keptChanged);
+    settings?.watch(KeyboardPrefs.autocorrect).removeListener(_keptChanged);
     _events.cancel();
     _chosen.dispose();
     super.dispose();

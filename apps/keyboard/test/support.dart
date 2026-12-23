@@ -4,8 +4,8 @@ import 'package:file/memory.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_app/klaku_app.dart';
+import 'package:klaku_keyboard/src/data/repositories/keyboard_prefs.dart';
 import 'package:klaku_keyboard/src/data/repositories/personal_words_store.dart';
-import 'package:klaku_keyboard/src/data/repositories/settings_store.dart';
 import 'package:klaku_keyboard/src/data/services/keyboard_setup.dart';
 import 'package:klaku_keyboard/src/data/services/text_input.dart';
 import 'package:klaku_keyboard/src/domain/field.dart';
@@ -40,7 +40,7 @@ class Fixture {
   late final personal = PersonalWordsStore(wordsFile);
 
   /// The settings file, in memory.
-  late final settings = SettingsStore(JsonFile(_files.file('/keyboard/settings.json')));
+  late final settings = Prefs(JsonFile(_files.file('/keyboard/settings.json')), KeyboardPrefs.all);
   final _files = MemoryFileSystem();
 
   final ControllerTextInput input;

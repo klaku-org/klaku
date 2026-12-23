@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:klaku_keyboard/src/data/repositories/keyboard_prefs.dart';
 import 'package:klaku_keyboard/src/domain/field.dart';
 import 'package:klaku_keyboard/src/ui/keyboard/keyboard_state.dart';
 import 'package:klaku_keyboard/src/ui/keyboard/keyboard_view.dart';
@@ -160,7 +161,7 @@ void main() {
 
     testWidgets('is left alone with it turned off, in an address, or as a name', (tester) async {
       final off = Fixture(field: const Field());
-      off.settings.autocorrect = false;
+      off.settings.set(KeyboardPrefs.autocorrect, false);
       await off.pump(tester);
       await typeOut(tester, 'teh ');
       expect(off.text, 'teh ');

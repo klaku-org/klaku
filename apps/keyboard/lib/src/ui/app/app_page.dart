@@ -30,12 +30,12 @@ class _AppPageState extends State<AppPage> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([_vm, _vm.words, _vm.settings]),
+    listenable: Listenable.merge([_vm, _vm.words]),
     builder: (context, _) => switch (_vm.step) {
       null => const KPage(child: SizedBox.expand()),
       SetupStep.chosen => SettingsView(
         words: _vm.words.words.learned.length,
-        autocorrect: _vm.settings.autocorrect,
+        autocorrect: _vm.autocorrect,
         onWords: () => Navigator.of(context).push(WordsPage.route(_vm)),
         onAutocorrect: _vm.setAutocorrect,
         onChoose: _vm.choose,

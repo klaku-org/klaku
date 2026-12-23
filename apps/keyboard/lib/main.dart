@@ -2,8 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_ui/klaku_ui.dart';
 
+import 'src/data/repositories/keyboard_prefs.dart';
 import 'src/data/repositories/personal_words_store.dart';
-import 'src/data/repositories/settings_store.dart';
 import 'src/data/services/environment.dart';
 import 'src/data/services/native_environment.dart';
 import 'src/data/services/text_input.dart';
@@ -19,7 +19,7 @@ PersonalWordsStore _personalWords(KeyboardEnvironment environment) =>
     PersonalWordsStore(JsonFile(environment.personalWords))..load();
 
 /// The settings store, in [environment]'s file.
-SettingsStore _settings(KeyboardEnvironment environment) => SettingsStore(JsonFile(environment.settings))..load();
+Prefs _settings(KeyboardEnvironment environment) => Prefs(JsonFile(environment.settings), KeyboardPrefs.all)..load();
 
 /// The app's entry point. Where the keyboard must be set up with the system (on
 /// a phone), it shows setup, then the settings and the learned words. Elsewhere
