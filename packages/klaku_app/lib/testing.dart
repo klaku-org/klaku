@@ -1,4 +1,5 @@
-/// Test helpers for every app's spec.
+/// Test helpers for every app: its spec's tests, and, re-exported so an app's
+/// tests import one library, the design system's and the agent's.
 library;
 
 import 'dart:io';
@@ -6,6 +7,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'klaku_app.dart';
+
+export 'package:klaku_agent/testing.dart';
+export 'package:klaku_ui/testing.dart';
 
 /// Defines the tests every app's spec passes, run from the app's folder:
 ///
