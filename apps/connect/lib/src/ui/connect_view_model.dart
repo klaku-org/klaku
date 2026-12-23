@@ -16,6 +16,8 @@ class ConnectViewModel extends ChangeNotifier {
 
   KlakuConnect? _client;
   StreamSubscription<List<Device>>? _watching;
+  StreamSubscription<Device>? _forgotten;
+  final _notices = StreamController<String>.broadcast();
   ConnectStatus _status = ConnectStatus.connecting;
   String? _name;
   List<Device> _devices = const [];
@@ -40,7 +42,15 @@ class ConnectViewModel extends ChangeNotifier {
     ],
   );
 
+  /// The paired device [id], as its row shows it, or null once it is no
+  /// longer paired.
+  DeviceRow? device(String id) => devices.devices.where((device) => device.id == id).firstOrNull;
+
   PairState get pair => _pair;
+
+  /// Things to tell a person as they happen, such as a device that forgot
+  /// this one.
+  Stream<String> get notices => _notices.stream;
 
   /// Reaches the service, and starts watching the devices.
   Future<void> start() async {
@@ -61,6 +71,7 @@ class ConnectViewModel extends ChangeNotifier {
       _devices = devices;
       _changed();
     });
+    _forgotten = client.forgotten.listen((device) => _tell('${device.name} forgot this device'));
     try {
       _name = (await client.device()).name;
       _status = ConnectStatus.ready;
@@ -120,6 +131,26 @@ class ConnectViewModel extends ChangeNotifier {
     }
   }
 
+  /// Forgets the paired device [id], which forgets this one in turn,
+  /// answering whether it worked.
+  Future<bool> forget(String id) async {
+    final client = _client;
+    if (client == null) return false;
+    final name = device(id)?.name ?? 'the device';
+    try {
+      await client.forget(id);
+      _pings.remove(id);
+      return true;
+    } on KlakuConnectException catch (error) {
+      _tell('Could not forget $name: ${error.message}');
+      return false;
+    }
+  }
+
+  void _tell(String notice) {
+    if (!_notices.isClosed) _notices.add(notice);
+  }
+
   void _changed() {
     if (!_disposed) notifyListeners();
   }
@@ -128,6 +159,8 @@ class ConnectViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _watching?.cancel();
+    _forgotten?.cancel();
+    _notices.close();
     _client?.close();
     super.dispose();
   }

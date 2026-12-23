@@ -25,14 +25,26 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testScreens('devices, then pinged, then pairing', (tester, scheme) async {
+  testScreens('devices, then a device, pinged, then pairing', (tester, scheme) async {
     await pump(tester, FakeConnect(paired: [laptop, desktop]));
     await expectScreen(tester, 'devices', scheme);
 
     await tester.tap(find.text('laptop'));
     await tester.pumpAndSettle();
+    await expectScreen(tester, 'device', scheme);
+
+    await tester.tap(find.bySemanticsIdentifier('ping'));
+    await tester.pumpAndSettle();
     await expectScreen(tester, 'pinged', scheme);
 
+    await tester.tap(find.bySemanticsIdentifier('forget'));
+    await tester.pumpAndSettle();
+    await expectScreen(tester, 'forget', scheme);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsIdentifier('back'));
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsIdentifier('pair'));
     await tester.pumpAndSettle();
     await expectScreen(tester, 'pair', scheme);

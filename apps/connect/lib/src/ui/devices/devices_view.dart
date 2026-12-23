@@ -5,13 +5,13 @@ import 'package:klaku_window/klaku_window.dart';
 import 'devices_state.dart';
 
 /// The app's first screen, drawn from plain values: this device's name, the
-/// devices paired with it and which are online, a ping on pressing one, and
-/// pairing another.
+/// devices paired with it and which are online, each opening its own page,
+/// and pairing another.
 class DevicesView extends StatelessWidget {
   const DevicesView({
     required this.state,
     this.onPair,
-    this.onPing,
+    this.onOpen,
     this.onRetry,
     this.onClose,
     this.onBeginMove,
@@ -24,8 +24,8 @@ class DevicesView extends StatelessWidget {
   /// Opens pairing with another device.
   final VoidCallback? onPair;
 
-  /// Pings a paired device, by its id.
-  final ValueChanged<String>? onPing;
+  /// Opens a paired device's page, by its id.
+  final ValueChanged<String>? onOpen;
 
   /// Tries reaching the service again.
   final VoidCallback? onRetry;
@@ -100,9 +100,8 @@ class DevicesView extends StatelessWidget {
                       KListRow(
                         title: Text(device.name),
                         subtitle: Text(_subtitle(device)),
-                        trailing: device.pinging ? const KProgress(label: 'Pinging') : null,
                         semanticIdentifier: 'device.${device.id.substring(0, 8)}',
-                        onPressed: onPing == null ? null : () => onPing!(device.id),
+                        onPressed: onOpen == null ? null : () => onOpen!(device.id),
                       ),
                   ]),
               ],

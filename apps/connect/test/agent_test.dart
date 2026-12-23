@@ -26,6 +26,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('a device, and forgetting it, are ready for an agent', (tester) async {
+    await pump(tester, FakeConnect(paired: [laptop, desktop]));
+    await tester.tap(find.text('laptop'));
+    await tester.pumpAndSettle();
+    await expectAgentReady(tester);
+    await tester.tap(find.bySemanticsIdentifier('forget'));
+    await tester.pumpAndSettle();
+    await expectAgentReady(tester);
+  });
+
   testWidgets('the devices and pairing are ready for an agent', (tester) async {
     await pump(tester, FakeConnect(paired: [laptop, desktop]));
     await expectAgentReady(tester);
