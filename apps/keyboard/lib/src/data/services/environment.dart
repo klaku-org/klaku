@@ -1,4 +1,7 @@
 import 'package:file/file.dart';
+import 'package:klaku_app/klaku_app.dart';
+
+import '../repositories/keyboard_prefs.dart';
 
 import 'keyboard_setup.dart';
 
@@ -12,7 +15,8 @@ import 'keyboard_setup.dart';
 /// which window the keyboard is drawn in (Android's keyboard window, or a demo
 /// field above it), not on the platform.
 class KeyboardEnvironment {
-  const KeyboardEnvironment({required this.folder, this.setup});
+  KeyboardEnvironment({required this.folder, this.setup})
+    : settings = Prefs(JsonFile(folder.childFile('settings.json')), KeyboardPrefs.all)..load();
 
   /// The folder where the keyboard stores its files.
   final Directory folder;
@@ -20,7 +24,9 @@ class KeyboardEnvironment {
   /// The file of words learned from the user's typing.
   File get personalWords => folder.childFile('words.json');
 
-  File get settings => folder.childFile('settings.json');
+  /// The settings, in `settings.json`, keyed by [KeyboardPrefs]: the app
+  /// changes them, and the keyboard reads them again for each new field.
+  final Prefs settings;
 
   /// Setup with the system, where it's needed (Android). Without it, the app
   /// runs as a demo.

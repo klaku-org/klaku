@@ -56,6 +56,42 @@ class AppViewModel extends KViewModel<Never> {
 
   void setAutocorrect(bool on) => settings.set(KeyboardPrefs.autocorrect, on);
 
+  static const _word = StringArg('word', 'A word, as it is typed.');
+
+  @override
+  List<AppCommand> get commands => [
+    AppCommand(
+      id: 'words',
+      description: 'The words the keyboard has learned from typing, which it suggests.',
+      label: (_) => 'words',
+      effect: CommandEffect.read,
+      result: const {
+        'type': 'array',
+        'items': {'type': 'string'},
+      },
+      run: (_) => words.words.learned,
+    ),
+    AppCommand(
+      id: 'learn',
+      description: 'Teaches the keyboard a word, to suggest it from then on.',
+      label: (_) => 'add',
+      effect: CommandEffect.change,
+      arguments: const [_word],
+      run: (args) {
+        if (!add(args(_word))) throw const CommandError('Not a word the keyboard can learn');
+        return null;
+      },
+    ),
+    AppCommand(
+      id: 'forget',
+      description: 'Forgets a learned word, so it is no longer suggested.',
+      label: (_) => 'forget',
+      effect: CommandEffect.change,
+      arguments: const [_word],
+      run: (args) => forget(args(_word)),
+    ),
+  ];
+
   @override
   void dispose() {
     _changes.cancel();

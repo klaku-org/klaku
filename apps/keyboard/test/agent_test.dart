@@ -40,6 +40,24 @@ void main() {
     await tester.pumpAndSettle();
     await expectAgentReady(tester);
   });
+
+  testWidgets('each of its commands does what it says', (tester) async {
+    final vm = appOver(FakeSetup(SetupStep.chosen));
+    addTearDown(vm.dispose);
+    await expectCommands(
+      [...vm.commands, ...vm.settings.commands()],
+      {
+        'words': {},
+        'learn': {'word': 'Zinnober'},
+        'forget': {'word': 'Atlanta'},
+        'setting_autocorrect': {},
+        'set_autocorrect': {'value': false},
+      },
+    );
+    expect(vm.words.words.learned, containsAll(['Klaku', 'Zinnober']));
+    expect(vm.words.words.learned, isNot(contains('Atlanta')));
+    expect(vm.autocorrect, isFalse);
+  });
 }
 
 class FakeSetup implements KeyboardSetup {

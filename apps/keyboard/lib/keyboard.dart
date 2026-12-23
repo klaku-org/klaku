@@ -4,7 +4,6 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:klaku_app/klaku_app.dart';
 
-import 'src/data/repositories/keyboard_prefs.dart';
 import 'src/data/repositories/personal_words_store.dart';
 import 'src/data/services/environment.dart';
 import 'src/data/services/native_environment.dart';
@@ -29,6 +28,7 @@ final keyboardApp = KlakuAppSpec<KeyboardEnvironment>(
   // Keys are sized for a finger, on a phone and in the demo alike.
   density: KDensity.comfortable,
   environment: (platform) async => keyboardEnvironment(platform),
+  commands: (environment) => environment.settings.commands(),
   entries: {'main': _app, 'keyboardMain': _keyboard},
 );
 
@@ -36,13 +36,10 @@ final keyboardApp = KlakuAppSpec<KeyboardEnvironment>(
 PersonalWordsStore _personalWords(KeyboardEnvironment environment) =>
     PersonalWordsStore(JsonFile(environment.personalWords))..load();
 
-/// The settings, in [environment]'s file.
-Prefs _settings(KeyboardEnvironment environment) => Prefs(JsonFile(environment.settings), KeyboardPrefs.all)..load();
-
 AppRoot _app(AppStart<KeyboardEnvironment> start) {
   final environment = start.environment;
   final personal = _personalWords(environment);
-  final settings = _settings(environment);
+  final settings = environment.settings;
   if (environment.setup case final setup?) {
     personal.watch();
     return AppRoot.home(AppPage(viewModel: AppViewModel(setup, personal, settings)));
@@ -67,7 +64,7 @@ AppRoot _keyboard(AppStart<KeyboardEnvironment> start) => AppRoot.home(
       words: loadWords(),
       emoji: KEmoji.load(),
       personal: _personalWords(start.environment),
-      settings: _settings(start.environment),
+      settings: start.environment.settings,
     ),
   ),
 );
