@@ -31,5 +31,6 @@
   "space": "Leertaste",
   "spaceKey": "Leerzeichen",
   "enter": "{action, select, newline{Neue Zeile} go{Los} search{Suchen} send{Senden} next{Weiter} previous{Zurück} done{Fertig} other{Eingabe}}",
-  "forgetQuestion": "„{word}“ vergessen?"
+  "forgetQuestion": "„{word}“ vergessen?",
+  "keepWord": "„{word}“ behalten"
 }

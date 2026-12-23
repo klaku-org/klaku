@@ -129,4 +129,9 @@ class KeyboardStringsEn extends KeyboardStrings {
   String forgetQuestion(String word) {
     return 'Forget “$word”?';
   }
+
+  @override
+  String keepWord(String word) {
+    return 'keep “$word”';
+  }
 }

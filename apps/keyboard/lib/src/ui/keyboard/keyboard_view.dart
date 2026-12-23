@@ -238,7 +238,13 @@ class _Suggestions extends StatelessWidget {
       child: Row(
         children: [
           if (state.typed case final typed?)
-            word(typed, label: 'keep “$typed”', id: 'suggestion.typed', color: colors.inkMuted, shown: '“$typed”'),
+            word(
+              typed,
+              label: stringsOf(context).keepWord(typed),
+              id: 'suggestion.typed',
+              color: colors.inkMuted,
+              shown: '“$typed”',
+            ),
           for (final (i, suggestion) in words.indexed)
             word(
               suggestion,

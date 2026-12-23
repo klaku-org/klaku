@@ -147,5 +147,14 @@
         "type": "String"
       }
     }
+  },
+  "keepWord": "keep “{word}”",
+  "@keepWord": {
+    "description": "Screen reader label of the suggestion that keeps the word typed, which the keyboard does not know.",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
   }
 }

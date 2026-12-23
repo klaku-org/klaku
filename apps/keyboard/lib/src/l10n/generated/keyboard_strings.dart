@@ -283,6 +283,12 @@ abstract class KeyboardStrings {
   /// In en, this message translates to:
   /// **'Forget “{word}”?'**
   String forgetQuestion(String word);
+
+  /// Screen reader label of the suggestion that keeps the word typed, which the keyboard does not know.
+  ///
+  /// In en, this message translates to:
+  /// **'keep “{word}”'**
+  String keepWord(String word);
 }
 
 class _KeyboardStringsDelegate extends LocalizationsDelegate<KeyboardStrings> {
