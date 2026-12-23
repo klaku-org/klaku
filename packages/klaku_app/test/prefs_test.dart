@@ -83,6 +83,15 @@ void main() {
     expect(home.get(kept), ['/music']);
   });
 
+  test('a write that fails is told, and the value holds', () async {
+    await fs.file('/locked').writeAsString('');
+    final prefs = Prefs(JsonFile(fs.file('/locked/p.json')), keys);
+    final failed = prefs.failures.first;
+    prefs.set(tidy, false);
+    expect(await failed, isA<Exception>());
+    expect(prefs.get(tidy), isFalse);
+  });
+
   test('a key it was not made with is refused', () {
     final prefs = Prefs(JsonFile(fs.file('/p.json')), [tidy]);
     expect(() => prefs.get(name), throwsArgumentError);

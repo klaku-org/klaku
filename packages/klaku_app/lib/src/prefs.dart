@@ -121,6 +121,11 @@ class Prefs {
   var _pending = 0;
   StreamSubscription<void>? _changes;
   var _closed = false;
+  final _failures = StreamController<Object>.broadcast();
+
+  /// Each write that failed, such as to a folder that cannot be written. The
+  /// value set still holds for this run.
+  Stream<Object> get failures => _failures.stream;
 
   _PrefValue<T> _holderOf<T>(PrefKey<T> key) {
     final holder = _values[key.key];
@@ -140,8 +145,9 @@ class Prefs {
     _pending++;
     _saving = _saving
         .then((_) => file.merge({key.key: key.encode(value)}))
-        .catchError((Object _) {
-          // A folder that cannot be written: the value holds for this run.
+        .catchError((Object error) {
+          // The value holds for this run, and whoever listens is told.
+          if (!_failures.isClosed) _failures.add(error);
         })
         .whenComplete(() => _pending--);
   }
@@ -171,6 +177,7 @@ class Prefs {
     _closed = true;
     await _changes?.cancel();
     await _saving;
+    await _failures.close();
   }
 }
 
