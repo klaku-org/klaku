@@ -30,11 +30,13 @@ dev_dependencies:
     sdk: flutter
 
   flutter_lints: ^6.0.0
+  # The plugin's typed calls into Android, generated from pigeons/.
+  pigeon: ^31.1.0
 
 flutter:
   plugin:
     platforms:
-      # The system's accent, Android 12's palette, over a channel.
+      # The app's folders and the system's accent, through Pigeon.
       android:
         package: org.klaku.app
         pluginClass: KlakuAppPlugin

@@ -1,0 +1,127 @@
+import 'package:file/file.dart';
+import 'package:file/memory.dart';
+import 'package:flutter/foundation.dart';
+import 'package:klaku_window/klaku_window.dart';
+
+import 'appearance.dart';
+import 'platform_none.dart' if (dart.library.io) 'platform_io.dart' as impl;
+import 'settings.dart';
+
+/// The platforms a Klaku app runs on.
+enum PlatformKind { linux, android, web, macos, windows }
+
+/// The folders an app keeps its files in.
+@immutable
+class AppFolders {
+  /// The folders of the app [id] under [configRoot].
+  AppFolders(this.configRoot, String id) : config = configRoot.childDirectory('klaku').childDirectory(id);
+
+  /// The folder every Klaku app shares, where `klaku/settings.json` lives:
+  /// `$XDG_CONFIG_HOME` on Linux, `config` in the app's private files on
+  /// Android.
+  final Directory configRoot;
+
+  /// The app's own settings: `klaku/<id>` under [configRoot].
+  final Directory config;
+}
+
+/// What every Klaku app is given by the platform it runs on: the file system
+/// and its folders there, the system's appearance, Klaku's own settings and
+/// the window. An app's environment takes it and adds the services only that
+/// app needs.
+///
+/// [current] chooses the platform once, in `main`. A test or a web demo uses
+/// [KlakuPlatform.memory], which keeps everything in memory.
+abstract interface class KlakuPlatform {
+  /// The platform this process runs on, for the app [id]. A memory platform
+  /// on the web, under `flutter test`, and on macOS and Windows until their
+  /// folders are decided.
+  static Future<KlakuPlatform> current(String id) => impl.currentPlatform(id);
+
+  /// Everything in memory, standing in for [kind]: a fresh in-memory file
+  /// system unless [fs] is given, no system appearance unless [appearance]
+  /// is, and Klaku's settings in memory.
+  factory KlakuPlatform.memory(
+    String id, {
+    PlatformKind kind = PlatformKind.linux,
+    FileSystem? fs,
+    AppearanceSource? appearance,
+    SettingsSource? settings,
+    AppWindow window = const FramedWindow(),
+  }) {
+    final files = fs ?? MemoryFileSystem();
+    return PlatformServices(
+      id: id,
+      kind: kind,
+      fs: files,
+      folders: AppFolders(files.directory('/config'), id),
+      appearance: appearance ?? const NoAppearance(),
+      settings: settings ?? MemorySettings(),
+      window: window,
+    );
+  }
+
+  /// The app's Klaku name, such as `files`.
+  String get id;
+
+  PlatformKind get kind;
+
+  FileSystem get fs;
+
+  AppFolders get folders;
+
+  /// The system's accent and contrast.
+  AppearanceSource get appearance;
+
+  /// Klaku's own settings, shared by every Klaku app.
+  SettingsSource get settings;
+
+  /// The window the app runs in, or a [FramedWindow] where there is none to
+  /// move or close (a phone, the web).
+  AppWindow get window;
+
+  /// The same platform for another app hosted in this process, as the web
+  /// desktop hosts Files: the app [id]'s own folders, in [window] if given,
+  /// with this platform's file system, appearance and settings.
+  KlakuPlatform forApp(String id, {AppWindow? window});
+}
+
+/// A [KlakuPlatform] made from its parts, which [KlakuPlatform.current] and
+/// [KlakuPlatform.memory] put together.
+class PlatformServices implements KlakuPlatform {
+  const PlatformServices({
+    required this.id,
+    required this.kind,
+    required this.fs,
+    required this.folders,
+    required this.appearance,
+    required this.settings,
+    required this.window,
+  });
+
+  @override
+  final String id;
+  @override
+  final PlatformKind kind;
+  @override
+  final FileSystem fs;
+  @override
+  final AppFolders folders;
+  @override
+  final AppearanceSource appearance;
+  @override
+  final SettingsSource settings;
+  @override
+  final AppWindow window;
+
+  @override
+  KlakuPlatform forApp(String id, {AppWindow? window}) => PlatformServices(
+    id: id,
+    kind: kind,
+    fs: fs,
+    folders: AppFolders(folders.configRoot, id),
+    appearance: appearance,
+    settings: settings,
+    window: window ?? this.window,
+  );
+}

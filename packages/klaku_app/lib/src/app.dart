@@ -6,6 +6,7 @@ import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
 import 'appearance.dart';
+import 'platform.dart';
 import 'settings.dart';
 
 /// A Klaku app's root widget: the design system's [KApp], opened to agents
@@ -31,6 +32,7 @@ class KlakuApp extends StatefulWidget {
     this.locale,
     this.localizationsDelegates,
     this.supportedLocales = KLocalizations.supportedLocales,
+    this.platform,
     this.appearance,
     this.settings,
     super.key,
@@ -74,6 +76,11 @@ class KlakuApp extends StatefulWidget {
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
   final Iterable<Locale> supportedLocales;
 
+  /// The platform the app was given, whose appearance and settings it
+  /// follows. Without one, it follows [appearance] and [settings], or the
+  /// platform's own.
+  final KlakuPlatform? platform;
+
   /// Where the system appearance comes from. Defaults to the platform; tests
   /// can provide their own.
   final AppearanceSource? appearance;
@@ -94,7 +101,7 @@ class _KlakuAppState extends State<KlakuApp> {
 
   /// Whether the window was made transparent. Evaluated once, when it's made
   /// so.
-  late final _seeThrough = widget.seeThrough && AppWindow.current.makeSeeThrough();
+  late final _seeThrough = widget.seeThrough && (widget.platform?.window ?? AppWindow.current).makeSeeThrough();
 
   @override
   void initState() {
@@ -108,24 +115,26 @@ class _KlakuAppState extends State<KlakuApp> {
   @override
   void didUpdateWidget(KlakuApp oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.appearance != widget.appearance) {
+    if (oldWidget.platform != widget.platform || oldWidget.appearance != widget.appearance) {
       _watching?.cancel();
       _watch();
     }
-    if (oldWidget.settings != widget.settings) {
+    if (oldWidget.platform != widget.platform || oldWidget.settings != widget.settings) {
       _following?.cancel();
       _follow();
     }
   }
 
   void _watch() {
-    _watching = (widget.appearance ?? AppearanceSource.platform()).watch().listen((system) {
+    _watching = (widget.platform?.appearance ?? widget.appearance ?? AppearanceSource.platform()).watch().listen((
+      system,
+    ) {
       if (mounted && system != _system) setState(() => _system = system);
     });
   }
 
   void _follow() {
-    _following = (widget.settings ?? SettingsSource.platform()).watch().listen((settings) {
+    _following = (widget.platform?.settings ?? widget.settings ?? SettingsSource.platform()).watch().listen((settings) {
       if (mounted && settings != _settings) setState(() => _settings = settings);
     });
   }

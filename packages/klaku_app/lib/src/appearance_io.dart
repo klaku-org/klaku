@@ -6,22 +6,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'appearance.dart';
+import 'klaku_host.g.dart';
 
 /// The XDG desktop portal on Linux, or the system palette on Android. Nothing
 /// on other platforms, or under `flutter test`, which must not read the
 /// appearance of the desktop it runs on.
 AppearanceSource platformSource() {
-  if (Platform.environment.containsKey('FLUTTER_TEST')) return const _None();
+  if (Platform.environment.containsKey('FLUTTER_TEST')) return const NoAppearance();
   if (Platform.isLinux) return PortalAppearance();
-  if (Platform.isAndroid) return const AndroidAppearance();
-  return const _None();
-}
-
-class _None implements AppearanceSource {
-  const _None();
-
-  @override
-  Stream<SystemAppearance> watch() => const Stream.empty();
+  if (Platform.isAndroid) return AndroidAppearance();
+  return const NoAppearance();
 }
 
 /// The XDG desktop portal's `org.freedesktop.appearance` settings, read over
@@ -121,9 +115,9 @@ class PortalAppearance implements AppearanceSource {
 /// app's plugin. Read again each time the app returns to the foreground, since
 /// the user may have changed it in the meantime.
 class AndroidAppearance implements AppearanceSource {
-  const AndroidAppearance();
+  AndroidAppearance({KlakuHostApi? host}) : _host = host ?? KlakuHostApi();
 
-  static const _channel = MethodChannel('org.klaku.app/appearance');
+  final KlakuHostApi _host;
 
   @override
   Stream<SystemAppearance> watch() {
@@ -131,10 +125,8 @@ class AndroidAppearance implements AppearanceSource {
     AppLifecycleListener? lifecycle;
     Future<void> read() async {
       try {
-        final argb = await _channel.invokeMethod<int>('accent');
+        final argb = await _host.accent();
         if (!out.isClosed) out.add(SystemAppearance(accent: argb == null ? null : Color(argb)));
-      } on MissingPluginException {
-        // An engine without the plugin, as the keyboard's own may be.
       } on PlatformException {
         // An older Android, with no palette.
       }

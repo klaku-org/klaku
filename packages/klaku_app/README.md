@@ -12,6 +12,17 @@ Klaku app has that the design system does not do itself.
   over either. The design system holds any accent to its contrast.
 - **At the system's contrast**: the portal's `contrast` on Linux; Flutter
   tells the rest.
+- **The platform it runs on**: `KlakuPlatform`, chosen once by
+  `KlakuPlatform.current(id)`, gives every app its file system and
+  folders (`AppFolders`: `klaku/<id>` under `$XDG_CONFIG_HOME`, or under
+  `config` in the app's private files on Android), the system's
+  appearance, Klaku's settings and its window. `KlakuPlatform.memory`
+  keeps all of it in memory, for tests and the web demos, and `forApp`
+  gives an app hosted in another's process its own folders. Its Android
+  half is this package's plugin, called through the API Pigeon
+  generates from `pigeons/klaku_host.dart` (`dart run pigeon --input
+  pigeons/klaku_host.dart` after changing it; the pre-commit hook checks
+  the generated files are current).
 - **What an app keeps**: `JsonFile`, a settings or layout file read
   leniently and written atomically (`writeAtomically`), and `configHome`,
   the XDG config folder; `FolderLayout`, what a folder keeps about its

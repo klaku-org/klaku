@@ -39,3 +39,12 @@ abstract interface class AppearanceSource {
 }
 
 AppearanceSource platformSource() => platform.platformSource();
+
+/// No appearance: the web, tests, and platforms that report nothing beyond
+/// what Flutter does.
+class NoAppearance implements AppearanceSource {
+  const NoAppearance();
+
+  @override
+  Stream<SystemAppearance> watch() => const Stream.empty();
+}

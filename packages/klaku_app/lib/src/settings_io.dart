@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:file/local.dart';
-import 'package:flutter/services.dart';
 
 import 'json_file.dart';
+import 'klaku_host.g.dart';
 import 'settings.dart';
 
 /// A settings file on Linux and Android; memory elsewhere, and under
@@ -21,14 +21,7 @@ SettingsSource platformSettings() {
 
 /// The app's private config folder on Android, from the plugin. Apps can't read
 /// each other's folders there, so each app keeps its own copy.
-Future<String?> _androidConfig() async {
-  try {
-    return await const MethodChannel('org.klaku.app/appearance').invokeMethod<String>('configDir');
-  } on MissingPluginException {
-    // An engine without the plugin, as the keyboard's own may be.
-    return null;
-  }
-}
+Future<String?> _androidConfig() async => '${(await KlakuHostApi().folders()).files}/config';
 
 /// [KlakuSettings] stored in `klaku/settings.json` under the folder [config]
 /// returns, and updated as any app changes them.
