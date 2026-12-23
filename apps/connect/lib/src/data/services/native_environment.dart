@@ -1,10 +1,10 @@
-import 'package:flutter/services.dart';
 import 'package:klaku_app/klaku_app.dart' show Capability, KlakuPlatform, PlatformKind;
 import 'package:klaku_connect/klaku_connect.dart';
 
 import '../../domain/service.dart';
 import 'camera_scanner.dart';
 import 'environment.dart';
+import 'service.g.dart';
 
 /// Who the app is to the service: the app that runs it.
 const _app = 'connect';
@@ -22,7 +22,7 @@ Future<ConnectEnvironment> connectEnvironment(KlakuPlatform platform) async {
 /// service, then waits for its socket to answer.
 ConnectEnvironment _androidEnvironment(Scanner? scanner) => ConnectEnvironment(
   connect: () async {
-    await const MethodChannel('org.klaku.connect/service').invokeMethod<void>('start');
+    await ServiceApi().start();
     for (var tries = 0; tries < 50; tries++) {
       if (await KlakuConnect.connect(app: _app) case final connected?) return connected;
       await Future<void>.delayed(const Duration(milliseconds: 200));

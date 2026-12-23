@@ -6,23 +6,18 @@ import android.content.pm.PackageManager
 import android.os.Build
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
-import io.flutter.plugin.common.MethodChannel
 
 /** The app as opened from the launcher: starts the service, if it is not
  *  running, and shows it. */
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterActivity(), ServiceApi {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "org.klaku.connect/service").setMethodCallHandler { call, result ->
-            when (call.method) {
-                "start" -> {
-                    askToNotify()
-                    ConnectService.start(this)
-                    result.success(null)
-                }
-                else -> result.notImplemented()
-            }
-        }
+        ServiceApi.setUp(flutterEngine.dartExecutor.binaryMessenger, this)
+    }
+
+    override fun start() {
+        askToNotify()
+        ConnectService.start(this)
     }
 
     /** The service runs without it, but its notification is only shown
