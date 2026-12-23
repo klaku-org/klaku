@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:klaku_app/klaku_app.dart';
 
 import 'desktop_view.dart';
 import 'desktop_view_model.dart';
@@ -14,26 +15,26 @@ class DesktopPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: viewModel,
-      builder: (context, _) => DesktopView(
-        state: viewModel.state,
+    return ViewModelScope.value(
+      value: viewModel,
+      builder: (context, vm) => DesktopView(
+        state: vm.state,
         content: content,
-        onFocus: viewModel.onFocus,
-        onClose: viewModel.onClose,
-        onMinimize: viewModel.onMinimize,
-        onMaximize: viewModel.onMaximize,
-        onMoveStart: viewModel.onMoveStart,
-        onResizeStart: viewModel.onResizeStart,
-        onPanelPressed: viewModel.onPanelPressed,
-        onPointerDown: viewModel.onPointerDown,
-        onPointerMove: viewModel.onPointerMove,
-        onPointerUp: viewModel.onPointerUp,
-        onDeskSize: viewModel.onDeskSize,
-        onContent: viewModel.onContent,
-        onCycle: viewModel.onCycle,
-        onCycleDone: viewModel.onCycleDone,
-        onSnap: viewModel.onSnap,
+        onFocus: vm.onFocus,
+        onClose: vm.onClose,
+        onMinimize: vm.onMinimize,
+        onMaximize: vm.onMaximize,
+        onMoveStart: vm.onMoveStart,
+        onResizeStart: vm.onResizeStart,
+        onPanelPressed: vm.onPanelPressed,
+        onPointerDown: vm.onPointerDown,
+        onPointerMove: vm.onPointerMove,
+        onPointerUp: vm.onPointerUp,
+        onDeskSize: vm.onDeskSize,
+        onContent: vm.onContent,
+        onCycle: vm.onCycle,
+        onCycleDone: vm.onCycleDone,
+        onSnap: vm.onSnap,
       ),
     );
   }

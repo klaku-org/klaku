@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:ui';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show AxisDirection;
+import 'package:klaku_app/klaku_app.dart';
 import 'package:klaku_window/klaku_window.dart';
 
 import '../../data/services/environment.dart';
@@ -15,7 +15,7 @@ import 'desktop_state.dart';
 /// The desktop's window management: turns the compositor's reports into a
 /// [Desk], turns user actions into requests to programs, and tracks a window
 /// while it's being moved or resized.
-class DesktopViewModel extends ChangeNotifier {
+class DesktopViewModel extends KViewModel<Never> {
   DesktopViewModel(DesktopEnvironment environment, {double Function()? ratio, DateTime Function()? clock})
     : _source = environment.windows,
       _ratio = ratio ?? (() => PlatformDispatcher.instance.implicitView?.devicePixelRatio ?? 1),
