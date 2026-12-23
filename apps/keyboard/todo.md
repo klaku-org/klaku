@@ -10,6 +10,9 @@
 - **The text before the cursor** is kept in Dart as it types, and replaced
   by Android's on every cursor move. Typed fast, Android's word may lag a
   key behind; watch for suggestions that flicker, or a double space missed.
+  Text sent quickly by `adb shell input text` into a password field loses
+  characters (`df#v#23av573` arrived as `df#v#233`); sent a character at
+  a time, it arrives whole.
 - **Corrections judged by hand**, typing real messages: how common a
   word must be to be corrected to, and how much likelier than the next
   (`Words._commonEnough`, `_clearlyLikelier`, `_resizeCost`), and whether
