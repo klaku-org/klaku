@@ -68,6 +68,10 @@ abstract class KLocalizations {
   /// A dialog's cancel button.
   String get cancel;
 
+  /// What a confirmation says when an agent, not the person, asks for
+  /// something that destroys.
+  String get agentAsks;
+
   /// The cancel option of an inline confirmation. Lowercase in English.
   String get keep;
 
@@ -242,6 +246,8 @@ class KLocalizationsEn extends KLocalizations {
   @override
   String get cancel => 'Cancel';
   @override
+  String get agentAsks => 'An agent asks to do this.';
+  @override
   String get keep => 'keep';
   @override
   String get clear => 'Clear';
@@ -381,6 +387,8 @@ class KLocalizationsDe extends KLocalizations {
   String get dismiss => 'Schließen';
   @override
   String get cancel => 'Abbrechen';
+  @override
+  String get agentAsks => 'Ein Agent bittet darum, das zu tun.';
   @override
   String get keep => 'behalten';
   @override
