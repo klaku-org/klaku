@@ -25,7 +25,7 @@ class AskForAccess extends StatefulWidget {
   final Future<bool> Function() hasAccess;
   final Future<void> Function() ask;
 
-  /// Builds the asking screen. [onAsk] requests the access.
+  /// Builds the asking screen. The callback it is given requests the access.
   final Widget Function(BuildContext context, VoidCallback onAsk) builder;
 
   /// What the app shows once it has the access.
