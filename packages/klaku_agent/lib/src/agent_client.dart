@@ -105,6 +105,24 @@ abstract final class AgentClient {
     return out.toString();
   }
 
+  /// Formats an app's commands, as `commands` answers them: each one's id,
+  /// what it does to the world, and its description, then its arguments, one
+  /// a line, a `?` after an optional one's name.
+  static String describeCommands(Map<String, Object?> answer) {
+    final out = StringBuffer();
+    for (final command in (answer['commands'] as List).cast<Map<String, Object?>>()) {
+      final enabled = command['enabled'] == false ? ', not now' : '';
+      out.writeln('${command['id']} (${command['effect']}$enabled): ${command['description']}');
+      final schema = (command['inputSchema'] as Map).cast<String, Object?>();
+      final required = (schema['required'] as List? ?? const []).cast<String>();
+      for (final MapEntry(key: name, value: arg) in (schema['properties'] as Map).cast<String, Object?>().entries) {
+        final property = (arg! as Map).cast<String, Object?>();
+        out.writeln('  $name${required.contains(name) ? '' : '?'} (${property['type']}): ${property['description']}');
+      }
+    }
+    return out.toString();
+  }
+
   static Future<List<_App>> _apps() async {
     final apps = [...await _desktopApps(), ...await _phoneApps()];
     apps.sort((a, b) => a.name.compareTo(b.name));

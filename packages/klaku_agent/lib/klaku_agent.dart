@@ -8,6 +8,7 @@ library;
 
 import 'src/agent_none.dart' if (dart.library.io) 'src/agent_io.dart' as platform;
 
+export 'src/commands.dart';
 export 'src/screenshots.dart';
 export 'src/semantics_tree.dart';
 

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/semantics.dart';
 
 import 'agent_dir.dart';
+import 'commands.dart';
 import 'screenshots.dart';
 import 'semantics_tree.dart';
 
@@ -95,6 +96,13 @@ void _serve(String app, Socket client) {
 /// - `{"op": "screenshot"}` returns each window as a base64 PNG; `"longest"`
 ///   caps the longest side in pixels (default 1600).
 ///
+/// - `{"op": "commands"}` returns what the app can do now, each command's id,
+///   description, effect, argument and result schemas, and whether it can be
+///   done now.
+/// - `{"op": "do", "command": "evaluate", "args": {"sum": "1+2"}}` does it,
+///   asking the person first where it destroys, and returns what it answers
+///   as `"result"`.
+///
 /// `"every"` and `"for"` (milliseconds) turn a screenshot into a series, for
 /// animations. On an `act`, the series starts when the action is performed and
 /// is returned alongside the tree.
@@ -109,6 +117,23 @@ Future<Map<String, Object?>> _answer(String app, String line) async {
         await SemanticsTree.settled();
         await SemanticsTree.act('$node', action, argument: request['argument']);
         shots = await _series(request);
+      case {'op': 'commands'}:
+        return {
+          'app': app,
+          'pid': pid,
+          'commands': [for (final command in CommandRegistry.instance.commands) command.describe()],
+        };
+      case {'op': 'do', 'command': final String command}:
+        final arguments = switch (request['args']) {
+          null => const <String, Object?>{},
+          final Map<String, Object?> args => args,
+          _ => throw AgentError('"args" is an object of the arguments by name'),
+        };
+        try {
+          return {'app': app, 'pid': pid, 'result': await CommandRegistry.instance.run(command, arguments)};
+        } on CommandError catch (e) {
+          return {'error': e.message};
+        }
       case {'op': 'screenshot'}:
         await SemanticsTree.settled();
         return {

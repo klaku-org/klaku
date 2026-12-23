@@ -1,12 +1,34 @@
 /// Test helpers for every app: checks that what's on screen is usable by an
 /// agent, which is the same as being usable by a screen reader, since both read
-/// the same tree.
+/// the same tree, and that each of its commands does what it says.
 library;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'src/commands.dart';
+import 'src/json_schema.dart';
 import 'src/semantics_tree.dart';
+
+/// Calls each of [commands] once, with the arguments [calls] gives it by its
+/// id, and fails if one has no entry there, throws, or answers what its
+/// declared result does not describe. Every app's `test/agent_test.dart` does
+/// its commands this way, and `klaku_agent`'s `apps_test.dart` checks that it
+/// does. A command that destroys is called as a person's would be, with no
+/// confirmation asked.
+Future<void> expectCommands(List<AppCommand> commands, Map<String, Map<String, Object?>> calls) async {
+  final untried = [
+    for (final command in commands)
+      if (!calls.containsKey(command.id)) command.id,
+  ];
+  expect(untried, isEmpty, reason: 'every command is called once');
+  for (final command in commands) {
+    final answer = await command(calls[command.id]!);
+    if (command.result case final schema?) {
+      expect(schemaProblems(answer, schema), isEmpty, reason: '${command.id} answers what its result says');
+    }
+  }
+}
 
 /// Fails if an agent couldn't use what's on screen: something pressable with no
 /// label, a text field that can't be focused or has no label or hint, or an

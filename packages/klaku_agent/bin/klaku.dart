@@ -13,6 +13,9 @@ and the app started again).
   klaku tree <app>                           what is in its windows
   klaku shot <app> [folder]                  each window as drawn, a PNG
   klaku act <app> <node> <action> [text]     does an action, then shows the tree
+  klaku commands <app>                       what it can do, by name
+  klaku do <app> <command> [json]            does one, with its arguments as a
+                                             JSON object, and prints its answer
   klaku mcp                                  all that, as an MCP server on stdio
 
 <app> is its name, `calculator`, or name.pid where two are running, or
@@ -77,12 +80,23 @@ Future<void> main(List<String> arguments) async {
             stdout.writeln(file.path);
           }
         }
+      case ['commands', final app]:
+        final answer = await AgentClient.ask(app, {'op': 'commands'});
+        stdout.write(options.containsKey('json') ? '${jsonEncode(answer)}\n' : AgentClient.describeCommands(answer));
+      case ['do', final app, final command, ...final rest] when rest.length <= 1:
+        final arguments = rest.isEmpty ? const <String, Object?>{} : jsonDecode(rest.single);
+        if (arguments is! Map<String, Object?>) throw AgentFailure('the arguments are a JSON object, by name');
+        final answer = await AgentClient.ask(app, {'op': 'do', 'command': command, 'args': arguments});
+        stdout.writeln(const JsonEncoder.withIndent('  ').convert(answer['result']));
       case ['mcp']:
-        await serveMcp(stdin, stdout);
+        await serveMcp(stdin, stdout, watch: const Duration(seconds: 2));
       default:
         stderr.write(_usage);
         exitCode = 64;
     }
+  } on FormatException catch (e) {
+    stderr.writeln('klaku: the arguments are not JSON: ${e.message}');
+    exitCode = 64;
   } on AgentFailure catch (e) {
     stderr.writeln('klaku: ${e.message}');
     exitCode = 1;
