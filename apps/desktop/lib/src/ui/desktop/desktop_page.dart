@@ -5,6 +5,7 @@ import 'desktop_view.dart';
 import 'desktop_view_model.dart';
 
 /// The running desktop: the view, given the view model's state and callbacks.
+/// It owns the view model it is given, and disposes it when it goes.
 class DesktopPage extends StatelessWidget {
   const DesktopPage({required this.viewModel, this.content, super.key});
 
@@ -15,8 +16,8 @@ class DesktopPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ViewModelScope.value(
-      value: viewModel,
+    return ViewModelScope(
+      create: () => viewModel,
       builder: (context, vm) => DesktopView(
         state: vm.state,
         content: content,

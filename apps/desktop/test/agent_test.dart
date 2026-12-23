@@ -28,8 +28,8 @@ void main() {
       ),
     );
     await body();
+    // The page disposes the view model it owns.
     await tester.pumpWidget(const SizedBox());
-    vm.dispose();
   }
 
   Iterable<String> identifiers() => agentNodes().map((n) => n['identifier']).whereType<String>();

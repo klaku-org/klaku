@@ -40,6 +40,5 @@ void main() {
     expect(vm.state.windows.singleWhere((w) => w.id == 2).maximized, isTrue);
 
     await tester.pumpWidget(const SizedBox());
-    vm.dispose();
   });
 }

@@ -1,10 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:klaku_app/klaku_app.dart';
+import 'package:klaku_calculator/calculator.dart';
 import 'package:klaku_desktop/src/data/services/environment.dart';
 import 'package:klaku_desktop/src/data/services/hosted_source.dart';
 import 'package:klaku_desktop/src/ui/desktop/desktop_page.dart';
 import 'package:klaku_desktop/src/ui/desktop/desktop_view_model.dart';
+import 'package:klaku_files/files.dart';
 import 'package:klaku_window/klaku_window.dart';
 
 /// An app that counts its presses, and shows the screen size it sees, so a
@@ -116,8 +118,8 @@ void main() {
     }
 
     Future<void> tearDownDesktop(WidgetTester tester) async {
+      // The page disposes the view model it owns.
       await tester.pumpWidget(const SizedBox());
-      vm.dispose();
     }
 
     testWidgets('shows the app, which sees its window as its screen', (tester) async {
@@ -153,5 +155,31 @@ void main() {
       expect(find.text('count 1'), findsOneWidget);
       await tearDownDesktop(tester);
     });
+  });
+
+  testWidgets('every app the web desktop hosts opens from its spec, on the desktop\'s platform', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final platform = KlakuPlatform.memory('desktop', kind: PlatformKind.web);
+    final source = HostedSource(ratio: () => 1);
+    for (final spec in [filesApp, calculatorApp]) {
+      final app = (await tester.runAsync(() => HostedApp.fromSpec(spec, platform)))!;
+      expect(app.appId, spec.appId);
+      source.open(app);
+    }
+    await tester.pumpWidget(
+      KlakuApp(
+        id: 'test',
+        home: DesktopPage(
+          viewModel: DesktopViewModel(DesktopEnvironment(windows: source), ratio: () => 1),
+          content: source.content,
+        ),
+      ),
+    );
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump();
+    expect(find.text('Desktop'), findsWidgets, reason: 'Files opens at its desktop');
+    await tester.pumpWidget(const SizedBox());
   });
 }

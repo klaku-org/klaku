@@ -4,6 +4,8 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
+import 'package:klaku_app/klaku_app.dart';
+import 'package:klaku_ui/klaku_ui.dart';
 import 'package:klaku_window/klaku_window.dart';
 
 import '../../domain/client.dart';
@@ -13,6 +15,23 @@ import 'window_source.dart';
 @immutable
 class HostedApp {
   const HostedApp({required this.appId, required this.title, required this.size, required this.build});
+
+  /// The app [spec] describes, hosted on [host]'s platform made its own
+  /// ([KlakuPlatform.forApp]), at [density]. Its environment is made once,
+  /// and shared by each window it opens in.
+  static Future<HostedApp> fromSpec<E>(KlakuAppSpec<E> spec, KlakuPlatform host, {KDensity? density}) async {
+    final environment = await spec.environment(host.forApp(spec.id, uses: spec.uses));
+    return HostedApp(
+      appId: spec.appId,
+      title: spec.title,
+      size: spec.size ?? const Size(640, 480),
+      build: (window) => spec.app(
+        host.forApp(spec.id, window: window, uses: spec.uses),
+        environment,
+        density: density,
+      ),
+    );
+  }
 
   final String appId;
 
