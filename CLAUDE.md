@@ -31,13 +31,18 @@ callbacks. Each app's `lib/views.dart` exports its views for the
 Widgetbook, and its `test/layering_test.dart` fails one that reaches a view
 model, a page, `data/` or the platform; the Widgetbook's `apps_test.dart`
 fails a view with no story. The steps for a new screen are the
-`new-screen` skill. What differs by platform is the
-app's `Environment` (`lib/src/data/services/environment.dart`), made once
-per platform: Android's and the desktop's in `native_environment.dart`,
-the web demo's in `main_web.dart` or the class itself; Klaku Desktop's,
-the compositor's windows, invented ones, or on the web Klaku's apps
-hosted in its own tree. The calculator has
-no services, so it has no Environment.
+`new-screen` skill. What every app is given by the
+platform it runs on (its file system and folders, the system's
+appearance, Klaku's settings, its window) is `klaku_app`'s
+`KlakuPlatform`, chosen once in `main` by `KlakuPlatform.current`, or
+`KlakuPlatform.memory` in tests and web demos. What only one app needs
+and differs by platform is that app's `Environment`
+(`lib/src/data/services/environment.dart`), made from the platform in
+`native_environment.dart`, by its kind; Klaku Desktop's is the
+compositor's windows, invented ones, or on the web Klaku's apps hosted
+in its own tree, each on the desktop's platform made its own
+(`KlakuPlatform.forApp`). The calculator has no services, so it has no
+Environment.
 
 - `apps/calculator`: **Klaku Calculator**, a sum typed or tapped, worked out
   exactly and kept on a tape.

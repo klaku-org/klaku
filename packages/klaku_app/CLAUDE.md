@@ -1,6 +1,10 @@
 # klaku_app
 
-**`KlakuApp`**, every app's root: the design
+**`KlakuPlatform`**, what every app is given by the platform it runs on
+(`lib/src/platform.dart`, chosen in `platform_io.dart` or
+`platform_none.dart`; its Android half is the plugin, through the calls
+Pigeon generates from `pigeons/klaku_host.dart`). **`KlakuApp`**, every
+app's root: the design
 system's `KApp`, open to agents by its `id`, in the system's accent and
 contrast (the XDG portal over D-Bus on Linux, the palette on Android, by
 its plugin), and as Klaku's own settings say (`KlakuSettings`, in
