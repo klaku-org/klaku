@@ -1,0 +1,6 @@
+# The slow test makes a whole app in a worktree; run it with
+# `flutter test --tags slow`.
+tags:
+  slow:
+    skip: "makes a whole app; run with --tags slow"
+  new_app:

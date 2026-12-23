@@ -83,6 +83,7 @@ Environment.
   on it, and do its commands.
 - `site`: **klaku.org**, built with 11ty, and the apps' web demos.
 
-Skills in `.claude/skills`: `new-screen` (a screen, or a state of one),
+Skills in `.claude/skills`: `new-app` (an app, made by
+`tool/new_app.dart`), `new-screen` (a screen, or a state of one),
 `golden-review` (goldens written again after a change in look, and looked
 at), `phone-deploy` (the apps built and put on the phone, its data kept).
