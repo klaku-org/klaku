@@ -36,11 +36,11 @@ class KeyboardService : InputMethodService() {
 
     override fun onCreate() {
         super.onCreate()
+        moveOldFiles(this)
         engine = FlutterEngine(this)
         engine.dartExecutor.executeDartEntrypoint(
             DartExecutor.DartEntrypoint(FlutterInjector.instance().flutterLoader().findAppBundlePath(), "keyboardMain"),
         )
-        MethodChannel(engine.dartExecutor.binaryMessenger, "org.klaku.keyboard/dir").setMethodCallHandler { _, result -> result.success(filesDir.path) }
         channel = MethodChannel(engine.dartExecutor.binaryMessenger, "org.klaku.keyboard/input")
         channel.setMethodCallHandler { call, result ->
             when (call.method) {

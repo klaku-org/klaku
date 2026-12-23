@@ -32,6 +32,12 @@
 
 ## Later
 
+- **Delete `moveOldFiles`** (`android/.../OldFiles.kt`) after the release
+  that brings it, once the phones that ran the keyboard before it have
+  started it once. Not yet tried on a phone with learned words: install
+  an older build, learn a word, install this one, and check the word is
+  still suggested and `files/config/klaku/keyboard/words.json` holds it.
+
 - The next word suggested.
 - Gesture typing.
 - More languages; the layouts are data (`domain/layout.dart`).

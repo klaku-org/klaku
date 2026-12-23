@@ -2,6 +2,7 @@ package org.klaku.keyboard
 
 import android.content.ComponentName
 import android.content.Intent
+import android.os.Bundle
 import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
 import io.flutter.embedding.android.FlutterActivity
@@ -13,11 +14,13 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private var setup: MethodChannel? = null
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        moveOldFiles(this)
+        super.onCreate(savedInstanceState)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        // Where the keyboard keeps the words it learns: the same folder as
-        // KeyboardService's.
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "org.klaku.keyboard/dir").setMethodCallHandler { _, result -> result.success(filesDir.path) }
         setup = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "org.klaku.keyboard/setup").apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
