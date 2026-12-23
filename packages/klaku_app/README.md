@@ -31,8 +31,8 @@ Klaku app has that the design system does not do itself.
   a change to the file as it is then; `AskForAccess`, a screen asking for an access
   until the system gives it, checked again as the app resumes.
 
-Nothing is read under `flutter test`; a test gives `KlakuApp` an
-`AppearanceSource` of its own. `test/app_test.dart` reads a portal over a
+Nothing is read under `flutter test`; a test gives `KlakuApp` a
+`KlakuPlatform.memory` with an `AppearanceSource` or settings of its own. `test/app_test.dart` reads a portal over a
 real bus, in process.
 
 The plugin still applies the Kotlin Gradle plugin, as the apps do

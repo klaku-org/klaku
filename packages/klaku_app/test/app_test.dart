@@ -57,7 +57,7 @@ void main() {
       KlakuApp(
         id: 'test',
         themeMode: KThemeMode.light,
-        appearance: system,
+        platform: KlakuPlatform.memory('test', appearance: system),
         home: Builder(
           builder: (context) {
             theme = KlakuTheme.of(context);
@@ -82,7 +82,7 @@ void main() {
       KlakuApp(
         id: 'test',
         accent: const Color(0xFF2E7D32),
-        appearance: system,
+        platform: KlakuPlatform.memory('test', appearance: system),
         home: Builder(
           builder: (context) {
             theme = KlakuTheme.of(context);
@@ -154,7 +154,7 @@ void main() {
     await tester.pumpWidget(
       KlakuApp(
         id: 'test',
-        settings: settings,
+        platform: KlakuPlatform.memory('test', settings: settings),
         home: Builder(
           builder: (context) {
             transparency = KTransparency.of(context);

@@ -33,8 +33,6 @@ class KlakuApp extends StatefulWidget {
     this.localizationsDelegates,
     this.supportedLocales = KLocalizations.supportedLocales,
     this.platform,
-    this.appearance,
-    this.settings,
     super.key,
   });
 
@@ -76,18 +74,10 @@ class KlakuApp extends StatefulWidget {
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
   final Iterable<Locale> supportedLocales;
 
-  /// The platform the app was given, whose appearance and settings it
-  /// follows. Without one, it follows [appearance] and [settings], or the
-  /// platform's own.
+  /// The platform the app was given, whose appearance, settings and window it
+  /// follows. Without one, it follows the platform's own sources, which under
+  /// `flutter test` report nothing and keep the settings in memory.
   final KlakuPlatform? platform;
-
-  /// Where the system appearance comes from. Defaults to the platform; tests
-  /// can provide their own.
-  final AppearanceSource? appearance;
-
-  /// Where Klaku's own settings ([KlakuSettings]) come from. Defaults to the
-  /// platform; tests can provide their own.
-  final SettingsSource? settings;
 
   @override
   State<KlakuApp> createState() => _KlakuAppState();
@@ -115,26 +105,22 @@ class _KlakuAppState extends State<KlakuApp> {
   @override
   void didUpdateWidget(KlakuApp oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.platform != widget.platform || oldWidget.appearance != widget.appearance) {
+    if (oldWidget.platform != widget.platform) {
       _watching?.cancel();
       _watch();
-    }
-    if (oldWidget.platform != widget.platform || oldWidget.settings != widget.settings) {
       _following?.cancel();
       _follow();
     }
   }
 
   void _watch() {
-    _watching = (widget.platform?.appearance ?? widget.appearance ?? AppearanceSource.platform()).watch().listen((
-      system,
-    ) {
+    _watching = (widget.platform?.appearance ?? AppearanceSource.platform()).watch().listen((system) {
       if (mounted && system != _system) setState(() => _system = system);
     });
   }
 
   void _follow() {
-    _following = (widget.platform?.settings ?? widget.settings ?? SettingsSource.platform()).watch().listen((settings) {
+    _following = (widget.platform?.settings ?? SettingsSource.platform()).watch().listen((settings) {
       if (mounted && settings != _settings) setState(() => _settings = settings);
     });
   }
