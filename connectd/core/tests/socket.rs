@@ -157,6 +157,8 @@ struct SocketWorld {
     answer: Option<Option<Value>>,
     /// The bytes heard back over a stream.
     heard: Option<Vec<u8>>,
+    /// A client left watching the devices.
+    watcher: Option<Client>,
 }
 
 impl SocketWorld {
@@ -226,6 +228,39 @@ async fn clients_pair(world: &mut SocketWorld) {
     let mut second = world.second().client("connect").await;
     second
         .call("pair", json!({ "ticket": invitation["ticket"] }))
+        .await;
+}
+
+#[given("a client of the second is watching the devices, which show the first online")]
+async fn second_client_watches(world: &mut SocketWorld) {
+    let wanted = world.first().device.id().to_string();
+    let mut client = world.second().client("connect").await;
+    client.call("watch_devices", json!({})).await;
+    client
+        .event(|event| {
+            event["devices"].as_array().is_some_and(|devices| {
+                devices
+                    .iter()
+                    .any(|device| device["id"] == wanted && device["online"] == true)
+            })
+        })
+        .await;
+    world.watcher = Some(client);
+}
+
+#[when("a client of the first forgets the second")]
+async fn first_client_forgets_second(world: &mut SocketWorld) {
+    let second = world.second().device.id().to_string();
+    let mut client = world.first().client("connect").await;
+    world.answer = Some(Some(client.call("forget", json!({ "device": second })).await));
+}
+
+#[then("the client of the second hears that the first forgot it")]
+async fn second_client_hears(world: &mut SocketWorld) {
+    let wanted = world.first().device.id().to_string();
+    let watcher = world.watcher.as_mut().expect("a client is watching");
+    watcher
+        .event(|event| event["event"] == "forgotten" && event["device"]["id"] == wanted)
         .await;
 }
 

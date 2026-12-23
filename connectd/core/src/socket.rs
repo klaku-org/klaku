@@ -6,9 +6,10 @@
 //! - `{"control": {"app": "files"}}`: requests and events, a JSON object a
 //!   line each way. A request is `{"id": 1, "call": "invite", ...}`, and its
 //!   answer `{"id": 1, "ok": ...}` or `{"id": 1, "error": "..."}`. Events
-//!   are `{"event": "devices", "devices": [...]}`, after `watch_devices`,
-//!   and `{"event": "incoming", "protocol": "echo/1", "device": "...",
-//!   "stream": "..."}`, after `listen`.
+//!   are `{"event": "devices", "devices": [...]}` and `{"event":
+//!   "forgotten", "device": {...}}`, a device that forgot this one, after
+//!   `watch_devices`, and `{"event": "incoming", "protocol": "echo/1",
+//!   "device": "...", "stream": "..."}`, after `listen`.
 //! - `{"open": {"app": "files", "device": "...", "protocol": "echo/1"}}`:
 //!   a stream to that app's protocol on a paired device.
 //! - `{"claim": {"stream": "..."}}`: an incoming stream an event announced.
@@ -17,8 +18,8 @@
 //! `{"error": "..."}`, and after that carries only the stream's bytes, so
 //! one connection is one stream and nothing needs multiplexing. The calls
 //! are `device`, `set_name` (`name`), `watch_devices`, `invite`
-//! (`seconds`, optional), `pair` (`ticket`), `ping` (`device`) and
-//! `listen` (`protocol`).
+//! (`seconds`, optional), `pair` (`ticket`), `ping` (`device`), `forget`
+//! (`device`) and `listen` (`protocol`).
 
 use std::collections::HashMap;
 use std::io;
@@ -153,6 +154,7 @@ enum Call {
     Invite { seconds: Option<u64> },
     Pair { ticket: String },
     Ping { device: String },
+    Forget { device: String },
     Listen { protocol: String },
 }
 
@@ -274,6 +276,16 @@ async fn control(
                         }
                     }
                 });
+                let mut forgotten = service.forgotten();
+                let events = lines.clone();
+                tasks.spawn(async move {
+                    while let Some(device) = forgotten.next().await {
+                        let event = json!({ "event": "forgotten", "device": device_json(&device) });
+                        if events.send(event).is_err() {
+                            return;
+                        }
+                    }
+                });
                 lines.send(json!({ "id": id, "ok": null })).ok();
             }
             Call::Listen { protocol } => {
@@ -352,6 +364,10 @@ async fn respond(service: &Service, call: Call) -> Result<Value, String> {
                     Way::Relayed => "relayed",
                 },
             }))
+        }
+        Call::Forget { device } => {
+            service.forget(parse_device(&device)?).map_err(failed)?;
+            Ok(Value::Null)
         }
         Call::WatchDevices | Call::Listen { .. } => unreachable!("answered by control"),
     }

@@ -19,7 +19,9 @@ for each stream, its wire format in the module's doc comment.
 - `pairing.rs`: invitations, each a ticket with a one-time secret that
   expires, on `klaku/pair/1`.
 - `presence.rs`: a connection held open to each paired device, on
-  `klaku/presence/1`, which is what "online" means.
+  `klaku/presence/1`, which is what "online" means, and how a
+  device learns it has been forgotten: told "not paired" by one it is
+  paired with.
 - `ping.rs`: a timed echo to a paired device, on `klaku/ping/1`.
 - `streams.rs`: streams between apps on paired devices, all on
   `klaku/stream/1`, each opening with a header naming its app and
@@ -29,7 +31,7 @@ for each stream, its wire format in the module's doc comment.
 `daemon` is the `klaku-connect` binary: `serve` runs the service on the
 desktop, its socket in `$XDG_RUNTIME_DIR/klaku/connect` and its state in
 `$XDG_DATA_HOME/klaku/connect`, and `whoami`, `name`, `invite`, `pair`,
-`devices` and `ping` use a running one through its socket, as an app
+`devices`, `ping` and `forget` use a running one through its socket, as an app
 would. `daemon/klaku-connect.service` is its systemd user unit. Two on
 one machine, for trying pairing by hand: `cargo run -- --socket a.sock
 serve --state a`, and the same with `b`, then the commands with the

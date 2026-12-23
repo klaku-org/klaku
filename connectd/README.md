@@ -68,3 +68,17 @@ Each with its reason; changing one is a decision too, recorded here.
 - **A ticket is Klaku's own format**, postcard in upper-case base32
   without padding, which fits a QR code's alphanumeric mode. Whether it
   should be Iroh's own format is open in `todo.md`.
+- **Forgetting keeps nothing of the device.** It is deleted, so it is a
+  stranger again, and pairing with it afresh takes a new invitation as for
+  any device; there is no list of devices refused. Its connections are
+  closed saying "not paired", and a device told that by one it is paired
+  with takes it as being forgotten and forgets that one in turn, at once
+  if it is online and when it next dials if not. So neither keeps a
+  pairing the other has dropped, and nothing about forgetting needs a
+  protocol of its own. A device that loses its pairings but keeps its key
+  is forgotten by its peers the same way, which costs only pairing again.
+- **A pairing settles before either side keeps in touch.** The dialling
+  device writes the other down before saying it is done, and the device
+  that answered starts keeping in touch only once it hears that, so
+  neither dials a device that has not yet written it down and is refused
+  as a stranger.

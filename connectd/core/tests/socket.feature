@@ -31,3 +31,9 @@ Feature: The service's socket
     Given a device serving its socket to nobody
     When a client asks which device it is
     Then the connection is closed without an answer
+
+  Scenario: A client forgets a device, and the other device's client hears it
+    Given two paired devices serving their sockets
+    And a client of the second is watching the devices, which show the first online
+    When a client of the first forgets the second
+    Then the client of the second hears that the first forgot it

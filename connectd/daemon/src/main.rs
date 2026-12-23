@@ -57,6 +57,9 @@ enum Command {
     },
     /// Pings a paired device, named by its name or the start of its id.
     Ping { device: String },
+    /// Forgets a paired device, named by its name or the start of its id;
+    /// it forgets this one too. Pairing again takes a new invitation.
+    Forget { device: String },
 }
 
 #[tokio::main]
@@ -155,6 +158,11 @@ async fn run(socket: &Path, command: Command) -> Result<(), String> {
                 ping["round_trip_ms"].as_f64().unwrap_or(0.0),
                 ping["path"].as_str().unwrap_or("")
             );
+        }
+        Command::Forget { device } => {
+            let id = find(&mut client, &device).await?;
+            client.call("forget", json!({ "device": id })).await?;
+            println!("forgot {device}");
         }
     }
     Ok(())

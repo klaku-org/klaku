@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -7,7 +8,7 @@ use futures::stream::{self, BoxStream, StreamExt};
 use iroh::endpoint::Connection;
 use iroh::protocol::{AcceptError, ProtocolHandler, Router};
 use iroh::{Endpoint, EndpointAddr, SecretKey};
-use tokio::sync::{mpsc, watch};
+use tokio::sync::{broadcast, mpsc, watch};
 use tokio::task::JoinHandle;
 
 use crate::pairing::{self, Introduction, Invitations};
@@ -39,6 +40,10 @@ pub struct Service {
     keeping_in_touch: Arc<KeepingInTouch>,
     /// Starts keeping in touch with each device as it is paired with.
     pairing_watch: JoinHandle<()>,
+    /// Forgets each device that has forgotten this one.
+    forgetting: JoinHandle<()>,
+    /// The devices that have forgotten this one, as each does.
+    forgotten: broadcast::Sender<Device>,
     /// Listening, and handing each connection to whatever claims its
     /// protocol. Held so it lives as long as the service.
     router: Router,
@@ -67,7 +72,10 @@ impl Service {
             .await
             .map_err(|error| Error::NotListening(error.to_string()))?;
         let (changed, _) = watch::channel(());
-        let presence = Presence::new(changed.clone());
+        let (forgot_us, forgetters) = mpsc::unbounded_channel();
+        let (forgotten, _) = broadcast::channel(16);
+        let presence = Presence::new(changed.clone(), forgot_us);
+        let settling = Arc::new(Mutex::new(HashSet::new()));
         let invitations = Arc::new(Invitations::default());
         let listeners = Arc::new(Listeners::default());
         let keeping_in_touch = Arc::new(KeepingInTouch::new(
@@ -82,6 +90,7 @@ impl Service {
                     invitations: Arc::clone(&invitations),
                     endpoint: endpoint.clone(),
                     changed: changed.clone(),
+                    settling: Arc::clone(&settling),
                 },
             )
             .accept(
@@ -108,7 +117,16 @@ impl Service {
         let pairing_watch = tokio::spawn(keep_in_touch_with_everyone(
             Arc::clone(&store),
             Arc::clone(&keeping_in_touch),
+            settling,
             changed.subscribe(),
+        ));
+        let forgetting = tokio::spawn(forget_whoever_forgets_us(
+            Arc::clone(&store),
+            Arc::clone(&keeping_in_touch),
+            Arc::clone(&presence),
+            changed.clone(),
+            forgotten.clone(),
+            forgetters,
         ));
         Ok(Service {
             key,
@@ -121,6 +139,8 @@ impl Service {
             listeners,
             keeping_in_touch,
             pairing_watch,
+            forgetting,
+            forgotten,
             router,
         })
     }
@@ -204,10 +224,38 @@ impl Service {
     /// itself arrives on [`Service::devices`].
     pub async fn pair(&self, ticket: Ticket) -> Result<()> {
         let about = introduction(&self.store, &self.endpoint)?;
-        let met = pairing::dial(&self.endpoint, &ticket, about).await?;
-        remember(&self.store, &met)?;
+        pairing::dial(&self.endpoint, &ticket, about, |met| remember(&self.store, met)).await?;
         self.changed.send_replace(());
         Ok(())
+    }
+
+    /// Forgets `device`: stops keeping in touch with it, and closes every
+    /// connection to it saying this device has not paired with it, which
+    /// it takes as being forgotten. A device offline now hears the same
+    /// when it next dials. Pairing with it again takes a new invitation.
+    pub fn forget(&self, device: DeviceId) -> Result<()> {
+        locked(&self.store)
+            .forget(device)?
+            .ok_or(Error::UnknownDevice(device))?;
+        self.keeping_in_touch.stop(device);
+        self.presence.close(device);
+        self.changed.send_replace(());
+        Ok(())
+    }
+
+    /// Each device that forgets this one, as it was known, once this
+    /// device has forgotten it too.
+    pub fn forgotten(&self) -> BoxStream<'static, Device> {
+        stream::unfold(self.forgotten.subscribe(), |mut forgotten| async move {
+            loop {
+                match forgotten.recv().await {
+                    Ok(device) => return Some((device, forgotten)),
+                    Err(broadcast::error::RecvError::Lagged(_)) => continue,
+                    Err(broadcast::error::RecvError::Closed) => return None,
+                }
+            }
+        })
+        .boxed()
     }
 
     /// Pings a paired device, and says how long the answer took and the
@@ -236,7 +284,8 @@ impl Service {
     /// Stops listening and keeping in touch.
     pub async fn close(&self) {
         self.pairing_watch.abort();
-        self.keeping_in_touch.stop();
+        self.forgetting.abort();
+        self.keeping_in_touch.stop_all();
         self.router.shutdown().await.ok();
         self.endpoint.close().await;
     }
@@ -249,6 +298,8 @@ struct Pairings {
     invitations: Arc<Invitations>,
     endpoint: Endpoint,
     changed: watch::Sender<()>,
+    /// The devices being paired with now, not yet kept in touch with.
+    settling: Arc<Mutex<HashSet<DeviceId>>>,
 }
 
 impl std::fmt::Debug for Pairings {
@@ -259,29 +310,41 @@ impl std::fmt::Debug for Pairings {
 
 impl ProtocolHandler for Pairings {
     async fn accept(&self, connection: Connection) -> std::result::Result<(), AcceptError> {
+        // The device is kept in touch with only once the pairing has
+        // finished, which is once it has written this one down: dialled any
+        // sooner, it would refuse this device as a stranger, and that reads
+        // as having been forgotten.
+        let mut met_id = None;
         let about = || introduction(&self.store, &self.endpoint);
         let remembered = |met: &pairing::Met| {
-            remember(&self.store, met)?;
-            self.changed.send_replace(());
-            Ok(())
+            met_id = Some(met.id);
+            locked_set(&self.settling).insert(met.id);
+            remember(&self.store, met)
         };
-        pairing::serve(connection, &self.invitations, about, remembered)
-            .await
-            .map_err(AcceptError::from_err)?;
+        let served = pairing::serve(connection, &self.invitations, about, remembered).await;
+        if let Some(id) = met_id {
+            locked_set(&self.settling).remove(&id);
+            self.changed.send_replace(());
+        }
+        served.map_err(AcceptError::from_err)?;
         Ok(())
     }
 }
 
-/// Keeps in touch with every paired device, starting with each as it is
-/// paired with, until aborted.
+/// Keeps in touch with every paired device, starting with each as its
+/// pairing finishes, until aborted.
 async fn keep_in_touch_with_everyone(
     store: Arc<Mutex<Store>>,
     keeping_in_touch: Arc<KeepingInTouch>,
+    settling: Arc<Mutex<HashSet<DeviceId>>>,
     mut changes: watch::Receiver<()>,
 ) {
     loop {
         let devices = locked(&store).devices().unwrap_or_default();
         for device in devices {
+            if locked_set(&settling).contains(&device.id) {
+                continue;
+            }
             if let Ok(Some(address)) = address_of(&store, device.id) {
                 keeping_in_touch.start(device.id, address);
             }
@@ -289,6 +352,27 @@ async fn keep_in_touch_with_everyone(
         if changes.changed().await.is_err() {
             return;
         }
+    }
+}
+
+/// Forgets each device that says it has forgotten this one, and tells
+/// whoever is watching, until aborted.
+async fn forget_whoever_forgets_us(
+    store: Arc<Mutex<Store>>,
+    keeping_in_touch: Arc<KeepingInTouch>,
+    presence: Arc<Presence>,
+    changed: watch::Sender<()>,
+    forgotten: broadcast::Sender<Device>,
+    mut forgetters: mpsc::UnboundedReceiver<DeviceId>,
+) {
+    while let Some(id) = forgetters.recv().await {
+        let Ok(Some(device)) = locked(&store).forget(id) else {
+            continue;
+        };
+        keeping_in_touch.stop(id);
+        presence.close(id);
+        changed.send_replace(());
+        forgotten.send(device).ok();
     }
 }
 
@@ -325,6 +409,10 @@ fn address_of(store: &Mutex<Store>, device: DeviceId) -> Result<Option<EndpointA
 
 fn locked(store: &Mutex<Store>) -> std::sync::MutexGuard<'_, Store> {
     store.lock().expect("the store is not poisoned")
+}
+
+fn locked_set(set: &Mutex<HashSet<DeviceId>>) -> std::sync::MutexGuard<'_, HashSet<DeviceId>> {
+    set.lock().expect("the settling devices are not poisoned")
 }
 
 impl std::fmt::Debug for Service {

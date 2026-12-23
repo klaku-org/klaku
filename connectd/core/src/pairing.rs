@@ -132,8 +132,19 @@ fn invitation(ticket: &Ticket) -> Result<Invitation> {
 }
 
 /// Pairs with the device `ticket` came from, saying `about` this one and
-/// learning what that one says about itself.
-pub async fn dial(endpoint: &Endpoint, ticket: &Ticket, about: Introduction) -> Result<Met> {
+/// learning what that one says about itself, and returns it once it has
+/// been passed to `remember`.
+///
+/// The device is remembered before this one says it is done, which is
+/// what the other device waits for before it starts keeping in touch: by
+/// then it is already known here, so its first connection is not refused
+/// as a stranger's, which would read as this device having forgotten it.
+pub async fn dial(
+    endpoint: &Endpoint,
+    ticket: &Ticket,
+    about: Introduction,
+    remember: impl FnOnce(&Met) -> Result<()>,
+) -> Result<Met> {
     let Invitation { address, secret } = invitation(ticket)?;
     let wanted = DeviceId::from(address.id);
     let connection = endpoint
@@ -156,15 +167,17 @@ pub async fn dial(endpoint: &Endpoint, ticket: &Ticket, about: Introduction) -> 
         Ok(theirs) => theirs,
         Err(error) => return Err(refused(&connection).unwrap_or(error)),
     };
+    let met = Met {
+        id: connection.remote_id().into(),
+        name: theirs.name,
+        address: theirs.address,
+    };
+    remember(&met)?;
     // The dialling side says when it is done. The other is waiting on
     // exactly this, and closing before it has read would lose what it was
     // just sent.
     connection.close(DONE, b"paired");
-    Ok(Met {
-        id: connection.remote_id().into(),
-        name: theirs.name,
-        address: theirs.address,
-    })
+    Ok(met)
 }
 
 /// Answers a device pairing with this one, saying `about` this one, if it
@@ -173,7 +186,9 @@ pub async fn dial(endpoint: &Endpoint, ticket: &Ticket, about: Introduction) -> 
 ///
 /// The device is remembered before this one answers, so by the time the
 /// other device has finished pairing, it is already known here: anything it
-/// sends straight after is not taken for a stranger's.
+/// sends straight after is not taken for a stranger's. It returns once the
+/// other device has said it is done, by which time that device has written
+/// this one down too.
 ///
 /// Refuses before reading anything when no invitation is open, so a device
 /// that is not being paired with does no work for a stranger.

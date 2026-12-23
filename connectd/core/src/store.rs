@@ -100,6 +100,25 @@ impl Store {
         Ok(())
     }
 
+    /// Forgets `device`, returning it as it was known, or nothing if this
+    /// device had not paired with it.
+    ///
+    /// Nothing about it is kept: a device forgotten is a stranger again,
+    /// and pairing with it afresh is as for any other.
+    pub fn forget(&mut self, device: DeviceId) -> Result<Option<Device>> {
+        use schema::devices::dsl::{devices, id};
+
+        let row: Option<Row> = devices
+            .filter(id.eq(device.0.to_vec()))
+            .first(&mut self.connection)
+            .optional()
+            .map_err(unreadable)?;
+        diesel::delete(devices.filter(id.eq(device.0.to_vec())))
+            .execute(&mut self.connection)
+            .map_err(unreadable)?;
+        Ok(row.and_then(Row::into_device))
+    }
+
     /// Where `device` was last known to be, or nothing if this device has
     /// not paired with it.
     pub fn address_of(&mut self, device: DeviceId) -> Result<Option<Vec<u8>>> {

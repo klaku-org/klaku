@@ -14,10 +14,18 @@
   mode. Iroh's `EndpointTicket` is lower case with a kind prefix, so any
   Iroh tool reads it, but a change in Klaku's shape then breaks silently
   instead of failing to parse.
-- **What removing a device promises.** Refusing its connections holds
-  only while every device honours it; rotating whatever it was given
-  (later, a share's namespace) is enforced by the data but costs sending
-  everything again. A person should be told which one they got.
+- **What forgetting promises once there is data to share.** Forgetting
+  refuses the device's connections (`README.md`, "Decisions"), which holds
+  only while every device honours it. Once there are shares, rotating
+  whatever it was given (a share's namespace) is enforced by the data but
+  costs sending everything again. A person should be told which one they
+  got.
+- **Whether a new pairing settles over a relay.** The device that answers
+  a pairing keeps in touch only once the other has written it down, since
+  a dial any sooner would be refused and read as being forgotten. On one
+  machine the gap is too short for that to happen, so
+  `core/tests/forgetting.feature` cannot show the guard is needed; it is
+  still to try between two networks.
 - **How often an unreachable device is dialled.** Each paired device is
   dialled again after a pause that doubles up to a minute
   (`core/src/presence.rs`). That is a cost in battery on a phone with
@@ -35,7 +43,7 @@
   refused each handshake with "authentication failed", on LTE and on the
   same Wi-Fi alike, and the phone reported the desktop as unreachable.
   The same refusals kept arriving with no pairing under way. Clearing
-  the app's data fixed it, which also lost whatever caused it. Nothing
-  can remove a paired device yet, so clearing data was the only way to
-  drop the stale one. On one network the two then reached each other
+  the app's data fixed it, which also lost whatever caused it; nothing
+  could remove a paired device then, so clearing data was the only way
+  to drop the stale one. On one network the two then reached each other
   directly, at 12 to 40 ms.

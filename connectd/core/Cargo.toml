@@ -45,6 +45,10 @@ name = "presence"
 harness = false
 
 [[test]]
+name = "forgetting"
+harness = false
+
+[[test]]
 name = "ping"
 harness = false
 
