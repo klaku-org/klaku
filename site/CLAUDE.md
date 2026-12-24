@@ -4,9 +4,12 @@
 are markdown in `site/src`, set in `src/_includes/page.njk` (a title
 and a column of words) inside `base.njk` (the header and footer); the
 home page (`index.njk`) and the apps' list (`apps.njk`) are laid out
-in HTML of their own. `src/img/` holds screenshots of the apps, taken
-from their web builds in a browser, light and dark, at twice the size
-shown; take them again when how the apps look changes. From
+in HTML of their own. `src/img/` holds screenshots of the apps, light
+and dark, at twice the size shown, which `npm run screenshots`
+(`scripts/screenshots.mjs`) takes again from the apps' web builds,
+pressing what it needs by name in their accessibility tree; run it when
+how the apps look changes, and change its scenes when what they press
+is renamed. From
 `site`: `npm install` once, `npm start` to serve with reload, `npm run
 build` into `_site/`. Links to the web client go to web.klaku.org in a
 build, and to `klaku dev web`'s `localhost:8090` (or `KLAKU_WEB_PORT`)

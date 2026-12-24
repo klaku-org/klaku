@@ -230,6 +230,11 @@
             # FLUTTER_ENGINE, which the flutter tool takes as an engine to
             # build with).
             KLAKU_FLUTTER_ENGINE = "${flutterEngine}";
+            # The browser site/scripts/screenshots.mjs drives, built for
+            # this nixpkgs' Playwright, whose version site/package.json pins
+            # playwright-core to.
+            PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers}";
+            PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "true";
           } // {
             # The checks before a commit, in .githooks; blame past the formatting.
             shellHook = ''
