@@ -80,8 +80,6 @@ Future<void> main(List<String> arguments) async {
     final file = File('${folder.path}/$extra');
     if (file.existsSync()) file.deleteSync();
   }
-  // gen-l10n makes no folder for its list of what is untranslated.
-  Directory('${folder.path}/build').createSync(recursive: true);
   final gen = await Process.run('flutter', ['gen-l10n'], workingDirectory: folder.path);
   stderr.write(gen.stderr);
 }
@@ -243,7 +241,6 @@ output-localization-file: ${id}_strings.dart
 output-class: ${cls}Strings
 nullable-getter: true
 format: true
-untranslated-messages-file: build/untranslated.json
 preferred-supported-locales: [en]
 ''';
 

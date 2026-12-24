@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -16,13 +15,17 @@ void testStrings() {
       for (final file in generated.listSync().whereType<File>()) file.path: file.readAsStringSync(),
     };
     final before = files();
-    // The generator writes its list of what is untranslated, but makes no
-    // folder for it, as a fresh checkout has none.
-    File(option('untranslated-messages-file')).parent.createSync(recursive: true);
     final run = await Process.run('flutter', ['gen-l10n']);
     expect(run.exitCode, 0, reason: '${run.stdout}${run.stderr}');
     expect(files(), before, reason: 'the generated words were stale; they are now current, to check in');
-    final untranslated = jsonDecode(File(option('untranslated-messages-file')).readAsStringSync());
-    expect(untranslated, isEmpty, reason: 'a message with no translation');
+    // The generator counts the messages each language lacks in what it
+    // prints. A file listing them is left out of l10n.yaml, as `flutter
+    // build` generates the words too and would fail to write it into a
+    // build folder a fresh checkout has none of.
+    expect(
+      run.stdout,
+      isNot(contains('untranslated message')),
+      reason: 'a message with no translation:\n${run.stdout}',
+    );
   });
 }

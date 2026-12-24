@@ -9,5 +9,4 @@ output-localization-file: keyboard_strings.dart
 output-class: KeyboardStrings
 nullable-getter: true
 format: true
-untranslated-messages-file: build/untranslated.json
 preferred-supported-locales: [en]

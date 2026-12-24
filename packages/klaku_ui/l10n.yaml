@@ -11,4 +11,3 @@ nullable-getter: true
 format: true
 # English first: the language an app falls back to.
 preferred-supported-locales: [en]
-untranslated-messages-file: build/untranslated.json

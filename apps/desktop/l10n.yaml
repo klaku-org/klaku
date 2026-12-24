@@ -9,5 +9,4 @@ output-localization-file: desktop_strings.dart
 output-class: DesktopStrings
 nullable-getter: true
 format: true
-untranslated-messages-file: build/untranslated.json
 preferred-supported-locales: [en]

@@ -9,5 +9,4 @@ output-localization-file: files_strings.dart
 output-class: FilesStrings
 nullable-getter: true
 format: true
-untranslated-messages-file: build/untranslated.json
 preferred-supported-locales: [en]
