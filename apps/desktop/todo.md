@@ -56,16 +56,25 @@ Dart heap is the JIT's.
 
 ## On the web
 
-The desktop in a page (`main_web.dart`) hosts Files and Calculator.
+The desktop in a page (`main_web.dart`) hosts Files and Calculator, at
+web.klaku.org.
 
 - **A way to open an app** once its window is closed; the launcher above,
   on the web too.
 - **The page's title** is the last hosted app's: each app's `WidgetsApp`
   sets it. The desktop's should win.
 - **Placement.** A new window opens where `Desk` puts it, over the last.
-- **A page on klaku.org** for it, once it is to be shown.
-- **Keeping work** in the browser's storage, if it is to be more than a
-  demo.
+- **A link from klaku.org** to it, once it is to be shown.
+- **Keeping work** in the browser's storage: the platform's file system
+  loaded from IndexedDB or OPFS when the page opens and written back as it
+  changes, which config and settings live on too, with
+  `navigator.storage.persist()` asked for so the browser keeps it. The
+  demos on klaku.org stay in memory.
+- **Files in and out**: uploading, downloading, and files dropped onto
+  Files from the system.
+- **Installing it**: a manifest and a service worker, so it opens in a
+  window of its own and works offline; it is built with
+  `--pwa-strategy=none` until then.
 
 ## Nix
 

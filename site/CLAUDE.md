@@ -8,7 +8,8 @@ build` into `_site/`; `npm run demo` first builds the apps' web demos into
 `src/api/<package>/` (neither kept in git). Netlify builds both, from
 `netlify.toml` at the root, with Flutter from `plugins/flutter`: the
 flake's release, pinned in its `manifest.yml` too, so a Flutter update
-changes both.
+changes both. web.klaku.org (`apps/desktop/netlify.toml`) builds with the
+same plugin.
 
 The site is written for people who use the apps, not for developers.
 Klaku makes apps that are well designed, work on desktop and phone with
