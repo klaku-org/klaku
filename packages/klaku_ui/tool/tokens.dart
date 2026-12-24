@@ -1,6 +1,8 @@
 // Writes Klaku's tokens out of the design system, for what is not Flutter:
 // `tokens/*.tokens.json` (Design Tokens, DTCG 2025.10) for a design tool,
-// and klaku.org's `site/src/css/tokens.css`. Run from packages/klaku_ui:
+// and the same CSS for klaku.org (`site/src/css/tokens.css`) and for the
+// page the web desktop loads in (`apps/desktop/web/tokens.css`). Run from
+// packages/klaku_ui:
 //
 //     dart run tool/tokens.dart
 //
@@ -9,11 +11,16 @@ import 'dart:io';
 
 import 'package:klaku_ui/src/tokens/export.dart';
 
+/// Where the CSS tokens are written, from packages/klaku_ui.
+const cssTokenFiles = ['../../site/src/css/tokens.css', '../../apps/desktop/web/tokens.css'];
+
 void main() {
   Directory('tokens').createSync();
   for (final MapEntry(key: name, value: json) in designTokenFiles().entries) {
     File('tokens/$name').writeAsStringSync(json);
   }
-  File('../../site/src/css/tokens.css').writeAsStringSync(cssTokens());
-  stdout.writeln('Wrote tokens/ and site/src/css/tokens.css.');
+  for (final path in cssTokenFiles) {
+    File(path).writeAsStringSync(cssTokens());
+  }
+  stdout.writeln('Wrote tokens/, ${cssTokenFiles.join(' and ')}.');
 }
