@@ -1,5 +1,5 @@
 ---
-layout: base.njk
+layout: page.njk
 title: Privacy
 description: Klaku apps collect nothing. What you make stays on your device.
 permalink: /privacy/

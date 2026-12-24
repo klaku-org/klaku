@@ -1,6 +1,6 @@
 ---
-layout: base.njk
-title: Klaku Files
+layout: page.njk
+title: Files
 description: Your files, as tiles or a list. Your desktop is a folder.
 ---
 

@@ -1,0 +1,22 @@
+---
+layout: base.njk
+title: Apps
+description: Calculator, Files, Keyboard, Connect and Desktop.
+permalink: /apps/
+---
+<div class="wrap page-title">
+  <h1>Apps</h1>
+</div>
+<div class="wrap">
+  <ul class="app-list">
+    {%- for app in [
+      ["Calculator", "/calculator/", "A sum typed or tapped, worked out exactly, kept on a tape.", "android · linux · web"],
+      ["Files", "/files/", "Your files as tiles or a list, and a phone's home screen.", "android · linux · web"],
+      ["Keyboard", "/keyboard/", "Suggests, corrects and learns your words, on your phone.", "android"],
+      ["Connect", "/connect/", "Your phone and your computer, paired, with no account.", "android · linux"],
+      ["Desktop", "/desktop/", "Windows, their frames and a panel, for the whole computer.", "linux · web"]
+    ] %}
+    <li><a href="{{ app[1] }}"><strong>{{ app[0] }}</strong><span>{{ app[2] }}</span><small>{{ app[3] }}</small></a></li>
+    {%- endfor %}
+  </ul>
+</div>

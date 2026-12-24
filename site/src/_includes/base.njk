@@ -11,14 +11,28 @@
 </head>
 <body>
   <header class="site-header">
-    <h1>{{ title or "Klaku" }}</h1>
+    <div class="wrap">
+      <a class="wordmark" href="/">klaku</a>
+      <nav class="site-nav" aria-label="Site">
+        {%- for item in [["apps", "/apps/"], ["get klaku", "/get/"], ["privacy", "/privacy/"], ["for developers", "/developers/"]] %}
+        <a href="{{ item[1] }}"{% if page.url == item[1] %} aria-current="page"{% endif %}>{{ item[0] }}</a>
+        {%- endfor %}
+      </nav>
+    </div>
   </header>
   <main>
     {{ content | safe }}
   </main>
   <footer class="site-footer">
-    <p>{% if page.url != "/" %}<a href="/">Klaku</a> · {% endif %}© {{ year }} Will Martin · Made in Atlanta</p>
-    <p>Klaku apps are free software under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL</a>. <a href="https://github.com/klaku-org/klaku">Source on GitHub</a>. <a href="/privacy/">Privacy</a>.</p>
+    <div class="wrap">
+      <a class="wordmark" href="/">klaku</a>
+      <nav aria-label="More">
+        <a href="/privacy/">privacy</a>
+        <a href="/developers/">for developers</a>
+        <a href="https://github.com/klaku-org/klaku">source</a>
+      </nav>
+      <p>© {{ year }} Will Martin · Made in Atlanta · Klaku apps are free software under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL</a>.</p>
+    </div>
   </footer>
 </body>
 </html>

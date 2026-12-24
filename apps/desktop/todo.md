@@ -64,7 +64,6 @@ web.klaku.org.
 - **The page's title** is the last hosted app's: each app's `WidgetsApp`
   sets it. The desktop's should win.
 - **Placement.** A new window opens where `Desk` puts it, over the last.
-- **A link from klaku.org** to it, once it is to be shown.
 - **Keeping work** in the browser's storage: the platform's file system
   loaded from IndexedDB or OPFS when the page opens and written back as it
   changes, which config and settings live on too, with

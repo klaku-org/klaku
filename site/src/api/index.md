@@ -1,5 +1,5 @@
 ---
-layout: base.njk
+layout: page.njk
 title: API reference
 description: The libraries a Klaku app is written with.
 permalink: /api/

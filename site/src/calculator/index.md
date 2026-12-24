@@ -1,6 +1,6 @@
 ---
-layout: base.njk
-title: Klaku Calculator
+layout: page.njk
+title: Calculator
 description: A calculator.
 ---
 

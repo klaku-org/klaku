@@ -1,5 +1,5 @@
 ---
-layout: base.njk
+layout: page.njk
 title: Agents
 description: Let an AI agent use your Klaku apps, on your computer, when you allow it.
 permalink: /agents/

@@ -1,7 +1,12 @@
 # klaku.org
 
 **klaku.org**, built with 11ty (Node comes with the flake). Pages
-are markdown in `site/src`, the layout `src/_includes/base.njk`. From
+are markdown in `site/src`, set in `src/_includes/page.njk` (a title
+and a column of words) inside `base.njk` (the header and footer); the
+home page (`index.njk`) and the apps' list (`apps.njk`) are laid out
+in HTML of their own. `src/img/` holds screenshots of the apps, taken
+from their web builds in a browser, light and dark, at twice the size
+shown; take them again when how the apps look changes. From
 `site`: `npm install` once, `npm start` to serve with reload, `npm run
 build` into `_site/`; `npm run demo` first builds the apps' web demos into
 `src/<app>/demo/`, and `npm run api` the API reference into
@@ -18,9 +23,10 @@ Linux first, and are open source, private, local-first and independent.
 - Say what a person gets (plain files, no accounts, works with other
   apps), never how it is built: no frameworks, file formats, paths or
   implementation detail. That belongs in the READMEs.
-- Keep copy short. Apps are listed by plain name ("Files", not "Klaku
-  Files") with no description after. An app that explains itself, such as
-  the calculator, gets only its demo. No feature lists unless asked.
+- Keep copy short. Apps are named plainly ("Files", not "Klaku Files"),
+  and the apps' list gives each one line. An app that explains itself,
+  such as the calculator, gets only its demo. No feature lists unless
+  asked.
 - No roadmap ("next", "coming", "for now"), no rationale paragraphs, and
   no vendor names.
 - The exception is `/api/`, the API reference for people writing apps:
@@ -34,5 +40,8 @@ Linux first, and are open source, private, local-first and independent.
   pages is `dartdoc/footer.html`. A package third-party apps import is
   added to `npm run api`, the passthrough in `eleventy.config.js`,
   `.gitignore` and that list.
-- There is no top navigation. The owner's name appears only in the
-  footer's copyright line.
+- The site is for people, with a corner for developers: the header
+  leads to the apps, getting Klaku, privacy and `/developers/`, which
+  leads to the design system, agents, the API reference and the
+  source. "Open in your browser" always goes to web.klaku.org. The
+  owner's name appears only in the footer's copyright line.

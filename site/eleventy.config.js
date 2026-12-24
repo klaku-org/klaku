@@ -2,6 +2,8 @@
 export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("src/css");
   eleventyConfig.addPassthroughCopy("src/fonts");
+  // Screenshots of the apps, taken from their web builds.
+  eleventyConfig.addPassthroughCopy("src/img");
   // The web demos are Flutter builds, copied as they are; `npm run demo`
   // makes them.
   for (const app of ["calculator", "files", "keyboard", "design"]) {

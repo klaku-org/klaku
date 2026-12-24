@@ -1,6 +1,6 @@
 ---
-layout: base.njk
-title: Klaku Keyboard
+layout: page.njk
+title: Keyboard
 description: A keyboard for Android, with words suggested as you type and every emoji. What you type goes nowhere.
 ---
 

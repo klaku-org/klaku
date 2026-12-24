@@ -1,6 +1,6 @@
 ---
-layout: base.njk
-title: Klaku Design
+layout: page.njk
+title: Design system
 description: The design system every Klaku app is drawn with, open source.
 ---
 
