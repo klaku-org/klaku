@@ -31,8 +31,73 @@
 
   <title>Klaku Desktop</title>
   <link rel="manifest" href="manifest.json">
+  <!-- The design system's colours (written by klaku_ui's tool/tokens.dart),
+       for the cover below, light or dark as the system prefers. -->
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    /* The apps' typeface, from the same file Flutter loads, so the browser
+       fetches it once. */
+    @font-face {
+      font-family: "Hanken Grotesk";
+      font-weight: 300;
+      src: url("assets/packages/klaku_ui/assets/fonts/HankenGrotesk-300.ttf") format("truetype");
+    }
+    body { margin: 0; background: var(--k-canvas); }
+    /* Until Flutter draws its first frame, the desk as it will look: its
+       ground, an empty panel along the foot, and the name with a bar that
+       moves while the rest loads. */
+    #loading {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 20px;
+      background: var(--k-canvas);
+      color: var(--k-ink-muted);
+      font: 300 40px/44px "Hanken Grotesk", system-ui, sans-serif;
+    }
+    #loading::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 40px;
+      background: var(--k-background);
+    }
+    #loading .track {
+      position: relative;
+      width: 120px;
+      height: 2px;
+      overflow: hidden;
+      /* The muted ink, thinned: the rule colour is too close to the desk's
+         to show. */
+      background: color-mix(in srgb, var(--k-ink-muted) 25%, transparent);
+    }
+    #loading .track::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 40px;
+      background: var(--k-accent);
+      animation: loading 1.2s ease-in-out infinite alternate;
+    }
+    @keyframes loading { to { transform: translateX(80px); } }
+    @media (prefers-reduced-motion: reduce) {
+      #loading .track::before { animation: none; width: 100%; opacity: 0.5; }
+    }
+  </style>
 </head>
 <body>
+  <div id="loading" role="progressbar" aria-label="Loading Klaku">
+    <span aria-hidden="true">klaku</span>
+    <span class="track" aria-hidden="true"></span>
+  </div>
+  <script>
+    // Flutter's view covers the page once it has drawn a frame, and the
+    // cover goes then.
+    window.addEventListener("flutter-first-frame", () => document.getElementById("loading").remove(), { once: true });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
