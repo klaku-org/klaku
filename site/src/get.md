@@ -8,7 +8,7 @@ permalink: /get/
 ## Browser
 
 Files and the Calculator, with nothing to install:
-[web.klaku.org](https://web.klaku.org). Nothing is kept once you close
+[web.klaku.org]({{ web }}). Nothing is kept once you close
 the page.
 
 <h2 id="android">Android</h2>

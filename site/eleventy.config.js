@@ -20,6 +20,15 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("src/**/*.png");
   // For the copyright line; the year moves on with each build.
   eleventyConfig.addGlobalData("year", new Date().getFullYear());
+  // Where the site sends people to try Klaku: web.klaku.org, or, while
+  // `npm start` serves the site, the web client `klaku dev web` serves.
+  // KLAKU_WEB_URL overrides either.
+  const serving = process.env.ELEVENTY_RUN_MODE === "serve";
+  eleventyConfig.addGlobalData(
+    "web",
+    process.env.KLAKU_WEB_URL ??
+      (serving ? `http://localhost:${process.env.KLAKU_WEB_PORT ?? 8090}` : "https://web.klaku.org"),
+  );
 }
 
 export const config = {

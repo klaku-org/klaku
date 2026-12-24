@@ -8,7 +8,10 @@ in HTML of their own. `src/img/` holds screenshots of the apps, taken
 from their web builds in a browser, light and dark, at twice the size
 shown; take them again when how the apps look changes. From
 `site`: `npm install` once, `npm start` to serve with reload, `npm run
-build` into `_site/`; `npm run demo` first builds the apps' web demos into
+build` into `_site/`. Links to the web client go to web.klaku.org in a
+build, and to `klaku dev web`'s `localhost:8090` (or `KLAKU_WEB_PORT`)
+while `npm start` serves; `KLAKU_WEB_URL` overrides both. Before a
+build, `npm run demo` builds the apps' web demos into
 `src/<app>/demo/`, and `npm run api` the API reference into
 `src/api/<package>/` (neither kept in git). Netlify builds both, from
 `netlify.toml` at the root, with Flutter from `plugins/flutter`: the

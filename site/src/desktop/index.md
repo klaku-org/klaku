@@ -6,7 +6,7 @@ description: Windows, their frames and a panel, drawn the way the apps are.
 
 Windows, their frames and a panel, drawn the way the apps are. On Linux
 it is the whole desktop; in a browser, it is
-[web.klaku.org](https://web.klaku.org).
+[web.klaku.org]({{ web }}).
 
 <picture>
   <source srcset="/img/desktop-dark.webp" media="(prefers-color-scheme: dark)">
