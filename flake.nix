@@ -118,7 +118,7 @@
           # and new apps made in it.
           devCli = pkgs.writeShellApplication {
             name = "klaku-dev";
-            runtimeInputs = [ pkgs.gitMinimal ]
+            runtimeInputs = [ pkgs.gitMinimal pkgs.gnused pkgs.util-linux ]
               ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ nixGLIntel desktopRun ];
             text = ''
               usage() {
@@ -133,12 +133,25 @@
                 web [flutter run's arguments]
                                the desktop in a browser, at localhost:8090
                                (or $KLAKU_WEB_PORT), with hot reload
+                site [flutter run's arguments]
+                               klaku.org at localhost:8080, with reload, and
+                               the desktop in a browser as web serves it,
+                               which the site's links open
                 new-app <id> "<Title>" [--android] [--web]
                                a new app in apps/<id>; see the new-app skill
               EOF
               }
 
               root="$(git rev-parse --show-toplevel)"
+
+              # The desktop in a browser, served with hot reload.
+              web() {
+                cd "$root/apps/desktop"
+                port="''${KLAKU_WEB_PORT:-8090}"
+                echo "the desktop will be at http://localhost:$port"
+                flutter run -d web-server --web-port "$port" -t lib/main_web.dart "$@"
+              }
+
               command="''${1:-}"
               [ $# -gt 0 ] && shift
               case "$command" in
@@ -162,11 +175,18 @@
                     || { echo "klaku dev desktop: the desktop runs only on Linux" >&2; exit 1; }
                   exec klaku-desktop-run "$@"
                   ;;
-                web)
-                  cd "$root/apps/desktop"
-                  port="''${KLAKU_WEB_PORT:-8090}"
-                  echo "the desktop will be at http://localhost:$port"
-                  exec flutter run -d web-server --web-port "$port" -t lib/main_web.dart "$@"
+                web) web "$@" ;;
+                site)
+                  cd "$root/site"
+                  [ -d node_modules ] || npm install
+                  # The site in the background, in a process group of its own
+                  # that is stopped by its id when this exits, each of its lines
+                  # marked. The desktop in front, where Ctrl+C and flutter
+                  # run's keys (r to reload) reach it.
+                  setsid npm start > >(sed -u 's/^/site: /') 2>&1 &
+                  site=$!
+                  trap 'kill -- -"$site" 2>/dev/null || true' EXIT
+                  web "$@"
                   ;;
                 new-app)
                   cd "$root"

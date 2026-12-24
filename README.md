@@ -30,6 +30,7 @@ klaku --help               # the shell's commands: agent, connect, dev
 klaku dev run files        # an app on the desktop: files, calculator, connect...
 klaku dev desktop          # the desktop, nested in a window, with hot reload
 klaku dev web              # the desktop in a browser, at localhost:8090, with hot reload
+klaku dev site             # klaku.org at localhost:8080, with the desktop in a browser beside it
 flutter analyze            # the whole workspace, from the root
 flutter test               # from an app's or package's folder
 ```

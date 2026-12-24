@@ -13,7 +13,9 @@ is renamed. From
 `site`: `npm install` once, `npm start` to serve with reload, `npm run
 build` into `_site/`. Links to the web client go to web.klaku.org in a
 build, and to `klaku dev web`'s `localhost:8090` (or `KLAKU_WEB_PORT`)
-while `npm start` serves; `KLAKU_WEB_URL` overrides both. Before a
+while `npm start` serves; `KLAKU_WEB_URL` overrides both. `klaku dev
+site` runs `npm start` and `klaku dev web` together, and Ctrl+C stops
+both. Before a
 build, `npm run demo` builds the apps' web demos into
 `src/<app>/demo/`, and `npm run api` the API reference into
 `src/api/<package>/` (neither kept in git). Netlify builds both, from
