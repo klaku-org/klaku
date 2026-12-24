@@ -26,4 +26,4 @@ and German, generated into `lib/src/l10n/generated` by `flutter gen-l10n`
 (`MainActivity`); elsewhere, a field with the keyboard under it. No
 network permission in a release build. On a phone: `flutter run` from
 `apps/keyboard`, then turn it on from the app; on the desktop,
-`klaku-keyboard-run`. Open work in `apps/keyboard/todo.md`.
+`klaku dev run keyboard`. Open work in `apps/keyboard/todo.md`.

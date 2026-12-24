@@ -59,7 +59,7 @@ Android 16's way for apps to expose functions to on-device agents.
 
 ## The Model Context Protocol
 
-The protocol `klaku mcp` speaks.
+The protocol `klaku agent mcp` speaks.
 
 - Each tool has an input schema, an optional output schema and hints
   (`readOnlyHint`, `destructiveHint`, `idempotentHint`,

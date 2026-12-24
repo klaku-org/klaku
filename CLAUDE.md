@@ -9,7 +9,10 @@ Flutter (the flake's). Apps live in `apps/`, what they share in `packages/`.
 shell sets `core.hooksPath`); `--no-verify` skips both. `flutter pub get`
 anywhere in the repository resolves the whole workspace. A tool the shell
 lacks (python, jq) is used through `nix shell nixpkgs#<tool>` rather than
-worked around.
+worked around. The shell's own commands all go through `klaku`: `klaku
+dev` runs the apps and the desktop from the working tree and makes new
+apps, `klaku agent` reaches the apps open to agents, and `klaku connect`
+is Klaku Connect's service. `klaku <command>` runs `klaku-<command>`.
 
 Each app and package has its own version, from 0.1.0, which `cog bump
 --auto` raises from the commits that touched it since its last tag, writing
@@ -71,7 +74,7 @@ Environment.
 - `apps/desktop`: **Klaku Desktop**, the desktop environment's shell:
   windows, their frames and the panel, drawn by Flutter in the compositor.
 - `compositor`: the desktop's **Wayland compositor**, in Rust, embedding
-  the Flutter engine that draws the shell; `klaku-desktop-run` runs it
+  the Flutter engine that draws the shell; `klaku dev desktop` runs it
   nested, with hot reload.
 - `connectd`: **Klaku Connect**'s service, in Rust: one Iroh endpoint per
   device, which every app shares, holding its identity, the devices it
@@ -87,12 +90,12 @@ Environment.
   the service's socket.
 - `packages/klaku_agent`: every app **open to agents**, on the desktop or
   a phone: its semantics tree, its windows as drawn and its commands, over
-  a socket, and the `klaku` command and MCP server that read, see and act
+  a socket, and the `klaku agent` command and MCP server that read, see and act
   on it, and do its commands.
 - `site`: **klaku.org**, built with 11ty, the apps' web demos and the API
   reference (dartdoc's, for `klaku_app` and `klaku_connect`).
 
 Skills in `.claude/skills`: `new-app` (an app, made by
-`tool/new_app.dart`), `new-screen` (a screen, or a state of one),
+`klaku dev new-app`), `new-screen` (a screen, or a state of one),
 `golden-review` (goldens written again after a change in look, and looked
 at), `phone-deploy` (the apps built and put on the phone, its data kept).

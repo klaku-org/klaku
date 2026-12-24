@@ -65,7 +65,7 @@ Each with its reason; changing one is a decision too, recorded here.
   come after the MVP.
 - **Open to agents.** The shell is a Klaku app: under `KLAKU_AGENT=1` the
   whole desktop, frames, panel and client windows as drawn, is in
-  `klaku tree desktop` and `klaku shot desktop`, and every window's
+  `klaku agent tree desktop` and `klaku agent shot desktop`, and every window's
   commands can be pressed by name.
 
 ## Layout
@@ -80,7 +80,7 @@ compositor/          the Rust crate, klaku_compositor
 apps/desktop/        the shell, klaku_desktop
 nix/
   flutter-engine.nix the engine at the flake's Flutter's revision
-  desktop-run.nix    klaku-desktop-run
+  desktop-run.nix    klaku dev desktop
 flake.nix            the shell (Rust, the engine, the libraries, clients)
 ```
 
@@ -99,7 +99,7 @@ desktop by name; `cargo test` and `cargo clippy` in compositor/. Both in
 the pre-commit hook. `flutter run -d linux` in apps/desktop draws the shell over
 invented windows, and the Widgetbook has its states.
 
-### 2. Nested: `klaku-desktop-run` (done)
+### 2. Nested: `klaku dev desktop` (done)
 
 The compositor on its winit backend, a window on the desktop you are in
 (nixGL off NixOS). It builds both halves, starts the shell open to agents,
@@ -127,7 +127,7 @@ microvm.nix, declared in the flake: boot in seconds, share the host's
 
 - **The agent's desk.** A Klaku desktop of its own on the compositor's
   headless backend (offscreen GL, llvmpipe: no display needed), its agent
-  socket reached from the host over vsock. `klaku` learns that transport
+  socket reached from the host over vsock. `klaku agent` learns that transport
   the way it learned the phone's, so an agent tries a change in a desktop
   that is not yours.
 - **The matrix.** The same session under the settings that break things:
@@ -151,7 +151,7 @@ microvm.nix, declared in the flake: boot in seconds, share the host's
   with software GL, starts clients and asserts over the agent socket, as
   was done by hand here: "foot and the test client are on the desk;
   maximize foot; it fills the desk at the size it drew; close the test
-  client; it is gone." Failing runs keep `klaku shot`'s pictures.
+  client; it is gone." Failing runs keep `klaku agent shot`'s pictures.
 
 CI (GitHub Actions with Nix) runs `nix flake check` on each push and
 pushes what it built to a public Cachix cache.
@@ -171,7 +171,7 @@ pushes what it built to a public Cachix cache.
 - **No compiling.** `nixConfig.extra-substituters` and the cache's key in
   the flake; Nix asks once to trust them.
 - **Work on it:** `nix develop` (or direnv) has Flutter, the pinned engine,
-  Rust, the libraries and the test clients; `klaku-desktop-run` is the
+  Rust, the libraries and the test clients; `klaku dev desktop` is the
   first thing to type. x86_64 and aarch64 Linux.
 
 ## Using it day to day
@@ -212,7 +212,7 @@ The spikes, answered:
    flake's nixpkgs; 3.47 does for now.
 
 The engine derivation, Rust and the libraries in the flake's shell,
-`klaku-desktop-run`, the compositor and the shell in the pre-commit hook.
+`klaku dev desktop`, the compositor and the shell in the pre-commit hook.
 Still to do: `flake.nix` split into `nix/`, `buildFlutterApplication` over
 the workspace's lockfile, CI and the cache.
 
@@ -265,7 +265,7 @@ VT on this machine.
 
 ### M6: microVMs and the headless backend
 
-The headless backend; the agent's desk with `klaku` over vsock; the
+The headless backend; the agent's desk with `klaku agent` over vsock; the
 matrix.
 
 **Done when** an agent opens a window on its desk, reads it and closes

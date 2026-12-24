@@ -13,12 +13,12 @@ its Flutter (`nix/flutter-engine.nix`, `KLAKU_FLUTTER_ENGINE`), Rust and the
 libraries:
 
 ```sh
-klaku-desktop-run --with foot,test     # nested in a window, hot reload attached
-klaku-desktop-run --with files --no-attach
+klaku dev desktop --with foot,test     # nested in a window, hot reload attached
+klaku dev desktop --with files --no-attach
 ```
 
 It builds the shell (`flutter build bundle`) and this crate, starts the
-compositor with the shell open to agents (`klaku tree desktop`), starts the
+compositor with the shell open to agents (`klaku agent tree desktop`), starts the
 clients asked for on its socket, and runs `flutter attach` against the
 shell's VM service: `r` hot-reloads the window manager while the clients
 stay connected. A Rust change needs the command again. **Ctrl+Alt+Q** quits
@@ -34,7 +34,7 @@ ones. `KLAKU_SHELL_ASSETS` and `KLAKU_ICU_DATA` override where the shell's
 switches to the engine.
 
 `target/debug/test_client` is a client with no toolkit (`--popup` opens a
-menu). GTK apps are fussier, and `klaku-desktop-run` starts them as they
+menu). GTK apps are fussier, and `klaku dev desktop` starts them as they
 need:
 
 - **GApplication single-instance handoff.** If an instance is already
@@ -235,7 +235,7 @@ popover so.
 
 ## Pointer input from a socket
 
-`klaku-desktop-run` sets `KLAKU_INPUT_SOCKET`, and the compositor takes
+`klaku dev desktop` sets `KLAKU_INPUT_SOCKET`, and the compositor takes
 pointer input on it (`src/synthetic.rs`): a line each, `move 400 300`,
 `down`, `up right`, in the window's physical pixels. The events go the way
 winit's do, through the router, so a test or an agent can drag a window,

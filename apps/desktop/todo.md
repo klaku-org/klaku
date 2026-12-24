@@ -69,7 +69,7 @@ The desktop in a page (`main_web.dart`) hosts Files and Calculator.
 
 ## Nix
 
-- **`nix run .#desktop`**: `klaku-desktop-run` as a flake app, for those
+- **`nix run .#desktop`**: `klaku dev desktop` as a flake app, for those
   who have not entered the shell.
 - **`flake.nix` split into `nix/`**, and `buildFlutterApplication` over the
   workspace's one lockfile, for the packages.

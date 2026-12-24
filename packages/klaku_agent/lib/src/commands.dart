@@ -174,7 +174,7 @@ class CommandError implements Exception {
 }
 
 /// One thing an app can do, by name, for its person (a key, a menu) and for
-/// agents (its socket, `klaku do`, a tool in `klaku mcp`) alike.
+/// agents (its socket, `klaku agent do`, a tool in `klaku agent mcp`) alike.
 ///
 /// {@category Commands}
 @immutable

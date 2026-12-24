@@ -32,7 +32,7 @@ the folder open, read again as it changes. Its words are `lib/l10n`'s ARB files,
 German, generated into `lib/src/l10n/generated` by `flutter gen-l10n`
 (`l10n.yaml`) and read through `stringsOf`; its notices are a sealed
 `FilesNotice` and a folder's refusals a `FolderFilesProblem`, both worded
-by the views (`noticeToast`). Run with `klaku-files-run`;
+by the views (`noticeToast`). Run with `klaku dev run files`;
 on a phone, `flutter run` from `apps/files`, then choose it as the home
 app. Open work in `apps/files/todo.md`. The design is the canvas "Klaku Files
 as home".

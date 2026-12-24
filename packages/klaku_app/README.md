@@ -26,7 +26,7 @@ void main() => runKlakuApp(notesApp);
 ```
 
 A page is a `ViewModelScope` over a `KViewModel`; a view draws from values.
-`dart tool/new_app.dart <id> "<Title>"` (the `new-app` skill) writes all of
+`klaku dev new-app <id> "<Title>"` (the `new-app` skill) writes all of
 this for a new app, and the `new-screen` skill adds screens.
 
 ## What the platform gives
@@ -170,7 +170,7 @@ Each with its reason; changing one is a decision too, recorded here.
   app be translated, and keeps words out of view model tests.
 - **Commands, not intents**: Flutter's own `Intent` is another thing. A
   command's description is English, for agents; its label is the
-  person's language. `klaku mcp` serves one tool per command,
+  person's language. `klaku agent mcp` serves one tool per command,
   `<app>_<command>` (Claude's API allows no dots in a tool's name), with
   hints from its effect, and tells the client as apps come and go.
 - **Words are ARB files and `flutter gen-l10n`**, the generated Dart

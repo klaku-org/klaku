@@ -4,7 +4,7 @@ import 'dart:io';
 import 'agent_dir.dart';
 
 /// The agent side: lists the apps open to agents and sends them requests. Plain
-/// Dart, used by the `klaku` command and its MCP server.
+/// Dart, used by the `klaku agent` command and its MCP server.
 abstract final class AgentClient {
   /// The names of the listening apps: `calculator.4242` on this desktop, or
   /// `files.4242@<serial>` on a phone connected over USB (serial as

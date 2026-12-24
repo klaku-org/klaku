@@ -3,7 +3,7 @@
 //!
 //! A library, run by `main.rs`, so that `flutter_rust_bridge_codegen` can read
 //! the API the shell calls (`api.rs`). See README.md for the architecture, and
-//! use `klaku-desktop-run` to run it.
+//! use `klaku dev desktop` to run it.
 
 mod api;
 mod app;
@@ -71,7 +71,7 @@ pub fn run() {
     let paths = match resolve_paths() {
         Ok(paths) => paths,
         Err(e) => {
-            error!("{e}; run `flutter build bundle` in apps/desktop first, or klaku-desktop-run");
+            error!("{e}; run `flutter build bundle` in apps/desktop first, or klaku dev desktop");
             std::process::exit(1);
         }
     };

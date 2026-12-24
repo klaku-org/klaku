@@ -11,4 +11,4 @@ through `stringsOf`; why a sum has no answer is a reason
 (`InvalidReason`), worded by the view. No platform code of
 its own (`test/layering_test.dart` holds that): its window is
 `klaku_window`'s `AppWindow`, frameless on Linux.
-Run with `klaku-calculator-run`; open work in `apps/calculator/todo.md`.
+Run with `klaku dev run calculator`; open work in `apps/calculator/todo.md`.

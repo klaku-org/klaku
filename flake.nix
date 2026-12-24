@@ -78,41 +78,10 @@
           # nixGLIntel is the Mesa wrapper (Intel, AMD, nouveau).
           nixGLIntel = nixgl.packages.${system}.nixGLIntel;
 
-          # `klaku-<app>-run`: the app in apps/<app>, run on the desktop.
-          appRun = app: pkgs.writeShellApplication {
-            name = "klaku-${app}-run";
-            runtimeInputs = [ pkgs.gitMinimal nixGLIntel ];
-            text = ''
-              root="$(git rev-parse --show-toplevel)"
-              cd "$root/apps/${app}"
-              # NixOS provides the host driver itself; nixGL there brings a
-              # second Mesa that fails in EGL.
-              if [ -d /run/opengl-driver ]; then
-                exec flutter run -d linux "$@"
-              fi
-              exec nixGLIntel flutter run -d linux "$@"
-            '';
-          };
-
           # The engine the desktop's compositor embeds, pinned to this
           # Flutter's revision; see apps/desktop.
           flutterEngine = pkgs.callPackage ./nix/flutter-engine.nix { inherit flutter; };
           desktopRun = pkgs.callPackage ./nix/desktop-run.nix { inherit nixGLIntel; };
-
-          # `klaku-desktop-web`: the desktop in a browser (apps/desktop's
-          # main_web.dart), served on a fixed port for any browser to open,
-          # with hot reload in the terminal. Arguments go to `flutter run`.
-          desktopWeb = pkgs.writeShellApplication {
-            name = "klaku-desktop-web";
-            runtimeInputs = [ pkgs.gitMinimal ];
-            text = ''
-              root="$(git rev-parse --show-toplevel)"
-              cd "$root/apps/desktop"
-              port="''${KLAKU_WEB_PORT:-8090}"
-              echo "the desktop will be at http://localhost:$port"
-              exec flutter run -d web-server --web-port "$port" -t lib/main_web.dart "$@"
-            '';
-          };
 
           # What the compositor (compositor/) builds and links against: the
           # engine, EGL and GLES, Wayland, xkbcommon, and bindgen's clang.
@@ -131,13 +100,12 @@
             pkgs.foot
             pkgs.wayland-utils
             pkgs.wev
-            desktopRun
           ];
 
-          # `klaku`: the agent's side of an app open to agents; see
+          # `klaku-agent`: the agent's side of an app open to agents; see
           # packages/klaku_agent.
           agentCli = pkgs.writeShellApplication {
-            name = "klaku";
+            name = "klaku-agent";
             runtimeInputs = [ pkgs.gitMinimal ];
             text = ''
               root="$(git rev-parse --show-toplevel)"
@@ -145,13 +113,112 @@
               exec dart run --verbosity=error klaku_agent:klaku "$@"
             '';
           };
+
+          # `klaku-dev`: the apps and the desktop run from the working tree,
+          # and new apps made in it.
+          devCli = pkgs.writeShellApplication {
+            name = "klaku-dev";
+            runtimeInputs = [ pkgs.gitMinimal ]
+              ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ nixGLIntel desktopRun ];
+            text = ''
+              usage() {
+                cat <<'EOF'
+              klaku dev <command> [arguments]
+
+                run <app> [flutter run's arguments]
+                               the app in apps/<app>, run on this desktop
+                desktop [--with CLIENTS] [--no-attach] [--release-rust]
+                               the desktop nested in a window, with hot reload;
+                               `klaku dev desktop --help` says more
+                web [flutter run's arguments]
+                               the desktop in a browser, at localhost:8090
+                               (or $KLAKU_WEB_PORT), with hot reload
+                new-app <id> "<Title>" [--android] [--web]
+                               a new app in apps/<id>; see the new-app skill
+              EOF
+              }
+
+              root="$(git rev-parse --show-toplevel)"
+              command="''${1:-}"
+              [ $# -gt 0 ] && shift
+              case "$command" in
+                run)
+                  app="''${1:-}"
+                  [ $# -gt 0 ] && shift
+                  if [ -z "$app" ] || [ ! -f "$root/apps/$app/pubspec.yaml" ]; then
+                    echo "klaku dev run: no app called '$app' in apps/" >&2
+                    exit 64
+                  fi
+                  cd "$root/apps/$app"
+                  # NixOS provides the host driver itself; nixGL there brings a
+                  # second Mesa that fails in EGL.
+                  if [ -d /run/opengl-driver ] || ! command -v nixGLIntel >/dev/null; then
+                    exec flutter run -d linux "$@"
+                  fi
+                  exec nixGLIntel flutter run -d linux "$@"
+                  ;;
+                desktop)
+                  command -v klaku-desktop-run >/dev/null \
+                    || { echo "klaku dev desktop: the desktop runs only on Linux" >&2; exit 1; }
+                  exec klaku-desktop-run "$@"
+                  ;;
+                web)
+                  cd "$root/apps/desktop"
+                  port="''${KLAKU_WEB_PORT:-8090}"
+                  echo "the desktop will be at http://localhost:$port"
+                  exec flutter run -d web-server --web-port "$port" -t lib/main_web.dart "$@"
+                  ;;
+                new-app)
+                  cd "$root"
+                  exec dart tool/new_app.dart "$@"
+                  ;;
+                help|-h|--help) usage ;;
+                *) usage >&2; exit 64 ;;
+              esac
+            '';
+          };
+
+          # `klaku`: every Klaku command line under one name. `klaku <command>`
+          # runs `klaku-<command>`, so each stays its own program in its own
+          # language, and a new one needs no change here.
+          klakuCli = pkgs.writeShellApplication {
+            name = "klaku";
+            text = ''
+              usage() {
+                cat <<'EOF'
+              klaku <command> [arguments]
+
+                agent     reads, sees and acts on the Klaku apps open to agents
+                connect   Klaku Connect's service, this device and the devices
+                          paired with it
+                dev       runs the apps and the desktop from this working tree,
+                          and makes new apps
+
+              `klaku <command> --help` says more. `klaku <command>` runs
+              klaku-<command>, so any klaku-<command> on the PATH is one.
+              EOF
+              }
+
+              case "''${1:-}" in
+                "") usage >&2; exit 64 ;;
+                help|-h|--help) usage ;;
+                *)
+                  command="klaku-$1"
+                  shift
+                  command -v "$command" >/dev/null \
+                    || { echo "klaku: no command '$command', see klaku --help" >&2; exit 64; }
+                  exec "$command" "$@"
+                  ;;
+              esac
+            '';
+          };
         in
         {
           default = pkgs.mkShell ({
             # Node is for the website in site/ (11ty); cocogitto checks commit
             # messages and versions each app and package (cog.toml).
-            nativeBuildInputs = [ flutter pkgs.nodejs pkgs.cocogitto agentCli desktopWeb rust pkgs.rust-analyzer connectCli ]
-              ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux ([ nixGLIntel (appRun "calculator") (appRun "connect") (appRun "keyboard") (appRun "files") ] ++ compositorInputs)
+            nativeBuildInputs = [ flutter pkgs.nodejs pkgs.cocogitto klakuCli agentCli devCli rust pkgs.rust-analyzer connectCli ]
+              ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux ([ nixGLIntel ] ++ compositorInputs)
               # scrcpy shows the phone in a window, to watch and tap it from here.
               # cargo-ndk builds connectd's Android library with the SDK's NDK.
               ++ lib.optionals withAndroid [ android.platform-tools pkgs.jdk21 pkgs.scrcpy pkgs.cargo-ndk ];

@@ -1,8 +1,9 @@
-# `klaku-desktop-run`: the desktop nested in a window on the desktop you
-# are in. It builds the shell (apps/desktop) and the compositor, starts
-# them with the shell open to agents, starts the clients asked for on the
-# compositor's socket, and attaches `flutter attach` to the shell, so a
-# change to the Dart is a hot reload with the clients still connected.
+# `klaku dev desktop`, through `klaku-desktop-run`: the desktop nested in
+# a window on the desktop you are in. It builds the shell (apps/desktop)
+# and the compositor, starts them with the shell open to agents, starts
+# the clients asked for on the compositor's socket, and attaches `flutter
+# attach` to the shell, so a change to the Dart is a hot reload with the
+# clients still connected.
 { lib, writeShellApplication, gitMinimal, coreutils, gnugrep, foot, nixGLIntel
 , libxkbcommon, wayland, libGL, libx11, libxcursor, libxi, libxrandr, vulkan-loader }:
 
@@ -12,7 +13,7 @@ writeShellApplication {
   text = ''
     usage() {
       cat <<'EOF'
-    klaku-desktop-run [--with CLIENTS] [--no-attach] [--release-rust]
+    klaku dev desktop [--with CLIENTS] [--no-attach] [--release-rust]
 
       --with foot,test,calculator,files,...
                      clients started on the desktop once it is up: these,

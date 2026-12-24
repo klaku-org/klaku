@@ -1,5 +1,5 @@
 /// Opens a Klaku app to AI agents: its semantics tree (what a screen reader
-/// reads) can be read and acted on over a socket, which the `klaku` command
+/// reads) can be read and acted on over a socket, which the `klaku agent` command
 /// (`bin/klaku.dart`) talks to.
 ///
 /// Runs on any platform; it only listens on the desktop and on phones, and only
@@ -18,7 +18,7 @@ abstract final class KlakuAgent {
   /// The contents of an app's windows belong to the user, so only they can turn
   /// this on.
   ///
-  /// [app] names the socket, e.g. `calculator`, and is the name `klaku` uses
+  /// [app] names the socket, e.g. `calculator`, and is the name `klaku agent` uses
   /// for the app. `KlakuApp` calls this with its `id`, so apps don't need to.
   /// Calling it again does nothing.
   static Future<void> listen(String app) => platform.listen(app);

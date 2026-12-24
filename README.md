@@ -16,7 +16,7 @@ No accounts, local files, open source.
 | [`packages/klaku_app`](packages/klaku_app) | `KlakuApp`, every app's root; the files an app keeps |
 | [`packages/klaku_window`](packages/klaku_window) | frameless windows, and screens laid out by input and width |
 | [`packages/klaku_connect`](packages/klaku_connect) | Klaku Connect's client: paired devices, and streams to apps on them |
-| [`packages/klaku_agent`](packages/klaku_agent) | every app open to AI agents through its semantics tree, and the `klaku` MCP server |
+| [`packages/klaku_agent`](packages/klaku_agent) | every app open to AI agents through its semantics tree, and the `klaku agent` command and MCP server |
 | [`site`](site) | [klaku.org](https://klaku.org) (11ty), the apps' web demos and the API reference |
 
 ## Working on it
@@ -26,9 +26,10 @@ The flake has everything: Flutter, Rust, the Android SDK, Node.
 ```sh
 nix develop
 flutter pub get            # anywhere: one workspace, one lockfile
-klaku-files-run            # or klaku-calculator-run, klaku-connect-run
-klaku-desktop-run          # the desktop, nested in a window, with hot reload
-klaku-desktop-web          # the desktop in a browser, at localhost:8090, with hot reload
+klaku --help               # the shell's commands: agent, connect, dev
+klaku dev run files        # an app on the desktop: files, calculator, connect...
+klaku dev desktop          # the desktop, nested in a window, with hot reload
+klaku dev web              # the desktop in a browser, at localhost:8090, with hot reload
 flutter analyze            # the whole workspace, from the root
 flutter test               # from an app's or package's folder
 ```

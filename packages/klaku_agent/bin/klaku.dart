@@ -9,14 +9,15 @@ Reads, sees and acts on the Klaku apps open to agents (run with
 KLAKU_AGENT=1; on a phone on USB, after adb shell setprop debug.klaku.agent 1
 and the app started again).
 
-  klaku apps                                 the apps open to agents
-  klaku tree <app>                           what is in its windows
-  klaku shot <app> [folder]                  each window as drawn, a PNG
-  klaku act <app> <node> <action> [text]     does an action, then shows the tree
-  klaku commands <app>                       what it can do, by name
-  klaku do <app> <command> [json]            does one, with its arguments as a
+  klaku agent apps                           the apps open to agents
+  klaku agent tree <app>                     what is in its windows
+  klaku agent shot <app> [folder]            each window as drawn, a PNG
+  klaku agent act <app> <node> <action> [text]
+                                             does an action, then shows the tree
+  klaku agent commands <app>                 what it can do, by name
+  klaku agent do <app> <command> [json]      does one, with its arguments as a
                                              JSON object, and prints its answer
-  klaku mcp                                  all that, as an MCP server on stdio
+  klaku agent mcp                            all that, as an MCP server on stdio
 
 <app> is its name, `calculator`, or name.pid where two are running, or
 name@serial or name.pid@serial on a phone. <node> is a node's #identifier
@@ -45,7 +46,7 @@ Future<void> main(List<String> arguments) async {
   }
   final (every, during) = (int.tryParse(options['every'] ?? ''), int.tryParse(options['for'] ?? ''));
   if ((every == null) != (during == null)) {
-    stderr.writeln('klaku: a series takes --every and --for, both in milliseconds');
+    stderr.writeln('klaku agent: a series takes --every and --for, both in milliseconds');
     exitCode = 64;
     return;
   }
@@ -90,15 +91,17 @@ Future<void> main(List<String> arguments) async {
         stdout.writeln(const JsonEncoder.withIndent('  ').convert(answer['result']));
       case ['mcp']:
         await serveMcp(stdin, stdout, watch: const Duration(seconds: 2));
+      case ['help' || '-h' || '--help']:
+        stdout.write(_usage);
       default:
         stderr.write(_usage);
         exitCode = 64;
     }
   } on FormatException catch (e) {
-    stderr.writeln('klaku: the arguments are not JSON: ${e.message}');
+    stderr.writeln('klaku agent: the arguments are not JSON: ${e.message}');
     exitCode = 64;
   } on AgentFailure catch (e) {
-    stderr.writeln('klaku: ${e.message}');
+    stderr.writeln('klaku agent: ${e.message}');
     exitCode = 1;
   }
 }

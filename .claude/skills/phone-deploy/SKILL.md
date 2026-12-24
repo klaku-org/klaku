@@ -27,7 +27,7 @@ Always `adb install -r`, which replaces the app and keeps it.
    was signed by another key: stop and ask; do not uninstall to get past it.
 5. Say which apps were built from which commit, and that they installed.
 6. To see or check them there: `adb shell setprop debug.klaku.agent 1`,
-   then start the app again; `klaku tree`, `klaku shot` and `klaku act`
+   then start the app again; `klaku agent tree`, `shot` and `act`
    reach it as `<app>@<serial>` (see `packages/klaku_agent`).
 
 If an app's data was ever lost, it is put back so:

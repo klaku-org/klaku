@@ -31,5 +31,5 @@ camera is the environment's `scanner`: on Android
 desktop has none, which leaves scanning out. Tests use
 `test/fake_connect.dart`, a service in memory and a camera that reads
 the codes it is given. Run with
-`klaku-connect-run` (with a daemon running), or on the phone through the
+`klaku dev run connect` (with `klaku connect serve` running), or on the phone through the
 `phone-deploy` skill. Open work in `apps/connect/todo.md`.

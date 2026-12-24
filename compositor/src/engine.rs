@@ -241,7 +241,7 @@ impl Engine {
             ..Default::default()
         }));
 
-        // The engine's own switches, from KLAKU_ENGINE_ARGS: klaku-desktop-run
+        // The engine's own switches, from KLAKU_ENGINE_ARGS: `klaku dev desktop`
         // puts the VM service on a known port there, so `flutter attach` can
         // hot-reload the shell. The first entry is taken as the program's
         // name and skipped, as a command line's is.

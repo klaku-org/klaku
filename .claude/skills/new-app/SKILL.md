@@ -6,7 +6,7 @@ description: Makes a new Klaku app in the workspace, from its id and title, with
 # A new app
 
 1. From the repository's root:
-   `dart tool/new_app.dart <id> "<Title>" [--android] [--web]`. `<id>` is
+   `klaku dev new-app <id> "<Title>" [--android] [--web]`. `<id>` is
    lowercase (`notes`), the title the app's name (`"Klaku Notes"`). It
    writes `apps/<id>`, a story in the Widgetbook, and the app in the root
    `pubspec.yaml` and `cog.toml`, then makes the runners with `flutter
