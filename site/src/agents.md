@@ -25,7 +25,7 @@ Any agent that speaks MCP:
 ```json
 {
   "mcpServers": {
-    "klaku": { "command": "klaku", "args": ["mcp"] }
+    "klaku": { "command": "klaku-agent", "args": ["mcp"] }
   }
 }
 ```
