@@ -13,10 +13,7 @@
   # The flake's Node.
   NODE_VERSION = "24"
 
-# Flutter, which Netlify does not have, for the demo: the flake's release.
-# Change both together.
+# Flutter, which Netlify does not have, for the demo: the flake's release,
+# pinned in the plugin's manifest.
 [[plugins]]
   package = "./plugins/flutter"
-  [plugins.inputs]
-    version = "3.47.4"
-    sha256 = "5b45f0ceda99b9bebdc873e7e69f6450aeb4c30f454b505e2e62fc9255a907d3"

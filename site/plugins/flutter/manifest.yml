@@ -1,6 +1,10 @@
 name: flutter
+# The flake's Flutter release, for every Netlify site built from this
+# repository. Change it with the flake's.
 inputs:
   - name: version
-    description: The Flutter release to build with, the flake's.
+    description: The Flutter release to build with.
+    default: "3.47.4"
   - name: sha256
     description: The release archive's checksum, from Flutter's releases_linux.json.
+    default: "5b45f0ceda99b9bebdc873e7e69f6450aeb4c30f454b505e2e62fc9255a907d3"
